@@ -1,10 +1,21 @@
 var builder = WebApplication.CreateBuilder(args);
 
+// Aspire: logging, tracing, metrics (OpenTelemetry), health checks, service discovery, resilience.
+builder.AddServiceDefaults();
+
+// Aspire: PostgreSQL (tên "hrm" khớp AddDatabase("hrm") trong AppHost) và Redis (tên "redis").
+// Mỗi client được tự gắn tracing + metrics + health check.
+builder.AddNpgsqlDataSource("hrm");
+builder.AddRedisClient("redis");
+
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// /health và /alive (chỉ bật ở Development)
+app.MapDefaultEndpoints();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

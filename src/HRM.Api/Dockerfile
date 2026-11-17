@@ -15,6 +15,7 @@ WORKDIR /src
 
 # Copy file csproj trước để tận dụng cache layer khi restore
 COPY ["HRM.Api/HRM.Api.csproj", "HRM.Api/"]
+COPY ["HRM.ServiceDefaults/HRM.ServiceDefaults.csproj", "HRM.ServiceDefaults/"]
 COPY ["HRM.Application/HRM.Application.csproj", "HRM.Application/"]
 COPY ["HRM.Domain/HRM.Domain.csproj", "HRM.Domain/"]
 COPY ["HRM.Infrastructure/HRM.Infrastructure.csproj", "HRM.Infrastructure/"]

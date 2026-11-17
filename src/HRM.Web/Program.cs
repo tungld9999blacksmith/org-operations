@@ -2,11 +2,17 @@ using HRM.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Aspire: logging, tracing, metrics (OpenTelemetry), health checks, service discovery, resilience.
+builder.AddServiceDefaults();
+
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
+
+// /health và /alive (chỉ bật ở Development)
+app.MapDefaultEndpoints();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

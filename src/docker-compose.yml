@@ -9,8 +9,9 @@ services:
     ports:
       - "5145:8080"
     environment:
-      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
-      ConnectionStrings__Redis: "redis:6379"
+      # Tên khóa phải khớp với AddNpgsqlDataSource("hrm") và AddRedisClient("redis") trong HRM.Api
+      ConnectionStrings__hrm: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
+      ConnectionStrings__redis: "redis:6379"
     depends_on:
       postgres:
         condition: service_healthy

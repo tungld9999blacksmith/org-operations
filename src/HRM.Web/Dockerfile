@@ -15,6 +15,7 @@ WORKDIR /src
 
 # Copy file csproj trước để tận dụng cache layer khi restore
 COPY ["HRM.Web/HRM.Web.csproj", "HRM.Web/"]
+COPY ["HRM.ServiceDefaults/HRM.ServiceDefaults.csproj", "HRM.ServiceDefaults/"]
 RUN dotnet restore "HRM.Web/HRM.Web.csproj"
 
 COPY . .
