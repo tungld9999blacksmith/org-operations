@@ -1,0 +1,16 @@
+# File override dành cho Visual Studio (F5 / Debug). Visual Studio tự sinh/đọc file này.
+# Cấu hình chung (port, connection string, image) nằm trong docker-compose.yml.
+services:
+  hrm.api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+    volumes:
+      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
+
+  hrm.web:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+    volumes:
+      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro

@@ -50,3 +50,17 @@ Danh mục ticket thực hiện: xem [Danh mục đầu việc onboarding](../on
 | L-01 | Tạo ticket bằng câu nói (US-04, luồng 4.3) | Spec v2.0 (11/11) ↔ Họp 15/11: "tạo ticket qua chat chuyển sang làm bằng form" | Bỏ nhập bằng câu nói; giữ AI gợi ý **trong form** (gợi ý loại nghỉ, điền từ giấy tờ đính kèm). Cần anh Tùng xác nhận (Q-10) |
 | L-02 | Tên trạng thái | CLAUDE.md có 6 trạng thái ticket; ticket thực hiện cần "Đã nhận", "Hoàn thành", "Trả về" | Bổ sung bảng trạng thái trước khi dựng UI |
 | L-03 | Phạm vi "3 use case đã chốt" | Spec v2.0 ↔ cụm này thêm đơn nghỉ việc và ticket thực hiện | Ghi nhận là mở rộng phạm vi ở phiên bản sau của spec ticket |
+
+## 5. Prototype
+
+[prototype/ticket-management.html](prototype/ticket-management.html): mở trực tiếp bằng trình duyệt, không cần cài đặt. Dựng theo bộ design `design/ui-ux` (Fluent 2, violet và sapphire).
+
+| Màn hình | Vai trò xem | Bám theo |
+|---|---|---|
+| Ticket của tôi | Mọi vai trò | Số dư phép, OT tháng/năm; lọc trạng thái; drawer chi tiết, huỷ ticket |
+| Tạo ticket | Mọi vai trò (tuyển dụng chỉ Quản lý) | UC-01…04, US-01…03, 06, 09, 11…13; BR-01…05, 07, 08; AI gợi ý trong form (L-01) |
+| Hộp duyệt | Quản lý | UC-05, US-05, 10; duyệt hàng loạt, AI gắn cờ, từ chối bắt buộc lý do |
+| Việc của bộ phận | IT | T-01…T-05: Nhận → Bắt đầu → Hoàn thành (bắt buộc kết quả) / Trả về |
+| Chốt kỳ công | C&B | UC-07, BR-09, BR-10 |
+
+Đổi vai trò bằng ô "Xem với vai trò" trên header; nút mặt trăng đổi chế độ sáng/tối. Dữ liệu là mẫu, không lưu khi tải lại trang.

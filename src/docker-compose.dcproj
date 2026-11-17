@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.Docker.Sdk">
+
+  <PropertyGroup Label="Globals">
+    <ProjectVersion>2.1</ProjectVersion>
+    <DockerTargetOS>Linux</DockerTargetOS>
+    <ProjectGuid>{86231711-303F-43EB-8F36-89EE3EA3BFBB}</ProjectGuid>
+    <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
+    <DockerServiceUrl>http://localhost:5078</DockerServiceUrl>
+    <DockerServiceName>hrm.web</DockerServiceName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include=".dockerignore" />
+    <None Include="docker-compose.yml" />
+    <None Include="docker-compose.override.yml">
+      <DependentUpon>docker-compose.yml</DependentUpon>
+    </None>
+  </ItemGroup>
+
+</Project>

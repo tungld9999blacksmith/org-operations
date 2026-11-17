@@ -57,7 +57,7 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 
 | Tài liệu | Nội dung |
 |---|---|
-| [ticket/README.md](ticket/README.md) | Tóm tắt spec ticket, phần nền tảng mà Onboarding/Offboarding dùng lại, các loại ticket mới cần bổ sung, điểm lệch với biên bản họp 15/11 |
+| [ticket/README.md](ticket/README.md) · [prototype](ticket/prototype/ticket-management.html) | Tóm tắt spec ticket, phần nền tảng mà Onboarding/Offboarding dùng lại, các loại ticket mới cần bổ sung, điểm lệch với biên bản họp 15/11 |
 | [../Ai-Ticket-Agent/02-spec-v2.md](../Ai-Ticket-Agent/02-spec-v2.md) | **Nguồn gốc** — Đặc tả HRM Ticket Phê duyệt v2.0 (UC-01…07, US-01…14, BR-01…08, AI-1…5) |
 | [../Ai-Ticket-Agent/01-brainstorm-v1.md](../Ai-Ticket-Agent/01-brainstorm-v1.md) | Brainstorm v1: danh mục ticket theo vòng đời nhân viên (mục 10), bên phê duyệt (mục 9) |
 

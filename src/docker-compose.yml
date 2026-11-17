@@ -1,0 +1,76 @@
+name: hrm
+
+services:
+  hrm.api:
+    image: hrm.api:dev
+    build:
+      context: .
+      dockerfile: HRM.Api/Dockerfile
+    ports:
+      - "5145:8080"
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
+      ConnectionStrings__Redis: "redis:6379"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  hrm.web:
+    image: hrm.web:dev
+    build:
+      context: .
+      dockerfile: HRM.Web/Dockerfile
+    ports:
+      - "5078:8080"
+    depends_on:
+      - hrm.api
+
+  postgres:
+    # PostgreSQL 18.7 (bản minor mới nhất của dòng 18 tại thời điểm viết; 19 chưa GA). Không dùng :latest.
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: hrm
+      POSTGRES_USER: hrm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hrm_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18+ lưu dữ liệu dưới /var/lib/postgresql/18/docker, nên mount ở thư mục cha /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hrm -d hrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    # Redis 8.10.3 (bản ổn định mới nhất đã kiểm tra). Không dùng :latest.
+    image: redis:8.10.3
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redisinsight:
+    # Giao diện web quản lý Redis. Mở http://localhost:5540
+    # Khi thêm connection trong RedisInsight, dùng host "redis", port 6379.
+    image: redis/redisinsight:3.8.0
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight-data:/data
+    depends_on:
+      - redis
+
+volumes:
+  postgres-data:
+  redis-data:
+  redisinsight-data:

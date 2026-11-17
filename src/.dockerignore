@@ -1,0 +1,20 @@
+# Thư mục build/cache cục bộ (Windows/VS) – không đưa vào image
+**/bin/
+**/obj/
+**/out/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.git/
+**/.gitignore
+**/*.user
+**/*.suo
+**/*.swp
+**/TestResults/
+**/node_modules/
+
+# Dockerfile/compose không cần nằm trong image
+**/Dockerfile*
+**/docker-compose*
+**/*.dcproj
+**/.dockerignore
