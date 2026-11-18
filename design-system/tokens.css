@@ -1,0 +1,128 @@
+/* =====================================================================
+   HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
+   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
+   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   ===================================================================== */
+
+:root{
+  color-scheme:light;
+
+  /* ---------- Trung tính (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
+  --bg2:#fafafa;        /* nền trang, sidebar */
+  --bg3:#f5f5f5;        /* hover */
+  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
+  --fg1:#242424;        /* chữ chính */
+  --fg2:#424242;        /* chữ phụ */
+  --fg3:#616161;        /* nhãn, caption */
+  --fg-dis:#bdbdbd;     /* chữ disabled */
+  --stroke1:#d1d1d1;    /* viền control */
+  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
+  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --white:#ffffff;
+  --scrim:rgba(0,0,0,.4);
+
+  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  --brand:#6a3fb5;
+  --brand-hover:#582f9e;
+  --brand-pressed:#3f1f78;
+  --brand-fg:#6a3fb5;
+  --brand-bg2:#f1ecfa;
+  --brand-stroke2:#cdbdeb;
+  --on-brand:#ffffff;
+
+  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  --hrm-sapphire:#0b3d91;
+  --hrm-sapphire-hover:#082f70;
+  --hrm-sapphire-pressed:#052052;
+  --hrm-sapphire-fg:#0b3d91;
+  --hrm-sapphire-tint:#e8effa;
+  --hrm-sapphire-stroke:#a9c1e8;
+  --hrm-focus:#0b3d91;
+
+  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
+  --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
+  --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
+
+  /* ---------- Chữ ---------- */
+  --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  --hrm-w-regular:400;
+  --hrm-w-semibold:600;
+  --hrm-caption:12px/16px;      /* Caption 1 */
+  --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
+  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
+  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
+  --hrm-title3:24px/32px;       /* tiêu đề mục */
+  --hrm-title2:28px/36px;       /* tiêu đề trang */
+
+  /* ---------- Khoảng cách: lưới 4px ---------- */
+  --hrm-space-0-5:2px;
+  --hrm-space-1:4px;
+  --hrm-space-2:8px;
+  --hrm-space-3:12px;
+  --hrm-space-4:16px;
+  --hrm-space-5:20px;
+  --hrm-space-6:24px;
+  --hrm-space-8:32px;
+
+  /* ---------- Bo góc ---------- */
+  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  --hrm-radius-md:8px;   /* card, modal, drawer, panel */
+  --hrm-radius-full:999px;
+
+  /* ---------- Viền ---------- */
+  --hrm-border:1px;
+  --hrm-border-strong:2px;   /* focus, mục nhấn */
+  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+
+  /* ---------- Đổ bóng (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
+  --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
+  --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+
+  /* ---------- Motion ---------- */
+  --hrm-ease:cubic-bezier(.33,0,.67,1);
+  --hrm-dur-fast:100ms;  /* hover */
+  --hrm-dur-mid:200ms;   /* mở, đóng */
+  --hrm-dur-slow:300ms;  /* chuyển trang */
+
+  /* ---------- Kích thước ---------- */
+  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
+  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
+  --hrm-row-h:40px;       /* hàng bảng */
+  --hrm-header-h:48px;
+  --hrm-sidebar-w:248px;
+  --hrm-sidebar-w-compact:64px;
+  --hrm-drawer-w:480px;
+  --hrm-modal-w:480px;
+  --hrm-icon:20px;
+  --hrm-icon-sm:16px;
+  --hrm-content-max:1240px;
+
+  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+     sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
+}
+
+/* ===================== Chế độ tối ===================== */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
+  --fg1:#ffffff;--fg2:#d6d6d6;--fg3:#adadad;--fg-dis:#5c5c5c;
+  --stroke1:#666666;--stroke2:#525252;--stroke-acc:#adadad;
+  --scrim:rgba(0,0,0,.5);
+  --brand:#6a3fb5;--brand-hover:#7b56c4;--brand-pressed:#582f9e;--brand-fg:#b9a0f0;--brand-bg2:#2a1f40;--brand-stroke2:#4a3570;
+  --hrm-sapphire:#0b3d91;--hrm-sapphire-hover:#1a4fa3;--hrm-sapphire-pressed:#082f70;--hrm-sapphire-fg:#7fa7ea;--hrm-sapphire-tint:#14243f;--hrm-sapphire-stroke:#24457a;--hrm-focus:#7fa7ea;
+  --ok:#54b054;--ok-fg:#54b054;--ok-bg:#052505;--ok-bd:#107c10;
+  --warn:#faa06b;--warn-fg:#faa06b;--warn-bg:#4a1e04;--warn-bd:#da3b01;
+  --err:#dc626d;--err-fg:#dc626d;--err-bg:#3b0509;--err-bd:#c50f1f;
+  --sh2:0 0 2px rgba(0,0,0,.24),0 1px 2px rgba(0,0,0,.28);
+  --sh8:0 0 2px rgba(0,0,0,.24),0 4px 8px rgba(0,0,0,.28);
+  --sh16:0 0 2px rgba(0,0,0,.24),0 8px 16px rgba(0,0,0,.28);
+  --sh28:0 0 8px rgba(0,0,0,.24),0 14px 28px rgba(0,0,0,.28);
+  --sh64:0 0 8px rgba(0,0,0,.24),0 32px 64px rgba(0,0,0,.28);
+}

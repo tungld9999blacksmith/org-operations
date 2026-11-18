@@ -4,7 +4,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 
 // Aspire: PostgreSQL (tên "hrm" khớp AddDatabase("hrm") trong AppHost) và Redis (tên "redis").
-// Mỗi client được tự gắn tracing + metrics + health check.
 builder.AddNpgsqlDataSource("hrm");
 builder.AddRedisClient("redis");
 

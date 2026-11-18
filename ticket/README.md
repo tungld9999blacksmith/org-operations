@@ -51,7 +51,11 @@ Danh mục ticket thực hiện: xem [Danh mục đầu việc onboarding](../on
 | L-02 | Tên trạng thái | CLAUDE.md có 6 trạng thái ticket; ticket thực hiện cần "Đã nhận", "Hoàn thành", "Trả về" | Bổ sung bảng trạng thái trước khi dựng UI |
 | L-03 | Phạm vi "3 use case đã chốt" | Spec v2.0 ↔ cụm này thêm đơn nghỉ việc và ticket thực hiện | Ghi nhận là mở rộng phạm vi ở phiên bản sau của spec ticket |
 
-## 5. Prototype
+## 5. Kênh Microsoft Teams
+
+[teams-channel.md](teams-channel.md): tạo ticket, duyệt, đồng ý OT, xác nhận ticket HR tạo thay và nhận việc back-office ngay trên Teams. Gồm UC-TEAMS-01…07, US-TEAMS-01…16, BR-TEAMS-01…11. Teams là kênh form và thông báo, không phải chat AI; cần chốt Q-21.
+
+## 6. Prototype
 
 [prototype/ticket-management.html](prototype/ticket-management.html): mở trực tiếp bằng trình duyệt, không cần cài đặt. Dựng theo bộ design `design/ui-ux` (Fluent 2, violet và sapphire).
 

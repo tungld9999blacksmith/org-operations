@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh sách loại ticket · HRM</title>
+<link rel="stylesheet" href="assets/hrm-ticket-config.css">
+</head>
+<body>
+<header class="app-header">
+<span class="logo">HRM</span>
+<span class="t-caption">Cấu hình loại ticket</span>
+<span class="spacer"></span>
+<button class="btn btn-subtle btn-icon" id="theme-toggle" type="button" aria-label="Đổi chế độ sáng / tối"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6 6 0 017.5 4.5a6 6 0 108 8z"/></svg></button>
+<span class="avatar" aria-label="HR Admin">HA</span>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Điều hướng chính">
+<a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9L10 3.5 16.5 9v7.5h-4.5v-4.5h-4v4.5H3.5z"/></svg><span class="label">Tổng quan</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="1.5"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><span class="label">Nghỉ và OT</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="7" r="2.5"/><path d="M3.5 16c.8-3 2.6-4.5 4.5-4.5s3.7 1.5 4.5 4.5"/><circle cx="14" cy="8" r="2"/><path d="M13.5 11.5c1.6.2 2.6 1.4 3 3.5"/></svg><span class="label">Tuyển dụng</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5H5v11h3M11 7l3 3-3 3M14 10H7.5"/></svg><span class="label">Onboarding</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5h3v11h-3M9 7l-3 3 3 3M6 10h6.5"/></svg><span class="label">Offboarding</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l6 2.5v4.5c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V5.5z"/></svg><span class="label">Thanh tra</span></a>
+<p class="nav-group t-caption">Quản trị</p>
+<a class="nav-item" href="00-ticket-types.html" aria-current="page"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6L15 15M5 15l1.4-1.4M13.6 6.4L15 5"/></svg><span class="label">Cấu hình loại ticket</span></a>
+</nav>
+<main class="content"><div class="page">
+<div class="titlebar"><div style="flex:1 1 360px"><h1 class="t-title2">Loại ticket</h1>
+<p class="t-caption" style="margin-top:4px">Mỗi loại ticket là một template có phiên bản. Ticket đang chạy giữ phiên bản tại lúc gửi.</p></div>
+<a class="btn btn-primary" href="01-general-trigger.html"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Tạo loại ticket</a></div>
+<div class="grid3">
+<a class="card" href="01-general-trigger.html"><span class="t-sub2">Bắt đầu từ trống</span><span class="t-caption">Tự khai báo 8 thành phần</span></a>
+<a class="card" href="01-general-trigger.html"><span class="t-sub2">Sao chép từ mẫu</span><span class="t-caption">Ví dụ: tạo "Nghỉ cưới" từ "Nghỉ việc riêng có lương"</span></a>
+<a class="card" href="01-general-trigger.html" style="background:var(--hrm-sapphire-tint);border-color:var(--hrm-sapphire-stroke)"><span class="ai-label"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/></svg>Mô tả bằng lời để AI dựng nháp</span><span class="t-caption">AI chỉ dựng nháp. HR kiểm tra và xuất bản.</span></a>
+</div>
+<section class="card" style="padding:0;gap:0">
+<div class="grid3" style="padding:16px">
+<div class="field"><label for="q">Tìm loại ticket</label><input class="input" id="q" placeholder="Tên hoặc mã"></div>
+<div class="field"><label for="grp">Nhóm</label><select class="input" id="grp"><option>Tất cả nhóm</option><option>Nghỉ và OT</option><option>Tuyển dụng</option></select></div>
+<div class="field"><label for="st">Trạng thái</label><select class="input" id="st"><option>Tất cả trạng thái</option><option>Đang dùng</option><option>Nháp</option></select></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tên</th><th>Nhóm</th><th>Phiên bản</th><th>Trạng thái</th><th>Luồng duyệt</th><th><span class="vh">Thao tác</span></th></tr></thead>
+<tbody><tr><td><a href="01-general-trigger.html" style="font-weight:600">Nghỉ phép năm</a></td><td>Nghỉ và OT</td><td class="num">v1 · v2 nháp</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Quản lý → Trưởng BP (nghỉ trên 5 ngày)</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Nghỉ việc riêng có lương</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Quản lý → HR kiểm giấy tờ</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Nghỉ không lương</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Quản lý → HR (trên 14 ngày)</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Nghỉ thai sản</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Quản lý → HR</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Đăng ký OT</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Nhân viên đồng ý → Quản lý</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Xác nhận giờ OT thực tế</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>Quản lý</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Giải trình chấm công</span></td><td>Nghỉ và OT</td><td class="num">v1</td><td><span class="badge"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11.5 5.5l3 3"/></svg>Nháp</span></td><td>Quản lý → HR hậu kiểm</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr><tr><td><span style="font-weight:600">Yêu cầu tuyển dụng</span></td><td>Tuyển dụng</td><td class="num">v1</td><td><span class="badge ok"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Đang dùng</span></td><td>HR → Tài chính (vượt định biên) → Giám đốc</td><td><button class="btn btn-subtle" type="button">Sao chép</button></td></tr></tbody></table></div></section>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

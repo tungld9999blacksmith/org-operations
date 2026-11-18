@@ -30,6 +30,15 @@ Mức: **Chặn** = phải trả lời trước khi chốt PRD · **Cần** = tr
 | Q-18 | Back-office gồm những bộ phận nào ở từng công ty con, và mỗi bộ phận có hàng đợi riêng không? | HR, Hành chính | Cần | IT, Hành chính, An ninh/Lễ tân, C&B, Kế toán |
 | Q-19 | Bộ phận nào tính và ghi nhận bồi thường tài sản thiếu/hỏng; quy chế hiện hành? | Kế toán, HR | Sau | Hệ thống chỉ ghi nhận |
 | Q-20 | Phạm vi áp dụng: một công ty hay nhiều pháp nhân, nhiều địa điểm ngay từ V1? | Lãnh đạo | Chặn | Một pháp nhân, nhiều địa điểm |
+| Q-21 | Tạo ticket trên Teams bằng card form có trái quyết định họp 15/11 "không tạo ticket qua chat" không? | Anh Tùng | Chặn | Không trái: Teams là kênh form, không có chat tự do (BR-TEAMS-10) |
+| Q-22 | Mọi nhân viên đều có tài khoản Microsoft 365 và giấy phép Teams không? Công nhân, nhân viên công trường thì sao? | IT, HR | Chặn | Khối văn phòng có; người không có Teams dùng HR tạo thay + OTP |
+| Q-23 | IT có cho cài app HRM tự động cho toàn bộ nhân viên và cấp quyền Microsoft Graph cho app không? | IT, An toàn thông tin | Chặn | Có, qua kho app của tổ chức |
+| Q-24 | Có cho duyệt hàng loạt trên Teams không, hay chỉ trên web? | Anh Tùng, quản lý | Cần | Chỉ trên web; card có nút mở Hộp duyệt |
+| Q-25 | V1 cho tạo những loại ticket nào trên Teams? | Anh Tùng | Cần | Nghỉ, OT, giải trình công trên card; tuyển dụng mở tab web |
+| Q-26 | Dùng app Approvals có sẵn của Microsoft hay tự làm bot HRM? | Kỹ thuật | Cần | Tự làm bot: rule và luồng duyệt nằm ở HRM |
+| Q-27 | Giữ chat trợ lý trong màn soạn process (HR) và hỏi đáp trên cổng người mới không, khi họp 15/11 và BR-COM-04 đã bỏ assistant chat? | Anh Tùng | Chặn | Giữ chat trợ lý nội bộ cho HR (chỉ đề xuất, HR bấm Áp dụng); cổng người mới dùng FAQ có tìm kiếm |
+| Q-28 | Lịch rảnh của người hỗ trợ lấy từ đâu (Outlook/Teams hay nhập trong HRM)? | IT, HR | Cần | V1 nhập trong HRM; người nhận vẫn có quyền từ chối |
+| Q-29 | Người mới có được đánh done kết quả giao cho bên khác (xác nhận đã nhận) không? Ai được mở lại kết quả đã done? | HR | Cần | Người mới chỉ "xác nhận đã nhận", không thay bên phụ trách; chỉ HR mở lại |
 
 ## Giả định đang dùng
 

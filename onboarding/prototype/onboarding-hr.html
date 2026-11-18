@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRM · Onboarding phía HR (prototype)</title>
+<style>
+/* =====================================================================
+   HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
+   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
+   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   ===================================================================== */
+
+:root{
+  color-scheme:light;
+
+  /* ---------- Trung tính (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
+  --bg2:#fafafa;        /* nền trang, sidebar */
+  --bg3:#f5f5f5;        /* hover */
+  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
+  --fg1:#242424;        /* chữ chính */
+  --fg2:#424242;        /* chữ phụ */
+  --fg3:#616161;        /* nhãn, caption */
+  --fg-dis:#bdbdbd;     /* chữ disabled */
+  --stroke1:#d1d1d1;    /* viền control */
+  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
+  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --white:#ffffff;
+  --scrim:rgba(0,0,0,.4);
+
+  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  --brand:#6a3fb5;
+  --brand-hover:#582f9e;
+  --brand-pressed:#3f1f78;
+  --brand-fg:#6a3fb5;
+  --brand-bg2:#f1ecfa;
+  --brand-stroke2:#cdbdeb;
+  --on-brand:#ffffff;
+
+  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  --hrm-sapphire:#0b3d91;
+  --hrm-sapphire-hover:#082f70;
+  --hrm-sapphire-pressed:#052052;
+  --hrm-sapphire-fg:#0b3d91;
+  --hrm-sapphire-tint:#e8effa;
+  --hrm-sapphire-stroke:#a9c1e8;
+  --hrm-focus:#0b3d91;
+
+  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
+  --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
+  --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
+
+  /* ---------- Chữ ---------- */
+  --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  --hrm-w-regular:400;
+  --hrm-w-semibold:600;
+  --hrm-caption:12px/16px;      /* Caption 1 */
+  --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
+  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
+  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
+  --hrm-title3:24px/32px;       /* tiêu đề mục */
+  --hrm-title2:28px/36px;       /* tiêu đề trang */
+
+  /* ---------- Khoảng cách: lưới 4px ---------- */
+  --hrm-space-0-5:2px;
+  --hrm-space-1:4px;
+  --hrm-space-2:8px;
+  --hrm-space-3:12px;
+  --hrm-space-4:16px;
+  --hrm-space-5:20px;
+  --hrm-space-6:24px;
+  --hrm-space-8:32px;
+
+  /* ---------- Bo góc ---------- */
+  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  --hrm-radius-md:8px;   /* card, modal, drawer, panel */
+  --hrm-radius-full:999px;
+
+  /* ---------- Viền ---------- */
+  --hrm-border:1px;
+  --hrm-border-strong:2px;   /* focus, mục nhấn */
+  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+
+  /* ---------- Đổ bóng (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
+  --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
+  --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+
+  /* ---------- Motion ---------- */
+  --hrm-ease:cubic-bezier(.33,0,.67,1);
+  --hrm-dur-fast:100ms;  /* hover */
+  --hrm-dur-mid:200ms;   /* mở, đóng */
+  --hrm-dur-slow:300ms;  /* chuyển trang */
+
+  /* ---------- Kích thước ---------- */
+  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
+  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
+  --hrm-row-h:40px;       /* hàng bảng */
+  --hrm-header-h:48px;
+  --hrm-sidebar-w:248px;
+  --hrm-sidebar-w-compact:64px;
+  --hrm-drawer-w:480px;
+  --hrm-modal-w:480px;
+  --hrm-icon:20px;
+  --hrm-icon-sm:16px;
+  --hrm-content-max:1240px;
+
+  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+     sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
+}
+
+/* ===================== Chế độ tối ===================== */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
+  --fg1:#ffffff;--fg2:#d6d6d6;--fg3:#adadad;--fg-dis:#5c5c5c;
+  --stroke1:#666666;--stroke2:#525252;--stroke-acc:#adadad;
+  --scrim:rgba(0,0,0,.5);
+  --brand:#6a3fb5;--brand-hover:#7b56c4;--brand-pressed:#582f9e;--brand-fg:#b9a0f0;--brand-bg2:#2a1f40;--brand-stroke2:#4a3570;
+  --hrm-sapphire:#0b3d91;--hrm-sapphire-hover:#1a4fa3;--hrm-sapphire-pressed:#082f70;--hrm-sapphire-fg:#7fa7ea;--hrm-sapphire-tint:#14243f;--hrm-sapphire-stroke:#24457a;--hrm-focus:#7fa7ea;
+  --ok:#54b054;--ok-fg:#54b054;--ok-bg:#052505;--ok-bd:#107c10;
+  --warn:#faa06b;--warn-fg:#faa06b;--warn-bg:#4a1e04;--warn-bd:#da3b01;
+  --err:#dc626d;--err-fg:#dc626d;--err-bg:#3b0509;--err-bd:#c50f1f;
+  --sh2:0 0 2px rgba(0,0,0,.24),0 1px 2px rgba(0,0,0,.28);
+  --sh8:0 0 2px rgba(0,0,0,.24),0 4px 8px rgba(0,0,0,.28);
+  --sh16:0 0 2px rgba(0,0,0,.24),0 8px 16px rgba(0,0,0,.28);
+  --sh28:0 0 8px rgba(0,0,0,.24),0 14px 28px rgba(0,0,0,.28);
+  --sh64:0 0 8px rgba(0,0,0,.24),0 32px 64px rgba(0,0,0,.28);
+}
+
+/* =====================================================================
+   HRM Design System — components.css  ·  v0.1 · 17/11/2026
+   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   ===================================================================== */
+
+/* ---------- Nền ---------- */
+.hrm, .hrm *{box-sizing:border-box}
+.hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+.hrm a{color:var(--hrm-sapphire-fg)}
+.hrm :focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:2px}
+.hrm [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
+
+/* ---------- Chữ ---------- */
+.hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
+.hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
+.hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
+.hrm-subtitle2{font:var(--hrm-w-semibold) var(--hrm-subtitle2) var(--hrm-font);margin:0}
+.hrm-body{font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+.hrm-body-strong{font:var(--hrm-w-semibold) var(--hrm-body) var(--hrm-font)}
+.hrm-caption{font:var(--hrm-w-regular) var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-num{font-variant-numeric:tabular-nums}
+.hrm-mono{font-family:var(--hrm-mono)}
+.hrm-muted{color:var(--fg3)}
+.hrm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Icon ---------- */
+.hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
+
+/* ---------- Khung ứng dụng ---------- */
+.hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
+.hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
+.hrm-header__spacer{flex:1}
+.hrm-shell{display:grid;grid-template-columns:var(--hrm-sidebar-w) minmax(0,1fr);min-height:0}
+.hrm-main{overflow:auto;padding:var(--hrm-space-6) var(--hrm-space-8) 64px}
+.hrm-page{display:flex;flex-direction:column;gap:var(--hrm-space-6);max-width:var(--hrm-content-max)}
+.hrm-page-head{display:flex;flex-wrap:wrap;gap:var(--hrm-space-3);align-items:flex-end}
+.hrm-page-head__text{flex:1;min-width:260px}
+.hrm-page-head__desc{color:var(--fg3);margin:var(--hrm-space-1) 0 0}
+.hrm-breadcrumb{display:flex;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-bottom:var(--hrm-space-1)}
+.hrm-breadcrumb a{color:var(--fg3);text-decoration:none}
+.hrm-breadcrumb a:hover{color:var(--fg1);text-decoration:underline}
+
+/* ---------- Sidebar ---------- */
+.hrm-sidebar{background:var(--bg2);border-right:var(--hrm-border) solid var(--stroke2);padding:var(--hrm-space-3) var(--hrm-space-2);overflow:auto}
+.hrm-sidebar__group{margin:var(--hrm-space-3) var(--hrm-space-3) var(--hrm-space-1);font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-sidebar__item{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:var(--hrm-space-3);width:100%;min-height:var(--hrm-control-h);padding:var(--hrm-space-2) var(--hrm-space-3);border-radius:var(--hrm-radius-sm);color:var(--fg2);cursor:pointer}
+.hrm-sidebar__item:hover{background:var(--bg4);color:var(--fg1)}
+.hrm-sidebar__item:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus)}
+.hrm-sidebar__item[aria-current="page"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:var(--hrm-w-semibold)}
+.hrm-sidebar__item[aria-current="page"]::before{content:"";position:absolute;left:0;top:var(--hrm-space-2);bottom:var(--hrm-space-2);width:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
+.hrm-sidebar__item[disabled]{color:var(--fg-dis);cursor:not-allowed}
+.hrm-sidebar__item[disabled]:hover{background:transparent}
+.hrm-sidebar__count{margin-left:auto;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);background:var(--bg4);color:var(--fg2);border-radius:var(--hrm-radius-sm);padding:0 6px}
+
+/* ---------- Button ---------- */
+.hrm-btn{height:var(--hrm-control-h);padding:0 var(--hrm-space-3);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid var(--stroke1);background:var(--bg1);color:var(--fg1);font:var(--hrm-w-semibold) var(--hrm-body) var(--hrm-font);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-btn:hover{background:var(--bg3)}
+.hrm-btn:active{background:var(--bg4)}
+.hrm-btn--primary{background:var(--brand);border-color:transparent;color:var(--on-brand)}
+.hrm-btn--primary:hover{background:var(--brand-hover)}
+.hrm-btn--primary:active{background:var(--brand-pressed)}
+.hrm-btn--subtle{background:transparent;border-color:transparent}
+.hrm-btn--subtle:hover{background:var(--bg4)}
+.hrm-btn--danger{background:var(--bg1);border-color:var(--err-fg);color:var(--err-fg)}
+.hrm-btn--danger:hover{background:var(--err-bg)}
+.hrm-btn--icon{width:var(--hrm-control-h);padding:0}
+.hrm-btn--lg{height:var(--hrm-control-h-lg);padding:0 var(--hrm-space-4)}
+.hrm-btn--block{width:100%}
+.hrm-btn:disabled,.hrm-btn:disabled:hover{background:var(--bg4);color:var(--fg-dis);border-color:var(--stroke2);cursor:not-allowed}
+
+/* ---------- Field, input ---------- */
+.hrm-field{display:flex;flex-direction:column;gap:var(--hrm-space-1);min-width:0}
+.hrm-field__label{font-weight:var(--hrm-w-semibold)}
+.hrm-field__req{color:var(--err-fg)}
+.hrm-field__hint{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-field__error{display:flex;align-items:center;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--err-fg)}
+.hrm-field__calc{display:flex;align-items:center;gap:6px;font-weight:var(--hrm-w-semibold);color:var(--hrm-sapphire-fg);font-variant-numeric:tabular-nums}
+.hrm-input{height:var(--hrm-control-h);width:100%;padding:0 10px;border:var(--hrm-border) solid var(--stroke1);border-bottom-color:var(--stroke-acc);border-radius:var(--hrm-radius-sm);background:var(--bg1);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;resize:vertical}
+.hrm-input::placeholder{color:var(--fg3)}
+.hrm-input:focus{outline:none;border-bottom:var(--hrm-border-strong) solid var(--hrm-focus)}
+.hrm-input[aria-invalid="true"]{border-bottom:var(--hrm-border-strong) solid var(--err-fg)}
+.hrm-input:disabled{background:var(--bg3);color:var(--fg-dis);cursor:not-allowed}
+.hrm-search{position:relative}
+.hrm-search .hrm-icon{position:absolute;left:10px;top:10px;color:var(--fg3)}
+.hrm-search .hrm-input{padding-left:34px}
+.hrm-check{display:flex;gap:var(--hrm-space-2);align-items:flex-start;cursor:pointer}
+.hrm-check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.hrm-switch{display:inline-flex;align-items:center;gap:var(--hrm-space-2);cursor:pointer}
+.hrm-switch input{appearance:none;-webkit-appearance:none;width:40px;height:20px;border-radius:var(--hrm-radius-full);border:var(--hrm-border) solid var(--stroke-acc);background:var(--bg1);position:relative;margin:0;cursor:pointer;transition:background var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-switch input::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--fg2);transition:transform var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-switch input:checked{background:var(--brand);border-color:var(--brand)}
+.hrm-switch input:checked::after{background:var(--on-brand);transform:translateX(20px)}
+.hrm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hrm-space-4)}
+.hrm-form-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hrm-form-actions{display:flex;gap:var(--hrm-space-2);justify-content:flex-end;padding-top:var(--hrm-space-4);border-top:var(--hrm-border) solid var(--stroke2)}
+
+/* ---------- Segmented filter ---------- */
+.hrm-seg{display:inline-flex;flex-wrap:wrap;border:var(--hrm-border) solid var(--stroke1);border-radius:var(--hrm-radius-sm);overflow:hidden;background:var(--bg1)}
+.hrm-seg button{all:unset;box-sizing:border-box;height:calc(var(--hrm-control-h) - 2px);padding:0 var(--hrm-space-3);cursor:pointer;color:var(--fg2);display:inline-flex;align-items:center;gap:6px}
+.hrm-seg button+button{border-left:var(--hrm-border) solid var(--stroke2)}
+.hrm-seg button:hover{background:var(--bg3)}
+.hrm-seg button[aria-pressed="true"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:var(--hrm-w-semibold)}
+.hrm-seg button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
+
+/* ---------- Tabs ---------- */
+.hrm-tabs{display:flex;gap:var(--hrm-space-1);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-tabs button{all:unset;box-sizing:border-box;position:relative;height:var(--hrm-control-h);padding:0 var(--hrm-space-3);color:var(--fg2);cursor:pointer}
+.hrm-tabs button:hover{color:var(--fg1)}
+.hrm-tabs button[aria-selected="true"]{color:var(--fg1);font-weight:var(--hrm-w-semibold)}
+.hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
+.hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
+
+/* ---------- Badge trạng thái ---------- */
+.hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
+.hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
+.hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.hrm-badge--processing,.hrm-badge--accepted,.hrm-badge--in-progress{background:var(--hrm-sapphire-tint);color:var(--hrm-sapphire-fg);border-color:var(--hrm-sapphire-stroke)}
+.hrm-badge--approved,.hrm-badge--done{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+.hrm-badge--rejected,.hrm-badge--overdue{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+.hrm-badge--violation{background:var(--err-bg);color:var(--err-fg);border:var(--hrm-border-strong) solid var(--err-bd)}
+.hrm-tag{display:inline-flex;align-items:center;gap:var(--hrm-space-1);padding:2px 6px;border-radius:var(--hrm-radius-sm);background:var(--bg3);color:var(--fg2);font:var(--hrm-caption) var(--hrm-font)}
+
+/* ---------- Avatar ---------- */
+.hrm-avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-bg2);color:var(--brand-pressed);display:inline-flex;align-items:center;justify-content:center;font:var(--hrm-w-semibold) 12px/1 var(--hrm-font);flex:none}
+:root[data-theme="dark"] .hrm-avatar{color:var(--brand-fg)}
+
+/* ---------- Card, KPI ---------- */
+.hrm-card{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);padding:var(--hrm-space-4)}
+.hrm-card--interactive{cursor:pointer;transition:box-shadow var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-card--interactive:hover{box-shadow:var(--sh2)}
+.hrm-card--selected{border:var(--hrm-border-strong) solid var(--brand);background:var(--brand-bg2);padding:calc(var(--hrm-space-4) - 1px)}
+.hrm-kpi__label{display:flex;align-items:center;gap:6px;font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-kpi__value{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);font-variant-numeric:tabular-nums}
+.hrm-kpi__unit{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--hrm-space-4)}
+
+/* ---------- Progress ---------- */
+.hrm-progress{height:8px;border-radius:var(--hrm-radius-sm);background:var(--stroke2);overflow:hidden}
+.hrm-progress>i{display:block;height:100%;background:var(--brand)}
+.hrm-progress--warn>i{background:var(--warn-fg)}
+
+/* ---------- Bảng ---------- */
+.hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
+.hrm-table{width:100%;border-collapse:collapse}
+.hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-table td{height:var(--hrm-row-h);padding:var(--hrm-space-2) var(--hrm-space-3);border-bottom:var(--hrm-border) solid var(--stroke2);vertical-align:middle}
+.hrm-table tr:last-child td{border-bottom:0}
+.hrm-table tbody tr[data-id]{cursor:pointer}
+.hrm-table tbody tr:hover td{background:var(--bg3)}
+.hrm-table tbody tr[aria-selected="true"] td{background:var(--brand-bg2)}
+.hrm-table .hrm-col-check{width:44px}
+.hrm-table .hrm-col-check input{width:18px;height:18px;accent-color:var(--brand)}
+.hrm-table__sub{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);font-variant-numeric:tabular-nums}
+.hrm-bulkbar{display:flex;align-items:center;gap:var(--hrm-space-3);padding:var(--hrm-space-2) var(--hrm-space-3);border:var(--hrm-border) solid var(--brand-stroke2);background:var(--brand-bg2);border-radius:var(--hrm-radius-md)}
+
+/* ---------- Empty state ---------- */
+.hrm-empty{display:flex;flex-direction:column;align-items:center;gap:var(--hrm-space-2);padding:48px var(--hrm-space-4);text-align:center}
+.hrm-empty>.hrm-icon{width:40px;height:40px;color:var(--fg3)}
+
+/* ---------- MessageBar ---------- */
+.hrm-msg{display:flex;gap:var(--hrm-space-2);align-items:flex-start;padding:10px var(--hrm-space-3);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid;color:var(--fg1)}
+.hrm-msg--info{background:var(--hrm-sapphire-tint);border-color:var(--hrm-sapphire-stroke)}
+.hrm-msg--info>.hrm-icon{color:var(--hrm-sapphire-fg)}
+.hrm-msg--success{background:var(--ok-bg);border-color:var(--ok-bd)}
+.hrm-msg--success>.hrm-icon{color:var(--ok-fg)}
+.hrm-msg--warning{background:var(--warn-bg);border-color:var(--warn-bd)}
+.hrm-msg--warning>.hrm-icon{color:var(--warn-fg)}
+.hrm-msg--error{background:var(--err-bg);border-color:var(--err-bd)}
+.hrm-msg--error>.hrm-icon{color:var(--err-fg)}
+
+/* ---------- Panel AI-Agent ---------- */
+.hrm-ai{display:flex;flex-direction:column;gap:var(--hrm-space-2);padding:var(--hrm-space-3) var(--hrm-space-4);border:var(--hrm-border) solid var(--hrm-sapphire-stroke);background:var(--hrm-sapphire-tint);border-radius:var(--hrm-radius-md)}
+.hrm-ai__label{display:flex;align-items:center;gap:6px;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
+.hrm-ai__body{white-space:pre-line}
+.hrm-ai__meta{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
+.hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
+
+/* ---------- Stepper duyệt ---------- */
+.hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
+.hrm-steps li:last-child{padding-bottom:0}
+.hrm-steps li::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--stroke1)}
+.hrm-steps li:last-child::after{display:none}
+.hrm-steps__dot{width:24px;height:24px;border-radius:50%;border:var(--hrm-border-strong) solid var(--stroke1);background:var(--bg1);display:flex;align-items:center;justify-content:center}
+.hrm-steps__name{font-weight:var(--hrm-w-semibold)}
+.hrm-steps__who{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-steps .is-done::after{background:var(--ok)}
+.hrm-steps .is-done .hrm-steps__dot{background:var(--ok);border-color:var(--ok);color:var(--white)}
+.hrm-steps .is-current .hrm-steps__dot{background:var(--brand);border-color:var(--brand)}
+.hrm-steps .is-current .hrm-steps__name{color:var(--brand-fg)}
+.hrm-steps .is-rejected .hrm-steps__dot{background:var(--err-bg);border-color:var(--err-fg);color:var(--err-fg)}
+
+/* ---------- Timeline ---------- */
+.hrm-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--hrm-space-3)}
+.hrm-timeline li{display:grid;grid-template-columns:8px 1fr;gap:10px}
+.hrm-timeline li::before{content:"";width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--stroke-acc)}
+.hrm-timeline li:first-child::before{background:var(--brand)}
+
+/* ---------- Description list ---------- */
+.hrm-dl{display:grid;grid-template-columns:150px 1fr;gap:var(--hrm-space-2) var(--hrm-space-3);margin:0}
+.hrm-dl dt{color:var(--fg3)}
+.hrm-dl dd{margin:0}
+
+/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+.hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
+.hrm-scrim.is-open{opacity:1;pointer-events:auto}
+.hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
+.hrm-drawer.is-open{transform:none}
+.hrm-drawer__head{display:flex;flex-direction:column;gap:var(--hrm-space-2);padding:var(--hrm-space-4) var(--hrm-space-5);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-drawer__title{display:flex;gap:var(--hrm-space-2);align-items:flex-start}
+.hrm-drawer__title>:first-child{flex:1}
+.hrm-drawer__meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hrm-space-2)}
+.hrm-drawer__meta-k{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-bottom:2px}
+.hrm-drawer__meta-v{font-weight:var(--hrm-w-semibold)}
+.hrm-drawer__body{overflow:auto;padding:var(--hrm-space-4) var(--hrm-space-5);display:flex;flex-direction:column;gap:var(--hrm-space-5)}
+.hrm-drawer__foot{display:flex;gap:var(--hrm-space-2);justify-content:flex-end;padding:var(--hrm-space-3) var(--hrm-space-5);border-top:var(--hrm-border) solid var(--stroke2)}
+.hrm-modal{position:fixed;left:50%;top:50%;z-index:31;width:var(--hrm-modal-w);max-width:calc(100vw - 32px);display:flex;flex-direction:column;gap:var(--hrm-space-4);padding:var(--hrm-space-6);background:var(--bg1);border-radius:var(--hrm-radius-md);box-shadow:var(--sh28);opacity:0;pointer-events:none;transform:translate(-50%,-48%);transition:opacity var(--hrm-dur-mid) var(--hrm-ease),transform var(--hrm-dur-mid) var(--hrm-ease)}
+.hrm-modal.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.hrm-modal__foot{display:flex;gap:var(--hrm-space-2);justify-content:flex-end}
+.hrm-scrim--modal{z-index:30}
+.hrm-toasts{position:fixed;top:calc(var(--hrm-header-h) + 12px);right:var(--hrm-space-4);z-index:40;display:flex;flex-direction:column;gap:var(--hrm-space-2)}
+.hrm-toast{display:flex;gap:var(--hrm-space-2);align-items:flex-start;min-width:300px;max-width:400px;padding:var(--hrm-space-3) var(--hrm-space-4);background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-left:4px solid var(--ok);border-radius:var(--hrm-radius-sm);box-shadow:var(--sh16)}
+.hrm-toast>.hrm-icon{color:var(--ok-fg)}
+.hrm-toast--info{border-left-color:var(--hrm-sapphire)}
+.hrm-toast--info>.hrm-icon{color:var(--hrm-sapphire-fg)}
+.hrm-toast--error{border-left-color:var(--err)}
+.hrm-toast--error>.hrm-icon{color:var(--err-fg)}
+
+/* ---------- Tooltip ---------- */
+.hrm-tip{position:relative;display:inline-flex}
+.hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
+
+/* ---------- Lịch chấm công ---------- */
+.hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
+.hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
+.hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+.hrm-cal__d small{font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.hrm-cal__d--weekend{background:var(--bg2);color:var(--fg3)}
+.hrm-cal__d--missing{background:var(--warn-bg);border-color:var(--warn-bd)}
+.hrm-cal__d--explained{background:var(--brand-bg2);border-color:var(--brand-stroke2)}
+.hrm-cal__d--violation{background:var(--err-bg);border-color:var(--err-bd)}
+.hrm-legend{display:flex;flex-wrap:wrap;gap:var(--hrm-space-4);font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.hrm-legend span{display:inline-flex;align-items:center;gap:6px}
+.hrm-legend i{width:12px;height:12px;border-radius:2px;border:var(--hrm-border) solid var(--stroke1)}
+
+/* ---------- Spinner, skeleton ---------- */
+.hrm-spinner{width:20px;height:20px;border-radius:50%;border:var(--hrm-border-strong) solid var(--brand-bg2);border-top-color:var(--brand);animation:hrm-spin 1s linear infinite}
+.hrm-skeleton{border-radius:var(--hrm-radius-sm);background:var(--bg4);animation:hrm-pulse 1.5s var(--hrm-ease) infinite}
+@keyframes hrm-spin{to{transform:rotate(360deg)}}
+@keyframes hrm-pulse{50%{opacity:.5}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1023px){
+  .hrm-shell{grid-template-columns:var(--hrm-sidebar-w-compact) minmax(0,1fr)}
+  .hrm-sidebar__group,.hrm-sidebar__label,.hrm-sidebar__count{display:none}
+  .hrm-sidebar__item{justify-content:center;padding:var(--hrm-space-2)}
+  .hrm-main{padding:var(--hrm-space-4)}
+}
+@media (max-width:639px){
+  .hrm-shell{grid-template-columns:1fr}
+  .hrm-sidebar{display:none}
+  .hrm-form-grid,.hrm-form-grid--3{grid-template-columns:1fr}
+  .hrm-drawer__meta{grid-template-columns:1fr 1fr}
+}
+
+/* ---- Bổ sung riêng cho prototype ---- */
+.v{display:none}.v.is-on{display:flex}
+.hrm-page>.hrm-seg{align-self:flex-start}
+.nowrap td{white-space:nowrap}
+.hrm-tip__box{right:0;left:auto;transform:none}
+.row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--hrm-space-6);align-items:start}
+.split--even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stack{display:flex;flex-direction:column;gap:var(--hrm-space-4)}
+.stack-sm{display:flex;flex-direction:column;gap:var(--hrm-space-2)}
+.sec-title{display:flex;align-items:center;gap:var(--hrm-space-2);margin-bottom:var(--hrm-space-3)}
+.pct{display:flex;align-items:center;gap:var(--hrm-space-2)}
+.pct .hrm-progress{flex:1}
+.ready-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ready-list li{display:grid;grid-template-columns:20px 1fr;gap:var(--hrm-space-2);align-items:start}
+.ready-list .ok{color:var(--ok-fg)}.ready-list .no{color:var(--err-fg)}
+.case-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hrm-space-3)}
+.case-meta .k{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-bottom:2px}
+.case-meta .val{font-weight:var(--hrm-w-semibold)}
+.group-h{display:flex;align-items:center;gap:var(--hrm-space-2);padding:var(--hrm-space-3) var(--hrm-space-3) var(--hrm-space-2);font:var(--hrm-w-semibold) var(--hrm-body) var(--hrm-font);background:var(--bg2);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.group-h .hrm-caption{font-weight:400}
+.tbl-acts{display:flex;gap:var(--hrm-space-1);justify-content:flex-end;white-space:nowrap}
+.linkbtn{all:unset;cursor:pointer;color:var(--hrm-sapphire-fg);text-decoration:underline;font:var(--hrm-caption) var(--hrm-font)}
+.linkbtn:focus-visible{outline:2px solid var(--hrm-focus)}
+.offer{text-align:left;font:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:2px}
+.chk-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hrm-space-4)}
+.chk-groups .hrm-check{font-size:14px;line-height:20px}
+.chk-groups .hrm-check input:disabled{opacity:.6}
+/* Kiểm tra giấy tờ */
+.review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--hrm-space-4);align-items:start}
+.docimg{position:relative;aspect-ratio:1.58;border:var(--hrm-border) solid var(--stroke1);border-radius:var(--hrm-radius-md);background:var(--bg3);overflow:hidden}
+.docimg .ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:24px 24px 24px 38%}
+.docimg .ph i{display:block;height:10px;border-radius:2px;background:var(--stroke1)}
+.docimg .photo{position:absolute;left:24px;top:24px;width:26%;aspect-ratio:3/4;border-radius:4px;background:var(--stroke2);display:flex;align-items:center;justify-content:center;color:var(--fg3)}
+.docimg .cap-ph{position:absolute;left:12px;bottom:8px;font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.docimg .hl{position:absolute;border:2px solid var(--hrm-focus);background:var(--hrm-sapphire-tint);opacity:.85;border-radius:3px;transition:all var(--hrm-dur-mid) var(--hrm-ease)}
+.fld{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:var(--hrm-space-2) var(--hrm-space-3);align-items:center;padding:var(--hrm-space-2) 0;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.fld:last-child{border-bottom:0}
+.fld.is-active{background:var(--brand-bg2);margin:0 calc(-1 * var(--hrm-space-2));padding-left:var(--hrm-space-2);padding-right:var(--hrm-space-2);border-radius:var(--hrm-radius-sm)}
+.fld .meta{grid-column:2 / 4;display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
+.conf{font:var(--hrm-caption) var(--hrm-font);font-variant-numeric:tabular-nums;color:var(--fg2)}
+.conf.low{color:var(--warn-fg);font-weight:600}
+.flag-row{display:flex;gap:var(--hrm-space-3);align-items:flex-start;padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.flag-row:last-child{border-bottom:0}
+/* Thư */
+.letter{min-height:280px;padding:var(--hrm-space-4);border:var(--hrm-border) solid var(--stroke1);border-bottom-color:var(--stroke-acc);border-radius:var(--hrm-radius-sm);background:var(--bg1);line-height:22px}
+.letter:focus{outline:none;border-bottom:2px solid var(--hrm-focus)}
+.letter p{margin:0 0 10px}
+.dv{background:var(--hrm-sapphire-tint);color:var(--hrm-sapphire-fg);border-radius:2px;padding:0 2px;font-weight:600}
+.tpl{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:var(--hrm-space-3);border-radius:var(--hrm-radius-sm);cursor:pointer;border:var(--hrm-border) solid transparent}
+.tpl:hover{background:var(--bg3)}
+.tpl[aria-current="true"]{background:var(--brand-bg2);border-color:var(--brand-stroke2)}
+.tpl:focus-visible{outline:2px solid var(--hrm-focus)}
+@media (max-width:1180px){.split,.review{grid-template-columns:1fr}.case-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){.chk-groups,.split--even{grid-template-columns:1fr}.fld{grid-template-columns:1fr}.fld .meta{grid-column:1}}
+</style>
+</head>
+<body class="hrm">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
+       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 20 20"><path d="M3 11l2-7h10l2 7v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 20 20"><path d="M16 8a6 6 0 00-11-2M4 12a6 6 0 0011 2"/><path d="M5 3v3h3M15 17v-3h-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 20 20"><path d="M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5l-1.6-4.4L3 8.5l4.4-1.6z"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M8 4L3 9l5 5"/><path d="M3 9h9a5 5 0 010 10h-2"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 12.5A7 7 0 017.5 4a7 7 0 108.5 8.5z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></symbol>
+  <symbol id="i-time" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8v3h2M8 3h4"/></symbol>
+  <symbol id="i-person" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="3"/><path d="M2 16.5a5.5 5.5 0 0111 0"/><path d="M13 4.2a3 3 0 010 5.6M15 12a5 5 0 013 4.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 20 20"><path d="M8 3H4v14h4"/><path d="M12 6l4 4-4 4M16 10H8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2.5h7l3 3v12H5z"/><path d="M12 2.5v3h3M7.5 10h5M7.5 13h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0110 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.5 1.5 0 003 0"/></symbol>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
+<div class="hrm-app">
+  <header class="hrm-header">
+    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Onboarding · prototype phía HR</span>
+    <span class="hrm-header__spacer"></span>
+    <span class="hrm-caption">Hôm nay: Thứ Ba, 17/11/2026</span>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+    <span class="hrm-avatar" title="Mai Phương · HR Onboarding">MP</span>
+  </header>
+  <div class="hrm-shell">
+    <nav class="hrm-sidebar" aria-label="Điều hướng">
+      <div class="hrm-sidebar__group">Onboarding</div>
+      <button class="hrm-sidebar__item" data-go="dash"><svg class="hrm-icon"><use href="#i-home"/></svg><span class="hrm-sidebar__label">Tổng quan</span></button>
+      <button class="hrm-sidebar__item" data-go="create"><svg class="hrm-icon"><use href="#i-plus"/></svg><span class="hrm-sidebar__label">Tạo hồ sơ</span></button>
+      <button class="hrm-sidebar__item" data-go="review"><svg class="hrm-icon"><use href="#i-doc"/></svg><span class="hrm-sidebar__label">Kiểm tra giấy tờ</span><span class="hrm-sidebar__count hrm-num" id="cntReview">2</span></button>
+      <button class="hrm-sidebar__item" data-go="orient"><svg class="hrm-icon"><use href="#i-people"/></svg><span class="hrm-sidebar__label">Định hướng, đào tạo</span></button>
+      <button class="hrm-sidebar__item" data-go="tpl"><svg class="hrm-icon"><use href="#i-filter"/></svg><span class="hrm-sidebar__label">Mẫu onboarding</span></button>
+      <div class="hrm-sidebar__group">Phân hệ khác</div>
+      <button class="hrm-sidebar__item" disabled title="Ngoài phạm vi prototype"><svg class="hrm-icon"><use href="#i-ticket"/></svg><span class="hrm-sidebar__label">Ticket</span></button>
+      <button class="hrm-sidebar__item" disabled title="Ngoài phạm vi prototype"><svg class="hrm-icon"><use href="#i-exit"/></svg><span class="hrm-sidebar__label">Offboarding</span></button>
+      <button class="hrm-sidebar__item" disabled title="Ngoài phạm vi prototype"><svg class="hrm-icon"><use href="#i-shield"/></svg><span class="hrm-sidebar__label">Thanh tra</span></button>
+    </nav>
+
+    <main class="hrm-main" id="main">
+
+<!-- ================= TỔNG QUAN ================= -->
+<section class="v hrm-page" id="v-dash" aria-labelledby="h-dash">
+  <div class="hrm-page-head">
+    <div class="hrm-page-head__text"><div class="hrm-breadcrumb">Onboarding</div><h1 class="hrm-title2" id="h-dash">Tổng quan onboarding</h1><p class="hrm-page-head__desc">Theo dõi hồ sơ theo ngày đi làm, mức sẵn sàng ngày đầu và việc trễ hạn của từng bên (UC-ONB-10).</p></div>
+    <button class="hrm-btn hrm-btn--primary" data-go="create"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Tạo hồ sơ</button>
+  </div>
+  <div id="dashAlert"></div>
+  <div class="hrm-grid-auto" id="kpis"></div>
+  <div class="hrm-ai" id="dashAi">
+    <div class="hrm-ai__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>Gợi ý của AI · rủi ro tuần này</div>
+    <div class="hrm-ai__body">IT đang giữ 4 ticket cấp phát có hạn trong 3 ngày làm việc tới, 1 ticket đã trễ (laptop của Phạm Thu Trang). Nên báo trưởng bộ phận IT trước 15:00 hôm nay để kịp ngày đi làm 18/11.</div>
+    <div class="hrm-ai__meta">Số liệu do hệ thống tính từ ticket thực hiện. AI chỉ gợi ý, không tự nhắc thay bạn.</div>
+    <div class="hrm-ai__actions"><button class="hrm-btn" id="aiRemindIT">Nhắc trưởng bộ phận IT</button><button class="hrm-btn hrm-btn--subtle" data-dismiss>Bỏ qua</button></div>
+  </div>
+  <div class="row">
+    <div class="hrm-seg" role="group" aria-label="Lọc hồ sơ" id="dashSeg">
+      <button aria-pressed="true" data-f="open">Đang mở</button>
+      <button aria-pressed="false" data-f="soon">Vào làm trong 7 ngày</button>
+      <button aria-pressed="false" data-f="notready">Chưa sẵn sàng</button>
+      <button aria-pressed="false" data-f="late">Có việc trễ</button>
+      <button aria-pressed="false" data-f="all">Tất cả</button>
+    </div>
+    <span class="grow"></span>
+    <div class="hrm-search" style="width:280px"><svg class="hrm-icon hrm-icon--sm"><use href="#i-search"/></svg><label class="hrm-sr" for="dashQ">Tìm hồ sơ</label><input class="hrm-input" id="dashQ" placeholder="Tìm theo tên, vị trí, phòng ban"></div>
+  </div>
+  <div class="hrm-table-wrap"><table class="hrm-table" aria-label="Hồ sơ onboarding" style="min-width:1120px;table-layout:fixed">
+    <colgroup><col style="width:22%"><col style="width:18%"><col style="width:13%"><col style="width:15%"><col style="width:11%"><col style="width:13%"><col style="width:8%"></colgroup>
+    <thead><tr><th>Nhân viên mới</th><th>Phòng ban · địa điểm</th><th>Ngày đi làm</th><th>Trạng thái hồ sơ</th><th>Tiến độ</th><th>Sẵn sàng ngày đầu</th><th>Việc trễ</th></tr></thead>
+    <tbody id="dashBody"></tbody></table></div>
+</section>
+
+<!-- ================= CHI TIẾT HỒ SƠ ================= -->
+<section class="v hrm-page" id="v-case" aria-labelledby="h-case">
+  <div class="hrm-page-head">
+    <div class="hrm-page-head__text">
+      <nav class="hrm-breadcrumb" aria-label="Breadcrumb"><a href="#" data-go="dash">Onboarding</a><span>›</span><span id="bcCase"></span></nav>
+      <h1 class="hrm-title2" id="h-case"></h1>
+      <p class="hrm-page-head__desc" id="caseSub"></p>
+    </div>
+    <div class="row" id="caseActs"></div>
+  </div>
+  <div class="hrm-card"><div class="case-meta" id="caseMeta"></div></div>
+  <div class="split">
+    <div class="stack">
+      <div class="hrm-tabs" role="tablist" id="caseTabs">
+        <button role="tab" aria-selected="true" data-t="tasks">Checklist</button>
+        <button role="tab" aria-selected="false" data-t="docs">Giấy tờ</button>
+        <button role="tab" aria-selected="false" data-t="mail">Thư, thông báo</button>
+        <button role="tab" aria-selected="false" data-t="hist">Lịch sử</button>
+      </div>
+      <div id="caseTab"></div>
+    </div>
+    <aside class="stack" aria-label="Tình trạng hồ sơ">
+      <div class="hrm-card" id="readyCard"></div>
+      <div id="caseAi"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= TẠO HỒ SƠ ================= -->
+<section class="v hrm-page" id="v-create" aria-labelledby="h-create">
+  <div class="hrm-page-head"><div class="hrm-page-head__text"><nav class="hrm-breadcrumb"><a href="#" data-go="dash">Onboarding</a><span>›</span><span>Tạo hồ sơ</span></nav><h1 class="hrm-title2" id="h-create">Tạo hồ sơ onboarding</h1><p class="hrm-page-head__desc">Chọn ứng viên đã nhận offer. Hệ thống chọn mẫu, tính hạn theo ngày đi làm; khi chốt sẽ phát ticket tới back-office, mời nhân viên vào cổng và giao việc cho quản lý (UC-ONB-02).</p></div></div>
+  <div class="split">
+    <form class="stack" id="createForm" novalidate>
+      <div class="hrm-card stack">
+        <h2 class="hrm-subtitle2">1. Ứng viên đã nhận offer</h2>
+        <div class="hrm-grid-auto" id="offers"></div>
+      </div>
+      <div class="hrm-card stack">
+        <h2 class="hrm-subtitle2">2. Thông tin vào làm</h2>
+        <div class="hrm-form-grid">
+          <div class="hrm-field"><label class="hrm-field__label" for="cName">Họ và tên <span class="hrm-field__req">*</span></label><input class="hrm-input" id="cName"></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cPos">Vị trí <span class="hrm-field__req">*</span></label><input class="hrm-input" id="cPos"></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cDept">Phòng ban <span class="hrm-field__req">*</span></label><select class="hrm-input" id="cDept"><option>Phòng Nhân sự</option><option>Phòng Kế toán</option><option>Phòng Phát triển phần mềm</option><option>Phòng Hạ tầng</option><option>Phòng Kiểm thử</option></select></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cLoc">Địa điểm <span class="hrm-field__req">*</span></label><select class="hrm-input" id="cLoc"><option>Hà Nội · Toà A</option><option>TP.HCM · Toà Sài Gòn</option><option>Hải Phòng · Nhà máy</option></select></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cD0">Ngày đi làm <span class="hrm-field__req">*</span></label><input type="date" class="hrm-input" id="cD0"><span class="hrm-field__calc" id="cD0calc"></span></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cCt">Loại hợp đồng <span class="hrm-field__req">*</span></label><select class="hrm-input" id="cCt"><option>Thử việc 60 ngày</option><option>Thử việc 30 ngày</option><option>HĐLĐ xác định thời hạn 12 tháng</option></select></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cMgr">Quản lý trực tiếp <span class="hrm-field__req">*</span></label><select class="hrm-input" id="cMgr"><option value="">Chọn quản lý</option><option>Lê Hồng Nhung</option><option>Trần Thị Bình</option><option>Võ Thị Hạnh</option><option>Ngô Đức Hùng</option></select>
+            <span class="hrm-field__error" id="cMgrErr" hidden><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Chọn quản lý trực tiếp để chốt hồ sơ (BR-ONB-01).</span></div>
+          <div class="hrm-field"><label class="hrm-field__label" for="cBuddy">Buddy</label><input class="hrm-input" id="cBuddy" placeholder="Quản lý sẽ chỉ định (QL-01)"></div>
+        </div>
+        <div id="cWarn"></div>
+      </div>
+      <div class="hrm-card stack">
+        <div class="row"><h2 class="hrm-subtitle2 grow">3. Checklist từ mẫu</h2><span class="hrm-tag" id="tplName"></span></div>
+        <p class="hrm-caption" style="margin:0">Việc bắt buộc luôn được chọn. Bỏ chọn việc tuỳ chọn không cần cho vị trí này. Dòng có ticket sẽ được phát tới bộ phận phụ trách khi chốt.</p>
+        <div class="chk-groups" id="chkGroups"></div>
+      </div>
+      <div class="hrm-form-actions" style="border:0;padding:0">
+        <button type="button" class="hrm-btn hrm-btn--subtle" id="cDraft">Lưu nháp</button>
+        <button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Chốt hồ sơ và phát ticket</button>
+      </div>
+    </form>
+    <aside class="stack">
+      <div class="hrm-card stack-sm">
+        <h2 class="hrm-subtitle2">Khi chốt, hệ thống sẽ</h2>
+        <ul class="ready-list" id="createSum"></ul>
+      </div>
+      <div class="hrm-ai" id="createAi"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= KIỂM TRA GIẤY TỜ ================= -->
+<section class="v hrm-page" id="v-review" aria-labelledby="h-review">
+  <div class="hrm-page-head">
+    <div class="hrm-page-head__text"><nav class="hrm-breadcrumb"><a href="#" data-go="dash">Onboarding</a><span>›</span><span>Kiểm tra giấy tờ</span></nav><h1 class="hrm-title2" id="h-review">Kiểm tra giấy tờ</h1><p class="hrm-page-head__desc">Trường có độ tin cậy từ 85% được điền sẵn; dưới ngưỡng để trống kèm gợi ý. Trường định danh luôn cần bạn xác nhận (BR-DOC-02, 03).</p></div>
+    <div class="hrm-field" style="min-width:300px"><label class="hrm-field__label" for="rvCase">Hồ sơ</label><select class="hrm-input" id="rvCase"></select></div>
+  </div>
+  <div class="hrm-seg" role="group" aria-label="Chế độ kiểm tra" id="rvMode"><button aria-pressed="true" data-m="soft">Bản mềm (OCR)</button><button aria-pressed="false" data-m="hard">Đối chiếu bản gốc ngày đầu</button></div>
+  <div id="rvBody"></div>
+</section>
+
+<!-- ================= ĐỊNH HƯỚNG ================= -->
+<section class="v hrm-page" id="v-orient" aria-labelledby="h-orient">
+  <div class="hrm-page-head"><div class="hrm-page-head__text"><nav class="hrm-breadcrumb"><a href="#" data-go="dash">Onboarding</a><span>›</span><span>Định hướng, đào tạo</span></nav><h1 class="hrm-title2" id="h-orient">Định hướng và đào tạo hội nhập</h1><p class="hrm-page-head__desc">Điểm danh, gán bài thu hoạch và theo dõi kết quả (UC-ONB-08). Ngưỡng đạt 80%, tối đa 2 lần làm lại (BR-ONB-13).</p></div></div>
+  <div class="split">
+    <div class="stack">
+      <div class="hrm-card stack">
+        <div class="row"><div class="grow"><h2 class="hrm-subtitle2">Định hướng hội nhập · 18/11/2026 09:00 – 11:30</h2><div class="hrm-caption">Phòng Sen, tầng 3 Toà A · trực tuyến cho TP.HCM · chủ trì: Mai Phương</div></div><span class="hrm-badge hrm-badge--processing"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Ngày mai</span></div>
+        <div class="hrm-table-wrap"><table class="hrm-table" aria-label="Danh sách tham dự">
+          <thead><tr><th class="hrm-col-check"><span class="hrm-sr">Có mặt</span></th><th>Nhân viên mới</th><th>Vị trí</th><th>Hình thức</th><th>Bài thu hoạch</th></tr></thead>
+          <tbody id="attBody"></tbody></table></div>
+        <div class="row"><span class="hrm-caption grow" id="attSum"></span><button class="hrm-btn hrm-btn--primary" id="attSave"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Lưu điểm danh và gán bài thu hoạch</button></div>
+      </div>
+      <div class="hrm-card stack">
+        <h2 class="hrm-subtitle2">Kết quả bài thu hoạch · buổi 03/11/2026</h2>
+        <div class="hrm-table-wrap"><table class="hrm-table" aria-label="Kết quả bài thu hoạch">
+          <thead><tr><th>Nhân viên</th><th>Điểm</th><th>Lần làm</th><th>Kết quả</th><th></th></tr></thead>
+          <tbody id="resBody"></tbody></table></div>
+      </div>
+    </div>
+    <aside class="stack">
+      <div class="hrm-ai"><div class="hrm-ai__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>Gợi ý của AI</div>
+        <div class="hrm-ai__body">Tuần 30/11 có 3 người vào làm ở Hà Nội (Nguyễn Hoàng Nam, Hồ Ngọc Ánh và hồ sơ mới). Nên mở một buổi định hướng ngày 01/12/2026 lúc 09:00 thay vì tổ chức riêng từng người.</div>
+        <div class="hrm-ai__actions"><button class="hrm-btn" id="aiSession">Tạo buổi 01/12/2026</button><button class="hrm-btn hrm-btn--subtle" data-dismiss>Bỏ qua</button></div></div>
+      <div class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Buổi sắp tới</h2><ul class="hrm-timeline" id="sessions"></ul></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= MẪU ================= -->
+<section class="v hrm-page" id="v-tpl" aria-labelledby="h-tpl">
+  <div class="hrm-page-head"><div class="hrm-page-head__text"><nav class="hrm-breadcrumb"><a href="#" data-go="dash">Onboarding</a><span>›</span><span>Mẫu onboarding</span></nav><h1 class="hrm-title2" id="h-tpl">Mẫu onboarding</h1><p class="hrm-page-head__desc">Bộ đầu việc chuẩn theo khối, địa điểm, loại hợp đồng. Sửa mẫu không ảnh hưởng hồ sơ đang chạy (UC-ONB-01, BR-ONB-02).</p></div>
+    <button class="hrm-btn hrm-btn--primary" data-toast="Prototype: màn hình soạn mẫu chưa dựng."><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Tạo mẫu</button></div>
+  <div class="hrm-ai" id="tplAi"><div class="hrm-ai__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>Gợi ý của AI</div>
+    <div class="hrm-ai__body">8 trên 10 hồ sơ gần nhất dùng mẫu "Khối Công nghệ · Hà Nội" được HR thêm tay việc "Cấp quyền kho mã nguồn". Nên đưa việc này vào mẫu, giao IT, hạn D-1.</div>
+    <div class="hrm-ai__actions"><button class="hrm-btn" id="tplApply">Thêm vào mẫu (tạo phiên bản 4)</button><button class="hrm-btn hrm-btn--subtle" data-dismiss>Bỏ qua</button></div></div>
+  <div class="hrm-table-wrap"><table class="hrm-table" aria-label="Mẫu onboarding">
+    <thead><tr><th>Mẫu</th><th>Áp dụng cho</th><th>Số việc</th><th>Phiên bản</th><th>Hiệu lực từ</th><th>Hồ sơ đang dùng</th></tr></thead>
+    <tbody id="tplBody"></tbody></table></div>
+</section>
+
+    </main>
+  </div>
+</div>
+
+<div class="hrm-scrim hrm-scrim--modal" id="mscrim"></div>
+<div class="hrm-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true">
+  <h2 class="hrm-subtitle1" id="mTitle"></h2>
+  <p class="hrm-muted" id="mDesc" style="margin:0"></p>
+  <div id="mBody" class="stack-sm"></div>
+  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Huỷ</button><button class="hrm-btn" id="mOk"></button></div>
+</div>
+<div class="hrm-toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============ Tiện ích ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic=(id,sm=true)=>`<svg class="hrm-icon${sm?' hrm-icon--sm':''}"><use href="#i-${id}"/></svg>`;
+const TODAY=new Date(2026,10,17);
+const D=(d,m,y=2026)=>new Date(y,m-1,d);
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const piso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const WD=['CN','T2','T3','T4','T5','T6','T7'];
+function addBiz(d,n){const r=new Date(d);let k=Math.abs(n);const s=n<0?-1:1;while(k>0){r.setDate(r.getDate()+s);const w=r.getDay();if(w&&w!==6)k--}return r}
+function bizBetween(a,b){let n=0;const r=new Date(a);while(r<b){r.setDate(r.getDate()+1);const w=r.getDay();if(w&&w!==6)n++}return n}
+const sameDay=(a,b)=>a.getTime()===b.getTime();
+const badge=(cls,icon,txt)=>`<span class="hrm-badge hrm-badge--${cls}">${ic(icon)}${txt}</span>`;
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);t.innerHTML=ic(kind==='ok'?'check':kind==='error'?'warn':'info',false)+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
+function bindCommon(root=document){root.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('.hrm-ai').remove());
+  root.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast,'info'));
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)})}
+
+/* ============ Mẫu checklist (02-checklist-catalog.md) ============ */
+const SIDES={hr:'HR Onboarding',ad:'HR Admin và C&B',bo:'Back-office',ql:'Quản lý và buddy',nv:'Nhân viên mới',ld:'L&D'};
+// [mã, bên, tên, hạn theo ngày làm việc so với D0, bắt buộc, sinh ticket]
+const T=[
+ ['HR-02','hr','Gửi thư chào mừng và thông tin onboarding',-7,1,0],['HR-03','hr','Xác nhận lại ngày đi làm',-3,1,0],['HR-04','hr','Gửi thư nhắc ngày đầu: gửi xe, trang phục, lịch',-1,1,0],['HR-05','hr','Thông báo nhân sự mới cho phòng ban',-1,1,0],
+ ['HR-06','hr','Đón, phát thẻ, hướng dẫn vị trí và chỗ gửi xe',0,1,0],['HR-07','hr','Buổi định hướng: công ty, policy, phòng ban hỗ trợ',2,1,0],['HR-08','hr','Hướng dẫn ký hợp đồng, cam kết bảo mật, nội quy',0,1,0],['HR-09','hr','Dẫn về phòng ban, bàn giao cho quản lý',0,1,0],['HR-10','hr','Đào tạo hội nhập (cùng L&D)',7,1,0],['HR-11','hr','Kiểm tra hồ sơ còn thiếu, nhắc bổ sung',7,1,0],
+ ['AD-01','ad','Rà kết quả OCR, xác nhận hồ sơ bản mềm',-2,1,0],['AD-02','ad','Đối chiếu bản cứng, trả bản gốc',0,1,0],['AD-03','ad','Tạo hồ sơ nhân viên, cấp mã nhân viên',-3,1,0],['CB-01','ad','Soạn hợp đồng thử việc',-2,1,1],['CB-02','ad','Thu mã số thuế, người phụ thuộc, tài khoản lương',7,1,1],['CB-04','ad','Đưa vào kỳ công, kỳ lương',0,1,1],
+ ['IT-01','bo','Chuẩn bị laptop theo cấu hình vị trí',-2,1,1],['IT-02','bo','Tạo tài khoản, email, nhóm quyền',-1,1,1],['IT-03','bo','Cài phần mềm, cấp license theo vị trí',-1,0,1],['IT-04','bo','Bàn giao thiết bị, hướng dẫn bảo mật',0,1,1],
+ ['HC-01','bo','Bố trí chỗ ngồi',-2,1,1],['HC-02','bo','Làm thẻ nhân viên, thẻ ra vào',-1,1,1],['HC-03','bo','Cấp đồng phục theo size đã khai',0,0,1],['HC-04','bo','Đăng ký vé xe, chỗ gửi xe',-1,0,1],['AN-01','bo','Đăng ký ra vào toà nhà, báo lễ tân',-1,1,1],
+ ['QL-01','ql','Chỉ định buddy',-5,1,0],['QL-02','ql','Xác nhận thiết bị, phần mềm, quyền cho vị trí',-5,1,0],['QL-03','ql','Lập kế hoạch hội nhập, lộ trình 30-60-90',-1,1,0],['QL-04','ql','Giới thiệu nhân viên mới với team',0,1,0],['QL-05','ql','Hướng dẫn policy và cách làm việc của phòng',3,1,0],['QL-07','ql','Check-in 1-1 tuần đầu',7,1,0],
+ ['NV-01','nv','Đồng ý xử lý dữ liệu cá nhân',-5,1,0],['NV-02','nv','Nộp bản mềm hồ sơ cá nhân',-3,1,0],['NV-03','nv','Khai liên hệ khẩn cấp, size đồng phục, biển số xe',-3,1,0],['NV-05','nv','Ký hợp đồng, cam kết bảo mật, nội quy',0,1,0],['NV-06','nv','Đọc và xác nhận policy, nội quy',3,1,0],['NV-09','nv','Hoàn thành bài thu hoạch định hướng',5,1,0],
+ ['LD-01','ld','Xếp lịch đào tạo hội nhập theo đợt',-3,1,0],['LD-02','ld','Gán khoá hội nhập và bài test trên LMS',0,1,0]];
+const READY=['HR-02','HR-03','AD-01','AD-03','CB-01','IT-01','IT-02','HC-01','HC-02','AN-01','QL-01','QL-03','NV-02'];
+const TS={chua:['draft','dot','Chưa bắt đầu'],danglam:['in-progress','sync','Đang làm'],cho:['pending','clock','Chờ xác nhận'],xong:['done','check','Hoàn thành'],na:['new','x','Không áp dụng']};
+
+/* ============ Dữ liệu hồ sơ ============ */
+const DOCS=[['DOC-01','CCCD / Căn cước',1,0],['DOC-02','Sơ yếu lý lịch',1,1],['DOC-03','Bằng cấp cao nhất',1,1],['DOC-05','Giấy khai sinh',1,1],['DOC-06','Giấy khám sức khoẻ',1,1],['DOC-07','Ảnh thẻ',1,0],['DOC-10','Tài khoản ngân hàng',1,1],['DOC-09','Mã số thuế cá nhân',0,1]];
+const DS={chua:['draft','dot','Chưa nộp'],nop:['pending','clock','Chờ kiểm tra'],bs:['returned','back','Cần bổ sung'],no:['new','clock','Bổ sung sau'],ok:['approved','check','Đã chấp nhận'],goc:['done','check','Đã đối chiếu bản gốc']};
+let CASES=[
+ {id:'ONB-2611-014',name:'Phạm Thu Trang',ini:'PT',pos:'Chuyên viên tuyển dụng',dept:'Phòng Nhân sự',loc:'Hà Nội · Toà A',mgr:'Lê Hồng Nhung',buddy:'Đỗ Thanh Hà',ct:'Thử việc 60 ngày',d0:D(18,11),state:'chuanbi',tpl:'Khối văn phòng · Hà Nội · v2',
+  st:{'AD-01':'cho','IT-01':'danglam','IT-02':'danglam','QL-03':'xong','HC-02':'xong','AN-01':'xong','HR-05':'xong','HC-04':'na','IT-03':'na'},
+  docs:{'DOC-01':'nop','DOC-02':'nop','DOC-03':'nop','DOC-05':'no','DOC-06':'ok','DOC-07':'ok','DOC-10':'nop','DOC-09':'nop'},noDue:{'DOC-05':'18/12/2026'},flags:2,
+  mail:{welcome:'09/11/2026 09:02'}},
+ {id:'ONB-2611-015',name:'Đặng Quốc Huy',ini:'ĐH',pos:'Kế toán thuế',dept:'Phòng Kế toán',loc:'TP.HCM · Toà Sài Gòn',mgr:'Võ Thị Hạnh',buddy:'Phan Minh Tâm',ct:'Thử việc 60 ngày',d0:D(18,11),state:'sansang',tpl:'Khối văn phòng · TP.HCM · v2',st:{},docs:{'DOC-01':'ok','DOC-02':'ok','DOC-03':'ok','DOC-05':'ok','DOC-06':'ok','DOC-07':'ok','DOC-10':'ok','DOC-09':'ok'},mail:{welcome:'09/11/2026 08:55',firstday:'17/11/2026 08:30'}},
+ {id:'ONB-2611-011',name:'Nguyễn Hoàng Nam',ini:'NN',pos:'Kỹ sư phần mềm',dept:'Phòng Phát triển phần mềm',loc:'Hà Nội · Toà A',mgr:'Trần Thị Bình',buddy:'Lê Minh Châu',ct:'Thử việc 60 ngày',d0:D(1,12),state:'chuanbi',tpl:'Khối Công nghệ · Hà Nội · v3',
+  st:{'QL-01':'xong','QL-02':'xong','NV-01':'xong','NV-02':'xong','NV-03':'xong','AD-01':'cho','IT-01':'chua','IT-02':'danglam','CB-01':'danglam'},
+  docs:{'DOC-01':'ok','DOC-02':'ok','DOC-03':'nop','DOC-05':'chua','DOC-06':'no','DOC-07':'ok','DOC-10':'ok','DOC-09':'chua'},noDue:{'DOC-06':'31/12/2026'},flags:0,mail:{}},
+ {id:'ONB-2611-009',name:'Trương Gia Bảo',ini:'TB',pos:'Thiết kế UI',dept:'Phòng Phát triển phần mềm',loc:'Hà Nội · Toà A',mgr:'Trần Thị Bình',buddy:'Hoàng Thu Hà',ct:'Thử việc 60 ngày',d0:D(17,11),state:'hoinhap',tpl:'Khối Công nghệ · Hà Nội · v3',st:{},docs:{'DOC-01':'goc','DOC-02':'goc','DOC-03':'goc','DOC-05':'ok','DOC-06':'ok','DOC-07':'ok','DOC-10':'ok','DOC-09':'ok'},mail:{welcome:'06/11/2026 09:10',firstday:'16/11/2026 08:30'}},
+ {id:'ONB-2610-031',name:'Lý Minh Khang',ini:'LK',pos:'Nhân viên vận hành',dept:'Phòng Hạ tầng',loc:'Hải Phòng · Nhà máy',mgr:'Ngô Đức Hùng',buddy:'Đinh Quang Vinh',ct:'Thử việc 30 ngày',d0:D(3,11),state:'hoinhap',tpl:'Vận hành · Hải Phòng · v1',st:{'HR-11':'danglam'},docs:{'DOC-01':'goc','DOC-02':'goc','DOC-03':'no','DOC-05':'goc','DOC-06':'ok','DOC-07':'ok','DOC-10':'ok','DOC-09':'ok'},noDue:{'DOC-03':'03/12/2026'},mail:{welcome:'27/10/2026 09:00',firstday:'02/11/2026 08:30'}},
+ {id:'ONB-2611-017',name:'Hồ Ngọc Ánh',ini:'HA',pos:'Kỹ sư kiểm thử',dept:'Phòng Kiểm thử',loc:'Hà Nội · Toà A',mgr:'Trần Thị Bình',buddy:'',ct:'Thử việc 60 ngày',d0:D(8,12),state:'nhap',tpl:'Khối Công nghệ · Hà Nội · v3',st:{},docs:{},mail:{}},
+ {id:'ONB-2611-012',name:'Vũ Đức Tài',ini:'VT',pos:'Chuyên viên dữ liệu',dept:'Phòng Phát triển phần mềm',loc:'Hà Nội · Toà A',mgr:'Trần Thị Bình',buddy:'',ct:'Thử việc 60 ngày',d0:D(24,11),state:'huy',tpl:'Khối Công nghệ · Hà Nội · v3',st:{},docs:{},mail:{},cancel:'Ứng viên báo không nhận việc ngày 13/11/2026'}];
+const CS={nhap:['draft','edit','Nháp'],chuanbi:['processing','sync','Đang chuẩn bị'],sansang:['approved','check','Sẵn sàng ngày đầu'],hoinhap:['in-progress','people','Đang hội nhập'],dong:['done','check','Đã đóng'],huy:['new','x','Đã huỷ']};
+const ownerOf=(code,c)=>({IT:'IT · Phạm Minh Khoa',HC:'Hành chính · Nguyễn Thị Hoa',AN:'Lễ tân Toà A',CB:'C&B · Lê Thanh Mai',AD:'HR Admin · Đoàn Thu Hương',HR:'HR · Mai Phương',QL:c.mgr,BD:c.buddy,NV:c.name,LD:'L&D · Trần Quốc Việt'})[code.split('-')[0]];
+function defSt(c,t,due){if(c.state==='nhap'||c.state==='huy')return'chua';if(c.state==='hoinhap'||c.state==='dong')return due<=TODAY?'xong':'chua';if(c.state==='sansang')return t[3]<=-1?'xong':'chua';return due<TODAY?'xong':'chua'}
+function tasks(c){return T.filter(t=>!(c.removed||[]).includes(t[0])).concat(c.extra||[]).map(t=>{const due=addBiz(c.d0,t[3]);const st=c.st[t[0]]||defSt(c,t,due);
+  return {code:t[0],side:t[1],name:t[2],off:t[3],req:!!t[4],tk:!!t[5],due,st,owner:ownerOf(t[0],c),late:!['xong','na'].includes(st)&&due<TODAY&&c.state!=='huy',ticket:t[5]?'TH-'+c.id.slice(4,8)+'-'+t[0]:''}})}
+function stats(c){const ts=tasks(c);const req=ts.filter(t=>t.req&&t.st!=='na');const done=req.filter(t=>t.st==='xong').length;
+  const miss=ts.filter(t=>READY.includes(t.code)&&t.st!=='xong'&&t.st!=='na');
+  return {ts,pct:req.length?Math.round(done/req.length*100):0,done,total:req.length,late:ts.filter(t=>t.late).length,miss,ready:miss.length===0}}
+const dRel=c=>{const n=bizBetween(TODAY,c.d0);if(sameDay(c.d0,TODAY))return'Hôm nay (D0)';if(c.d0>TODAY)return n===1?'Ngày mai':`Còn ${n} ngày làm việc`;return`D+${bizBetween(c.d0,TODAY)}`};
+const nextBiz=addBiz(TODAY,1);
+
+/* ============ Điều hướng ============ */
+let curCase=CASES[0],curTab='tasks';
+function go(v,opt){$$('.v').forEach(x=>x.classList.toggle('is-on',x.id==='v-'+v));
+ $$('.hrm-sidebar__item[data-go]').forEach(b=>{const on=b.dataset.go===v||(v==='case'&&b.dataset.go==='dash');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ $('#main').scrollTop=0;({dash:renderDash,case:renderCase,create:renderCreate,review:renderReview,orient:renderOrient,tpl:renderTpl})[v](opt)}
+$('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'};
+$$('.hrm-sidebar__item[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ============ Tổng quan ============ */
+let dashF='open';
+function renderDash(){const open=CASES.filter(c=>!['huy','dong'].includes(c.state));
+ const soon=open.filter(c=>c.d0>=TODAY&&(c.d0-TODAY)/864e5<=7);
+ const d1=open.filter(c=>sameDay(c.d0,nextBiz)&&c.state!=='hoinhap'&&!stats(c).ready);
+ const late=open.reduce((s,c)=>s+stats(c).late,0);
+ const docQ=open.filter(c=>Object.values(c.docs).includes('nop')).length;
+ $('#cntReview').textContent=docQ;
+ $('#dashAlert').innerHTML=d1.map(c=>{const s=stats(c);return `<div class="hrm-msg hrm-msg--error">${ic('warn',false)}<div class="grow"><b>${c.name}</b> đi làm ngày mai (${WD[c.d0.getDay()]}, ${fmt(c.d0)}) nhưng <b>chưa sẵn sàng</b>: còn ${s.miss.length} việc bắt buộc chưa xong (${s.miss.map(t=>t.code).join(', ')}).</div><button class="hrm-btn" data-open="${c.id}">Mở hồ sơ</button></div>`}).join('');
+ $('#kpis').innerHTML=[['Hồ sơ đang mở',open.length,'people',''],['Vào làm trong 7 ngày',soon.length,'cal',''],['Chưa sẵn sàng tại D-1',d1.length,'warn',d1.length?'var(--err-fg)':''],['Việc trễ hạn',late,'clock',late?'var(--warn-fg)':''],['Hồ sơ chờ kiểm tra giấy tờ',docQ,'doc','']]
+  .map(([l,v,i,col])=>`<div class="hrm-card"><div class="hrm-kpi__label">${ic(i)}${l}</div><div class="hrm-kpi__value"${col?` style="color:${col}"`:''}>${v}</div></div>`).join('');
+ const q=$('#dashQ').value.toLowerCase();
+ const rows=CASES.filter(c=>{const s=stats(c);const isOpen=!['huy','dong'].includes(c.state);
+   const f={open:isOpen,soon:isOpen&&c.d0>=TODAY&&(c.d0-TODAY)/864e5<=7,notready:isOpen&&c.state!=='hoinhap'&&!s.ready,late:s.late>0,all:true}[dashF];
+   return f&&(c.name+c.pos+c.dept).toLowerCase().includes(q)}).sort((a,b)=>a.d0-b.d0);
+ $('#dashBody').innerHTML=rows.length?rows.map(c=>{const s=stats(c);const cs=CS[c.state];
+  const rd=c.state==='huy'?'<span class="hrm-caption">—</span>':c.state==='hoinhap'?'<span class="hrm-caption">Đã vào làm</span>':c.d0>nextBiz&&!s.ready?`<span class="hrm-caption">${READY.length-s.miss.length}/${READY.length} điều kiện · xét lúc D-1</span>`:s.ready?badge('approved','check','Sẵn sàng'):badge('rejected','x',`Thiếu ${s.miss.length} việc`);
+  return `<tr data-id="${c.id}" tabindex="0"><td><div class="row" style="flex-wrap:nowrap"><span class="hrm-avatar">${c.ini}</span><div><div class="hrm-body-strong">${c.name}</div><div class="hrm-table__sub">${c.pos} · ${c.id}</div></div></div></td>
+   <td>${c.dept}<div class="hrm-table__sub">${c.loc} · QL ${c.mgr}</div></td><td class="hrm-num">${WD[c.d0.getDay()]}, ${fmt(c.d0)}<div class="hrm-table__sub">${c.state==='huy'?'—':dRel(c)}</div></td>
+   <td>${badge(cs[0],cs[1],cs[2])}</td><td>${c.state==='huy'?'<span class="hrm-caption">—</span>':`<div class="pct"><div class="hrm-progress"><i style="width:${s.pct}%"></i></div><span class="hrm-num hrm-caption">${s.pct}%</span></div>`}</td>
+   <td>${rd}</td><td class="hrm-num">${s.late?badge('overdue','warn',s.late+' việc'):'<span class="hrm-caption">0</span>'}</td></tr>`}).join('')
+  :`<tr><td colspan="7"><div class="hrm-empty">${ic('people',false)}<div class="hrm-subtitle2">Không có hồ sơ nào</div><div class="hrm-muted">Không có hồ sơ khớp bộ lọc.</div><button class="hrm-btn hrm-btn--primary" data-go="create">${ic('plus')}Tạo hồ sơ</button></div></td></tr>`;
+ $$('#dashBody tr[data-id],[data-open]').forEach(r=>{const open=()=>openCase(r.dataset.id||r.dataset.open);r.onclick=open;r.onkeydown=e=>{if(e.key==='Enter')open()}});
+ bindCommon($('#v-dash'))}
+$$('#dashSeg button').forEach(b=>b.onclick=()=>{$$('#dashSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));dashF=b.dataset.f;renderDash()});
+$('#dashQ').oninput=renderDash;
+$('#aiRemindIT').onclick=()=>{toast('Đã gửi nhắc tới trưởng bộ phận IT kèm 4 ticket sắp đến hạn.');$('#dashAi').remove()};
+function openCase(id){curCase=CASES.find(c=>c.id===id);curTab='tasks';go('case')}
+
+/* ============ Chi tiết hồ sơ ============ */
+function renderCase(){const c=curCase,s=stats(c),cs=CS[c.state];
+ $('#bcCase').textContent=c.name;$('#h-case').textContent=c.name;
+ $('#caseSub').textContent=`${c.id} · ${c.pos} · ${c.dept} · ${c.loc} · mẫu ${c.tpl}`;
+ const active=!['huy','dong'].includes(c.state);
+ $('#caseActs').innerHTML=active?`<button class="hrm-btn" id="btnDate">${ic('cal')}Đổi ngày đi làm</button>${c.state==='hoinhap'?`<button class="hrm-btn" id="btnClose">${ic('lock')}Đóng hồ sơ</button>`:''}<button class="hrm-btn hrm-btn--danger" id="btnCancel">${ic('x')}Huỷ onboarding</button>`:'';
+ $('#caseMeta').innerHTML=[['Trạng thái',badge(cs[0],cs[1],cs[2])],['Ngày đi làm',`<span class="val hrm-num">${WD[c.d0.getDay()]}, ${fmt(c.d0)}</span><div class="hrm-caption">${c.state==='huy'?'—':dRel(c)}</div>`],['Quản lý · Buddy',`<span class="val">${c.mgr}</span><div class="hrm-caption">${c.buddy?'Buddy: '+c.buddy:'Chưa chỉ định buddy'}</div>`],['Tiến độ việc bắt buộc',`<div class="pct"><div class="hrm-progress"><i style="width:${s.pct}%"></i></div><span class="val hrm-num">${s.done}/${s.total}</span></div>${s.late?`<div class="hrm-caption" style="color:var(--warn-fg)">${s.late} việc trễ hạn</div>`:''}`]]
+  .map(([k,v])=>`<div><div class="k">${k}</div>${v}</div>`).join('');
+ if(c.state==='huy')$('#caseMeta').insertAdjacentHTML('afterend','');
+ // Sẵn sàng
+ const rows=READY.map(code=>s.ts.find(t=>t.code===code)).filter(Boolean);
+ $('#readyCard').innerHTML=`<div class="sec-title"><h2 class="hrm-subtitle2 grow">Sẵn sàng ngày đầu</h2>${c.state==='hoinhap'?badge('approved','check','Đã vào làm'):c.state==='huy'?'':s.ready?badge('approved','check','Sẵn sàng'):badge('rejected','x','Chưa sẵn sàng')}</div>
+  <p class="hrm-caption" style="margin:0 0 12px">13 việc bắt buộc phải xong trước D-1 (BR-ONB-06).</p>
+  <ul class="ready-list">${rows.map(t=>`<li><span class="${t.st==='xong'||t.st==='na'?'ok':'no'}">${ic(t.st==='xong'||t.st==='na'?'check':'x')}</span><div><div>${t.code} · ${t.name}</div><div class="hrm-caption">${t.st==='xong'?'Hoàn thành':`Đang giữ: ${t.owner} · hạn ${fmt(t.due)}`}</div></div></li>`).join('')}</ul>`;
+ const ai=c.id==='ONB-2611-014'?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · tóm tắt rủi ro</div><div class="hrm-ai__body">Laptop (IT-01) đã trễ 1 ngày và tài khoản (IT-02) hạn hôm nay. Nếu IT không xong trước 17:00, ngày mai Trang sẽ không có máy và tài khoản.\nGiấy tờ: ngày sinh trên bằng đại học khác CCCD, cần xử lý trước khi xác nhận hồ sơ (AD-01).</div><div class="hrm-ai__meta">Số liệu do hệ thống tính. Bạn quyết định có leo thang hay không.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="aiEsc">Leo thang 2 ticket IT</button><button class="hrm-btn hrm-btn--subtle" data-dismiss>Bỏ qua</button></div></div>`
+  :c.state==='huy'?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div><b>Đã huỷ.</b> ${c.cancel||''}. Ticket đang mở đã đóng; thứ đã cấp có ticket thu hồi (BR-ONB-12).</div></div>`:'';
+ $('#caseAi').innerHTML=ai;
+ $$('#caseTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===curTab));
+ ({tasks:tabTasks,docs:tabDocs,mail:tabMail,hist:tabHist})[curTab](c,s);
+ const bd=$('#btnDate');if(bd)bd.onclick=()=>changeDate(c);
+ const bc=$('#btnCancel');if(bc)bc.onclick=()=>cancelCase(c);
+ const bcl=$('#btnClose');if(bcl)bcl.onclick=()=>closeCase(c);
+ const ae=$('#aiEsc');if(ae)ae.onclick=()=>{toast('Đã leo thang IT-01, IT-02 tới trưởng bộ phận IT.');ae.closest('.hrm-ai').remove()};
+ bindCommon($('#v-case'))}
+$$('#caseTabs button').forEach(b=>b.onclick=()=>{curTab=b.dataset.t;renderCase()});
+
+let taskF='all';
+function tabTasks(c,s){const f={all:()=>1,open:t=>!['xong','na'].includes(t.st),late:t=>t.late,ticket:t=>t.tk}[taskF];
+ const groups=Object.keys(SIDES).map(k=>[k,s.ts.filter(t=>t.side===k&&f(t))]).filter(g=>g[1].length);
+ $('#caseTab').innerHTML=`<div class="row"><div class="hrm-seg" role="group" aria-label="Lọc việc" id="taskSeg">${[['all','Tất cả'],['open','Chưa xong'],['late','Trễ hạn'],['ticket','Có ticket']].map(([k,l])=>`<button aria-pressed="${k===taskF}" data-f="${k}">${l}</button>`).join('')}</div><span class="grow"></span><span class="hrm-caption">${s.ts.length} việc · hạn tính theo ngày làm việc so với D0</span></div>
+ <div class="hrm-table-wrap">${groups.length?groups.map(([k,ts])=>`<div class="group-h">${SIDES[k]}<span class="hrm-caption">${ts.filter(t=>t.st==='xong').length}/${ts.length} xong</span></div>
+  <table class="hrm-table" style="min-width:720px"><tbody>${ts.map(t=>{const st=TS[t.st];const mine=['HR','AD'].includes(t.code.slice(0,2));
+   return `<tr><td><div class="hrm-table__sub">${t.code}${t.req?'':' · tuỳ chọn'}</div><div>${t.name}</div>${t.tk?`<button class="linkbtn" data-toast="Mở ticket ${t.ticket} (prototype)">${t.ticket}</button>`:''}</td>
+   <td style="width:170px">${t.owner}</td><td style="width:104px" class="hrm-num">${fmt(t.due)}<div class="hrm-table__sub">D${t.off>=0?'+':''}${t.off}</div></td>
+   <td style="width:140px"><div class="stack-sm" style="gap:4px;align-items:flex-start">${badge(st[0],st[1],st[2])}${t.late?badge('overdue','warn','Trễ hạn'):''}</div></td>
+   <td style="width:132px"><div class="tbl-acts">${['xong','na'].includes(t.st)||c.state==='huy'?'':`${mine&&t.code!=='AD-01'?`<button class="hrm-btn hrm-btn--subtle" data-done="${t.code}">${ic('check')}Xong</button>`:`<button class="hrm-btn hrm-btn--subtle" data-remind="${t.code}">${ic('bell')}Nhắc</button>`}<span class="hrm-tip"><button class="hrm-btn hrm-btn--subtle hrm-btn--icon" data-na="${t.code}" aria-label="Không áp dụng ${t.code}">${ic('x')}</button><span class="hrm-tip__box" role="tooltip">Không áp dụng</span></span>`}</div></td></tr>`}).join('')}</tbody></table>`).join('')
+  :`<div class="hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">Không có việc nào</div><div class="hrm-muted">Không có việc khớp bộ lọc.</div></div>`}</div>`;
+ $$('#taskSeg button').forEach(b=>b.onclick=()=>{taskF=b.dataset.f;renderCase()});
+ $$('[data-remind]').forEach(b=>b.onclick=()=>{const t=s.ts.find(x=>x.code===b.dataset.remind);toast(`Đã nhắc ${t.owner} về ${t.code}.`,'info')});
+ $$('[data-done]').forEach(b=>b.onclick=()=>{c.st[b.dataset.done]='xong';toast(`Đã hoàn thành ${b.dataset.done}.`);renderCase()});
+ $$('[data-na]').forEach(b=>b.onclick=()=>{const t=s.ts.find(x=>x.code===b.dataset.na);
+  openModal({title:'Đánh dấu không áp dụng',desc:`${t.code} · ${t.name}.${t.req?' Đây là việc bắt buộc nên cần ghi lý do (BR-ONB-04).':''}${t.tk?' Ticket liên quan sẽ được đóng.':''}`,body:fieldTA('Lý do'),ok:'Không áp dụng',validate:()=>val('#mIn','Nhập lý do để lưu vào lịch sử hồ sơ.'),done:()=>{c.st[t.code]='na';renderCase();toast(`${t.code} chuyển sang Không áp dụng.`,'info')}})});
+ bindCommon($('#caseTab'))}
+
+function tabDocs(c){const ds=DOCS.map(d=>({code:d[0],name:d[1],req:d[2],no:d[3],st:c.docs[d[0]]||'chua'}));
+ const flagged={'DOC-01':c.id==='ONB-2611-014'?'1 trường dưới ngưỡng tin cậy':'', 'DOC-03':c.id==='ONB-2611-014'?'Bất nhất ngày sinh với CCCD':''};
+ const pending=ds.filter(d=>d.st==='nop').length;
+ $('#caseTab').innerHTML=`${pending?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div class="grow">${pending} giấy tờ chờ kiểm tra. Hồ sơ chỉ được chấp nhận khi không còn cờ Bất nhất (BR-DOC-04).</div><button class="hrm-btn" data-review="${c.id}">${ic('doc')}Kiểm tra giấy tờ</button></div>`:''}
+ <div class="hrm-table-wrap"><table class="hrm-table" style="min-width:760px"><thead><tr><th>Giấy tờ</th><th>Bắt buộc</th><th>Trạng thái</th><th>Cờ của hệ thống</th><th>Bản gốc</th></tr></thead><tbody>
+ ${ds.map(d=>{const st=DS[d.st];return `<tr><td><div>${d.name}</div><div class="hrm-table__sub">${d.code}</div></td><td>${d.req?'Có':'Nếu đã có'}${d.no?'<div class="hrm-table__sub">Được nợ</div>':''}</td>
+  <td>${badge(st[0],st[1],st[2])}${d.st==='no'&&c.noDue&&c.noDue[d.code]?`<div class="hrm-table__sub" style="margin-top:4px">Hạn bổ sung ${c.noDue[d.code]}</div>`:''}</td>
+  <td>${flagged[d.code]&&d.st==='nop'?`<span class="hrm-ai-flag">${ic('warn')}${flagged[d.code]}</span>`:'<span class="hrm-caption">—</span>'}</td>
+  <td>${d.st==='goc'?'Đã đối chiếu, đã trả bản gốc':['DOC-01','DOC-03','DOC-05'].includes(d.code)?'<span class="hrm-caption">Đối chiếu ngày D0</span>':'<span class="hrm-caption">Không cần</span>'}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <p class="hrm-caption" style="margin:0">Công ty không giữ bản chính giấy tờ tuỳ thân, văn bằng (BR-DOC-06). Giấy khám sức khoẻ chỉ lưu kết luận đủ hoặc không đủ sức khoẻ (BR-DOC-09).</p>`;
+ $$('[data-review]').forEach(b=>b.onclick=()=>{rvCaseId=b.dataset.review;go('review')})}
+
+const LETTERS=[{k:'welcome',name:'Thư chào mừng và thông tin onboarding',when:'D-7',task:'HR-02'},{k:'firstday',name:'Thư nhắc ngày đầu',when:'D-1',task:'HR-04'},{k:'policy',name:'Bộ policy, nội quy cần đọc',when:'D0',task:''}];
+let curLetter='firstday';
+function letterBody(c,k){const dv=s=>`<span class="dv">${s}</span>`;const d0=`${['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][c.d0.getDay()]}, ${fmt(c.d0)}`;
+ if(k==='firstday')return `<p>Chào ${dv(c.name)},</p><p>Ngày mai ${dv(d0)} là ngày đầu tiên của bạn ở vị trí ${dv(c.pos)}, ${dv(c.dept)}. Phòng Nhân sự gửi bạn thông tin để bắt đầu thuận lợi:</p>
+  <p>• Giờ có mặt: ${dv('08:30')} tại ${dv('sảnh tầng 1, '+c.loc)}. Người đón: ${dv('Mai Phương (HR)')}, điện thoại ${dv('0912 345 678')}.<br>• Gửi xe: ${dv('hầm B1, khu xe máy, cổng phía Đông')}. Đưa email này cho bảo vệ để nhận vé tạm.<br>• Trang phục: lịch sự, công sở.<br>• Mang theo bản gốc ${dv('CCCD, bằng đại học, giấy khai sinh')} để đối chiếu; HR trả lại ngay sau khi đối chiếu.</p>
+  <p>Lịch ngày đầu: 08:30 nhận thẻ và thiết bị · 09:00 định hướng hội nhập · 13:30 gặp quản lý ${dv(c.mgr)} và buddy ${dv(c.buddy||'(quản lý sẽ giới thiệu)')}.</p><p>Hẹn gặp bạn ngày mai.<br>Phòng Nhân sự</p>`;
+ if(k==='welcome')return `<p>Chào ${dv(c.name)},</p><p>Chúc mừng bạn gia nhập ${dv(c.dept)} ở vị trí ${dv(c.pos)}. Ngày đi làm chính thức: ${dv(d0)}.</p><p>Trước ngày đi làm, bạn vui lòng vào cổng nhân viên mới để đồng ý xử lý dữ liệu cá nhân và nộp bản mềm hồ sơ trước ${dv(fmt(addBiz(c.d0,-3)))}.</p><p>Phòng Nhân sự</p>`;
+ return `<p>Chào ${dv(c.name)},</p><p>Bạn cần đọc và xác nhận 6 văn bản trên cổng nhân viên trước ${dv(fmt(addBiz(c.d0,3)))}: Nội quy lao động, Quy chế bảo mật thông tin, Quy chế chấm công, Chính sách nghỉ phép, Quy tắc ứng xử, Hướng dẫn an toàn toà nhà.</p><p>Phòng Nhân sự</p>`}
+function tabMail(c){const L=LETTERS.find(l=>l.k===curLetter);const sent=c.mail[curLetter];
+ $('#caseTab').innerHTML=`<div class="split" style="grid-template-columns:240px minmax(0,1fr);gap:var(--hrm-space-4)">
+  <div class="hrm-card stack-sm" style="padding:8px">${LETTERS.map(l=>`<button class="tpl" data-l="${l.k}" aria-current="${l.k===curLetter}"><span class="hrm-body-strong">${l.name}</span><span class="hrm-caption">Gửi lúc ${l.when} · ${c.mail[l.k]?'Đã gửi '+c.mail[l.k]:'Chưa gửi'}</span></button>`).join('')}</div>
+  <div class="stack">
+   <div class="hrm-field"><span class="hrm-field__label">Gửi tới</span><div class="row"><span class="hrm-tag">${c.name} · email cá nhân</span><span class="hrm-tag">CC: ${c.mgr}</span></div></div>
+   <div class="hrm-field"><span class="hrm-field__label" id="lblLetter">Nội dung</span><div class="letter" contenteditable="${!sent&&c.state!=='huy'}" role="textbox" aria-multiline="true" aria-labelledby="lblLetter" id="letter">${letterBody(c,curLetter)}</div>
+    <span class="hrm-field__hint">Phần tô xanh do hệ thống điền từ hồ sơ. Sửa trên hồ sơ nếu sai, không sửa trong thư.</span></div>
+   ${sent?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Đã gửi lúc ${sent} bởi Mai Phương.</div></div>`:`<div class="hrm-ai" id="mailAi"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI</div><div class="hrm-ai__body">Thêm một câu về việc mang theo laptop cá nhân là không cần thiết, vì IT đã chuẩn bị máy. Nhân viên mới thường hỏi điều này trong ngày đầu.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="mailApply">Áp dụng</button><button class="hrm-btn hrm-btn--subtle" data-dismiss>Bỏ qua</button></div></div>
+   <div class="hrm-form-actions"><button class="hrm-btn hrm-btn--subtle" data-toast="Đã lưu nháp thư.">Lưu nháp</button><button class="hrm-btn hrm-btn--primary" id="sendMail" ${c.state==='huy'?'disabled':''}>${ic('check')}Gửi thư</button></div>`}
+  </div></div>`;
+ $$('[data-l]').forEach(b=>b.onclick=()=>{curLetter=b.dataset.l;renderCase()});
+ const ma=$('#mailApply');if(ma)ma.onclick=()=>{const p=$('#letter').querySelectorAll('p')[2];p.insertAdjacentHTML('beforeend','<br>• Bạn không cần mang laptop cá nhân; IT đã chuẩn bị máy làm việc.');$('#mailAi').remove();toast('Đã chèn gợi ý. Kiểm tra lại trước khi gửi.','info')};
+ const sm=$('#sendMail');if(sm)sm.onclick=()=>{c.mail[curLetter]='17/11/2026 '+new Date().toTimeString().slice(0,5);if(L.task)c.st[L.task]='xong';toast(`Đã gửi "${L.name}" cho ${c.name}.${L.task?' '+L.task+' hoàn thành.':''}`);renderCase()};
+ bindCommon($('#caseTab'))}
+
+function tabHist(c){const H=c.id==='ONB-2611-014'?[
+ ['Hệ thống','nhắc IT · Phạm Minh Khoa: IT-01 trễ hạn 1 ngày','17/11/2026 08:00'],['Lễ tân Toà A','hoàn thành AN-01 đăng ký ra vào','16/11/2026 16:20'],['Phạm Thu Trang','nộp 6 giấy tờ trên cổng nhân viên mới; AI gắn 2 cờ','13/11/2026 21:14'],['Lê Hồng Nhung','chỉ định buddy Đỗ Thanh Hà (QL-01)','11/11/2026 10:05'],['Mai Phương','gửi thư chào mừng (HR-02)','09/11/2026 09:02'],['Mai Phương','chốt hồ sơ từ mẫu Khối văn phòng · Hà Nội · v2; phát 12 ticket','06/11/2026 15:30']]
+ :[['Hệ thống','tạo hồ sơ từ mẫu '+c.tpl,'—']];
+ $('#caseTab').innerHTML=`<div class="hrm-card"><ol class="hrm-timeline">${H.map(h=>`<li><div><b>${h[0]}</b> ${h[1]}<div class="hrm-caption">${h[2]}</div></div></li>`).join('')}</ol></div>`}
+
+function changeDate(c){openModal({title:'Đổi ngày đi làm',desc:`Hạn của mọi việc chưa hoàn thành sẽ dời theo ngày mới; các bên nhận thông báo (BR-ONB-03).`,
+ body:`<div class="hrm-field"><label class="hrm-field__label" for="mDate">Ngày đi làm mới <span class="hrm-field__req">*</span></label><input type="date" class="hrm-input" id="mDate" value="${iso(addBiz(c.d0,2))}"></div>${fieldTA('Lý do')}`,ok:'Đổi ngày',
+ validate:()=>{const d=piso($('#mDate').value);if(d<=TODAY){showErr('#mDate','Chọn ngày sau hôm nay.');return false}return val('#mIn','Nhập lý do đổi ngày.')},
+ done:()=>{const n=tasks(c).filter(t=>!['xong','na'].includes(t.st)).length;c.d0=piso($('#mDate').value);renderCase();toast(`Đã dời ngày đi làm sang ${fmt(c.d0)}. ${n} hạn chưa hoàn thành được tính lại.`)}})}
+function cancelCase(c){const ts=tasks(c);const open=ts.filter(t=>t.tk&&!['xong','na'].includes(t.st)).length;const given=ts.filter(t=>t.tk&&t.st==='xong'&&['IT','HC'].includes(t.code.slice(0,2)));
+ openModal({title:'Huỷ onboarding',danger:true,desc:`Huỷ hồ sơ của ${c.name}. Hệ thống đóng ${open} ticket đang mở và tạo ${given.length} ticket thu hồi cho thứ đã cấp${given.length?' ('+given.map(t=>t.code).join(', ')+')':''}. Hồ sơ chỉ chuyển "Đã huỷ" khi thu hồi xong (BR-ONB-12).`,
+ body:`<div class="hrm-field"><label class="hrm-field__label" for="mReason">Lý do <span class="hrm-field__req">*</span></label><select class="hrm-input" id="mReason"><option value="">Chọn lý do</option><option>Ứng viên không nhận việc</option><option>Ứng viên không đến ngày đầu</option><option>Công ty rút offer</option></select></div>${fieldTA('Ghi chú')}`,ok:'Huỷ onboarding',
+ validate:()=>{if(!$('#mReason').value){showErr('#mReason','Chọn lý do huỷ.');return false}return true},
+ done:()=>{c.state='huy';c.cancel=$('#mReason').value;renderCase();toast(`Đã huỷ hồ sơ ${c.id}. Đóng ${open} ticket, tạo ${given.length} ticket thu hồi.`,'info')}})}
+function closeCase(c){const s=stats(c);const openReq=s.ts.filter(t=>t.req&&!['xong','na'].includes(t.st));const missDoc=DOCS.filter(d=>d[2]&&['chua','no','bs','nop'].includes(c.docs[d[0]]||'chua'));
+ if(openReq.length||missDoc.length){openModal({title:'Chưa đóng được hồ sơ',desc:'Hồ sơ chỉ đóng khi mọi việc bắt buộc xong và không còn giấy tờ bắt buộc bị thiếu (BR-ONB-14).',body:`<ul class="ready-list">${openReq.map(t=>`<li><span class="no">${ic('x')}</span><div>${t.code} · ${t.name}<div class="hrm-caption">Đang giữ: ${t.owner}</div></div></li>`).join('')}${missDoc.map(d=>`<li><span class="no">${ic('x')}</span><div>${d[1]}<div class="hrm-caption">${DS[c.docs[d[0]]||'chua'][2]}</div></div></li>`).join('')}</ul>`,ok:'Đã hiểu',noCancel:true,done:()=>{}});return}
+ openModal({title:'Đóng hồ sơ onboarding',desc:`Hệ thống tạo nhắc đánh giá thử việc cho ${c.mgr} trước hạn 10 ngày.`,body:'',ok:'Đóng hồ sơ',done:()=>{c.state='dong';renderCase();toast('Đã đóng hồ sơ và tạo nhắc đánh giá thử việc.')}})}
+
+/* ============ Modal ============ */
+let mCfg,mLast;
+const fieldTA=l=>`<div class="hrm-field"><label class="hrm-field__label" for="mIn">${l} <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" style="min-height:80px"></textarea></div>`;
+function showErr(sel,msg){const el=$(sel);el.setAttribute('aria-invalid','true');let e=el.parentElement.querySelector('.hrm-field__error');if(!e){e=document.createElement('span');e.className='hrm-field__error';el.parentElement.appendChild(e)}e.innerHTML=ic('warn')+msg;el.focus()}
+function val(sel,msg){if(!$(sel).value.trim()){showErr(sel,msg);return false}return true}
+function openModal(o){mCfg=o;mLast=document.activeElement;$('#mTitle').textContent=o.title;$('#mDesc').textContent=o.desc;$('#mBody').innerHTML=o.body||'';
+ $('#mOk').className='hrm-btn '+(o.danger?'hrm-btn--danger':'hrm-btn--primary');$('#mOk').textContent=o.ok;$('#mCancel').hidden=!!o.noCancel;
+ $('#modal').classList.add('is-open');$('#modal').setAttribute('aria-hidden','false');$('#mscrim').classList.add('is-open');setTimeout(()=>($('#mBody input,#mBody select,#mBody textarea')||$('#mOk')).focus(),60)}
+function closeModal(){$('#modal').classList.remove('is-open');$('#modal').setAttribute('aria-hidden','true');$('#mscrim').classList.remove('is-open');mLast&&mLast.focus&&mLast.focus()}
+$('#mCancel').onclick=closeModal;$('#mscrim').onclick=closeModal;
+$('#mOk').onclick=()=>{if(mCfg.validate&&!mCfg.validate())return;closeModal();mCfg.done&&mCfg.done()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('is-open'))closeModal()});
+
+/* ============ Tạo hồ sơ ============ */
+const OFFERS=[{name:'Ngô Thị Lan Anh',pos:'Chuyên viên C&B',dept:'Phòng Nhân sự',loc:'Hà Nội · Toà A',d0:D(25,11),src:'eHiring · nhận offer 15/11/2026',mgr:''},
+ {name:'Bùi Đức Mạnh',pos:'Kỹ sư DevOps',dept:'Phòng Hạ tầng',loc:'Hà Nội · Toà A',d0:D(7,12),src:'eHiring · nhận offer 14/11/2026',mgr:'Ngô Đức Hùng'},
+ {name:'',pos:'',dept:'Phòng Nhân sự',loc:'Hà Nội · Toà A',d0:D(14,12),src:'Nhập thủ công',mgr:''}];
+let offerIdx=0,extraOn=false,optOff=new Set(['HC-03']);
+function renderCreate(){$('#offers').innerHTML=OFFERS.map((o,i)=>`<button type="button" class="hrm-card hrm-card--interactive offer ${i===offerIdx?'hrm-card--selected':''}" data-o="${i}" aria-pressed="${i===offerIdx}"><span class="hrm-body-strong">${o.name||'Nhập thủ công'}</span><span class="hrm-caption">${o.pos?o.pos+' · '+o.dept:'Ứng viên chưa có trên eHiring'}</span><span class="hrm-caption">${o.src}</span></button>`).join('');
+ $$('#offers [data-o]').forEach(b=>b.onclick=()=>{offerIdx=+b.dataset.o;fillOffer();renderCreate()});
+ updateCreate()}
+function fillOffer(){const o=OFFERS[offerIdx];$('#cName').value=o.name;$('#cPos').value=o.pos;$('#cDept').value=o.dept;$('#cLoc').value=o.loc;$('#cD0').value=iso(o.d0);$('#cMgr').value=o.mgr;$('#cMgrErr').hidden=true;$('#cMgr').removeAttribute('aria-invalid');extraOn=false}
+function updateCreate(){const d0=$('#cD0').value?piso($('#cD0').value):null;const n=d0?bizBetween(TODAY,d0):0;
+ const tech=/Phát triển|Hạ tầng|Kiểm thử/.test($('#cDept').value);const loc=$('#cLoc').value.split(' ·')[0];
+ const tpl=(tech?'Khối Công nghệ':($('#cLoc').value.startsWith('Hải')?'Vận hành':'Khối văn phòng'))+' · '+loc+' · '+(tech?'v3':'v2');$('#tplName').textContent='Mẫu: '+tpl;
+ $('#cD0calc').innerHTML=d0?`${ic('cal')}${['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d0.getDay()]} · còn ${n} ngày làm việc`:'';
+ const lateTs=d0?T.filter(t=>addBiz(d0,t[3])<TODAY).map(t=>t[0]):[];
+ $('#cWarn').innerHTML=d0&&d0<=TODAY?`<div class="hrm-msg hrm-msg--error">${ic('warn',false)}<div>Chọn ngày đi làm sau hôm nay.</div></div>`:lateTs.length?`<div class="hrm-msg hrm-msg--warning">${ic('warn',false)}<div>Còn ${n} ngày làm việc trước ngày đi làm. <b>${lateTs.length} việc</b> sẽ trễ hạn ngay khi tạo (${lateTs.slice(0,6).join(', ')}${lateTs.length>6?'…':''}). Cân nhắc dời ngày hoặc báo trước các bên.</div></div>`:'';
+ const list=T.concat(extraOn?[['IT-05','bo','Cấp quyền phần mềm lương MISA AMIS',-1,0,1]]:[]);
+ $('#chkGroups').innerHTML=Object.keys(SIDES).map(k=>{const ts=list.filter(t=>t[1]===k);return `<fieldset class="stack-sm" style="border:0;margin:0;padding:0"><legend class="hrm-body-strong" style="margin-bottom:6px">${SIDES[k]} <span class="hrm-caption">· ${ts.length} việc</span></legend>
+  ${ts.map(t=>`<label class="hrm-check"><input type="checkbox" data-c="${t[0]}" ${t[4]?'checked disabled':optOff.has(t[0])?'':'checked'}><span>${t[0]} · ${t[2]} <span class="hrm-caption">· D${t[3]>=0?'+':''}${t[3]}${t[5]?' · ticket':''}${t[4]?'':' · tuỳ chọn'}</span></span></label>`).join('')}</fieldset>`}).join('');
+ $$('#chkGroups input[data-c]:not(:disabled)').forEach(i=>i.onchange=()=>{i.checked?optOff.delete(i.dataset.c):optOff.add(i.dataset.c);updateSum()});
+ const pos=$('#cPos').value;
+ $('#createAi').innerHTML=/C&B|lương/i.test(pos)&&!extraOn?`<div class="hrm-ai__label">${ic('ai')}Gợi ý của AI</div><div class="hrm-ai__body">Vị trí "${pos}" ở các hồ sơ trước đều được cấp quyền phần mềm lương MISA AMIS. Mẫu hiện chưa có việc này.</div><div class="hrm-ai__actions"><button type="button" class="hrm-btn" id="aiAdd">Thêm việc IT-05</button><button type="button" class="hrm-btn hrm-btn--subtle" id="aiNo">Bỏ qua</button></div>`
+  :`<div class="hrm-ai__label">${ic('ai')}Gợi ý của AI</div><div class="hrm-ai__body">Checklist khớp với các hồ sơ gần đây cùng vị trí. Không có gợi ý bổ sung.</div>`;
+ const aa=$('#aiAdd');if(aa)aa.onclick=()=>{extraOn=true;updateCreate();toast('Đã thêm IT-05 vào checklist của hồ sơ này.','info')};
+ const an=$('#aiNo');if(an)an.onclick=()=>{$('#createAi').hidden=true};
+ $('#createAi').hidden=false;updateSum()}
+function updateSum(){const list=T.concat(extraOn?[['IT-05','bo','',-1,0,1]]:[]).filter(t=>t[4]||!optOff.has(t[0]));const tk=list.filter(t=>t[5]);
+ const by=g=>tk.filter(t=>g.includes(t[0].slice(0,2))).length;
+ $('#createSum').innerHTML=[[`Tạo checklist ${list.length} việc, hạn tính theo ngày đi làm`,'check'],[`Phát ${tk.length} ticket: IT ${by(['IT'])}, Hành chính ${by(['HC'])}, An ninh ${by(['AN'])}, C&B ${by(['CB'])}`,'ticket'],['Mời nhân viên vào cổng nhân viên mới để nộp hồ sơ','person'],[`Giao ${list.filter(t=>t[1]==='ql').length} việc cho quản lý trực tiếp`,'people'],['Gửi thư chào mừng khi HR bấm gửi (không tự gửi)','info']]
+  .map(([t,i])=>`<li><span class="hrm-muted">${ic(i)}</span><div>${t}</div></li>`).join('')}
+['#cD0','#cDept','#cLoc','#cPos'].forEach(s=>$(s).addEventListener('input',updateCreate));
+$('#cMgr').onchange=()=>{$('#cMgrErr').hidden=true;$('#cMgr').removeAttribute('aria-invalid')};
+$('#cDraft').onclick=()=>toast('Đã lưu nháp hồ sơ.','info');
+$('#createForm').onsubmit=e=>{e.preventDefault();let ok=true;
+ if(!$('#cName').value.trim()){showErr('#cName','Nhập họ và tên.');ok=false}
+ if(!$('#cPos').value.trim()){showErr('#cPos','Nhập vị trí.');ok=false}
+ if(!$('#cMgr').value){$('#cMgrErr').hidden=false;$('#cMgr').setAttribute('aria-invalid','true');if(ok)$('#cMgr').focus();ok=false}
+ const d0=piso($('#cD0').value);if(d0<=TODAY)ok=false;
+ if(!ok){toast('Chưa chốt được. Sửa các mục được đánh dấu.','error');return}
+ const name=$('#cName').value.trim();const id='ONB-2611-0'+(20+CASES.length);
+ const tk=T.filter(t=>t[5]&&(t[4]||!optOff.has(t[0]))).length+(extraOn?1:0);
+ CASES.push({id,name,ini:name.split(' ').map(w=>w[0]).slice(-2).join('').toUpperCase(),pos:$('#cPos').value,dept:$('#cDept').value,loc:$('#cLoc').value,mgr:$('#cMgr').value,buddy:$('#cBuddy').value,ct:$('#cCt').value,d0,state:'chuanbi',tpl:$('#tplName').textContent.replace('Mẫu: ',''),st:Object.fromEntries([...optOff].map(k=>[k,'na'])),docs:{},mail:{},extra:extraOn?[['IT-05','bo','Cấp quyền phần mềm lương MISA AMIS',-1,0,1]]:[]});
+ OFFERS.splice(offerIdx,1);offerIdx=0;
+ toast(`Đã tạo ${id} cho ${name}. Phát ${tk} ticket tới back-office, mời nhân viên vào cổng, giao việc cho quản lý.`);
+ openCase(id)};
+for(const s of ['#cName','#cPos'])$(s).addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');const er=e.target.parentElement.querySelector('.hrm-field__error');if(er&&e.target.id!=='cMgr')er.remove()});
+
+/* ============ Kiểm tra giấy tờ ============ */
+const TH=85;
+const RV={
+ 'ONB-2611-014':[
+  {code:'DOC-01',name:'CCCD',box:{l:40,t:22,w:52,h:10},fields:[
+   ['hoTen','Họ và tên','PHẠM THU TRANG',99,1,{l:40,t:22,w:40,h:9}],['so','Số định danh','001195012345',98,1,{l:40,t:34,w:34,h:9}],['dob','Ngày sinh','14/03/1995',97,1,{l:40,t:46,w:22,h:9}],['gt','Giới tính','Nữ',99,0,{l:66,t:46,w:12,h:9}],
+   ['que','Quê quán','Xã Hải Hậu, Nam Định',90,0,{l:40,t:58,w:44,h:9}],['tru','Nơi thường trú','Số 12 ngõ 45 Hào Nam, Ô Chợ Dừa, Đống Đa, Hà Nội',72,0,{l:40,t:70,w:56,h:12}],['han','Có giá trị đến','14/03/2035',96,0,{l:6,t:86,w:26,h:8}]]},
+  {code:'DOC-03',name:'Bằng đại học',fields:[
+   ['hoTen','Họ và tên','Phạm Thu Trang',98,1,{l:40,t:30,w:36,h:9}],['dob','Ngày sinh','14/08/1995',94,1,{l:40,t:42,w:22,h:9}],['truong','Trường','Trường Đại học Kinh tế Quốc dân',92,0,{l:40,t:14,w:54,h:10}],
+   ['nganh','Ngành','Quản trị nhân lực',95,0,{l:40,t:54,w:34,h:9}],['xl','Xếp loại','Khá',89,0,{l:40,t:66,w:14,h:9}],['nam','Năm tốt nghiệp','2017',97,0,{l:60,t:66,w:14,h:9}],['sh','Số hiệu bằng','KTQD-17-04512',81,0,{l:6,t:86,w:30,h:8}]]},
+  {code:'DOC-02',name:'Sơ yếu lý lịch',fields:[
+   ['hoTen','Họ và tên','Phạm Thu Trang',99,1,{l:40,t:16,w:36,h:9}],['dob','Ngày sinh','14/03/1995',96,1,{l:40,t:28,w:22,h:9}],['dc','Địa chỉ liên hệ','Số 12 ngõ 45 Hào Nam, Đống Đa, Hà Nội',88,0,{l:40,t:40,w:54,h:9}],
+   ['qt','Quá trình công tác','',0,2,{l:6,t:56,w:88,h:36}]]},
+  {code:'DOC-10',name:'Tài khoản ngân hàng',fields:[
+   ['chu','Chủ tài khoản','PHAM THU TRANG',97,1,{l:40,t:24,w:36,h:9}],['stk','Số tài khoản','19034567890123',96,1,{l:40,t:36,w:40,h:9}],['nh','Ngân hàng','Techcombank',99,0,{l:40,t:48,w:30,h:9}],['cn','Chi nhánh','Hoàn Kiếm',79,0,{l:40,t:60,w:24,h:9}]]}],
+ 'ONB-2611-011':[
+  {code:'DOC-03',name:'Bằng đại học',fields:[
+   ['hoTen','Họ và tên','Nguyễn Hoàng Nam',99,1,{l:40,t:30,w:38,h:9}],['dob','Ngày sinh','22/07/1999',97,1,{l:40,t:42,w:22,h:9}],['truong','Trường','Đại học Bách khoa Hà Nội',96,0,{l:40,t:14,w:50,h:10}],
+   ['nganh','Ngành','Kỹ thuật phần mềm',95,0,{l:40,t:54,w:34,h:9}],['xl','Xếp loại','Giỏi',93,0,{l:40,t:66,w:14,h:9}],['nam','Năm tốt nghiệp','2021',98,0,{l:60,t:66,w:14,h:9}],['sh','Số hiệu bằng','BK-21-08877',90,0,{l:6,t:86,w:30,h:8}]]}]};
+const RVS={};let rvCaseId='ONB-2611-014',rvDoc=0,rvField=null,rvMode='soft';
+function rvState(cid,code){const k=cid+code;if(!RVS[k]){const d=RV[cid].find(x=>x.code===code);RVS[k]={vals:Object.fromEntries(d.fields.map(f=>[f[0],f[3]>=TH?f[2]:''])),conf:{},accepted:false}}return RVS[k]}
+const FLAGS={'ONB-2611-014':[{id:'dob',title:'Bất nhất ngày sinh',detail:'CCCD và sơ yếu lý lịch ghi 14/03/1995; bằng đại học ghi 14/08/1995.',ai:'2 trên 3 giấy tờ ghi 14/03/1995. Có thể OCR đọc nhầm số 3 thành 8, hoặc bằng in sai. Đối chiếu bản gốc bằng đại học ngày D0.',docs:['DOC-01','DOC-03','DOC-02'],resolved:null}]};
+function renderReview(){const ids=Object.keys(RV).filter(id=>CASES.find(c=>c.id===id&&c.state!=='huy'));
+ $('#rvCase').innerHTML=ids.map(id=>{const c=CASES.find(x=>x.id===id);const n=RV[id].filter(d=>!rvState(id,d.code).accepted).length;return `<option value="${id}" ${id===rvCaseId?'selected':''}>${c.name} · ${n} giấy tờ chờ · D0 ${fmt(c.d0)}</option>`}).join('');
+ $$('#rvMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===rvMode));
+ rvMode==='soft'?renderSoft():renderHard()}
+$('#rvCase').onchange=e=>{rvCaseId=e.target.value;rvDoc=0;rvField=null;renderReview()};
+$$('#rvMode button').forEach(b=>b.onclick=()=>{rvMode=b.dataset.m;renderReview()});
+function renderSoft(){const c=CASES.find(x=>x.id===rvCaseId);const docs=RV[rvCaseId];const d=docs[rvDoc];const S=rvState(rvCaseId,d.code);const flags=(FLAGS[rvCaseId]||[]).filter(f=>f.docs.includes(d.code));
+ const idFields=d.fields.filter(f=>f[4]===1),low=d.fields.filter(f=>f[4]!==2&&f[3]<TH);
+ const okId=idFields.every(f=>S.conf[f[0]]),okLow=low.every(f=>S.vals[f[0]].trim()),okFlag=flags.every(f=>f.resolved);
+ const canAccept=okId&&okLow&&okFlag&&!S.accepted;
+ const af=rvField?d.fields.find(f=>f[0]===rvField):null;const box=af?af[5]:null;
+ $('#rvBody').innerHTML=`<div class="hrm-tabs" role="tablist">${docs.map((x,i)=>`<button role="tab" aria-selected="${i===rvDoc}" data-d="${i}">${x.name}${rvState(rvCaseId,x.code).accepted?' ✓':''}</button>`).join('')}</div>
+ ${flags.length?`<div class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:4px">Cờ cần xử lý</h2>${flags.map(f=>`<div class="flag-row"><span style="color:var(--err-fg)">${ic('warn',false)}</span><div class="grow stack-sm"><div class="hrm-body-strong">${f.title}</div><div>${f.detail}</div><div class="hrm-ai-flag">${ic('ai')}<span>Gợi ý của AI: ${f.ai}</span></div>${f.resolved?`<div class="hrm-caption">Đã xử lý: dùng ${f.resolved.v}. Ghi chú: ${f.resolved.n}</div>`:''}</div>${f.resolved?badge('done','check','Đã xử lý'):`<button class="hrm-btn" data-flag="${f.id}">Xử lý</button>`}</div>`).join('')}</div>`:''}
+ <div class="review">
+  <div class="stack">
+   <div class="docimg" aria-label="Ảnh ${d.name} (minh hoạ)" role="img"><div class="photo">${ic('person',false)}</div><div class="ph">${'<i style="width:70%"></i><i style="width:55%"></i><i style="width:40%"></i><i style="width:80%"></i><i style="width:60%"></i><i style="width:85%"></i>'}</div>
+    ${box?`<div class="hl" style="left:${box.l}%;top:${box.t}%;width:${box.w}%;height:${box.h}%"></div>`:''}<span class="cap-ph">Ảnh giấy tờ (minh hoạ) · nộp 13/11/2026 21:14</span></div>
+   <div class="row"><button class="hrm-btn" data-toast="Prototype: xem ảnh gốc độ phân giải đầy đủ.">${ic('search')}Phóng to ảnh</button><span class="hrm-caption">Bấm vào một trường để thấy vùng tương ứng trên ảnh.</span></div>
+  </div>
+  <div class="hrm-card">
+   <div class="row" style="margin-bottom:8px"><h2 class="hrm-subtitle2 grow">${d.name}</h2><span class="hrm-caption">Ngưỡng tự điền ${TH}%</span></div>
+   ${d.fields.map(f=>{const [k,l,v,cf,kind]=f;const isLow=kind!==2&&cf<TH;const conf=S.conf[k];
+    if(kind===2)return `<div class="fld" data-f="${k}"><div class="hrm-body-strong">${l}</div><div class="hrm-caption">Văn bản tự do: không tự điền, lưu kèm ảnh để tra cứu.</div><span></span></div>`;
+    return `<div class="fld ${rvField===k?'is-active':''}" data-f="${k}"><label class="hrm-body-strong" for="fv-${k}">${l}</label>
+     <input class="hrm-input" id="fv-${k}" value="${S.vals[k]}" ${S.accepted?'disabled':''} placeholder="${isLow?'Chưa điền: độ tin cậy thấp':''}">
+     <div>${kind===1?(conf?badge('done','check','Đã xác nhận'):`<button class="hrm-btn" data-cf="${k}" ${S.accepted?'disabled':''}>Xác nhận</button>`):''}</div>
+     <div class="meta"><span class="conf ${isLow?'low':''}">Tin cậy ${cf}%</span>${kind===1?'<span class="hrm-tag">Định danh · luôn xác nhận</span>':''}${isLow&&!S.vals[k]?`<span class="hrm-ai-flag">${ic('ai')}Gợi ý: ${v}</span><button class="linkbtn" data-use="${k}">Dùng gợi ý</button>`:''}${S.vals[k]!==v&&S.vals[k]&&!isLow?'<span class="hrm-caption">Đã sửa so với OCR</span>':''}</div></div>`}).join('')}
+   <div class="hrm-form-actions" style="margin-top:12px">
+    <span class="hrm-caption grow" style="align-self:center">${S.accepted?'Đã chấp nhận giấy tờ này.':[!okId&&`Còn ${idFields.filter(f=>!S.conf[f[0]]).length} trường định danh chưa xác nhận`,!okLow&&`${low.filter(f=>!S.vals[f[0]].trim()).length} trường dưới ngưỡng chưa điền`,!okFlag&&'còn cờ chưa xử lý'].filter(Boolean).join(' · ')}</span>
+    <button class="hrm-btn" id="rvMore" ${S.accepted?'disabled':''}>Yêu cầu bổ sung</button>
+    <button class="hrm-btn hrm-btn--primary" id="rvAccept" ${canAccept?'':'disabled'}>${ic('check')}Chấp nhận giấy tờ</button></div>
+  </div></div>`;
+ $$('#rvBody [data-d]').forEach(b=>b.onclick=()=>{rvDoc=+b.dataset.d;rvField=null;renderReview()});
+ $$('#rvBody .fld[data-f]').forEach(r=>r.addEventListener('click',e=>{if(rvField!==r.dataset.f){rvField=r.dataset.f;const keep=e.target.id;renderSoft();if(keep&&$('#'+keep))$('#'+keep).focus()}}));
+ $$('#rvBody input[id^="fv-"]').forEach(i=>i.oninput=()=>{S.vals[i.id.slice(3)]=i.value;S.conf[i.id.slice(3)]=false});
+ $$('#rvBody input[id^="fv-"]').forEach(i=>i.onchange=()=>renderSoft());
+ $$('[data-cf]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.cf;if(!S.vals[k].trim()){toast('Điền giá trị trước khi xác nhận.','error');return}S.conf[k]=true;renderSoft()});
+ $$('[data-use]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=d.fields.find(x=>x[0]===b.dataset.use);S.vals[f[0]]=f[2];rvField=f[0];renderSoft();toast('Đã dùng gợi ý. Kiểm tra lại với ảnh.','info')});
+ $$('[data-flag]').forEach(b=>b.onclick=()=>{const f=FLAGS[rvCaseId].find(x=>x.id===b.dataset.flag);
+  openModal({title:'Xử lý cờ: '+f.title,desc:'Chọn giá trị đúng. Giá trị này áp dụng cho hồ sơ nhân viên; giấy tờ sai được ghi chú để đối chiếu bản gốc.',
+   body:`<div class="hrm-field"><label class="hrm-field__label" for="mV">Ngày sinh đúng <span class="hrm-field__req">*</span></label><select class="hrm-input" id="mV"><option value="">Chọn giá trị</option><option>14/03/1995 (CCCD, sơ yếu lý lịch)</option><option>14/08/1995 (bằng đại học)</option></select></div>${fieldTA('Ghi chú cách giải quyết')}`,ok:'Lưu cách xử lý',
+   validate:()=>{if(!$('#mV').value){showErr('#mV','Chọn giá trị đúng.');return false}return val('#mIn','Ghi cách giải quyết để lưu vào hồ sơ (BR-DOC-04).')},
+   done:()=>{f.resolved={v:$('#mV').value.split(' (')[0],n:$('#mIn').value};renderSoft();toast('Đã xử lý cờ Bất nhất ngày sinh.')}})});
+ $('#rvMore').onclick=()=>openModal({title:'Yêu cầu bổ sung',desc:`${d.name} của ${c.name} trả về nhân viên. Nhân viên nhận thông báo trên cổng và email.`,body:fieldTA('Cần bổ sung gì?'),ok:'Gửi yêu cầu',validate:()=>val('#mIn','Nêu rõ cần chụp lại hoặc bổ sung gì.'),done:()=>{c.docs[d.code]='bs';toast(`Đã yêu cầu ${c.name} bổ sung ${d.name}.`,'info');renderSoft()}});
+ $('#rvAccept').onclick=()=>{S.accepted=true;c.docs[d.code]='ok';const all=RV[rvCaseId].every(x=>rvState(rvCaseId,x.code).accepted);
+  if(all){c.st['AD-01']='xong';toast(`Đã chấp nhận ${d.name}. Hồ sơ bản mềm của ${c.name} đã đủ: AD-01 hoàn thành.`)}else{toast(`Đã chấp nhận ${d.name}.`);const nx=RV[rvCaseId].findIndex(x=>!rvState(rvCaseId,x.code).accepted);if(nx>=0)rvDoc=nx}
+  rvField=null;renderReview()};
+ bindCommon($('#rvBody'))}
+const HARD={};
+function renderHard(){const c=CASES.find(x=>x.id===rvCaseId);const items=[['DOC-01','CCCD / Căn cước'],['DOC-03','Bằng đại học'],['DOC-05','Giấy khai sinh']];
+ const H=HARD[rvCaseId]=HARD[rvCaseId]||{};const isD0=sameDay(c.d0,TODAY)||c.d0<TODAY;
+ $('#rvBody').innerHTML=`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div>Đối chiếu bản gốc vào ngày đi làm (${fmt(c.d0)}). Công ty không giữ bản chính giấy tờ tuỳ thân, văn bằng; ghi "Đã trả bản gốc" ngay sau khi đối chiếu (BR-DOC-06).${isD0?'':' <b>Chưa tới ngày đi làm</b>: màn hình chỉ để xem trước.'}</div></div>
+ <div class="hrm-table-wrap"><table class="hrm-table" style="min-width:760px"><thead><tr><th>Giấy tờ</th><th>Bản mềm</th><th>Đã đối chiếu</th><th>Đã trả bản gốc</th><th>Chênh lệch</th></tr></thead><tbody>
+ ${items.map(([k,n])=>{const h=H[k]||{};const st=DS[c.docs[k]||'chua'];return `<tr><td>${n}<div class="hrm-table__sub">${k}</div></td><td>${badge(st[0],st[1],st[2])}</td>
+  <td><label class="hrm-check"><input type="checkbox" data-h="${k}" data-k="ok" ${h.ok?'checked':''} ${isD0?'':'disabled'}><span>Khớp bản mềm</span></label></td>
+  <td><label class="hrm-check"><input type="checkbox" data-h="${k}" data-k="ret" ${h.ret?'checked':''} ${isD0&&h.ok?'':'disabled'}><span>Đã trả</span></label></td>
+  <td>${h.diff?`<span class="hrm-caption">${h.diff}</span>`:`<button class="hrm-btn hrm-btn--subtle" data-diff="${k}" ${isD0?'':'disabled'}>Ghi chênh lệch</button>`}</td></tr>`}).join('')}</tbody></table></div>`;
+ $$('[data-h]').forEach(i=>i.onchange=()=>{const k=i.dataset.h;H[k]=H[k]||{};H[k][i.dataset.k]=i.checked;if(H[k].ok&&H[k].ret){c.docs[k]='goc'}renderHard()});
+ $$('[data-diff]').forEach(b=>b.onclick=()=>openModal({title:'Ghi chênh lệch bản gốc',desc:'Quét lại bản gốc và chạy lại OCR; HR quyết định giá trị cuối.',body:fieldTA('Chênh lệch'),ok:'Lưu',validate:()=>val('#mIn','Mô tả chênh lệch.'),done:()=>{H[b.dataset.diff]={...(H[b.dataset.diff]||{}),diff:$('#mIn').value};renderHard()}}))}
+
+/* ============ Định hướng ============ */
+const ATT=[{name:'Phạm Thu Trang',pos:'Chuyên viên tuyển dụng',mode:'Trực tiếp',on:true},{name:'Đặng Quốc Huy',pos:'Kế toán thuế',mode:'Trực tuyến · TP.HCM',on:true},{name:'Trương Gia Bảo',pos:'Thiết kế UI',mode:'Trực tiếp (bù buổi 17/11)',on:false}];
+const RES=[{name:'Lý Minh Khang',score:9,tries:1,ok:true},{name:'Nguyễn Văn Phúc',score:7,tries:1,ok:false},{name:'Hoàng Thị Yến',score:6,tries:2,ok:false}];
+let attSaved=false;
+function renderOrient(){$('#attBody').innerHTML=ATT.map((a,i)=>`<tr><td class="hrm-col-check"><input type="checkbox" data-a="${i}" ${a.on?'checked':''} ${attSaved?'disabled':''} aria-label="Có mặt: ${a.name}"></td><td class="hrm-body-strong">${a.name}</td><td>${a.pos}</td><td>${a.mode}</td><td>${attSaved?(a.on?badge('processing','clock','Đã gán · hạn 21/11/2026'):badge('pending','cal','Xếp buổi 25/11/2026')):'<span class="hrm-caption">Gán khi lưu điểm danh</span>'}</td></tr>`).join('');
+ const n=ATT.filter(a=>a.on).length;$('#attSum').textContent=attSaved?'Đã lưu điểm danh.':`${n} có mặt · ${ATT.length-n} vắng`;$('#attSave').disabled=attSaved;
+ $$('[data-a]').forEach(c=>c.onchange=()=>{ATT[+c.dataset.a].on=c.checked;renderOrient()});
+ $('#resBody').innerHTML=RES.map((r,i)=>`<tr><td>${r.name}</td><td class="hrm-num">${r.score}/10 · ${r.score*10}%</td><td class="hrm-num">${r.tries}/3</td><td>${r.ok?badge('approved','check','Đạt'):badge('rejected','x','Chưa đạt')}</td><td><div class="tbl-acts">${r.ok?'':r.tries>=2?`<button class="hrm-btn" data-esc="${i}">${ic('bell')}Báo HR và quản lý</button>`:`<button class="hrm-btn hrm-btn--subtle" data-retry="${i}">Cho làm lại</button>`}</div></td></tr>`).join('');
+ $$('[data-retry]').forEach(b=>b.onclick=()=>{const r=RES[+b.dataset.retry];r.tries++;toast(`Đã mở lần làm thứ ${r.tries} cho ${r.name}.`,'info');renderOrient()});
+ $$('[data-esc]').forEach(b=>b.onclick=()=>{toast(`Đã báo HR và quản lý: ${RES[+b.dataset.esc].name} chưa đạt sau 2 lần (BR-ONB-13).`,'info')});
+ $('#sessions').innerHTML=[['Định hướng hội nhập','18/11/2026 09:00 · 3 người'],['Đào tạo hội nhập: quy trình nội bộ','20/11/2026 13:30 · 5 người'],['Định hướng hội nhập (bù)','25/11/2026 09:00 · chưa có người']].map(s=>`<li><div><b>${s[0]}</b><div class="hrm-caption">${s[1]}</div></div></li>`).join('');
+ bindCommon($('#v-orient'))}
+$('#attSave').onclick=()=>{attSaved=true;const on=ATT.filter(a=>a.on),off=ATT.filter(a=>!a.on);renderOrient();toast(`Đã lưu. ${on.length} người nhận bài thu hoạch hạn 21/11/2026${off.length?`; ${off.map(a=>a.name).join(', ')} được xếp buổi 25/11/2026`:''}.`)};
+$('#aiSession').onclick=()=>{toast('Đã tạo buổi định hướng 01/12/2026 09:00 và mời 3 người.');$('#aiSession').closest('.hrm-ai').remove()};
+
+/* ============ Mẫu ============ */
+const TPL=[['Khối Công nghệ · Hà Nội','Phát triển, Hạ tầng, Kiểm thử · thử việc',31,7,'v3','01/10/2026',3],['Khối văn phòng · Hà Nội','Nhân sự, Kế toán, Hành chính',27,6,'v2','15/08/2026',1],['Khối văn phòng · TP.HCM','Các phòng văn phòng tại TP.HCM',27,6,'v2','15/08/2026',1],['Vận hành · Hải Phòng','Nhà máy, ca kíp, bảo hộ lao động',29,5,'v1','01/06/2026',1],['Thực tập sinh','Mọi khối · thực tập 3 tháng',14,3,'v1','01/06/2026',0]];
+function renderTpl(){$('#tplBody').innerHTML=TPL.map(t=>`<tr data-id="x" data-toast="Prototype: màn hình sửa mẫu chưa dựng."><td class="hrm-body-strong">${t[0]}</td><td>${t[1]}</td><td class="hrm-num">${t[2]} việc<div class="hrm-table__sub">${t[2]-t[3]} bắt buộc · ${t[3]} tuỳ chọn</div></td><td>${t[4]}</td><td class="hrm-num">${t[5]}</td><td class="hrm-num">${t[6]}</td></tr>`).join('');
+ const ta=$('#tplApply');if(ta)ta.onclick=()=>{TPL[0][2]++;TPL[0][4]='v4 (từ 18/11/2026)';renderTpl();toast('Đã tạo phiên bản 4 của mẫu Khối Công nghệ · Hà Nội. Hồ sơ đang chạy giữ phiên bản cũ.');$('#tplAi').remove()};
+ bindCommon($('#v-tpl'))}
+
+/* ============ Khởi động ============ */
+fillOffer();bindCommon();go('dash');
+</script>
+</body>
+</html>

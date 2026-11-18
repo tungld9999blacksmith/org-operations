@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRM Design System</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* Chỉ dùng cho trang trưng bày */
+.ds-sec{display:flex;flex-direction:column;gap:var(--hrm-space-4);scroll-margin-top:var(--hrm-space-6)}
+.ds-sec>p{margin:0;color:var(--fg2);max-width:80ch}
+.ds-demo{display:flex;flex-wrap:wrap;gap:var(--hrm-space-3);align-items:center;padding:var(--hrm-space-5);background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md)}
+.ds-demo--col{flex-direction:column;align-items:stretch}
+.ds-spec{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2);margin:0;padding:0;list-style:none}
+.ds-spec li{padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--bg4);font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.ds-spec code,.ds-code{font-family:var(--hrm-mono);font-size:12px}
+.ds-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--hrm-space-3);width:100%}
+.ds-sw{border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow:hidden;background:var(--bg1)}
+.ds-sw i{display:block;height:56px;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.ds-sw div{padding:var(--hrm-space-2) 10px}
+.ds-sw b{display:block;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font)}
+.ds-sw span{font:12px/16px var(--hrm-mono);color:var(--fg3)}
+.ds-type{display:grid;grid-template-columns:140px 110px 1fr;gap:var(--hrm-space-2) var(--hrm-space-4);align-items:baseline;width:100%}
+.ds-box{display:flex;flex-direction:column;align-items:center;gap:var(--hrm-space-1)}
+.ds-box i{display:block;background:var(--brand-bg2);border:var(--hrm-border) solid var(--brand-stroke2)}
+.ds-shadow{width:120px;height:72px;background:var(--bg1);border-radius:var(--hrm-radius-md);display:flex;align-items:center;justify-content:center;font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.ds-rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:var(--hrm-space-1);color:var(--fg2)}
+.ds-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hrm-space-4);width:100%}
+@media (max-width:900px){.ds-two{grid-template-columns:1fr}.ds-type{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="hrm">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
+       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 20 20"><path d="M3 11l2-7h10l2 7v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 20 20"><path d="M16 8a6 6 0 00-11-2M4 12a6 6 0 0011 2"/><path d="M5 3v3h3M15 17v-3h-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 20 20"><path d="M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5l-1.6-4.4L3 8.5l4.4-1.6z"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M8 4L3 9l5 5"/><path d="M3 9h9a5 5 0 010 10h-2"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 12.5A7 7 0 017.5 4a7 7 0 108.5 8.5z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></symbol>
+  <symbol id="i-time" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8v3h2M8 3h4"/></symbol>
+  <symbol id="i-person" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="3"/><path d="M2 16.5a5.5 5.5 0 0111 0"/><path d="M13 4.2a3 3 0 010 5.6M15 12a5 5 0 013 4.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 20 20"><path d="M8 3H4v14h4"/><path d="M12 6l4 4-4 4M16 10H8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2.5h7l3 3v12H5z"/><path d="M12 2.5v3h3M7.5 10h5M7.5 13h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0110 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.5 1.5 0 003 0"/></symbol>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
+<div class="hrm-app">
+  <header class="hrm-header">
+    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Design System v0.1</span>
+    <span class="hrm-header__spacer"></span>
+    <span class="hrm-caption">Fluent 2 · violet · sapphire</span>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="theme" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+  </header>
+  <div class="hrm-shell">
+    <nav class="hrm-sidebar" aria-label="Mục lục">
+      <div class="hrm-sidebar__group">Nền tảng</div>
+      <a class="hrm-sidebar__item" href="#color"><span class="hrm-sidebar__label">Màu</span></a>
+      <a class="hrm-sidebar__item" href="#type"><span class="hrm-sidebar__label">Chữ</span></a>
+      <a class="hrm-sidebar__item" href="#space"><span class="hrm-sidebar__label">Khoảng cách, bo góc, bóng</span></a>
+      <div class="hrm-sidebar__group">Component</div>
+      <a class="hrm-sidebar__item" href="#button"><span class="hrm-sidebar__label">Button</span></a>
+      <a class="hrm-sidebar__item" href="#form"><span class="hrm-sidebar__label">Form</span></a>
+      <a class="hrm-sidebar__item" href="#status"><span class="hrm-sidebar__label">Badge trạng thái</span></a>
+      <a class="hrm-sidebar__item" href="#nav"><span class="hrm-sidebar__label">Tabs, bộ lọc</span></a>
+      <a class="hrm-sidebar__item" href="#card"><span class="hrm-sidebar__label">Card, KPI, progress</span></a>
+      <a class="hrm-sidebar__item" href="#table"><span class="hrm-sidebar__label">Bảng</span></a>
+      <a class="hrm-sidebar__item" href="#msg"><span class="hrm-sidebar__label">MessageBar, toast</span></a>
+      <a class="hrm-sidebar__item" href="#ai"><span class="hrm-sidebar__label">Panel AI-Agent</span></a>
+      <a class="hrm-sidebar__item" href="#steps"><span class="hrm-sidebar__label">Stepper, timeline</span></a>
+      <a class="hrm-sidebar__item" href="#overlay"><span class="hrm-sidebar__label">Drawer, modal</span></a>
+      <a class="hrm-sidebar__item" href="#cal"><span class="hrm-sidebar__label">Lịch chấm công</span></a>
+      <a class="hrm-sidebar__item" href="#loading"><span class="hrm-sidebar__label">Loading, rỗng</span></a>
+    </nav>
+
+    <main class="hrm-main" id="main">
+      <div class="hrm-page">
+        <div class="hrm-page-head"><div class="hrm-page-head__text">
+          <h1 class="hrm-title2">HRM Design System</h1>
+          <p class="hrm-page-head__desc">Token và component dùng chung cho ứng dụng HRM. Nền Fluent 2, màu thương hiệu violet và sapphire đậm. Rule sử dụng đầy đủ ở <code class="ds-code">design/ui-ux/CLAUDE.md</code>.</p>
+        </div></div>
+
+        <!-- MÀU -->
+        <section class="ds-sec" id="color">
+          <h2 class="hrm-title3">Màu</h2>
+          <p>Khoảng 70% nền trung tính, 20% chữ, 10% thương hiệu. Violet cho hành động chính và mục chọn; sapphire cho thông tin, link, trạng thái Đang xử lý, panel AI và viền focus. Không dùng violet cạnh sapphire để phân biệt hai trạng thái.</p>
+          <h3 class="hrm-subtitle2">Violet</h3>
+          <div class="ds-swatches" data-sw="--brand,--brand-hover,--brand-pressed,--brand-fg,--brand-bg2,--brand-stroke2"></div>
+          <h3 class="hrm-subtitle2">Sapphire đậm</h3>
+          <div class="ds-swatches" data-sw="--hrm-sapphire,--hrm-sapphire-hover,--hrm-sapphire-pressed,--hrm-sapphire-fg,--hrm-sapphire-tint,--hrm-sapphire-stroke"></div>
+          <h3 class="hrm-subtitle2">Trung tính</h3>
+          <div class="ds-swatches" data-sw="--bg1,--bg2,--bg3,--bg4,--fg1,--fg2,--fg3,--fg-dis,--stroke1,--stroke2,--stroke-acc"></div>
+          <h3 class="hrm-subtitle2">Ngữ nghĩa</h3>
+          <div class="ds-swatches" data-sw="--ok-fg,--ok-bg,--ok-bd,--warn-fg,--warn-bg,--warn-bd,--err-fg,--err-bg,--err-bd"></div>
+          <ul class="ds-spec"><li>Chữ trắng trên violet <b>7,0:1</b></li><li>Chữ trắng trên sapphire <b>10,0:1</b></li><li>violet-fg trên brand-bg2 <b>6,1:1</b></li><li>Chữ tối thiểu <b>4,5:1</b>, control và icon <b>3:1</b></li></ul>
+        </section>
+
+        <!-- CHỮ -->
+        <section class="ds-sec" id="type">
+          <h2 class="hrm-title3">Chữ</h2>
+          <p>Segoe UI Variable, hai độ đậm 400 và 600. Viết hoa kiểu câu. Không dùng chữ dưới 12px. Số trong bảng dùng <code class="ds-code">tabular-nums</code>.</p>
+          <div class="ds-demo"><div class="ds-type">
+            <span class="hrm-caption">Title 2 · .hrm-title2</span><span class="hrm-caption">28/36 · 600</span><span class="hrm-title2">Hộp duyệt</span>
+            <span class="hrm-caption">Title 3 · .hrm-title3</span><span class="hrm-caption">24/32 · 600</span><span class="hrm-title3">Ticket còn chờ trong kỳ</span>
+            <span class="hrm-caption">Subtitle 1 · .hrm-subtitle1</span><span class="hrm-caption">20/28 · 600</span><span class="hrm-subtitle1">Từ chối ticket</span>
+            <span class="hrm-caption">Subtitle 2 · .hrm-subtitle2</span><span class="hrm-caption">16/22 · 600</span><span class="hrm-subtitle2">Luồng duyệt dự kiến</span>
+            <span class="hrm-caption">Body strong · .hrm-body-strong</span><span class="hrm-caption">14/20 · 600</span><span class="hrm-body-strong">Nguyễn Văn An</span>
+            <span class="hrm-caption">Body · .hrm-body</span><span class="hrm-caption">14/20 · 400</span><span class="hrm-body">Nghỉ phép năm từ 20/11/2026 đến 23/11/2026, 2 ngày làm việc.</span>
+            <span class="hrm-caption">Caption · .hrm-caption</span><span class="hrm-caption">12/16 · 400</span><span class="hrm-caption">Gửi lúc 17/11/2026 08:40</span>
+          </div></div>
+        </section>
+
+        <!-- KHOẢNG CÁCH -->
+        <section class="ds-sec" id="space">
+          <h2 class="hrm-title3">Khoảng cách, bo góc, đổ bóng</h2>
+          <p>Lưới 4px. Trong component 4–12, giữa component 12–20, giữa các vùng 24–32. Bo góc 4 cho nút, ô nhập, badge; 8 cho card, modal, drawer. Phân tầng ưu tiên viền; bóng chỉ cho lớp nổi.</p>
+          <div class="ds-demo" id="spaceDemo"></div>
+          <div class="ds-demo">
+            <div class="ds-shadow" style="box-shadow:var(--sh2)">--sh2 · card</div>
+            <div class="ds-shadow" style="box-shadow:var(--sh8)">--sh8 · popover</div>
+            <div class="ds-shadow" style="box-shadow:var(--sh16)">--sh16 · toast</div>
+            <div class="ds-shadow" style="box-shadow:var(--sh28)">--sh28 · drawer</div>
+            <div class="ds-shadow" style="box-shadow:var(--sh64)">--sh64 · xác nhận</div>
+          </div>
+          <ul class="ds-spec"><li>Motion: hover <code>100ms</code> · mở/đóng <code>200ms</code> · trang <code>300ms</code></li><li>Easing <code>cubic-bezier(.33,0,.67,1)</code></li><li>Viền 1px · focus 2px · chỉ báo chọn 3px</li></ul>
+        </section>
+
+        <!-- BUTTON -->
+        <section class="ds-sec" id="button">
+          <h2 class="hrm-title3">Button</h2>
+          <p>Mỗi màn hình một nút primary. Danger cho Từ chối và xoá, luôn mở modal xác nhận có lý do.</p>
+          <div class="ds-demo">
+            <button class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Gửi duyệt</button>
+            <button class="hrm-btn">Yêu cầu bổ sung</button>
+            <button class="hrm-btn hrm-btn--subtle">Lưu nháp</button>
+            <button class="hrm-btn hrm-btn--danger"><svg class="hrm-icon hrm-icon--sm"><use href="#i-x"/></svg>Từ chối</button>
+            <button class="hrm-btn hrm-btn--icon hrm-btn--subtle" aria-label="Tìm kiếm"><svg class="hrm-icon"><use href="#i-search"/></svg></button>
+            <button class="hrm-btn hrm-btn--primary" disabled>Chốt kỳ công</button>
+          </div>
+          <ul class="ds-spec"><li><code>.hrm-btn</code> · <code>--primary</code> · <code>--subtle</code> · <code>--danger</code> · <code>--icon</code> · <code>--lg</code> · <code>--block</code></li><li>Cao 36 (lg 40) · bo 4 · chữ 14/600</li></ul>
+        </section>
+
+        <!-- FORM -->
+        <section class="ds-sec" id="form">
+          <h2 class="hrm-title3">Form</h2>
+          <p>Nhãn luôn ở trên ô. Viền dưới đậm hơn, focus là vạch sapphire 2px. Thông báo lỗi nói rõ việc cần làm. Ô ngày giờ hiện ngay số ngày hoặc giờ tính được.</p>
+          <div class="ds-demo ds-demo--col">
+            <div class="hrm-form-grid hrm-form-grid--3">
+              <div class="hrm-field"><label class="hrm-field__label" for="f1">Loại nghỉ <span class="hrm-field__req">*</span></label><select id="f1" class="hrm-input"><option>Phép năm</option><option>Việc riêng có lương</option></select></div>
+              <div class="hrm-field"><label class="hrm-field__label" for="f2">Từ ngày <span class="hrm-field__req">*</span></label><input id="f2" class="hrm-input hrm-num" value="20/11/2026"></div>
+              <div class="hrm-field"><label class="hrm-field__label" for="f3">Đến ngày <span class="hrm-field__req">*</span></label><input id="f3" class="hrm-input hrm-num" value="18/11/2026" aria-invalid="true" aria-describedby="f3e">
+                <span class="hrm-field__error" id="f3e"><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Chọn ngày kết thúc sau ngày bắt đầu.</span></div>
+            </div>
+            <div class="hrm-field__calc"><svg class="hrm-icon hrm-icon--sm"><use href="#i-cal"/></svg>2 ngày làm việc · còn 3 ngày phép</div>
+            <div class="hrm-form-grid">
+              <div class="hrm-field"><label class="hrm-field__label" for="f4">Lý do <span class="hrm-field__req">*</span></label><textarea id="f4" class="hrm-input">Đi khám theo lịch hẹn của bệnh viện</textarea><span class="hrm-field__hint">Dữ liệu y tế được che trước khi gửi cho AI.</span></div>
+              <div class="hrm-field" style="gap:var(--hrm-space-3)">
+                <span class="hrm-field__label">Lựa chọn</span>
+                <div class="hrm-search"><svg class="hrm-icon hrm-icon--sm"><use href="#i-search"/></svg><label for="f5" class="hrm-sr">Tìm ticket</label><input id="f5" class="hrm-input" placeholder="Tìm theo mã, loại, nội dung"></div>
+                <label class="hrm-check"><input type="checkbox" checked><span>Tôi đồng ý làm thêm giờ</span></label>
+                <label class="hrm-switch"><input type="checkbox" role="switch" checked><span>Nhận thông báo qua email</span></label>
+                <input class="hrm-input" disabled value="Kỳ 10/2026 đã chốt" aria-label="Kỳ công">
+              </div>
+            </div>
+            <div class="hrm-form-actions"><button class="hrm-btn hrm-btn--subtle">Lưu nháp</button><button class="hrm-btn hrm-btn--primary">Gửi duyệt</button></div>
+          </div>
+        </section>
+
+        <!-- TRẠNG THÁI -->
+        <section class="ds-sec" id="status">
+          <h2 class="hrm-title3">Badge trạng thái</h2>
+          <p>Luôn có icon và chữ. Tên trạng thái giữ đúng spec ticket. Nhóm thứ hai là trạng thái ticket thực hiện, màu đang chờ chốt (L-02).</p>
+          <div class="ds-demo">
+            <span class="hrm-badge hrm-badge--draft"><svg class="hrm-icon hrm-icon--sm"><use href="#i-edit"/></svg>Nháp</span>
+            <span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Chờ duyệt</span>
+            <span class="hrm-badge hrm-badge--processing"><svg class="hrm-icon hrm-icon--sm"><use href="#i-sync"/></svg>Đang xử lý</span>
+            <span class="hrm-badge hrm-badge--approved"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Đã duyệt</span>
+            <span class="hrm-badge hrm-badge--rejected"><svg class="hrm-icon hrm-icon--sm"><use href="#i-x"/></svg>Từ chối</span>
+            <span class="hrm-badge hrm-badge--violation"><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Vi phạm</span>
+            <span class="hrm-badge hrm-badge--overdue"><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Quá hạn 2 ngày</span>
+          </div>
+          <div class="ds-demo">
+            <span class="hrm-badge hrm-badge--new"><svg class="hrm-icon hrm-icon--sm"><use href="#i-dot"/></svg>Mới</span>
+            <span class="hrm-badge hrm-badge--in-progress"><svg class="hrm-icon hrm-icon--sm"><use href="#i-sync"/></svg>Đang làm</span>
+            <span class="hrm-badge hrm-badge--done"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Hoàn thành</span>
+            <span class="hrm-badge hrm-badge--returned"><svg class="hrm-icon hrm-icon--sm"><use href="#i-back"/></svg>Trả về</span>
+            <span class="hrm-tag">Onboarding</span><span class="hrm-tag">D0 01/12/2026</span>
+            <span class="hrm-avatar">NA</span>
+          </div>
+        </section>
+
+        <!-- TABS -->
+        <section class="ds-sec" id="nav">
+          <h2 class="hrm-title3">Tabs, bộ lọc, breadcrumb</h2>
+          <div class="ds-demo ds-demo--col">
+            <nav class="hrm-breadcrumb" aria-label="Breadcrumb"><a href="#nav">Ticket</a><span>›</span><span>NP-2611-019</span></nav>
+            <div class="hrm-tabs" role="tablist" data-tabs><button role="tab" aria-selected="true">Chi tiết</button><button role="tab" aria-selected="false">Lịch sử</button><button role="tab" aria-selected="false">Giấy tờ</button></div>
+            <div class="hrm-seg" role="group" aria-label="Lọc trạng thái" data-seg><button aria-pressed="true">Tất cả</button><button aria-pressed="false">Chờ duyệt</button><button aria-pressed="false">Đã duyệt</button><button aria-pressed="false"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>AI gắn cờ</button></div>
+          </div>
+        </section>
+
+        <!-- CARD -->
+        <section class="ds-sec" id="card">
+          <h2 class="hrm-title3">Card, KPI, progress</h2>
+          <div class="hrm-grid-auto">
+            <div class="hrm-card"><div class="hrm-kpi__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Đang chờ duyệt</div><div class="hrm-kpi__value">2</div></div>
+            <div class="hrm-card"><div class="hrm-kpi__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-cal"/></svg>Số dư phép năm 2026</div><div class="hrm-kpi__value">5 <span class="hrm-kpi__unit">/ 12 ngày</span></div><div class="hrm-progress" style="margin-top:8px" role="img" aria-label="5 trên 12 ngày"><i style="width:41.7%"></i></div></div>
+            <div class="hrm-card"><div class="hrm-kpi__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-time"/></svg>OT tháng 11/2026</div><div class="hrm-kpi__value">38 <span class="hrm-kpi__unit">/ 40 giờ</span></div><div class="hrm-progress hrm-progress--warn" style="margin-top:8px" role="img" aria-label="38 trên 40 giờ"><i style="width:95%"></i></div></div>
+          </div>
+          <div class="hrm-grid-auto">
+            <button class="hrm-card hrm-card--interactive hrm-card--selected" style="text-align:left;font:inherit;color:inherit"><div class="hrm-subtitle2">Nghỉ</div><div class="hrm-caption">Card được chọn: .hrm-card--selected</div></button>
+            <button class="hrm-card hrm-card--interactive" style="text-align:left;font:inherit;color:inherit"><div class="hrm-subtitle2">Đăng ký OT</div><div class="hrm-caption">Card bấm được: .hrm-card--interactive</div></button>
+          </div>
+        </section>
+
+        <!-- BẢNG -->
+        <section class="ds-sec" id="table">
+          <h2 class="hrm-title3">Bảng</h2>
+          <p>Hàng 40px, kẻ ngang. Hàng chọn nền violet nhạt. Thanh thao tác hàng loạt hiện khi có hàng được chọn. Bảng rộng cuộn ngang trong khung riêng.</p>
+          <div class="hrm-bulkbar"><span class="hrm-body-strong">1 ticket đã chọn</span><span style="flex:1"></span><button class="hrm-btn hrm-btn--subtle">Bỏ chọn</button><button class="hrm-btn hrm-btn--primary">Duyệt các ticket đã chọn</button></div>
+          <div class="hrm-table-wrap"><table class="hrm-table" aria-label="Ví dụ bảng">
+            <thead><tr><th class="hrm-col-check"><input type="checkbox" aria-label="Chọn tất cả"></th><th>Người gửi · Mã</th><th>Loại · Nội dung</th><th>Trạng thái</th><th>Hạn xử lý</th><th>Gợi ý của AI</th></tr></thead>
+            <tbody>
+              <tr aria-selected="true"><td class="hrm-col-check"><input type="checkbox" checked aria-label="Chọn OT-2611-045"></td><td><div class="hrm-body-strong">Lê Minh Châu</div><div class="hrm-table__sub">OT-2611-045</div></td><td>Đăng ký OT<div class="hrm-table__sub">18/11/2026 · 3 giờ</div></td><td><span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Chờ duyệt</span></td><td class="hrm-num">18/11/2026 12:00</td><td><span class="hrm-ai-flag"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>OT 6 ngày liên tiếp.</span></td></tr>
+              <tr><td class="hrm-col-check"><input type="checkbox" aria-label="Chọn NP-2611-024"></td><td><div class="hrm-body-strong">Trịnh Bảo Ngọc</div><div class="hrm-table__sub">NP-2611-024</div></td><td>Việc riêng có lương<div class="hrm-table__sub">01/12 – 03/12/2026 · 3 ngày</div></td><td><span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Chờ duyệt</span></td><td class="hrm-num">20/11/2026 09:00</td><td><span class="hrm-caption">Không có cờ</span></td></tr>
+            </tbody></table></div>
+        </section>
+
+        <!-- MESSAGE -->
+        <section class="ds-sec" id="msg">
+          <h2 class="hrm-title3">MessageBar, toast</h2>
+          <div class="ds-demo ds-demo--col">
+            <div class="hrm-msg hrm-msg--info"><svg class="hrm-icon"><use href="#i-info"/></svg><div>Kỳ 10/2026 đã chốt nên chỉ còn xem được (BR-07).</div></div>
+            <div class="hrm-msg hrm-msg--success"><svg class="hrm-icon"><use href="#i-check"/></svg><div>Đã xử lý hết ticket chờ. Có thể chốt kỳ công.</div></div>
+            <div class="hrm-msg hrm-msg--warning"><svg class="hrm-icon"><use href="#i-warn"/></svg><div>Vượt định biên 1 người. Luồng tự thêm bước <b>Tài chính</b> (BR-08).</div></div>
+            <div class="hrm-msg hrm-msg--error"><svg class="hrm-icon"><use href="#i-warn"/></svg><div>Còn 3 ticket chờ trong kỳ. Xử lý hết trước khi chốt (BR-09).</div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="hrm-btn" data-toast="ok">Toast thành công</button><button class="hrm-btn" data-toast="info">Toast thông tin</button><button class="hrm-btn" data-toast="error">Toast lỗi</button></div>
+          </div>
+          <ul class="ds-spec"><li>Toast góc trên phải, tự ẩn sau 4 giây</li><li><code>.hrm-toast--info</code> · <code>--error</code></li></ul>
+        </section>
+
+        <!-- AI -->
+        <section class="ds-sec" id="ai">
+          <h2 class="hrm-title3">Panel AI-Agent</h2>
+          <p>Nền sapphire nhạt, nhãn "Gợi ý của AI". Hành động: Áp dụng (secondary) và Bỏ qua (subtle). AI không gửi, không duyệt thay người dùng; số liệu do hệ thống tính.</p>
+          <div class="ds-two">
+            <div class="hrm-ai"><div class="hrm-ai__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>Gợi ý của AI</div>
+              <div class="hrm-ai__body">Lịch khám thường chỉ mất nửa ngày. Bạn có thể xin nghỉ một buổi để giữ số dư phép.</div>
+              <div class="hrm-ai__actions"><button class="hrm-btn">Đổi thành nửa ngày</button><button class="hrm-btn hrm-btn--subtle">Bỏ qua</button></div></div>
+            <div class="hrm-ai"><div class="hrm-ai__label"><svg class="hrm-icon hrm-icon--sm"><use href="#i-ai"/></svg>Gợi ý của AI · tóm tắt</div>
+              <div class="hrm-ai__body">Ngày 20/11 team còn 3/6 người. Cân nhắc lịch trực trước khi duyệt.</div>
+              <div class="hrm-ai__meta">Số liệu do hệ thống tính. Bạn là người quyết định.</div></div>
+          </div>
+        </section>
+
+        <!-- STEPS -->
+        <section class="ds-sec" id="steps">
+          <h2 class="hrm-title3">Stepper duyệt, timeline</h2>
+          <div class="ds-two">
+            <div class="hrm-card"><div class="hrm-subtitle2" style="margin-bottom:12px">Luồng duyệt</div>
+              <ol class="hrm-steps">
+                <li class="is-done"><span class="hrm-steps__dot"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg></span><div><div class="hrm-steps__name">Trưởng BP tạo</div><div class="hrm-steps__who">Trần Thị Bình · 12/11/2026</div></div></li>
+                <li class="is-done"><span class="hrm-steps__dot"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg></span><div><div class="hrm-steps__name">HR kiểm tra</div><div class="hrm-steps__who">Phòng Nhân sự · 13/11/2026</div></div></li>
+                <li class="is-current"><span class="hrm-steps__dot"></span><div><div class="hrm-steps__name">Tài chính</div><div class="hrm-steps__who">Vũ Thị Lan · bước hiện tại</div></div></li>
+                <li><span class="hrm-steps__dot"></span><div><div class="hrm-steps__name">Giám đốc</div><div class="hrm-steps__who">Đỗ Minh Quân</div></div></li>
+              </ol></div>
+            <div class="hrm-card"><div class="hrm-subtitle2" style="margin-bottom:12px">Lịch sử</div>
+              <ol class="hrm-timeline">
+                <li><div><b>Vũ Thị Lan</b> mở ticket<div class="hrm-caption">17/11/2026 09:12</div></div></li>
+                <li><div><b>Phòng Nhân sự</b> duyệt, ghi chú: "Đúng kế hoạch 2027"<div class="hrm-caption">13/11/2026 15:40</div></div></li>
+                <li><div><b>Trần Thị Bình</b> gửi yêu cầu tuyển dụng<div class="hrm-caption">12/11/2026 14:20</div></div></li>
+              </ol></div>
+          </div>
+        </section>
+
+        <!-- OVERLAY -->
+        <section class="ds-sec" id="overlay">
+          <h2 class="hrm-title3">Drawer, modal</h2>
+          <p>Drawer rộng 480px; trạng thái, người đang giữ và hạn xử lý luôn ở cùng một chỗ trên đầu; nút hành động cố định ở chân. Modal bắt buộc cho Từ chối và xoá, có ô nhập lý do.</p>
+          <div class="ds-demo"><button class="hrm-btn" id="openDrawer">Mở drawer chi tiết</button><button class="hrm-btn hrm-btn--danger" id="openModal">Mở modal Từ chối</button></div>
+        </section>
+
+        <!-- LỊCH -->
+        <section class="ds-sec" id="cal">
+          <h2 class="hrm-title3">Lịch chấm công</h2>
+          <div class="ds-demo ds-demo--col">
+            <div class="hrm-cal" id="calDemo"></div>
+            <div class="hrm-legend"><span><i style="background:var(--warn-bg);border-color:var(--warn-bd)"></i>Thiếu công</span><span><i style="background:var(--brand-bg2);border-color:var(--brand-stroke2)"></i>Đã giải trình</span><span><i style="background:var(--err-bg);border-color:var(--err-bd)"></i>Vi phạm</span><span><i style="background:var(--bg2)"></i>Cuối tuần</span></div>
+          </div>
+        </section>
+
+        <!-- LOADING -->
+        <section class="ds-sec" id="loading">
+          <h2 class="hrm-title3">Loading, trạng thái rỗng, tooltip</h2>
+          <div class="ds-two">
+            <div class="hrm-card" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;gap:8px"><span class="hrm-spinner" role="status" aria-label="Đang tải"></span><span class="hrm-caption">Đang tải ticket…</span></div>
+              <div class="hrm-skeleton" style="height:16px;width:60%"></div><div class="hrm-skeleton" style="height:16px"></div><div class="hrm-skeleton" style="height:16px;width:80%"></div>
+              <span class="hrm-tip"><button class="hrm-btn hrm-btn--subtle hrm-btn--icon" aria-label="Thông tin"><svg class="hrm-icon"><use href="#i-info"/></svg></button><span class="hrm-tip__box" role="tooltip">Phép năm 12 ngày, +1 ngày mỗi 5 năm</span></span>
+            </div>
+            <div class="hrm-card"><div class="hrm-empty"><svg class="hrm-icon"><use href="#i-inbox"/></svg><div class="hrm-subtitle2">Hộp duyệt trống</div><div class="hrm-muted">Không còn ticket nào chờ bạn duyệt.</div><button class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Tạo ticket</button></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="hrm-scrim" id="scrim"></div>
+<aside class="hrm-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="hrm-drawer__head">
+    <div class="hrm-drawer__title"><h2 class="hrm-subtitle1" id="dt">Nghỉ phép năm</h2><button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="closeDrawer" aria-label="Đóng"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
+    <div class="hrm-caption">NP-2611-019 · Người gửi: Hoàng Thu Hà</div>
+    <div class="hrm-drawer__meta">
+      <div><div class="hrm-drawer__meta-k">Trạng thái</div><span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Chờ duyệt</span></div>
+      <div><div class="hrm-drawer__meta-k">Người đang giữ</div><div class="hrm-drawer__meta-v">Trần Thị Bình</div></div>
+      <div><div class="hrm-drawer__meta-k">Hạn xử lý</div><div class="hrm-drawer__meta-v hrm-num">18/11/2026 17:00</div></div>
+    </div>
+  </div>
+  <div class="hrm-drawer__body">
+    <dl class="hrm-dl"><dt>Thời gian</dt><dd>20/11/2026 · cả ngày · 1 ngày</dd><dt>Số dư sau duyệt</dt><dd>7 → 6 ngày</dd><dt>Lý do</dt><dd>Đưa con đi tiêm chủng</dd></dl>
+  </div>
+  <div class="hrm-drawer__foot"><button class="hrm-btn hrm-btn--subtle">Yêu cầu bổ sung</button><button class="hrm-btn hrm-btn--danger">Từ chối</button><button class="hrm-btn hrm-btn--primary">Duyệt</button></div>
+</aside>
+
+<div class="hrm-scrim hrm-scrim--modal" id="mscrim"></div>
+<div class="hrm-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <h2 class="hrm-subtitle1" id="mt">Từ chối ticket</h2>
+  <p class="hrm-muted" style="margin:0">NP-2611-019 · Nghỉ phép năm của Hoàng Thu Hà. Lý do được gửi cho người gửi.</p>
+  <div class="hrm-field"><label class="hrm-field__label" for="mr">Lý do từ chối <span class="hrm-field__req">*</span></label><textarea id="mr" class="hrm-input"></textarea></div>
+  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="closeModal">Huỷ</button><button class="hrm-btn hrm-btn--danger" id="okModal">Từ chối</button></div>
+</div>
+<div class="hrm-toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#theme').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';paintSwatches()};
+function paintSwatches(){$$('[data-sw]').forEach(box=>{const cs=getComputedStyle(document.documentElement);
+  box.innerHTML=box.dataset.sw.split(',').map(v=>`<div class="ds-sw"><i style="background:var(${v})"></i><div><b>${v}</b><span>${cs.getPropertyValue(v).trim()}</span></div></div>`).join('')})}
+paintSwatches();
+$('#spaceDemo').innerHTML=[['0-5',2],['1',4],['2',8],['3',12],['4',16],['5',20],['6',24],['8',32]].map(([k,v])=>`<div class="ds-box"><i style="width:${v}px;height:${v}px"></i><span class="hrm-caption">space-${k} · ${v}</span></div>`).join('')
+ +`<div class="ds-box"><i style="width:56px;height:36px;border-radius:var(--hrm-radius-sm)"></i><span class="hrm-caption">radius-sm · 4</span></div><div class="ds-box"><i style="width:56px;height:36px;border-radius:var(--hrm-radius-md)"></i><span class="hrm-caption">radius-md · 8</span></div>`;
+const days=['T2','T3','T4','T5','T6','T7','CN'];let cal=days.map(d=>`<div class="hrm-cal__h">${d}</div>`).join('');
+cal+='<div></div>'.repeat(6);const mark={5:['missing','Thiếu giờ ra'],12:['explained','Đã giải trình'],13:['violation','Muộn 35 phút']};
+for(let d=1;d<=14;d++){const w=(d+5)%7;const we=w===5||w===6;const m=mark[d];cal+=`<div class="hrm-cal__d ${we?'hrm-cal__d--weekend':''} ${m?'hrm-cal__d--'+m[0]:''}"><span>${String(d).padStart(2,'0')}/11</span>${m?`<small>${m[1]}</small>`:we?'<small>Nghỉ</small>':'<small>08:00 – 17:30</small>'}</div>`}
+$('#calDemo').innerHTML=cal;
+function toast(kind){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);const ic={ok:'check',info:'info',error:'warn'}[kind];const tx={ok:'Đã duyệt NP-2611-019. Hoàng Thu Hà nhận thông báo.',info:'Đã lưu nháp.',error:'Chưa gửi được. Kiểm tra kết nối rồi thử lại.'}[kind];
+ t.innerHTML=`<svg class="hrm-icon"><use href="#i-${ic}"/></svg><div>${tx}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
+$$('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+const open=(el,sc)=>{el.classList.add('is-open');sc.classList.add('is-open')},close=(el,sc)=>{el.classList.remove('is-open');sc.classList.remove('is-open')};
+$('#openDrawer').onclick=()=>{open($('#drawer'),$('#scrim'));$('#closeDrawer').focus()};
+$('#closeDrawer').onclick=$('#scrim').onclick=()=>close($('#drawer'),$('#scrim'));
+$('#openModal').onclick=()=>{open($('#modal'),$('#mscrim'));$('#mr').focus()};
+$('#closeModal').onclick=$('#mscrim').onclick=()=>close($('#modal'),$('#mscrim'));
+$('#okModal').onclick=()=>{if(!$('#mr').value.trim()){$('#mr').setAttribute('aria-invalid','true');$('#mr').focus();return}$('#mr').removeAttribute('aria-invalid');close($('#modal'),$('#mscrim'));toast('info')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close($('#modal'),$('#mscrim'));close($('#drawer'),$('#scrim'))}});
+$$('[data-tabs]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b))));
+$$('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))));
+const links=$$('.hrm-sidebar__item');function cur(){const y=$('#main').scrollTop+80;let id='color';$$('.ds-sec').forEach(s=>{if(s.offsetTop<=y)id=s.id});links.forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+$('#main').addEventListener('scroll',cur);cur();
+</script>
+</body>
+</html>
