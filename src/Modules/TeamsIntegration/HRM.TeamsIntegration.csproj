@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Module TeamsIntegration: kênh Microsoft Teams cho tạo và theo dõi ticket (ADR-022) — Chat Bot, Message Extension,
+    Adaptive Card, Tab (trang React trong hrm-web). Là adapter kênh: gọi TicketManagement qua Interfaces,
+    không chứa quy tắc ticket.
+    Khi bắt đầu Sprint Teams, thêm cùng một phiên bản Microsoft 365 Agents SDK:
+      Microsoft.Agents.Hosting.AspNetCore, Microsoft.Agents.Extensions.Teams, Microsoft.Agents.Authentication.Msal
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="15.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\HRM.SharedKernel\HRM.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
+    <!-- Chỉ dùng Interfaces của TicketManagement (ITicketCommands, ITicketQueries, integration event). -->
+    <ProjectReference Include="..\TicketManagement\HRM.TicketManagement.csproj" />
+  </ItemGroup>
+</Project>
