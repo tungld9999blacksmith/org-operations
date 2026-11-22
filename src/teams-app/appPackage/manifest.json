@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.22/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.22",
+  "version": "1.0.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "HRM",
+    "websiteUrl": "${{HRM_PUBLIC_URL}}",
+    "privacyUrl": "${{HRM_PUBLIC_URL}}/privacy",
+    "termsOfUseUrl": "${{HRM_PUBLIC_URL}}/terms"
+  },
+  "name": {
+    "short": "HRM Ticket",
+    "full": "HRM — tạo và theo dõi ticket"
+  },
+  "description": {
+    "short": "Tạo, theo dõi, xử lý ticket HRM ngay trong Teams.",
+    "full": "Chat với bot để tạo ticket, nhận và xử lý ticket bằng Adaptive Card, tìm ticket bằng message extension, xem ticket của tôi trong tab."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#5B4FD6",
+  "bots": [
+    {
+      "botId": "${{BOT_ID}}",
+      "scopes": [
+        "personal",
+        "team",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "personal"
+          ],
+          "commands": [
+            {
+              "title": "tao ticket",
+              "description": "Tạo ticket mới"
+            },
+            {
+              "title": "ticket cua toi",
+              "description": "Ticket đang chờ tôi xử lý"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "composeExtensions": [
+    {
+      "botId": "${{BOT_ID}}",
+      "commands": [
+        {
+          "id": "searchTickets",
+          "type": "query",
+          "title": "Tìm ticket",
+          "context": [
+            "compose",
+            "commandBox"
+          ],
+          "parameters": [
+            {
+              "name": "query",
+              "title": "Mã hoặc tiêu đề"
+            }
+          ]
+        },
+        {
+          "id": "createTicketFromMessage",
+          "type": "action",
+          "title": "Tạo ticket từ tin nhắn",
+          "context": [
+            "message"
+          ],
+          "fetchTask": true
+        }
+      ],
+      "messageHandlers": [
+        {
+          "type": "link",
+          "value": {
+            "domains": [
+              "${{HRM_PUBLIC_HOST}}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "my-tickets",
+      "name": "Ticket của tôi",
+      "contentUrl": "${{HRM_PUBLIC_URL}}/teams/tickets",
+      "scopes": [
+        "personal"
+      ]
+    },
+    {
+      "entityId": "new-ticket",
+      "name": "Tạo ticket",
+      "contentUrl": "${{HRM_PUBLIC_URL}}/teams/tickets/new",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "${{HRM_PUBLIC_HOST}}"
+  ],
+  "webApplicationInfo": {
+    "id": "${{AAD_APP_CLIENT_ID}}",
+    "resource": "api://${{HRM_PUBLIC_HOST}}/${{AAD_APP_CLIENT_ID}}"
+  }
+}
