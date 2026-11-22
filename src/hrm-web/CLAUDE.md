@@ -17,17 +17,23 @@ Chưa có script test và chưa có framework test trong `package.json`. Không 
 ## Vị trí trong repo
 
 - Git repo nằm ở `hrm/` (không phải `hrm-web/`). Lệnh `git` chạy từ `hrm/` hoặc thư mục con đều hoạt động.
-- Đây là frontend React (Vite, TypeScript) của HRM. Backend là .NET, nằm cạnh trong `hrm/src/` (`HRM.slnx`, `HRM.Api`, `HRM.Web` là Blazor, `HRM.AppHost` cho Aspire). Hạ tầng PostgreSQL 18 và Redis chạy qua `hrm/src/docker-compose.yml`.
+- Đây là frontend React (Vite, TypeScript) của HRM. Backend là .NET, nằm cạnh trong `hrm/src/` (`HRM.slnx`; `Host/HRM.Api`, `Host/HRM.AppHost`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — xem `hrm/src/README.md`). Hạ tầng PostgreSQL 18, Redis, Qdrant và stack quan sát chạy qua `hrm/src/docker-compose.yml`.
 - Tài liệu nghiệp vụ và yêu cầu nằm ở `hrm/` (`01-prd.md`, `requirements/`, `onboarding/`, `offboarding/`, `ticket/`, `infringement/`). Đọc các file này trước khi thiết kế màn hình mới.
 
 ## Kiến trúc frontend
 
-- Entry: `src/main.tsx` render `App` trong `StrictMode`. `src/App.tsx` vẫn là trang mẫu của Vite, chưa phải màn hình HRM.
-- Alias import: `@/` trỏ tới `src/`. Được khai báo ở ba nơi, phải giữ đồng bộ: `tsconfig.json`, `tsconfig.app.json` (`paths`) và `vite.config.ts` (`resolve.alias`). `components.json` (shadcn) cũng dùng alias này.
-- UI dùng shadcn/ui kiểu `base-nova`, nền `@base-ui/react`, biến thể qua `class-variance-authority`. Component nằm trong `src/components/ui/` (đã có `button`, `card`, `dialog`, `table`). `cn()` được export từ `src/lib/utils.ts`, nơi đây lấy từ package npm `cn`.
-- Tailwind v4 qua plugin `@tailwindcss/vite`; không có `tailwind.config`. Toàn bộ theme nằm trong `src/index.css`, gồm `@import "tailwindcss"`, `tw-animate-css`, `shadcn/tailwind.css` và font Geist.
-- Dependency đã khai báo nhưng chưa thấy dùng trong `src/`: `@reduxjs/toolkit`/`react-redux`, `react-router-dom`, `@tanstack/react-query`, `@microsoft/signalr`, `@xyflow/react` (workflow designer), `recharts` (dashboard), `react-hook-form` + `zod`, `lucide-react`. Khi bắt đầu dùng, đặt provider và cấu hình ở một chỗ tập trung (`main.tsx` hoặc thư mục riêng) thay vì rải rác.
+Cấu trúc và quy tắc ranh giới: xem [README.md](README.md) (ADR-018, theo kiến trúc Strata). Tóm tắt:
+
+- Entry `src/main.tsx` → `app/app.tsx` (`AppProviders`: TanStack Query + toast, `RouterProvider`). Router gốc `app/router.tsx` ghép `modules/<module>/routes.ts` (lazy-load).
+- `config/` (api, roles, demo-clock), `styles/index.css` (token HRM), `layout/shell/app-shell.tsx`.
+- `shared/`: `components/ui` (shadcn), `components` (badge, primitives, toast, assistant-chat), `lib` (dates, time-status, store mock, `cn`), `api` (http-client, ProblemDetails), `process-engine` (engine dùng chung ONB/OFB qua `ProcessConfig`, ADR-009), `journey-tracker`.
+- `modules/onboarding`, `modules/offboarding`, `modules/tickets` khớp `hrm/src/Modules`. Mỗi module: `routes.ts`, `api/`, `models/`, `hooks/`, `config/`, `services/` (store mock), `mocks/` (dữ liệu prototype ver-2), `features/<feature>/presentation/`.
+- Luật import (ESLint `no-restricted-imports`): `shared/` không import `modules/`, `layout/`, `app/`; module không import module khác.
+- Dữ liệu hiện là mock (`shared/lib/store.ts`, `useSyncExternalStore`); khi nối API thay bằng hook TanStack Query trong `modules/<module>/hooks`, giữ nguyên props của trang. Đồng hồ demo ở `config/demo-clock.config.ts`; mục tiêu V1 hạn và trạng thái thời gian lấy từ server.
+- Alias `@/` → `src/`, khai báo ở `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`; `components.json` (shadcn) trỏ `ui` → `@/shared/components/ui`, css → `src/styles/index.css`.
+- UI: shadcn `base-nova` trên `@base-ui/react`, Tailwind v4 qua `@tailwindcss/vite` (không có `tailwind.config`). Đã dùng: `react-router-dom`, `lucide-react`, `@tanstack/react-query`. Đã khai báo nhưng chưa dùng: `@reduxjs/toolkit`/`react-redux`, `@microsoft/signalr`, `@xyflow/react`, `recharts`, `react-hook-form` + `zod`.
+- `node_modules` cài trên Windows: `vite build` không chạy được trong VM Linux (thiếu binding rolldown); kiểm tra bằng `npx tsc -b` và `npx eslint .`, build trên Windows.
 
 ## Thiết kế UI
 
-Quy tắc màu, token, trạng thái ticket và component nằm ở `../../../CLAUDE.md` và `../../../design/ui-ux/CLAUDE.md` (thư mục gốc `human-resource/`). Không sao chép lại vào đây. Hai file đó mâu thuẫn về bảng màu: file gốc nói màu đỏ VSF, còn `design/ui-ux/CLAUDE.md` nói ứng dụng HRM dùng violet/sapphire và thay thế bảng đỏ. Hiện `src/index.css` vẫn chứa biến mặc định của shadcn (oklch), chưa có token HRM.
+Quy tắc màu, token, trạng thái ticket và component nằm ở `../../../CLAUDE.md` và `../../../design/ui-ux/CLAUDE.md` (thư mục gốc `human-resource/`). Không sao chép lại vào đây. Hai file đó mâu thuẫn về bảng màu: file gốc nói màu đỏ VSF, còn `design/ui-ux/CLAUDE.md` nói ứng dụng HRM dùng violet/sapphire và thay thế bảng đỏ. `src/index.css` theo `design/ui-ux/CLAUDE.md` (violet/sapphire); biến shadcn được ánh xạ sang token HRM.

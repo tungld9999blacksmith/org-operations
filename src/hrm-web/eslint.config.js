@@ -5,6 +5,37 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+const MODULES = ['onboarding', 'offboarding', 'tickets']
+
+/** Luật ranh giới (README): shared không phụ thuộc phần trên; module không import nội bộ module khác. */
+const boundaries = [
+  {
+    files: ['src/shared/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [
+        { group: ['@/modules/*', '@/layout/*', '@/app/*'], message: 'shared/ không được import modules/, layout/, app/.' },
+      ] }],
+    },
+  },
+  {
+    files: ['src/layout/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [
+        { group: ['@/modules/*', '@/app/*'], message: 'layout/ không được import modules/, app/.' },
+      ] }],
+    },
+  },
+  ...MODULES.map((m) => ({
+    files: [`src/modules/${m}/**/*.{ts,tsx}`],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [
+        { group: MODULES.filter((o) => o !== m).map((o) => `@/modules/${o}/*`), message: 'Không import module khác; dùng shared/ hoặc API backend.' },
+        { group: ['@/app/*'], message: 'Module không import app/.' },
+      ] }],
+    },
+  })),
+]
+
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -19,4 +50,5 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  ...boundaries,
 ])
