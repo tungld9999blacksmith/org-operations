@@ -1,0 +1,3132 @@
+# HRM API contract (draft) — sinh từ spec_ofb.py. Mỗi operation: operationId ổn định, tags, x-roles, x-scope, lỗi Problem Details.
+openapi: 3.0.4
+info:
+  title: HRM · Offboarding API
+  version: 1.0.0-draft
+  description: 'REST API contract for HRM · Offboarding (module M2).
+
+    The backend is the authorization boundary: it enforces roles (x-roles), data scope (x-scope) and the privacy filter
+
+    (debts, settlement, exit interviews, internal channel), computes the earliest LWD, due dates and timeStatus.
+
+    Shared operations are defined in the Onboarding API and not repeated here: execution tickets
+
+    (listMyTickets, acceptTicket, declineTicket, dispatchTicket, postTicketProgress, completeTicket),
+
+    listAssigneeAvailability, requestAiSuggestion, applyAiSuggestion.'
+  contact:
+    name: HRM team
+servers:
+- url: /api/v1
+  description: Version 1 API relative to the deployment host
+- url: http://localhost:5000/api/v1
+  description: Local development server
+tags:
+- name: Resignations
+  description: Đơn nghỉ việc, LWD sớm nhất, duyệt, rút đơn (F-OFB-01)
+- name: Cases
+  description: Hồ sơ offboarding theo LWD, phát hành, đổi LWD, đóng (F-OFB-02, 11, 13)
+- name: Steps
+  description: Chặng, chỉ định, ticket tuỳ chỉnh (F-OFB-13, 14)
+- name: Outcomes
+  description: Kết quả cần đạt, checklist chuẩn bị (F-OFB-14, 15)
+- name: Handover
+  description: Bàn giao, người nhận, buổi chuyển giao (F-OFB-03, 17)
+- name: Recovery
+  description: Thu hồi tài sản, khoá tài khoản (F-OFB-04, 05)
+- name: Clearance & Settlement
+  description: Clearance, đầu vào quyết toán, giấy tờ (F-OFB-06, 07, 08)
+- name: Exit interview
+  description: Exit interview (F-OFB-09)
+- name: Tracking
+  description: Tiến độ chung, tin nhắn, trạng thái thời gian (F-OFB-18, 19)
+- name: Portal
+  description: Cổng nghỉ việc, hộp nhận bàn giao (F-OFB-16, 17)
+- name: Library
+  description: Tài liệu import / export (F-OFB-20)
+security:
+- bearerAuth: []
+paths:
+  /resignations/earliest-lwd:
+    get:
+      tags:
+      - Resignations
+      summary: Earliest LWD by contract type (BR-OFB-01, 02)
+      operationId: calculateEarliestLastWorkingDay
+      x-roles:
+      - LEAVER
+      - OFB_HR
+      - LINE_MANAGER
+      x-scope: own | team | all
+      parameters:
+      - $ref: '#/components/parameters/EmployeeQuery'
+      - $ref: '#/components/parameters/DesiredDate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarliestLwd'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /resignations:
+    post:
+      tags:
+      - Resignations
+      summary: Submit a resignation request
+      operationId: createResignationRequest
+      x-roles:
+      - LEAVER
+      - OFB_HR
+      x-scope: own | on behalf (HR, with basis)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResignationCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resignation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /resignations/{resignationId}:
+    get:
+      tags:
+      - Resignations
+      summary: Get a request with approver context
+      operationId: getResignationRequest
+      x-roles:
+      - LEAVER
+      - LINE_MANAGER
+      - APPROVER
+      - OFB_HR
+      x-scope: own | step | all
+      parameters:
+      - $ref: '#/components/parameters/ResignationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resignation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /resignations/{resignationId}/decision:
+    post:
+      tags:
+      - Resignations
+      summary: Approve or reject at the current step; no self-approval (BR-OFB-03)
+      operationId: decideResignationRequest
+      x-roles:
+      - LINE_MANAGER
+      - APPROVER
+      - OFB_HR
+      x-scope: step
+      parameters:
+      - $ref: '#/components/parameters/ResignationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResignationDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resignation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /resignations/{resignationId}/withdraw:
+    post:
+      tags:
+      - Resignations
+      summary: Withdraw before LWD when the company agrees (BR-OFB-04)
+      operationId: withdrawResignationRequest
+      x-roles:
+      - LEAVER
+      - OFB_HR
+      x-scope: own | all
+      parameters:
+      - $ref: '#/components/parameters/ResignationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resignation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases:
+    get:
+      tags:
+      - Cases
+      summary: List cases by LWD with overdue steps and payment due date
+      operationId: listOffboardings
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseStatusFilter'
+      - $ref: '#/components/parameters/TimeStatusFilter'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CasePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Cases
+      summary: Create a case (single or batch); recovery list loaded from the asset ledger (BR-OFB-05)
+      operationId: createOffboarding
+      x-roles:
+      - OFB_HR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}:
+    get:
+      tags:
+      - Cases
+      summary: Get a case with steps, outcomes, prep tasks, time status
+      operationId: getOffboarding
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Cases
+      summary: Update case name, notes
+      operationId: updateOffboarding
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/lwd:
+    post:
+      tags:
+      - Cases
+      summary: Change LWD; due dates, lock time, payment due recomputed
+      operationId: changeLastWorkingDay
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LwdChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LwdChangeResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/cases/{caseId}/publish:
+    post:
+      tags:
+      - Cases
+      summary: Validate and publish (BR-OFB-19)
+      operationId: publishOffboarding
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/cases/{caseId}/close:
+    post:
+      tags:
+      - Cases
+      summary: Close, or close with outstanding items and an owner (BR-OFB-15)
+      operationId: closeOffboarding
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseClose'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/cases/{caseId}/leavers:
+    post:
+      tags:
+      - Cases
+      summary: Add leavers (from approved requests, Excel, manual)
+      operationId: addLeavers
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaversAdd'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/leavers/{leaverId}:
+    patch:
+      tags:
+      - Cases
+      summary: Update leaver contract, manager, agreement
+      operationId: updateLeaver
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaverUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leaver'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/cases/{caseId}/steps:
+    post:
+      tags:
+      - Steps
+      summary: Add a step
+      operationId: createOffboardingStep
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/steps/{stepId}:
+    put:
+      tags:
+      - Steps
+      summary: Update a step
+      operationId: updateOffboardingStep
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+      - Steps
+      summary: Soft-delete a step of a draft case
+      operationId: deleteOffboardingStep
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/StepId'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/steps/{stepId}/owner:
+    put:
+      tags:
+      - Steps
+      summary: Assign to a department or a person
+      operationId: assignOffboardingStep
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepOwnerWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/steps/{stepId}/tickets:
+    post:
+      tags:
+      - Steps
+      summary: Create a ticket from template (recovery, lock, clearance, general) or AI summary, optional email
+      operationId: createOffboardingStepTicket
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepTicketCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketRef'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/steps/{stepId}/outcomes:
+    post:
+      tags:
+      - Outcomes
+      summary: Add an outcome
+      operationId: createOffboardingOutcome
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/outcomes/{outcomeId}/complete:
+    post:
+      tags:
+      - Outcomes
+      summary: Mark done (BR-OFB-18)
+      operationId: completeOffboardingOutcome
+      x-roles:
+      - OFB_HR
+      - LEAVER
+      - LINE_MANAGER
+      - CB_STAFF
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | own | dept | all
+      parameters:
+      - $ref: '#/components/parameters/OutcomeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeComplete'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/outcomes/{outcomeId}/reopen:
+    post:
+      tags:
+      - Outcomes
+      summary: Reopen with a reason
+      operationId: reopenOffboardingOutcome
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/OutcomeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/prep-tasks:
+    post:
+      tags:
+      - Outcomes
+      summary: Add a preparation task
+      operationId: createOffboardingPrepTask
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepTaskWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/prep-tasks/{prepTaskId}:
+    patch:
+      tags:
+      - Outcomes
+      summary: Assign, done, not applicable with reason
+      operationId: updateOffboardingPrepTask
+      x-roles:
+      - OFB_HR
+      - LINE_MANAGER
+      - CB_STAFF
+      - SUPPORT_STAFF
+      x-scope: assigned | all
+      parameters:
+      - $ref: '#/components/parameters/PrepTaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepTaskUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/leavers/{leaverId}/handover:
+    get:
+      tags:
+      - Handover
+      summary: Handover items of a leaver
+      operationId: listHandoverItems
+      x-roles:
+      - OFB_HR
+      - LEAVER
+      - LINE_MANAGER
+      x-scope: own | team | all
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Handover
+      summary: Add a handover item; details/link accepted only until D-OFB-04 is decided
+      operationId: createHandoverItem
+      x-roles:
+      - LEAVER
+      - LINE_MANAGER
+      x-scope: own | team (on behalf)
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverItemWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/handover/{itemId}:
+    patch:
+      tags:
+      - Handover
+      summary: Edit a draft or returned item
+      operationId: updateHandoverItem
+      x-roles:
+      - LEAVER
+      - LINE_MANAGER
+      x-scope: own | team
+      parameters:
+      - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverItemWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/handover/send:
+    post:
+      tags:
+      - Handover
+      summary: Send draft items to their receivers
+      operationId: sendHandoverItems
+      x-roles:
+      - LEAVER
+      - LINE_MANAGER
+      x-scope: own | team
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverSend'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/handover/{itemId}/response:
+    post:
+      tags:
+      - Handover
+      summary: Receiver confirms, questions or returns an item
+      operationId: respondHandoverItem
+      x-roles:
+      - HANDOVER_RECEIVER
+      x-scope: own items
+      parameters:
+      - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverResponse'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/handover/sessions:
+    post:
+      tags:
+      - Handover
+      summary: Schedule a transfer session with availability check
+      operationId: scheduleHandoverSession
+      x-roles:
+      - LEAVER
+      - HANDOVER_RECEIVER
+      - LINE_MANAGER
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverSession'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/handover/complete:
+    post:
+      tags:
+      - Handover
+      summary: Line manager confirms handover complete
+      operationId: confirmHandoverComplete
+      x-roles:
+      - LINE_MANAGER
+      x-scope: team
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/leavers/{leaverId}/returns:
+    get:
+      tags:
+      - Recovery
+      summary: Items to recover (from asset ledger)
+      operationId: listReturnItems
+      x-roles:
+      - OFB_HR
+      - LEAVER
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: own | assigned | all
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/returns/{returnItemId}:
+    post:
+      tags:
+      - Recovery
+      summary: Record condition on receipt; updates the asset ledger (BR-OFB-14)
+      operationId: recordAssetReturn
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | dept
+      parameters:
+      - $ref: '#/components/parameters/ReturnItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRecord'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/access:
+    get:
+      tags:
+      - Recovery
+      summary: Accounts to lock with scheduled time at LWD end
+      operationId: listAccessRevocations
+      x-roles:
+      - OFB_HR
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | all
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/access/{revocationId}/complete:
+    post:
+      tags:
+      - Recovery
+      summary: IT confirms an account is locked (BR-OFB-06)
+      operationId: completeAccessRevocation
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | dept
+      parameters:
+      - $ref: '#/components/parameters/RevocationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRevocation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/access/{revocationId}/forwarding:
+    post:
+      tags:
+      - Recovery
+      summary: Manager requests mail forwarding with an end date (BR-OFB-07)
+      operationId: requestMailForwarding
+      x-roles:
+      - LINE_MANAGER
+      x-scope: team
+      parameters:
+      - $ref: '#/components/parameters/RevocationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForwardingRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRevocation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/leavers/{leaverId}/clearances:
+    get:
+      tags:
+      - Clearance & Settlement
+      summary: Clearance per department
+      operationId: listClearances
+      x-roles:
+      - OFB_HR
+      - CB_STAFF
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned dept | all
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClearanceList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/clearances/{clearanceId}:
+    post:
+      tags:
+      - Clearance & Settlement
+      summary: Confirm none outstanding or record an amount with basis (BR-OFB-08)
+      operationId: submitClearance
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - CB_STAFF
+      x-scope: assigned dept
+      parameters:
+      - $ref: '#/components/parameters/ClearanceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClearanceSubmit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clearance'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/settlement:
+    get:
+      tags:
+      - Clearance & Settlement
+      summary: Settlement input with sources; leaver sees own after lock
+      operationId: getSettlementInput
+      x-roles:
+      - CB_STAFF
+      - OFB_HR
+      - LEAVER
+      x-scope: all | own (after lock)
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementInput'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/leavers/{leaverId}/settlement/send:
+    post:
+      tags:
+      - Clearance & Settlement
+      summary: Lock and export to Payroll (file in V1)
+      operationId: sendSettlementInput
+      description: 422 CLEARANCE_INCOMPLETE khi còn clearance NO_RESPONSE.
+      x-roles:
+      - CB_STAFF
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementInput'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /offboarding/leavers/{leaverId}/documents/drafts:
+    post:
+      tags:
+      - Clearance & Settlement
+      summary: Draft a termination document from template (AI optional, labelled)
+      operationId: createOffboardingDocumentDraft
+      x-roles:
+      - OFB_HR
+      - CB_STAFF
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentDraftRequest'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffboardingDocument'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/documents/{documentId}/issue:
+    post:
+      tags:
+      - Clearance & Settlement
+      summary: Issue a document; originals returned recorded (BR-OFB-11)
+      operationId: issueOffboardingDocument
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentIssue'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffboardingDocument'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/documents/{documentId}/signed:
+    post:
+      tags:
+      - Clearance & Settlement
+      summary: Record signature status; upload of signed copy pending D-OFB-03
+      operationId: recordDocumentSigned
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignedUpload'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffboardingDocument'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/leavers/{leaverId}/exit-interview:
+    post:
+      tags:
+      - Exit interview
+      summary: Record answers or decline
+      operationId: recordExitInterview
+      x-roles:
+      - OFB_HR
+      - LEAVER
+      x-scope: own | all
+      parameters:
+      - $ref: '#/components/parameters/LeaverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExitInterviewWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExitInterviewStatus'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/exit-interviews/report:
+    get:
+      tags:
+      - Exit interview
+      summary: Aggregated, anonymous; groups under 5 merged (BR-OFB-16)
+      operationId: getExitInterviewReport
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExitReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /offboarding/cases/{caseId}/tracker:
+    get:
+      tags:
+      - Tracking
+      summary: Phases and tasks per party, filtered by role (privacy filter)
+      operationId: getOffboardingTracker
+      x-roles: &id001
+      - OFB_HR
+      - LEAVER
+      - LINE_MANAGER
+      - HANDOVER_RECEIVER
+      - CB_STAFF
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: per role
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tracker'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/cases/{caseId}/tracker/progress:
+    post:
+      tags:
+      - Tracking
+      summary: Owner posts progress %, or completes with a result
+      operationId: postOffboardingTaskProgress
+      x-roles:
+      - OFB_HR
+      - LEAVER
+      - LINE_MANAGER
+      - HANDOVER_RECEIVER
+      - CB_STAFF
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: task owner
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskProgress'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackerTask'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /offboarding/cases/{caseId}/messages:
+    get:
+      tags:
+      - Tracking
+      summary: Messages; internal channel and private tags filtered by role
+      operationId: listOffboardingMessages
+      x-roles: *id001
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/Channel'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Tracking
+      summary: Post a message
+      operationId: postOffboardingMessage
+      x-roles: *id001
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /my-offboarding:
+    get:
+      tags:
+      - Portal
+      summary: 'Leaver home: next steps, to-dos before LWD, assets, clearance, documents, settlement (own)'
+      operationId: getMyOffboarding
+      x-roles:
+      - LEAVER
+      x-scope: own
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaverHome'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /handover/inbox:
+    get:
+      tags:
+      - Portal
+      summary: 'Receiver inbox: items, sessions, rights to be transferred'
+      operationId: getMyHandoverInbox
+      x-roles:
+      - HANDOVER_RECEIVER
+      x-scope: own items
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiverHome'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /offboarding/cases/{caseId}/library:
+    get:
+      tags:
+      - Library
+      summary: Imported documents
+      operationId: listOffboardingLibrary
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /offboarding/cases/{caseId}/exports:
+    get:
+      tags:
+      - Library
+      summary: Exported tickets, emails, AI content with creator and AI flag
+      operationId: listOffboardingExports
+      x-roles:
+      - OFB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    TimeStatusFilter:
+      name: timeStatus
+      in: query
+      schema:
+        $ref: '#/components/schemas/TimeStatus'
+    ResignationId:
+      name: resignationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    LeaverId:
+      name: leaverId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    StepId:
+      name: stepId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    OutcomeId:
+      name: outcomeId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    PrepTaskId:
+      name: prepTaskId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ReturnItemId:
+      name: returnItemId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    RevocationId:
+      name: revocationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ClearanceId:
+      name: clearanceId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CaseStatusFilter:
+      name: status
+      in: query
+      schema:
+        type: string
+        enum:
+        - DRAFT
+        - RUNNING
+        - AWAITING_SETTLEMENT
+        - CLOSED
+        - CLOSED_WITH_OUTSTANDING
+        - CANCELLED
+    EmployeeQuery:
+      name: employeeId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+    DesiredDate:
+      name: desiredDate
+      in: query
+      schema:
+        type: string
+        format: date
+    Channel:
+      name: channel
+      in: query
+      schema:
+        type: string
+        enum:
+        - COMMON
+        - INTERNAL
+    Period:
+      name: period
+      in: query
+      schema:
+        type: string
+        example: 2026-Q4
+  responses:
+    ValidationError:
+      description: Request data is invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+    Unauthorized:
+      description: Token missing, invalid, or expired
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Authenticated but lacks permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Resource does not exist or is outside the caller scope
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: State conflict, duplicate, or busy assignee
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    BusinessRuleViolation:
+      description: Business rule violated; violations list rule IDs
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/BusinessProblemDetails'
+  schemas:
+    TimeStatus:
+      type: string
+      enum:
+      - ON_TRACK
+      - DUE_SOON
+      - OVERDUE
+      - DONE_ON_TIME
+      - DONE_LATE
+      description: Do backend tính từ dueAt, completedAt và đồng hồ máy chủ (ADR-006). Không gửi từ client.
+    TimeInfo:
+      type: object
+      required:
+      - dueAt
+      - timeStatus
+      properties:
+        dueAt:
+          type: string
+          format: date-time
+        timeStatus:
+          $ref: '#/components/schemas/TimeStatus'
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    PageMeta:
+      type: object
+      required:
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    Actor:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        role:
+          type: string
+    AiSuggestionRequest:
+      type: object
+      required:
+      - feature
+      - targetRef
+      properties:
+        feature:
+          type: string
+          description: Tính năng AI, ví dụ ticketSummary, prepTaskSplit, planCheck
+        targetRef:
+          type: string
+        prompt:
+          type: string
+          maxLength: 2000
+    AiSuggestion:
+      type: object
+      required:
+      - id
+      - status
+      - output
+      - label
+      properties:
+        id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPLIED
+          - DISMISSED
+        label:
+          type: string
+          example: Gợi ý của AI
+        output:
+          type: string
+        model:
+          type: string
+    ProblemDetails:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - errorCode
+      - traceId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        errorCode:
+          type: string
+        detail:
+          type: string
+        traceId:
+          type: string
+    ValidationProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ProblemDetails'
+      - type: object
+        properties:
+          errors:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+    BusinessProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ProblemDetails'
+      - type: object
+        properties:
+          violations:
+            type: array
+            items:
+              type: object
+              properties:
+                rule:
+                  type: string
+                  example: BR-ONB-16
+                target:
+                  type: string
+                message:
+                  type: string
+    EarliestLwd:
+      type: object
+      properties:
+        contractType: &id006
+          type: string
+          enum:
+          - INDEFINITE
+          - FIXED_12_36
+          - UNDER_12_MONTHS
+          - PROBATION
+        noticeDays:
+          type: integer
+        noticeUnit:
+          type: string
+          enum:
+          - CALENDAR_DAYS
+          - WORKING_DAYS
+        earliestLwd: &id002
+          type: string
+          format: date
+        desiredDateOk:
+          type: boolean
+        rule:
+          type: string
+          example: BR-OFB-01
+      required:
+      - contractType
+      - noticeDays
+      - earliestLwd
+    ResignationCreate:
+      type: object
+      properties:
+        employeeId:
+          type: integer
+          format: int64
+          description: Bắt buộc khi HR tạo thay
+        reasonCode: &id004
+          type: string
+          enum:
+          - RESIGNATION
+          - CONTRACT_END
+          - PROBATION_FAILED
+          - MUTUAL_AGREEMENT
+          - COMPANY_TERMINATION
+          - RETIREMENT
+          - ENTITY_TRANSFER
+          - ABANDONMENT
+        desiredLwd: *id002
+        note:
+          type: string
+          maxLength: 2000
+        agreedEarlier:
+          type: boolean
+          default: false
+        agreementFileId: &id003
+          type: integer
+          format: int64
+      required:
+      - reasonCode
+      - desiredLwd
+    Resignation:
+      type: object
+      properties:
+        id: *id003
+        employee:
+          $ref: '#/components/schemas/Actor'
+        reasonCode: *id004
+        desiredLwd: *id002
+        earliestLwd: *id002
+        approvedLwd: *id002
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_APPROVAL
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+        currentStep: &id005
+          type: string
+        context:
+          type: object
+          properties:
+            openTasks:
+              type: integer
+            assets:
+              type: integer
+            remainingLeaveDays:
+              type: number
+            trainingCommitments:
+              type: integer
+            aiSummary:
+              type: string
+              description: Gợi ý của AI, có nhãn
+      required:
+      - id
+      - status
+      - desiredLwd
+      - earliestLwd
+    ResignationDecision:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        approvedLwd: *id002
+        note: *id005
+      required:
+      - decision
+    WithdrawRequest:
+      type: object
+      properties:
+        reason: *id005
+        companyAgreed:
+          type: boolean
+      required:
+      - reason
+    CaseStatus:
+      type: string
+      enum:
+      - DRAFT
+      - RUNNING
+      - AWAITING_SETTLEMENT
+      - CLOSED
+      - CLOSED_WITH_OUTSTANDING
+      - CANCELLED
+    CaseCreate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - SINGLE
+          - BATCH
+        name: *id005
+        reasonCode: *id004
+        lastWorkingDay: *id002
+        templateId: *id003
+        resignationIds:
+          type: array
+          items: *id003
+        leavers:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaverWrite'
+      required:
+      - type
+      - reasonCode
+      - lastWorkingDay
+    CaseUpdate:
+      type: object
+      properties:
+        name: *id005
+        notes: *id005
+        version:
+          type: integer
+    CaseSummary:
+      type: object
+      properties:
+        id: *id003
+        code: *id005
+        name: *id005
+        type: *id005
+        reasonCode: *id004
+        lastWorkingDay: *id002
+        workingDaysToLwd:
+          type: integer
+        leaverCount:
+          type: integer
+        outcomesDone:
+          type: integer
+        outcomesTotal:
+          type: integer
+        acceptedTickets:
+          type: integer
+        totalTickets:
+          type: integer
+        overdueSteps:
+          type: integer
+        paymentDueDate: *id002
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+      required:
+      - id
+      - code
+      - name
+      - reasonCode
+      - lastWorkingDay
+      - status
+      - paymentDueDate
+      - overdueSteps
+    CasePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseSummary'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    CaseDetail:
+      allOf:
+      - $ref: '#/components/schemas/CaseSummary'
+      - type: object
+        properties:
+          leavers:
+            type: array
+            items:
+              $ref: '#/components/schemas/Leaver'
+          steps:
+            type: array
+            items:
+              $ref: '#/components/schemas/Step'
+          prepTasks:
+            type: array
+            items:
+              $ref: '#/components/schemas/PrepTask'
+          version:
+            type: integer
+    LwdChange:
+      type: object
+      properties:
+        lastWorkingDay: *id002
+        agreedEarlier:
+          type: boolean
+          default: false
+        version:
+          type: integer
+      required:
+      - lastWorkingDay
+    LwdChangeResult:
+      type: object
+      properties:
+        case:
+          $ref: '#/components/schemas/CaseDetail'
+        busyAssignees:
+          type: array
+          items:
+            type: object
+            properties:
+              stepId: *id003
+              name: *id005
+      required:
+      - case
+    CaseClose:
+      type: object
+      properties:
+        withOutstanding:
+          type: boolean
+          default: false
+        outstandingOwnerId: *id003
+        note: *id005
+    LeaverWrite:
+      type: object
+      properties:
+        employeeId: *id003
+        contractType: *id006
+        managerId: *id003
+        submittedAt: *id002
+        source:
+          type: string
+          enum:
+          - APPROVED_REQUEST
+          - MANAGER_PROPOSAL
+          - EXCEL
+          - MANUAL
+      required:
+      - employeeId
+      - contractType
+    LeaversAdd:
+      type: object
+      properties:
+        leavers:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LeaverWrite'
+      required:
+      - leavers
+    LeaverUpdate:
+      type: object
+      properties:
+        contractType: *id006
+        managerId: *id003
+        agreedEarlier:
+          type: boolean
+        agreementFileId: *id003
+    Leaver:
+      type: object
+      properties:
+        id: *id003
+        name: *id005
+        jobTitle: *id005
+        department: *id005
+        manager: *id005
+        contractType: *id006
+        earliestLwd: *id002
+        noticeText: *id005
+        source: *id005
+        complete:
+          type: boolean
+      required:
+      - id
+      - name
+      - contractType
+      - earliestLwd
+    StepWrite:
+      type: object
+      properties:
+        title: *id005
+        phase:
+          type: string
+          enum:
+          - BEFORE_LWD
+          - LWD
+          - AFTER_LWD
+        lwdOffset:
+          type: integer
+        startTime: &id007
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '10:00'
+        endTime: *id007
+        deadlineOnly:
+          type: boolean
+        location: *id005
+        leaverAction: *id005
+        version:
+          type: integer
+      required:
+      - title
+      - phase
+      - lwdOffset
+    Step:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          title: *id005
+          phase: *id005
+          lwdOffset:
+            type: integer
+          startTime: *id007
+          endTime: *id007
+          location: *id005
+          owner: *id005
+          ownerStatus:
+            type: string
+            enum:
+            - NONE
+            - SENT
+            - DEPT_ASSIGNED
+            - PENDING
+            - ACCEPTED
+            - DECLINED
+          ticketId: *id003
+          outcomes:
+            type: array
+            items:
+              $ref: '#/components/schemas/Outcome'
+        required:
+        - id
+        - title
+        - phase
+        - lwdOffset
+      - $ref: '#/components/schemas/TimeInfo'
+    StepOwnerWrite:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+          - DEPT
+          - PERSON
+        departmentId: *id003
+        userId: *id003
+        confirmBusy:
+          type: boolean
+          default: false
+      required:
+      - mode
+    StepTicketCreate:
+      type: object
+      properties:
+        recipient:
+          type: object
+          properties:
+            mode:
+              type: string
+              enum:
+              - DEPT
+              - PERSON
+            departmentId: *id003
+            userId: *id003
+          required:
+          - mode
+        template:
+          type: string
+          enum:
+          - RECOVERY
+          - ACCOUNT_LOCK
+          - CLEARANCE
+          - GENERAL
+        title: *id005
+        description: *id005
+        descriptionSource:
+          type: string
+          enum:
+          - TEMPLATE
+          - AI
+          - MANUAL
+        aiSuggestionId: *id003
+        acceptDueAt: &id008
+          type: string
+          format: date-time
+        sendEmail:
+          type: boolean
+          default: false
+        email:
+          type: object
+          properties:
+            to:
+              type: array
+              items:
+                type: string
+                format: email
+            subject: *id005
+            body: *id005
+      required:
+      - recipient
+      - title
+      - description
+    TicketRef:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          code: *id005
+          status: *id005
+          assignee: *id005
+        required:
+        - id
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    OutcomeWrite:
+      type: object
+      properties:
+        text: *id005
+        assigneeType:
+          type: string
+          enum:
+          - DEPT
+          - USER
+          - LEAVER
+        assigneeRef: *id005
+      required:
+      - text
+      - assigneeType
+    OutcomeComplete:
+      type: object
+      properties:
+        result: *id005
+        onBehalf:
+          type: boolean
+          default: false
+    Outcome:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          text: *id005
+          assignee: *id005
+          done:
+            type: boolean
+          completedBy:
+            $ref: '#/components/schemas/Actor'
+          onBehalf:
+            type: boolean
+        required:
+        - id
+        - text
+        - done
+      - $ref: '#/components/schemas/TimeInfo'
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+      required:
+      - reason
+    NoteRequest:
+      type: object
+      properties:
+        note: *id005
+    PrepTaskWrite:
+      type: object
+      properties:
+        text: *id005
+        assigneeType: *id005
+        assigneeRef: *id005
+        lwdOffset:
+          type: integer
+        stepId: *id003
+      required:
+      - text
+    PrepTaskUpdate:
+      type: object
+      properties:
+        done:
+          type: boolean
+        assigneeRef: *id005
+        notApplicableReason: *id005
+        note: *id005
+    PrepTask:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          text: *id005
+          assignee: *id005
+          done:
+            type: boolean
+        required:
+        - id
+        - text
+        - done
+      - $ref: '#/components/schemas/TimeInfo'
+    HandoverItemWrite:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - PROJECT
+          - DOCUMENT
+          - CONTACT
+          - ADMIN_RIGHT
+          - OTHER
+        title:
+          type: string
+          maxLength: 200
+        receiverId: *id003
+        details:
+          type: string
+          nullable: true
+          description: Có thể bị bỏ nếu D-OFB-04 chốt bảo mật
+        link:
+          type: string
+          nullable: true
+          description: Như trên
+        dueDate: *id002
+      required:
+      - kind
+      - title
+      - receiverId
+    HandoverItem:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          kind: *id005
+          title: *id005
+          receiver:
+            $ref: '#/components/schemas/Actor'
+          details:
+            type: string
+            nullable: true
+          link:
+            type: string
+            nullable: true
+          status:
+            type: string
+            enum:
+            - DRAFT
+            - SENT
+            - QUESTIONED
+            - RETURNED
+            - ACCEPTED
+          question: *id005
+          returnReason: *id005
+          respondedAt: *id008
+        required:
+        - id
+        - kind
+        - title
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    HandoverList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverItem'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverSession'
+        managerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - items
+    HandoverSend:
+      type: object
+      properties:
+        itemIds:
+          type: array
+          items: *id003
+    HandoverResponse:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - CONFIRM
+          - QUESTION
+          - RETURN
+        text:
+          type: string
+          description: Bắt buộc với QUESTION, RETURN
+      required:
+      - action
+    SessionWrite:
+      type: object
+      properties:
+        receiverId: *id003
+        startAt: *id008
+        endAt: *id008
+        place: *id005
+        topic: *id005
+        confirmBusy:
+          type: boolean
+          default: false
+      required:
+      - receiverId
+      - startAt
+      - endAt
+    HandoverSession:
+      type: object
+      properties:
+        id: *id003
+        receiver:
+          $ref: '#/components/schemas/Actor'
+        startAt: *id008
+        endAt: *id008
+        place: *id005
+        topic: *id005
+        status:
+          type: string
+          enum:
+          - PLANNED
+          - DONE
+          - CANCELLED
+      required:
+      - id
+      - startAt
+    ReturnItem:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          assetKind: *id005
+          assetCode: *id005
+          addedManuallyBy:
+            $ref: '#/components/schemas/Actor'
+          ticketId: *id003
+          status:
+            type: string
+            enum:
+            - PENDING
+            - RECEIVED
+          condition:
+            type: string
+            enum:
+            - GOOD
+            - DAMAGED
+            - MISSING
+          receivedBy:
+            $ref: '#/components/schemas/Actor'
+          receivedAt: *id008
+        required:
+        - id
+        - assetKind
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    ReturnList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnItem'
+      required:
+      - items
+    ReturnRecord:
+      type: object
+      properties:
+        condition:
+          type: string
+          enum:
+          - GOOD
+          - DAMAGED
+          - MISSING
+        note: *id005
+        evidenceFileIds:
+          type: array
+          items: *id003
+          description: Bằng chứng hai bên — chờ D-OFB-06
+      required:
+      - condition
+    AccessRevocation:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          system: *id005
+          account: *id005
+          scheduledAt: *id008
+          doneAt:
+            type: string
+            format: date-time
+            nullable: true
+          doneBy:
+            $ref: '#/components/schemas/Actor'
+          forwardingUntil:
+            type: string
+            format: date
+            nullable: true
+        required:
+        - id
+        - system
+        - scheduledAt
+      - $ref: '#/components/schemas/TimeInfo'
+    AccessList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessRevocation'
+      required:
+      - items
+    ForwardingRequest:
+      type: object
+      properties:
+        until: *id002
+        forwardTo:
+          type: string
+          format: email
+      required:
+      - until
+    Clearance:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          department: *id005
+          status:
+            type: string
+            enum:
+            - PENDING
+            - NO_RESPONSE
+            - NONE_OUTSTANDING
+            - OUTSTANDING
+          amount:
+            type: integer
+            format: int64
+            description: VND
+            nullable: true
+          basis:
+            type: string
+            nullable: true
+          disputed:
+            type: boolean
+          respondedBy:
+            $ref: '#/components/schemas/Actor'
+        required:
+        - id
+        - department
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    ClearanceList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clearance'
+      required:
+      - items
+    ClearanceSubmit:
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+          - NONE_OUTSTANDING
+          - OUTSTANDING
+        amount:
+          type: integer
+          format: int64
+          description: VND
+        basis: *id005
+        evidenceFileId: *id003
+        disputed:
+          type: boolean
+          default: false
+      required:
+      - result
+    SettlementInput:
+      type: object
+      properties:
+        leaverId: *id003
+        lastWorkingDay: *id002
+        paymentDueDate: *id002
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - WORKED_DAYS
+                - UNUSED_LEAVE_DAYS
+                - DEDUCTION
+                - DISPUTED_DEDUCTION
+              value:
+                type: number
+              unit: *id005
+              source:
+                type: string
+                description: Bảng công, số phép, chứng từ
+            required:
+            - kind
+            - value
+            - source
+        lockedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - leaverId
+      - lastWorkingDay
+      - paymentDueDate
+      - lines
+    DocumentDraftRequest:
+      type: object
+      properties:
+        docType:
+          type: string
+          enum:
+          - TERMINATION_DECISION
+          - HANDOVER_MINUTES
+          - EMPLOYMENT_CONFIRMATION
+        aiDraft:
+          type: boolean
+          default: false
+      required:
+      - docType
+    OffboardingDocument:
+      type: object
+      properties:
+        id: *id003
+        docType: *id005
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - ISSUED
+          - SIGNED
+          - RETURNED_ORIGINAL
+        aiGenerated:
+          type: boolean
+        body: *id005
+        issuedAt: *id008
+        signedFileId: *id003
+      required:
+      - id
+      - docType
+      - status
+    DocumentIssue:
+      type: object
+      properties:
+        body: *id005
+        originalsReturned:
+          type: boolean
+    SignedUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        signedAt: *id002
+    ExitInterviewWrite:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - DONE
+          - DECLINED
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId: *id005
+              answer: *id005
+        reasonCodes:
+          type: array
+          items: *id005
+      required:
+      - status
+    ExitInterviewStatus:
+      type: object
+      properties:
+        status: *id005
+        recordedAt: *id008
+      required:
+      - status
+    ExitReport:
+      type: object
+      properties:
+        period: *id005
+        groups:
+          type: array
+          items:
+            type: object
+            properties:
+              group: *id005
+              count:
+                type: integer
+                minimum: 5
+              topReasons:
+                type: array
+                items: *id005
+      required:
+      - period
+      - groups
+    TrackerTask:
+      allOf:
+      - type: object
+        properties:
+          code: *id005
+          title: *id005
+          owner: *id005
+          status:
+            type: string
+            enum:
+            - NOT_STARTED
+            - IN_PROGRESS
+            - WAITING
+            - DONE
+            - OUTSTANDING
+            - NA
+          percent:
+            type: integer
+            minimum: 0
+            maximum: 100
+          result: *id005
+          displayLabel:
+            type: string
+            description: '"Đang chậm" thay "Quá hạn" với người nghỉ, việc của bên khác'
+        required:
+        - code
+        - title
+        - owner
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    Tracker:
+      type: object
+      properties:
+        caseId: *id003
+        lastWorkingDay: *id002
+        phases:
+          type: array
+          items:
+            type: object
+            properties:
+              name: *id005
+              done:
+                type: integer
+              total:
+                type: integer
+              overdue:
+                type: integer
+              tasks:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrackerTask'
+        pinned:
+          type: array
+          items: *id005
+      required:
+      - caseId
+      - phases
+    TaskProgress:
+      type: object
+      properties:
+        taskCode: *id005
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        complete:
+          type: boolean
+        result: *id005
+        note: *id005
+      required:
+      - taskCode
+    MessageWrite:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum:
+          - COMMON
+          - INTERNAL
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        taskCode: *id005
+      required:
+      - channel
+      - text
+    Message:
+      type: object
+      properties:
+        id: *id003
+        channel: *id005
+        author:
+          $ref: '#/components/schemas/Actor'
+        text: *id005
+        taskCode: *id005
+        createdAt: *id008
+      required:
+      - id
+      - channel
+      - author
+      - text
+      - createdAt
+    MessagePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    LeaverHome:
+      type: object
+      properties:
+        lastWorkingDay: *id002
+        workingDaysLeft:
+          type: integer
+        todos:
+          type: array
+          items:
+            allOf:
+            - type: object
+              properties:
+                id: *id003
+                title: *id005
+                done:
+                  type: boolean
+            - $ref: '#/components/schemas/TimeInfo'
+        handover:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverItem'
+        returns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnItem'
+        clearance:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clearance'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/OffboardingDocument'
+        settlement:
+          $ref: '#/components/schemas/SettlementInput'
+      required:
+      - lastWorkingDay
+      - todos
+    ReceiverHome:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverItem'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverSession'
+        rightsToTransfer:
+          type: array
+          items:
+            type: object
+            properties:
+              system: *id005
+              right: *id005
+              at: *id008
+      required:
+      - items
+    LibraryItem:
+      type: object
+      properties:
+        id: *id003
+        kind:
+          type: string
+          enum:
+          - IMPORT
+          - EXPORT
+        name: *id005
+        docType: *id005
+        createdBy:
+          $ref: '#/components/schemas/Actor'
+        aiGenerated:
+          type: boolean
+        createdAt: *id008
+      required:
+      - id
+      - kind
+      - name
+      - createdBy
+      - aiGenerated
+    LibraryList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+      required:
+      - items
