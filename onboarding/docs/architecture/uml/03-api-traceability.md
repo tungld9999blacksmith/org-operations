@@ -67,8 +67,8 @@ Every API operation maps to an owning module, Application request (ADR-014), aut
 | `recordAttendance` | UC-ONB-08 | US-ONB-13, 14 | `HRM.Onboarding` · `RecordAttendanceCommand` (Integration) | `ONB_HR`, `SUPPORT_STAFF` | S02 |
 | `getIntegrationPlan` | UC-ONB-09 | US-ONB-11, 12 | `HRM.Onboarding` · `GetIntegrationPlanQuery` (Integration) | `ONB_HR`, `LINE_MANAGER`, `BUDDY`, `NEW_HIRE`; phạm vi `own | team | mentee | all` | S01 |
 | `updateIntegrationPlan` | UC-ONB-09 | US-ONB-11 | `HRM.Onboarding` · `UpdateIntegrationPlanCommand` (Integration) | `LINE_MANAGER`; phạm vi `team` | S02 |
-| `requestAiSuggestion` | UC-ONB-13, 15 | US-ONB-24, 30, 33 | `HRM.Application` · `RequestAiSuggestionCommand` (Ai) | `ONB_HR`, `ONB_HR_ADMIN` | S08 |
-| `applyAiSuggestion` | UC-ONB-13, 15 | US-ONB-24, 33 | `HRM.Application` · `ApplyAiSuggestionCommand` (Ai) | `ONB_HR`, `ONB_HR_ADMIN` | S08 |
+| `requestAiSuggestion` | UC-ONB-13, 15 | US-ONB-24, 30, 33 | `Modules/Assistant` · `RequestAiSuggestionCommand` (Ai) | `ONB_HR`, `ONB_HR_ADMIN` | S08 |
+| `applyAiSuggestion` | UC-ONB-13, 15 | US-ONB-24, 33 | `Modules/Assistant` · `ApplyAiSuggestionCommand` (Ai) | `ONB_HR`, `ONB_HR_ADMIN` | S08 |
 
 ## S01 — Truy vấn đọc có phạm vi
 
@@ -76,7 +76,7 @@ Every API operation maps to an owning module, Application request (ADR-014), aut
 sequenceDiagram
     actor User
     participant Web as Hook useXxx (TanStack Query)
-    participant Api as Controller
+    participant Api as Endpoint
     participant Pipe as AuthorizationBehavior
     participant Q as XxxQueryHandler
     participant Read as IOnboardingReadDb
@@ -107,7 +107,7 @@ Phát hành, đổi D0, gỡ người mới: cập nhật process, hồ sơ, ch�
 sequenceDiagram
     actor HR
     participant Web as OwnerBlock / TicketDrawer
-    participant Api as AssignmentController
+    participant Api as AssignmentEndpoints
     participant H as AssignStepHandler / CreateStepTicketHandler
     participant Cal as IAvailabilityService
     participant Tkt as ITicketGateway
@@ -136,7 +136,7 @@ Handler ghi bản ghi nghiệp vụ (`onb_mail`, `onb_track_message`) và một 
 ```mermaid
 sequenceDiagram
     actor U as Người mới / HR
-    participant Api as PortalController / LibraryController
+    participant Api as PortalEndpoints / LibraryEndpoints
     participant H as UploadDocumentHandler
     participant FS as IFileStorage
     participant DB as PostgreSQL

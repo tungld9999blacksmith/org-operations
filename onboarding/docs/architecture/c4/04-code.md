@@ -4,7 +4,7 @@
 >
 > Design status: TARGET V1 · Implementation status: NOT STARTED
 
-Mẫu chung (ADR-014): Controller → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Tên request trùng `operationId` trong [openapi.yaml](../../api/openapi.yaml).
+Mẫu chung (ADR-014, ADR-018): Endpoint (Minimal API) → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Tên request trùng `operationId` trong [openapi.yaml](../../api/openapi.yaml).
 
 ## L4.1 Phát hành process (`publishProcess`, BR-ONB-01, 16, 18, 20)
 
@@ -12,7 +12,7 @@ Mẫu chung (ADR-014): Controller → `ISender` (MediatR) → pipeline (Authoriz
 flowchart TB
     subgraph feature["Onboarding Planning [Component]"]
         direction TB
-        ctrl["ProcessesController<br/><i>[Controller]</i><br/>POST /onboarding/processes/{id}/publish"]
+        ctrl["ProcessesEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /onboarding/processes/{id}/publish"]
         cmd["PublishProcessCommand<br/><i>[MediatR request]</i>"]
         handler["PublishProcessHandler<br/><i>[Class]</i><br/>Điều phối phát hành"]
         policy["ProcessPolicy<br/><i>[Class]</i><br/>ONB_HR, phạm vi process"]
@@ -50,7 +50,7 @@ flowchart TB
 flowchart TB
     subgraph feature["Ticket Platform M3 + Asset Ledger [Component]"]
         direction TB
-        ctrl["ExecutionTicketsController<br/><i>[Controller]</i><br/>POST /tickets/execution/{id}/complete"]
+        ctrl["ExecutionTicketsEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /tickets/execution/{id}/complete"]
         cmd["CompleteTicketCommand<br/><i>[MediatR request]</i><br/>assetCodes[], note"]
         validator["CompleteTicketValidator<br/><i>[FluentValidation]</i><br/>mã tài sản không rỗng, không trùng"]
         handler["CompleteTicketHandler<br/><i>[Class]</i>"]
@@ -81,7 +81,7 @@ flowchart TB
 
 ## Shared Rules for Both Features
 
-- **Controller:** chỉ map request DTO → command, gọi `ISender.Send`, map `Result` → HTTP; không truy vấn DB, không chứa `if` nghiệp vụ.
+- **Endpoint:** chỉ map request DTO → command, gọi `ISender.Send`, map `Result` → HTTP; không truy vấn DB, không chứa `if` nghiệp vụ.
 - **Handler:** một transaction mỗi command (`TransactionBehavior`); tải aggregate bằng repository, gọi phương thức của aggregate, lưu, ghi outbox. Không gọi HTTP ngoài trong transaction.
 - **Domain:** quy tắc nằm trong aggregate (`OnboardingProcess.Publish`, `ExecutionTicket.Complete`) và trả `Result` có mã lỗi theo [api/README](../../api/README.md#errors) (`PUBLISH_VALIDATION_FAILED`, `ASSET_CODE_REQUIRED`), không ném exception cho lỗi nghiệp vụ.
 - **Repository:** interface ở module (`Application`), cài đặt bằng EF Core ở `Infrastructure`; truy vấn có tham số, nhận `CancellationToken`.

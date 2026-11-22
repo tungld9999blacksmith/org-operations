@@ -11,7 +11,7 @@ These diagrams complete the class-level design beyond the core modules. Names ma
 ```mermaid
 classDiagram
     direction TB
-    class PortalController {
+    class PortalEndpoints {
         +GetMeAsync() Task
         +RecordConsentAsync(ConsentCreate) Task
         +UploadDocumentAsync(IFormFile, string docType) Task
@@ -19,7 +19,7 @@ classDiagram
         +SubmitDocumentsAsync() Task
         +AcknowledgePolicyAsync(long) Task
     }
-    class DocumentReviewController {
+    class DocumentReviewEndpoints {
         +ListQueueAsync(ReviewQuery) Task
         +GetReviewAsync(long caseId) Task
         +ConfirmFieldAsync(long, long) Task
@@ -67,8 +67,8 @@ classDiagram
         +GetSignedUrlAsync(FileRef, TimeSpan) Task~Uri~
     }
     class OcrQueueJob
-    PortalController --> ISender
-    DocumentReviewController --> ISender
+    PortalEndpoints --> ISender
+    DocumentReviewEndpoints --> ISender
     OnboardingCase "1" *-- "many" CaseDocument
     CaseDocument "1" *-- "many" DocumentField
     CaseDocument "1" *-- "many" DocumentFlag
@@ -83,17 +83,17 @@ Quy tắc trên mô hình: `CaseDocument.Accept` từ chối khi còn `DocumentF
 ```mermaid
 classDiagram
     direction TB
-    class CasesController {
+    class CasesEndpoints {
         +GetBoardAsync(BoardQuery) Task
         +GetCaseAsync(long) Task
         +CloseAsync(long) Task
     }
-    class TrackMessagesController {
+    class TrackMessagesEndpoints {
         +ListAsync(long caseId, MessageQuery) Task
         +PostAsync(long caseId, MessageCreate) Task
         +PinAsync(long caseId, long messageId) Task
     }
-    class MailController {
+    class MailEndpoints {
         +CreateDraftAsync(long caseId, MailDraftCreate) Task
         +SendAsync(long caseId, MailSend) Task
     }
@@ -123,9 +123,9 @@ classDiagram
     class ChannelPolicy {
         +bool CanRead(Actor, Channel)
     }
-    CasesController --> ISender
-    TrackMessagesController --> ISender
-    MailController --> ISender
+    CasesEndpoints --> ISender
+    TrackMessagesEndpoints --> ISender
+    MailEndpoints --> ISender
     CaseMail ..> IOutbox : Send() ghi outbox
 ```
 
@@ -169,12 +169,12 @@ classDiagram
 
 `OnboardingProcess.FromTemplate` đọc phiên bản mẫu có `EffectiveFrom ≤ hôm nay` mới nhất (BR-ONB-02) và chép chặng; sửa mẫu tạo `NewVersion`, không đổi process đang chạy. `Session.RecordAttendance` dùng ngưỡng đạt trong `HrmRules` (BR-ONB-13).
 
-## AI Gateway + pipeline dùng chung (`HRM.Application`)
+## AI Gateway + pipeline dùng chung (`Modules/Assistant`, `Platform/HRM.Platform.AI`, `HRM.Platform.Infrastructure`)
 
 ```mermaid
 classDiagram
     direction TB
-    class AiSuggestionsController {
+    class AiSuggestionsEndpoints {
         +RequestAsync(AiSuggestionRequest) Task
         +ApplyAsync(long) Task
     }
@@ -204,7 +204,7 @@ classDiagram
         <<interface>>
         +Actor Actor
     }
-    AiSuggestionsController --> ISender
+    AiSuggestionsEndpoints --> ISender
     IAiGateway ..> IDataMasker
     IAiGateway ..> AiSuggestion : lưu PENDING
     AuthorizationBehavior --> ICurrentActor

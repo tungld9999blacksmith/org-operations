@@ -25,7 +25,7 @@
 | TD-03 | Tài liệu cũ (PRD, user-stories, IA) và bộ docs theo template song song | Hợp nhất khi chốt V1 |
 | TD-04 | `hrm-web` dùng store mock (`src/lib/store.ts`) | Thay bằng TanStack Query theo `operationId` ở từng sprint |
 | TD-05 | `HRM.Api/Program.cs` còn endpoint mẫu `/weatherforecast` | Xoá ở Sprint 1 |
-| TD-06 | `HRM.Web` (Blazor) vẫn trong AppHost dù không phục vụ Onboarding/Offboarding | Quyết định giữ cho module khác hay gỡ |
+| TD-06 | ~~`HRM.Web` (Blazor) vẫn trong AppHost~~ — đã gỡ 22/11/2026 (ADR-018), mã cũ ở `_to_delete/src-legacy-2026-11-22` | Đóng |
 
 ## 11.3 Decision Status
 

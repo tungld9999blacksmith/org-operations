@@ -86,19 +86,19 @@ Trạng thái thời gian được dùng ở chặng, kết quả, việc chuẩ
 
 | Component | Project / folder | Ghi chú |
 |---|---|---|
-| HTTP API | `HRM.Api` (host, middleware, `ProblemDetails`), `HRM.Onboarding/Api/Controllers` | Controller mỏng, gọi `ISender` |
-| Identity & Access | `HRM.Application/Identity`, `HRM.Infrastructure/Identity` | `ICurrentActor`, `AuthorizationBehavior`, bảng `sys_user_role` |
-| Onboarding Planning | `HRM.Onboarding/Application/Processes`, `Templates`, `Steps`, `Preparation` | Dùng engine `HRM.Domain/ProcessEngine` |
-| Assignment & Outcomes | `HRM.Onboarding/Application/Assignment`, `Outcomes` | |
+| HTTP API | `HRM.Api` (host, middleware, `ProblemDetails`), `Modules/Onboarding/Features/*/*Endpoint.cs` | Endpoint Minimal API mỏng, gọi `ISender` |
+| Identity & Access | `HRM.Application/Identity`, `Platform/HRM.Platform.Infrastructure/Identity` | `ICurrentActor`, `AuthorizationBehavior`, bảng `sys_user_role` |
+| Onboarding Planning | `Modules/Onboarding/Features (Processes)`, `Templates`, `Steps`, `Preparation` | Dùng engine `Shared/HRM.ProcessKernel` |
+| Assignment & Outcomes | `Modules/Onboarding/Features (Assignment)`, `Outcomes` | |
 | Ticket Platform (M3) | `HRM.TicketManagement` | Onboarding gọi qua `ITicketGateway` |
-| Due & Time Status | `HRM.SharedKernel/Time`, `HRM.Application/Scheduling` | `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator` |
-| Case Documents | `HRM.Onboarding/Application/Documents` | |
-| New-hire Portal | `HRM.Onboarding/Application/Portal` | Phạm vi `Own` |
-| Messaging & Mail | `HRM.Onboarding/Application/Tracking`, `Mail`; outbox `HRM.Infrastructure/Messaging` | |
-| AI Gateway | `HRM.Application/Ai`, `HRM.Infrastructure/Ai` | |
-| Asset Ledger | `HRM.Domain/AssetLedger` | Dùng chung Offboarding |
-| Audit Log | `HRM.Infrastructure/Persistence/AuditInterceptor` | Ghi ở `SaveChanges` |
-| Persistence | `HRM.Infrastructure/Persistence` (`HrmDbContext`), `HRM.Onboarding/Infrastructure/Persistence` (cấu hình `onb_*`) | |
+| Due & Time Status | `Shared/HRM.Platform.Abstractions/Time`, `HRM.Application/Scheduling` | `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator` |
+| Case Documents | `Modules/Onboarding/Features (Documents)` | |
+| New-hire Portal | `Modules/Onboarding/Features (Portal)` | Phạm vi `Own` |
+| Messaging & Mail | `Modules/Onboarding/Features (Tracking)`, `Mail`; outbox `Platform/HRM.Platform.Infrastructure/Messaging` | |
+| AI Gateway | `Modules/Assistant`, `Platform/HRM.Platform.AI` | |
+| Asset Ledger | `Modules/Assets/Domain` | Dùng chung Offboarding |
+| Audit Log | `Platform/HRM.Platform.Persistence/AuditInterceptor` | Ghi ở `SaveChanges` |
+| Persistence | `Platform/HRM.Platform.Persistence` (`HrmDbContext`), `Modules/Onboarding/Infrastructure/Persistence` (cấu hình `onb_*`) | |
 
 Chi tiết: [07-folder-structure](../../07-folder-structure.md) · [C4 Level 4](04-code.md).
 

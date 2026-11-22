@@ -3,7 +3,7 @@
 > **Scope:** Step 6 · **Status:** TARGET V1, NOT STARTED
 > The `/api/v1/...` endpoints follow the [API contract](../../api/openapi.yaml).
 
-The diagrams share one presentation pattern: **Actor → Page → Hook (TanStack Query) → Controller → Pipeline → Handler → Aggregate → Repository → Database**. Requests use solid arrows, responses use dashed arrows; `alt` blocks show error paths. Pipeline = `AuthorizationBehavior` → `ValidationBehavior` → `TransactionBehavior` (ADR-014).
+The diagrams share one presentation pattern: **Actor → Page → Hook (TanStack Query) → Endpoint (Minimal API) → Pipeline → Handler → Aggregate → Repository → Database**. Requests use solid arrows, responses use dashed arrows; `alt` blocks show error paths. Pipeline = `AuthorizationBehavior` → `ValidationBehavior` → `TransactionBehavior` (ADR-014).
 
 ## 1. Phát hành process — `POST /api/v1/onboarding/processes/{processId}/publish`
 
@@ -14,7 +14,7 @@ sequenceDiagram
     actor HR
     participant Page as ProcessEditorPage
     participant Hook as usePublishProcess
-    participant API as ProcessesController
+    participant API as ProcessesEndpoints
     participant Pipe as Pipeline
     participant H as PublishProcessHandler
     participant Repo as IOnboardingProcessRepository
@@ -74,7 +74,7 @@ US-ONB-34 · BR-ONB-03 · UC-ONB-11
 sequenceDiagram
     actor HR
     participant Page as ProcessEditor (header D0)
-    participant API as ProcessesController
+    participant API as ProcessesEndpoints
     participant H as ChangeProcessStartDateHandler
     participant P as OnboardingProcess
     participant Due as DueDateCalculator
@@ -113,7 +113,7 @@ US-ONB-03 · BR-ONB-05 · P-ONB-09/10
 sequenceDiagram
     actor IT as Nhân viên IT
     participant Page as TicketInboxPage
-    participant API as ExecutionTicketsController
+    participant API as ExecutionTicketsEndpoints
     participant Pipe as Pipeline
     participant H as CompleteTicketHandler
     participant T as ExecutionTicket
@@ -155,7 +155,7 @@ US-ONB-22 · BR-ONB-17
 ```mermaid
 sequenceDiagram
     actor S as Người hỗ trợ
-    participant API as ExecutionTicketsController
+    participant API as ExecutionTicketsEndpoints
     participant H as DeclineTicketHandler
     participant T as ExecutionTicket
     participant CB as IStepTicketCallback
@@ -188,7 +188,7 @@ US-ONB-25 · BR-ONB-15
 ```mermaid
 sequenceDiagram
     actor A as Bên được giao / HR
-    participant API as OutcomesController
+    participant API as OutcomesEndpoints
     participant H as CompleteOutcomeHandler
     participant Pol as OutcomePolicy
     participant O as Outcome

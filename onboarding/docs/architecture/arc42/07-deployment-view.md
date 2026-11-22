@@ -59,3 +59,16 @@ flowchart LR
 - Health check `/health` (sẵn sàng), `/alive` (sống); job nền ghi nhịp vào log, trễ nhịp quá 5 phút thì cảnh báo.
 - Log JSON có `traceId` khớp `ProblemDetails.traceId` (OpenTelemetry qua `HRM.ServiceDefaults`).
 - Sao lưu database hằng ngày và kho tệp; RPO/RTO chờ chốt.
+
+## Bổ sung 22/11/2026 — môi trường, vector DB, quan sát, Teams (ADR-019–022)
+
+| Thành phần | Dev (Aspire AppHost) | Staging / Production (Docker Compose) |
+|---|---|---|
+| hrm-api (+ SPA, job, bot Teams, MCP) | `dotnet run --project Host/HRM.AppHost` | `docker compose up -d --build` (`ASPNETCORE_ENVIRONMENT=Staging/Production`) |
+| PostgreSQL, Redis | Container do AppHost quản lý | Service `postgres`, `redis` |
+| Vector DB | ChromaDB 1.5.9 (AppHost) | Qdrant v1.19.0, có API key |
+| Quan sát | Aspire dashboard của AppHost; tuỳ chọn thêm collector + LGTM (`observability/docker-compose.yml`) | Collector → Loki, Tempo, Prometheus, Grafana + Aspire dashboard container |
+| Langfuse | Tuỳ chọn, profile `langfuse` | Bật khi vận hành agent AI; cần ClickHouse, MinIO riêng |
+| Teams | Dev Tunnels → `/api/messages` | Azure Bot Service → `https://<host>/api/messages` |
+
+Cổng mặc định: API + SPA 5145, Grafana 3000, Langfuse 3001, Prometheus 9090, Aspire dashboard (docker) 18888, collector 4317/4318, Qdrant 6333. Chi tiết: [hrm/src/README](../../../../src/README.md), [observability/README](../../../../src/observability/README.md).

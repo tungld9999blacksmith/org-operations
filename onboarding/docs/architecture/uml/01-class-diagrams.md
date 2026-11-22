@@ -4,11 +4,11 @@
 >
 > Implementation status: NOT STARTED (backend); frontend PROTOTYPE ONLY
 
-DTOs belong to the API tier (`HRM.Onboarding/Api/Contracts`); commands, handlers, policies, validators, and repository interfaces belong to Application; entities belong to Domain; repository implementations belong to Infrastructure (ADR-013, 014).
+DTOs belong to the API tier (`Modules/Onboarding/Features (*Response.cs)`); commands, handlers, policies, validators, and repository interfaces belong to Application; entities belong to Domain; repository implementations belong to Infrastructure (ADR-013, 014).
 
 Read the diagrams as **Presentation → Application → Domain ← Infrastructure**; dashed realization arrows indicate interface implementations.
 
-## 1. Engine process dùng chung (`HRM.Domain/ProcessEngine`, ADR-009)
+## 1. Engine process dùng chung (`Shared/HRM.ProcessKernel`, ADR-009)
 
 Onboarding (mốc D0) và Offboarding (mốc LWD) kế thừa cùng mô hình; khác nhau ở cách tính mốc và điều kiện phát hành.
 
@@ -116,7 +116,7 @@ classDiagram
 classDiagram
     direction TB
 
-    class ProcessesController {
+    class ProcessesEndpoints {
         +ListAsync(ProcessQuery) Task~IActionResult~
         +CreateAsync(ProcessCreate) Task~IActionResult~
         +GetAsync(long) Task~IActionResult~
@@ -211,9 +211,9 @@ classDiagram
     class OnboardingProcessRepository
     class OnboardingReadDb
 
-    ProcessesController --> ISender
-    ProcessesController ..> ProcessCreate
-    ProcessesController ..> ProcessDetail
+    ProcessesEndpoints --> ISender
+    ProcessesEndpoints ..> ProcessCreate
+    ProcessesEndpoints ..> ProcessDetail
     ISender ..> PublishProcessHandler
     PublishProcessHandler ..> PublishProcessCommand
     PublishProcessHandler --> ProcessPolicy
@@ -234,7 +234,7 @@ classDiagram
 classDiagram
     direction TB
 
-    class ExecutionTicketsController {
+    class ExecutionTicketsEndpoints {
         +ListMineAsync(TicketQuery) Task~IActionResult~
         +AcceptAsync(long) Task~IActionResult~
         +DeclineAsync(long, TicketDecline) Task~IActionResult~
@@ -305,7 +305,7 @@ classDiagram
     }
     class OnboardingStepTicketCallback
 
-    ExecutionTicketsController --> ISender
+    ExecutionTicketsEndpoints --> ISender
     ISender ..> CompleteTicketHandler
     CompleteTicketValidator ..> CompleteTicketCommand
     CompleteTicketHandler --> TicketPolicy
@@ -317,7 +317,7 @@ classDiagram
     OnboardingStepTicketCallback ..|> IStepTicketCallback
 ```
 
-`IStepTicketCallback` khai báo trong `HRM.Application/Tickets`; Onboarding và Offboarding mỗi bên cài một lớp để cập nhật `owner_status` và kết quả cần đạt của chặng khi ticket đổi trạng thái — M3 không đọc bảng `onb_*`.
+`IStepTicketCallback` khai báo trong `Modules/TicketManagement/Interfaces`; Onboarding và Offboarding mỗi bên cài một lớp để cập nhật `owner_status` và kết quả cần đạt của chặng khi ticket đổi trạng thái — M3 không đọc bảng `onb_*`.
 
 ## 4. Shared Enums
 
@@ -339,7 +339,7 @@ Names and values must match the database (`text` + `CHECK`, ADR-004) and OpenAPI
 ## 5. Mapping Boundaries
 
 - API DTO ↔ command/query: trong controller (`ProcessCreate` → `CreateProcessCommand`); không đưa entity ra khỏi Application.
-- Entity ↔ bảng: `IEntityTypeConfiguration` trong `HRM.Onboarding/Infrastructure/Persistence/Configurations`; enum lưu dạng chuỗi.
+- Entity ↔ bảng: `IEntityTypeConfiguration` trong `Modules/Onboarding/Infrastructure/Persistence`; enum lưu dạng chuỗi.
 - Response DTO cho truy vấn đọc: projection trực tiếp trong `OnboardingReadDb`, tính `timeStatus` bằng `TimeStatusCalculator` sau khi đọc.
 - Không bao giờ đi qua ranh giới: `HrmDbContext` ra khỏi Infrastructure; entity của module khác; ảnh giấy tờ hoặc số định danh đầy đủ trong log/audit.
 
