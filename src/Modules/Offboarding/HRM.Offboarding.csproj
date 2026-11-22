@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Module Offboarding: Hồ sơ offboarding theo LWD, bàn giao, thu hồi, clearance, quyết toán. -->
+  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="15.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\HRM.SharedKernel\HRM.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
+    <ProjectReference Include="..\\..\\Shared\\HRM.ProcessKernel\\HRM.ProcessKernel.csproj" />
+  </ItemGroup>
+</Project>
