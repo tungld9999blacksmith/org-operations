@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Kiểm luật phụ thuộc module, thư mục, slice (Sprint 1 thêm NetArchTest.Rules). -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Modules\IdentityAccess\HRM.IdentityAccess.csproj" />
+    <ProjectReference Include="..\..\Modules\Organization\HRM.Organization.csproj" />
+    <ProjectReference Include="..\..\Modules\Assets\HRM.Assets.csproj" />
+    <ProjectReference Include="..\..\Modules\TicketManagement\HRM.TicketManagement.csproj" />
+    <ProjectReference Include="..\..\Modules\Onboarding\HRM.Onboarding.csproj" />
+    <ProjectReference Include="..\..\Modules\Offboarding\HRM.Offboarding.csproj" />
+    <ProjectReference Include="..\..\Modules\Notifications\HRM.Notifications.csproj" />
+    <ProjectReference Include="..\..\Modules\Assistant\HRM.Assistant.csproj" />
+    <ProjectReference Include="..\..\Modules\ComplianceInspection\HRM.ComplianceInspection.csproj" />
+    <ProjectReference Include="..\..\Modules\TeamsIntegration\HRM.TeamsIntegration.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.AI\HRM.Platform.AI.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Infrastructure\HRM.Platform.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
