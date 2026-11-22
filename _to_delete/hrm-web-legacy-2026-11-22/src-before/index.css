@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =====================================================================
+   HRM design tokens (design/ui-ux/CLAUDE.md, hrm/design-system/tokens.css)
+   Violet: hành động chính, mục chọn, bước hiện tại.
+   Sapphire: thông tin, đang xử lý, AI, focus.
+   Component chỉ dùng class Tailwind sinh từ các biến này, không viết hex.
+   ===================================================================== */
+:root {
+  color-scheme: light;
+
+  --bg1: #ffffff;
+  --bg2: #fafafa;
+  --bg3: #f5f5f5;
+  --bg4: #f0f0f0;
+  --fg1: #242424;
+  --fg2: #424242;
+  --fg3: #616161;
+  --fg-dis: #bdbdbd;
+  --stroke1: #d1d1d1;
+  --stroke2: #e0e0e0;
+  --stroke-acc: #616161;
+
+  --brand: #6a3fb5;
+  --brand-hover: #582f9e;
+  --brand-pressed: #3f1f78;
+  --brand-fg: #6a3fb5;
+  --brand-bg2: #f1ecfa;
+  --brand-stroke2: #cdbdeb;
+
+  --sapphire: #0b3d91;
+  --sapphire-hover: #082f70;
+  --sapphire-fg: #0b3d91;
+  --sapphire-tint: #e8effa;
+  --sapphire-stroke: #a9c1e8;
+
+  --ok-fg: #0e700e;
+  --ok-bg: #f1faf1;
+  --ok-bd: #9fd89f;
+  --warn-fg: #bc4b09;
+  --warn-bg: #fff9f5;
+  --warn-bd: #fdcfb4;
+  --err-fg: #b10e1c;
+  --err-bg: #fdf3f4;
+  --err-bd: #eeacb2;
+
+  --sh2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --sh8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+  --sh16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+  --sh28: 0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.14);
+
+  /* shadcn ánh xạ sang token HRM */
+  --background: var(--bg2);
+  --foreground: var(--fg1);
+  --card: var(--bg1);
+  --card-foreground: var(--fg1);
+  --popover: var(--bg1);
+  --popover-foreground: var(--fg1);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--bg1);
+  --secondary-foreground: var(--fg1);
+  --muted: var(--bg3);
+  --muted-foreground: var(--fg3);
+  --accent: var(--brand-bg2);
+  --accent-foreground: var(--brand-pressed);
+  --destructive: var(--err-fg);
+  --border: var(--stroke2);
+  --input: var(--stroke1);
+  --ring: var(--sapphire);
+  --radius: 4px;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg1: #292929;
+  --bg2: #1f1f1f;
+  --bg3: #141414;
+  --bg4: #0a0a0a;
+  --fg1: #ffffff;
+  --fg2: #d6d6d6;
+  --fg3: #adadad;
+  --fg-dis: #5c5c5c;
+  --stroke1: #666666;
+  --stroke2: #525252;
+  --stroke-acc: #adadad;
+  --brand-hover: #7b56c4;
+  --brand-pressed: #582f9e;
+  --brand-fg: #b9a0f0;
+  --brand-bg2: #2a1f40;
+  --brand-stroke2: #4a3570;
+  --sapphire-fg: #7fa7ea;
+  --sapphire-tint: #14243f;
+  --sapphire-stroke: #24457a;
+  --ok-fg: #54b054;
+  --ok-bg: #052505;
+  --ok-bd: #107c10;
+  --warn-fg: #faa06b;
+  --warn-bg: #411200;
+  --warn-bd: #bc4b09;
+  --err-fg: #dc626d;
+  --err-bg: #3b0509;
+  --err-bd: #b10e1c;
+  --accent-foreground: var(--brand-fg);
+}
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --color-bg1: var(--bg1);
+  --color-bg2: var(--bg2);
+  --color-bg3: var(--bg3);
+  --color-bg4: var(--bg4);
+  --color-fg1: var(--fg1);
+  --color-fg2: var(--fg2);
+  --color-fg3: var(--fg3);
+  --color-fg-dis: var(--fg-dis);
+  --color-stroke1: var(--stroke1);
+  --color-stroke2: var(--stroke2);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-bg2: var(--brand-bg2);
+  --color-brand-stroke2: var(--brand-stroke2);
+  --color-sapphire: var(--sapphire);
+  --color-sapphire-fg: var(--sapphire-fg);
+  --color-sapphire-tint: var(--sapphire-tint);
+  --color-sapphire-stroke: var(--sapphire-stroke);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-bd: var(--ok-bd);
+  --color-warn-fg: var(--warn-fg);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-bd: var(--warn-bd);
+  --color-err-fg: var(--err-fg);
+  --color-err-bg: var(--err-bg);
+  --color-err-bd: var(--err-bd);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Bo góc HRM: 4 cho nút, ô nhập, badge; 8 cho card, modal, drawer */
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+
+  --shadow-sh2: var(--sh2);
+  --shadow-sh8: var(--sh8);
+  --shadow-sh16: var(--sh16);
+  --shadow-sh28: var(--sh28);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-size: 14px;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    line-height: 20px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sapphire);
+    outline-offset: 2px;
+  }
+  .tabular-nums,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Kiểu chữ HRM (design/ui-ux/CLAUDE.md mục 4) */
+  .hrm-caption { font-size: 12px; line-height: 16px; color: var(--fg3); }
+  .hrm-subtitle2 { font-size: 16px; line-height: 22px; font-weight: 600; }
+  .hrm-subtitle1 { font-size: 20px; line-height: 28px; font-weight: 600; }
+  .hrm-title3 { font-size: 24px; line-height: 32px; font-weight: 600; }
+  .hrm-title2 { font-size: 28px; line-height: 36px; font-weight: 600; }
+  .hrm-field-input {
+    height: 36px;
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid var(--stroke1);
+    border-bottom-color: var(--stroke-acc);
+    background: var(--bg1);
+    padding: 0 10px;
+    color: var(--fg1);
+    font-size: 14px;
+  }
+  .hrm-field-input:focus-visible {
+    outline: none;
+    border-bottom: 2px solid var(--sapphire);
+  }
+  .hrm-field-input[aria-invalid="true"] { border-bottom: 2px solid var(--err-fg); }
+  .hrm-field-input:disabled { color: var(--fg-dis); background: var(--bg4); }
+  textarea.hrm-field-input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+}
