@@ -1,23 +1,37 @@
-# Specs — Onboarding
+# Specifications — Onboarding
 
-Spec chi tiết cho các increment ở [09-step-7-readiness](../09-step-7-readiness.md). Mỗi feature có 4 file: chức năng (ff), entity, API, frontend. Viết spec trước khi bắt đầu sprint tương ứng.
+Detailed specifications for the increments in [09-step-7-readiness](../09-step-7-readiness.md). Each feature has its own folder, named after the feature, and each folder contains the documents for that feature:
 
-## Danh sách
-
-| Sprint | Feature | FF | Entity | API | FE |
-|---|---|---|---|---|---|
-| 2 | FEAT-ONB-001 Lập và phát hành process | [ff](uk-001-sprint-2-spec.ff.md) | [ENT-ONB-001 OnboardingProcess](uk-001-sprint-2-spec.entity.md) | [publishProcess](uk-001-sprint-2-spec.api.md) | [P-ONB-03](uk-001-sprint-2-spec.fe.md) |
-| 3 | FEAT-ONB-002 Chỉ định phụ trách, ticket thực hiện | [ff](uk-002-sprint-3-spec.ff.md) | [ENT-TKT-001 ExecutionTicket](uk-002-sprint-3-spec.entity.md) | [completeTicket](uk-002-sprint-3-spec.api.md) | [P-ONB-09/10](uk-002-sprint-3-spec.fe.md) |
-| 4 | AGT-ONB-001 Agent trong việc checklist | — | — | — | [agent](aa-001-sprint-4-spec.agent.md) |
-
-Chưa viết: Sprint 4 (theo dõi, nhắc việc, mail), Sprint 7 (cổng người mới, tài liệu). Mỗi API còn lại chỉ cần spec riêng khi có quy tắc nghiệp vụ không nằm hết trong [openapi.yaml](../api/openapi.yaml) và [06-acceptance-criteria](../06-acceptance-criteria.md).
-
-## Quy ước
-
-| Mục | Quy ước |
+| File | Content |
 |---|---|
-| Tên file | `uk-NNN-sprint-S-spec.{ff,entity,api,fe}.md` (feature); `aa-NNN-sprint-S-spec.agent.md` (AI agent) |
-| ID | `FEAT-ONB-NNN`, `ENT-ONB-NNN` / `ENT-TKT-NNN`, `AGT-ONB-NNN` |
-| Mã lỗi | Chỉ dùng mã trong [api/README](../api/README.md) |
-| Trạng thái | Draft → Reviewed → Approved (bảng Approval cuối file) |
-| Nguồn sự thật | Hợp đồng HTTP: `openapi.yaml`; quy tắc: [business-rules](../requirements/business-rules.md); spec giải thích cách làm |
+| `us-NNN.ff.md` | Functional specification: business behaviour, user stories, use cases, business rules, acceptance criteria |
+| `us-NNN.entity.md` | Entity specification: attributes, keys, lifecycle, integrity rules |
+| `us-NNN.api.md` | API technical specification: endpoints, validation, processing, errors |
+| `us-NNN.fe.md` | Frontend technical specification: screens, components, state, API integration |
+| `us-005.agent.md` | AI agent specification (checklist assistant only) |
+
+## Index
+
+| Sprint | Feature | Folder | FF | Entity | API | FE |
+|---|---|---|---|---|---|---|
+| 2 | FEAT-ONB-001 Process setup and publish | [process-setup-and-publish](./process-setup-and-publish/) | [ff](./process-setup-and-publish/us-001.ff.md) | [entity](./process-setup-and-publish/us-001.entity.md) | [publishProcess](./process-setup-and-publish/us-001.api.md) | [P-ONB-03](./process-setup-and-publish/us-001.fe.md) |
+| 3 | FEAT-ONB-002 Owner assignment and execution tickets | [assignment-and-execution-tickets](./assignment-and-execution-tickets/) | [ff](./assignment-and-execution-tickets/us-002.ff.md) | [ENT-TKT-001](./assignment-and-execution-tickets/us-002.entity.md) | [completeTicket](./assignment-and-execution-tickets/us-002.api.md) | [P-ONB-09/10](./assignment-and-execution-tickets/us-002.fe.md) |
+| 4 | FEAT-ONB-003 Readiness board, reminders, and onboarding mail | [readiness-tracking-reminders-mail](./readiness-tracking-reminders-mail/) | [ff](./readiness-tracking-reminders-mail/us-003.ff.md) | [ENT-ONB-003](./readiness-tracking-reminders-mail/us-003.entity.md) | [getReadinessBoard, sendMail](./readiness-tracking-reminders-mail/us-003.api.md) | [P-ONB-01/02/04](./readiness-tracking-reminders-mail/us-003.fe.md) |
+| 4 | AGT-ONB-001 Checklist AI agent | [checklist-ai-agent](./checklist-ai-agent/) | — | — | — | [agent](./checklist-ai-agent/us-005.agent.md) |
+| 7 | FEAT-ONB-004 New-hire portal and document review (P2) | [new-hire-portal-documents](./new-hire-portal-documents/) | [ff](./new-hire-portal-documents/us-004.ff.md) | [ENT-ONB-004](./new-hire-portal-documents/us-004.entity.md) | [uploadDocument, acceptDocument](./new-hire-portal-documents/us-004.api.md) | [P-ONB-05/06, 12/13](./new-hire-portal-documents/us-004.fe.md) |
+
+Not yet written: US-ONB-19 and US-ONB-32 (import and portal Q&A; waiting for Q-02, Q-15, Q-27); the Phase P3 features (integration plan, orientation, assessment).
+
+Each API operation has a specification only when the business rules are not fully covered by [openapi.yaml](../api/openapi.yaml) and [acceptance criteria](../06-acceptance-criteria.md).
+
+## Conventions
+
+| Item | Convention |
+|---|---|
+| Folder | One folder per feature, named in English kebab-case after the feature (for example `readiness-tracking-reminders-mail/`). Sprint is in the index above |
+| File name | `us-NNN.{ff,entity,api,fe}.md` inside the folder; `us-NNN.agent.md` for the AI agent. `NNN` matches the feature number (FEAT-ONB-NNN; the agent is `005`) |
+| Language | English for all prose and headings. UI labels, screen names, and status values stay in the language of the product (Vietnamese) |
+| IDs | `FEAT-ONB-NNN`, `ENT-ONB-NNN` / `ENT-TKT-NNN`, `AGT-ONB-NNN`, business rules `BR-ONB-NN`, acceptance criteria `AC-UC-ONB-NN` |
+| Error codes | Use only the codes listed in [api/README](../api/README.md) |
+| Status | `Draft` → `Review` → `Approved` (approval table at the end of each file) |
+| Source of truth | HTTP contract: `openapi.yaml`; business rules: [business-rules](../requirements/business-rules.md); specifications explain how the behaviour is built |

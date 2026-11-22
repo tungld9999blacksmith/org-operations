@@ -148,3 +148,41 @@ Use the classes in `design-system/components.css`. Do not rebuild a component th
 - Before building new UI: read this file and the Fluent-based skill at `.claude/skills/vsf-design-rules/SKILL.md`. Reuse existing `hrm-*` components.
 - When a token or rule changes, update `design-system/tokens.css` (and `tokens.json`), this file, and the ui-ux rule file in the same change.
 - Verify Fluent 2 values against the web reference before finalizing a formal spec.
+
+## 11. Specification documents
+
+These rules apply to every feature specification (ff, entity, api, fe, agent) in `onboarding/docs/specs/` and `offboarding/docs/specs/`. Sections 1–10 cover UI only. The skill `.claude/skills/hrm-spec-writing/SKILL.md` gives the step-by-step procedure.
+
+### 11.1 Language
+
+- Write specifications in English: headings, prose, tables, business rules, acceptance criteria, open questions.
+- UI labels, screen names, status values, and sample data stay in Vietnamese, because they are the product's own text (for example "Phát hành", "Đang chạy", "Quá hạn").
+- Keep the legal references in their original Vietnamese names (Bộ luật Lao động 2019, Luật 91/2025/QH15, Nghị định 356/2025) and add an English gloss on first use.
+
+### 11.2 Structure
+
+- One folder per feature, named in English kebab-case after the feature, for example `readiness-tracking-reminders-mail/`. Do not put feature files flat in `specs/`.
+- Files inside the folder: `us-NNN.ff.md`, `us-NNN.entity.md`, `us-NNN.api.md`, `us-NNN.fe.md`; the AI agent uses `us-NNN.agent.md`. `NNN` is the feature number (`FEAT-ONB-NNN` or `FEAT-OFB-NNN`).
+- Use the templates in `docs-templates/templates/specs/`. Keep every section number of the template. If a section does not apply, keep the heading and write "Not applicable — <reason>". Do not delete headings.
+- Every file starts with a design-status line: `Design status: TARGET V1 · Implementation status: <NOT STARTED | PROTOTYPE ONLY | PARTIAL | IMPLEMENTED>`.
+- Update the index table in the module's `specs/README.md` in the same change as any new or renamed feature.
+
+### 11.3 Content quality
+
+- Write each section completely. A short section must still state the rule. Do not leave placeholders (`[...]`, `TODO`, `XXX`) in a file marked `Draft`.
+- Reference IDs, do not copy them: business rules `BR-ONB-NN` / `BR-OFB-NN` (defined in `requirements/business-rules.md`), acceptance criteria `AC-UC-ONB-NN` / `AC-UC-OFB-NN` (defined in `06-acceptance-criteria.md`), user stories `US-ONB-NN` / `US-OFB-NN`, error codes from `api/README.md` only.
+- Each business rule has one owner file. Other files link to it; they do not restate it.
+- Acceptance criteria use Given / When / Then and must be testable with a stated status code or observable result.
+- Do not invent numbers, thresholds, or legal rules. If a value is proposed but not confirmed, mark it "proposed" or "configurable" and add an open question with an ID (`FF-…-Qn`, `API-…-Qn`, `ENT-…-Qn`, `FE-…-Qn`).
+- Mark anything still waiting on a decision with its decision ID (D-OFB-nn, Q-nn, ADR-nnn).
+- Dates in documents use ISO format `YYYY-MM-DD`; examples may use `dd/mm/yyyy` only inside Vietnamese UI copy.
+- Personal data in examples must be fictional. Do not use real names, IDs, or account numbers from client material.
+
+### 11.4 Links and moves
+
+- Links between files are relative. After moving or renaming any file, update every link that points to it, across both modules, and check that each link resolves.
+- Do not delete a file to "clean up" duplicates without asking the user first. Report the duplicates instead.
+
+### 11.5 Review
+
+- A spec changes `Status` from `Draft` to `Review` only when the author has completed every section. `Approved` requires the approval table to be filled in by the people named there.
