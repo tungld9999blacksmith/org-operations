@@ -1,99 +1,150 @@
-# CLAUDE.md — VSF HRM Design Rules
+# CLAUDE.md — HRM UI Design Rules
 
-These rules apply to every UI, prototype, mockup, and HTML page created in the Human-Resource project. The full token reference lives in `../design-system-ui-ux/README.md`. The detailed, reusable version of these rules is the skill at `.claude/skills/vsf-design-rules/SKILL.md`. Read it before building any new UI.
+These rules apply to every UI, prototype, mockup, HTML page, and component built in the HRM project.
 
-Language: UI copy is in Vietnamese (with full diacritics). These rules and code comments are in English.
+The design system lives in `design-system/` (this folder's sibling):
 
-## 1. Tokens
+- `design-system/tokens.css` — the single source of truth for tokens (color, type, spacing, radius, border, shadow, motion, size). Includes light and dark themes.
+- `design-system/components.css` — component CSS, prefixed `hrm-`. Load after `tokens.css`.
+- `design-system/icons.svg` — icon sprite (outline, 1.5px).
+- `design-system/tokens.json` — the same values as JSON.
+- `design-system/README.md` — usage, component list, open items.
 
-- Use only the colors, font sizes, spacing, and radii defined in `../design-system-ui-ux/README.md`. Do not invent new color codes or font sizes.
-- Declare tokens as CSS variables in `:root` (the block provided in the README) and reference them with `var(--…)`. Do not write raw hex codes inside components.
-- If a value is missing from the token set, stop and ask the user before adding it.
-- Light theme only. Do not create a dark theme.
+The full rule set this file summarizes is `../design/ui-ux/CLAUDE.md` (Vietnamese). If this file and that one conflict, stop and ask the user.
+
+Language: UI copy is Vietnamese with full diacritics. Rules, code, and comments are in English.
+
+## 1. Tokens and sources
+
+- Use only tokens defined in `design-system/tokens.css`. Do not add new hex codes, font sizes, spacings, or radii.
+- Never write hex values in components. Always reference `var(--…)`.
+- Load order: `tokens.css`, then `components.css`. Put `class="hrm"` on `body` or the container.
+- Need a value that is not in the token set: stop and ask the user before adding it.
+- Fluent 2 is the base. Its values are already in `tokens.css`. Do not pull in other Fluent values by hand.
+- Brand colors are violet and sapphire (not red). They are proposals until checked against the company brand guideline; an official guideline takes precedence.
 
 ## 2. Color
 
-- Target ratio per screen: about 70% background (`surface`, `surface-raised`), 20% text (`ink`, `ink-muted`), 10% brand color.
-- `brand-red` is only for the primary button, links, and the selected item. Each screen has only one `brand-red` button.
-- Never fill large areas with `brand-red` (no full sidebar, full header, or page background).
-- Errors and rejections use `brand-brick`, not `brand-red`, and always include an icon and text.
-- On an `accent-yellow` background, use `ink` text only. Never use white text.
-- On a `brand-tint` background, use `brand-brick` or `ink` text. Never use `brand-red` text.
-- Never place `brand-red` next to `brand-terracotta` to signal two different states.
-- `border` is only for separating content. Input borders, checkboxes, and outline buttons use `border-strong`.
-- A state is never conveyed by color alone. Always include text.
-- Text contrast must be at least 4.5:1. Text at 24px and larger, control borders, and icons must be at least 3:1.
+Two brand colors with fixed roles:
+
+- **Violet** (`--brand`, `#6A3FB5`): primary action, selected item, current step, progress.
+- **Sapphire** (`--hrm-sapphire`, `#0B3D91`): information, links, In-progress state, AI panel, focus ring.
+
+Key tokens:
+
+| Token | Light | Use |
+|---|---|---|
+| `--brand` | `#6A3FB5` | Primary button fill (white text, 7.0:1) |
+| `--brand-hover` / `--brand-pressed` | `#582F9E` / `#3F1F78` | Hover / pressed primary |
+| `--brand-fg` | `#6A3FB5` | Violet text and icons on light backgrounds |
+| `--brand-bg2` / `--brand-stroke2` | `#F1ECFA` / `#CDBDEB` | Selected row, menu hover, badge background |
+| `--hrm-sapphire` | `#0B3D91` | Solid info block, In-progress (white text, 10.0:1) |
+| `--hrm-sapphire-fg` | `#0B3D91` | Links, info text |
+| `--hrm-sapphire-tint` / `--hrm-sapphire-stroke` | `#E8EFFA` / `#A9C1E8` | AI panel, info MessageBar |
+| `--hrm-focus` | `#0B3D91` | Focus outline |
+
+Neutrals and semantic colors come from Fluent 2 (`--bg1…4`, `--fg1…3`, `--fg-dis`, `--stroke1`, `--stroke2`, `--ok-*`, `--warn-*`, `--err-*`). Use the tokens; do not hand-pick.
+
+Rules:
+- Per screen: about 70% neutral background, 20% text, 10% brand (violet and sapphire together).
+- One violet primary button per screen. Other actions use Secondary (`--stroke1` border) or Subtle.
+- Never place violet next to sapphire to signal two different states.
+- Never fill large areas (sidebar, header, page background) with violet or sapphire.
+- Errors and rejections use the error palette (`--err-*`) with icon and text, never violet or sapphire.
+- Never convey state by color alone. Always include an icon and text.
+- Text contrast: at least 4.5:1. Large text (24px+, or 18.66px bold) and control borders and icons: at least 3:1.
+- Dark theme: `data-theme="dark"` swaps the tokens. Do not hand-code dark colors.
 
 ## 3. Ticket status
 
-Use this table exactly. Do not rename statuses or change colors.
+Keep the status names from the ticket spec. Colors map as follows; always show icon and text.
 
-| Status | Background | Text |
-|---|---|---|
-| Draft (Nháp) | `border` | `ink` |
-| Pending approval (Chờ duyệt) | `accent-yellow` | `ink` |
-| In progress (Đang xử lý) | `accent-blue` | White |
-| Approved (Đã duyệt) | `success-green` | White |
-| Rejected (Từ chối) | `brand-brick` | White |
-| Violation (Vi phạm, Inspection) | `brand-terracotta` | White |
+| Status | Background | Text and border | Suggested icon |
+|---|---|---|---|
+| Draft (Nháp) | `--bg4` | `--fg1`, border `--stroke1` | Pencil |
+| Pending approval (Chờ duyệt) | `--warn-bg` | `--warn-fg`, border `--warn-bd` | Clock |
+| In progress (Đang xử lý) | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` | Spinner |
+| Approved (Đã duyệt) | `--ok-bg` | `--ok-fg`, border `--ok-bd` | Check |
+| Rejected (Từ chối) | `--err-bg` | `--err-fg`, border `--err-bd` | X |
+| Violation (Vi phạm, Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` | Warning triangle |
+
+Status, current holder, and due date sit in the same position on every ticket screen.
 
 ## 4. Typography
 
-- One font family only: Be Vietnam Pro, with the fallback defined in `--font-sans`.
-- Use only 7 text styles: `display`, `h1`, `h2`, `body`, `body-strong`, `caption`, `label`.
-- Body text is 14px. Never use text smaller than 12px.
-- Numeric data in tables uses `font-variant-numeric: tabular-nums`.
-- Every string must display Vietnamese diacritics correctly.
+- Font: `--hrm-font` (Segoe UI Variable Text, falling back to Segoe UI and system fonts). Must render Vietnamese diacritics.
+- Weights: 400 and 600 only.
+- Styles: Caption 1 `12/16` (400) · Body 1 `14/20` (400) · Body 1 Strong `14/20` (600) · Subtitle 2 `16/22` (600) · Subtitle 1 `20/28` (600) · Title 3 `24/32` (600) · Title 2 `28/36` (600).
+- No text below 12px (no Caption 2).
+- Sentence case for titles and button labels. No all-caps.
+- Numbers in tables and calendars: `font-variant-numeric: tabular-nums`.
+- Code and logs: `--hrm-mono` (Cascadia Mono, Consolas).
 
-## 5. Layout
+## 5. Spacing, radius, shadow, motion, borders
 
-- Spacing uses only `space-1`, `space-2`, `space-4`, `space-6` (4, 8, 16, 24px) or multiples of 4px.
-- Radius: `radius-sm` for badges, `radius-md` for buttons and inputs, `radius-lg` for cards and modals.
-- Create hierarchy with `border` lines. No heavy shadows, no gradients.
-- Status, the current ticket holder, and the due date sit in the same position on every ticket screen.
+- 4px grid. Tokens: 2 (fine adjustment), 4, 8, 12, 16, 20, 24, 32.
+  - Inside a component: 4–12. Between components: 12–20. Between regions: 24–32.
+- Radius: 4 for buttons, inputs, badges (`--hrm-radius-sm`). 8 for cards, modals, drawers (`--hrm-radius-md`). Never above 8.
+- Shadows: `--sh2` light card hover, `--sh8` popover, `--sh16` toast, `--sh28` drawer and modal, `--sh64` only for confirmation dialogs. Prefer `--stroke2` borders for hierarchy.
+- Motion: hover 100ms, open and close 150–200ms, page transition 300ms. Easing `--hrm-ease`. No gradients, no decorative animation.
+- Borders: 1px normal, 2px on focus or emphasis, 3px indicator for selected sidebar item.
+
+## 6. Layout
+
+Breakpoints (from `tokens.css` comment): sm 320–479 · md 480–639 · lg 640–1023 (compact sidebar) · xl 1024–1365 · xxl 1366–1919 · xxxl ≥1920.
+
+- Header 48px. Sidebar 248px (compact 64px), grouped by module: Tổng quan · Nghỉ và OT · Tuyển dụng · Onboarding · Offboarding · Thanh tra.
+- Content max width 1240px.
 - Wide tables scroll horizontally inside their own container. The page body never scrolls horizontally.
+- Status, holder, and due date appear in the same place on every ticket screen.
 
-## 6. Components
+## 7. Components
+
+Use the classes in `design-system/components.css`. Do not rebuild a component that already exists.
 
 | Component | Rule |
 |---|---|
-| Button | 36px high, `radius-md`, `body-strong` text. Primary: `brand-red` background, `brand-brick` on hover. Secondary: `border-strong` outline. Ghost: `brand-red` text. Reject/delete: `brand-brick` border and text. |
-| Input, Select, Textarea | `surface-raised` background, `border-strong` border, minimum height 36px. Focus: 2px `brand-red` border. Error: `brand-brick` border plus a `caption` error message below. The label always sits above the field. |
-| Date range, Time picker | Show the computed number of days or hours right next to the field. |
-| Status badge | `radius-sm`, `label` text, color from section 3. |
-| Table | 44px rows, `border` dividers, column headers 12px bold in `ink-muted`, selected row background `brand-tint`. Filter by status and support bulk approval. |
-| Sidebar | `surface-raised` background. Selected item: `brand-tint` background, `brand-brick` text. |
-| Confirmation modal | Required for Reject and Delete. Must include a reason input. |
-| Toast | Top-right corner, auto-hides after 4 seconds. |
-| Ticket card | Ticket type, creator, time, status badge, due date. `surface-raised` background, `radius-lg`. |
-| Approval stepper | Completed steps `success-green`, current step `brand-red`, upcoming steps `border-strong`. Show the approver's name at each step. |
-| History timeline | Who, what, when, with a note. Newest entry on top. |
-| Detail drawer | 480px wide. Approve / Reject buttons fixed in the footer. |
-| Attendance calendar | Missing hours: `accent-yellow` background. Explained: `brand-tint` background. Violation: `brand-terracotta` dot. Weekend: `surface` background. Always include a legend. |
-| AI-Agent panel | `accent-blue` border. Clearly labeled "Gợi ý của AI" (AI suggestion). Has Apply / Dismiss buttons. The AI never acts on the user's behalf. |
-| Progress bar | `brand-red` fill on a `border` track, with the percentage shown. |
-| Empty state | Every list has an empty state with a create-new button. |
+| Button (`hrm-btn`) | 36px high (`--hrm-control-h`), radius 4, Body 1 Strong. Modifiers: `--primary` (violet), Secondary (default, `--stroke1` border), `--subtle`, `--danger` (error text and border, not filled), `--icon`, `--lg` (40px), `--block`. Disabled: `--fg-dis`. |
+| Field, input (`hrm-field`, `hrm-input`) | Label always above the field. Min height 36px. Focus: 2px sapphire underline. Error: `aria-invalid="true"`, error text in Caption 1 below that says how to fix. |
+| Date range, time picker | Show the computed days or hours next to the field (`hrm-field__calc`). |
+| Badge (`hrm-badge--*`) | Radius 4, icon and text per section 3. |
+| Table (`hrm-table-wrap`, `hrm-table`) | 40px rows, horizontal `--stroke2` dividers. Headers Caption 1 600 in `--fg3`. Selected row `--brand-bg2` with `aria-selected="true"`. Filter by status; support bulk approval (`hrm-bulkbar`). |
+| Sidebar (`hrm-sidebar`) | Background `--bg2`. Selected item: `aria-current="page"`, `--brand-fg` text, `--brand-bg2` background, 3px violet left bar. |
+| Card (`hrm-card`) | `--bg1` background, `--stroke2` border, radius 8. Add `--sh2` on hover when interactive. |
+| Approval stepper (`hrm-steps`) | Done: `--ok` with check icon. Current: `--brand`. Not reached: `--stroke1`. Show approver name at each step. |
+| History timeline (`hrm-timeline`) | Who, what, when, note. Newest first. |
+| Detail drawer (`hrm-drawer`) | 480px wide. Approve (primary) and Reject (danger) pinned in the footer. |
+| Confirmation modal (`hrm-modal`) | Required for Reject and Delete, with a reason input. |
+| Toast (`hrm-toast`) | Top-right, auto-hides after 4 seconds. |
+| MessageBar (`hrm-msg--*`) | Inline messages. Info uses sapphire tint; warning and error use their palettes. |
+| AI panel (`hrm-ai`) | Sapphire tint background, `--hrm-sapphire-stroke` border. Label "Gợi ý của AI" plus icon. Apply (Secondary), Dismiss (Subtle). The AI never acts on the user's behalf. |
+| Progress (`hrm-progress`) | `--brand` fill on `--stroke2` track, with percentage. |
+| Attendance calendar (`hrm-cal`) | Missing hours: `--warn-bg`. Explained: `--brand-bg2`. Violation: `--err-bg` with `--err-bd`. Weekend: `--bg2`. Always show a legend (`hrm-legend`). |
+| Empty state (`hrm-empty`) | Icon, title, one sentence, and a create button (primary). Every list has one. |
+| Spinner, skeleton | `hrm-spinner`, `hrm-skeleton`. |
 
-## 7. Icons and logo
+## 7a. Icons and logo
 
-- Outline icons, 1.5px stroke, 16px or 20px, colored to match the adjacent text. No emoji as icons.
-- There is no official logo file yet. Do not draw or imitate the VinSmart Future or Vingroup logos. Show the name "VSF HRM" as text.
+- Use `design-system/icons.svg` (outline, 1.5px). Size 16px or 20px, color follows the adjacent text. No emoji as icons.
+- No official logo file exists. Show "HRM" as text (Subtitle 1, 600). Do not draw or imitate the Microsoft or VinSmart logos.
 
 ## 8. Content
 
-- UI copy is in Vietnamese, short, and uses action verbs: "Gửi duyệt", "Từ chối", "Yêu cầu bổ sung".
-- Error messages state what to do, e.g. "Chọn ngày kết thúc sau ngày bắt đầu." (Choose an end date after the start date.)
-- Dates use `dd/mm/yyyy`. Times use the 24-hour clock.
-- Sample data must reflect real HR workflows (leave, overtime, attendance, recruitment, Inspection, training). No lorem ipsum.
+- UI copy in Vietnamese, short, starting with a verb: "Gửi duyệt", "Từ chối", "Yêu cầu bổ sung".
+- Error messages say what to do, e.g. "Chọn ngày kết thúc sau ngày bắt đầu."
+- Dates `dd/mm/yyyy`. Times 24-hour clock.
+- Sample data must reflect real HR workflows (leave, overtime, attendance, recruitment, Onboarding, Offboarding, Inspection, training). No lorem ipsum.
 
 ## 9. Accessibility
 
-- Every interactive element has a visible focus state.
-- Every input has a `label` linked to it via `id`.
-- Touch and click targets are at least 36px high.
+- Every interactive element has a visible `:focus-visible` state (provided by the tokens).
+- Every input has a `label` linked by `id`.
+- Interactive targets at least 36px high.
+- Fully keyboard-navigable in reading order.
+- Light and dark modes via `data-theme`; default follows the OS, as Fluent 2 does.
 
 ## 10. Process
 
-- Before building new UI, read `../design-system-ui-ux/README.md` and reuse the components in section 6.
-- When a token or rule changes, update both `../design-system-ui-ux/README.md` and this file in the same change.
-- The color codes are proposals, not yet checked against VinSmart Future's internal brand guideline. When an official guideline exists, it takes precedence.
+- Before building new UI: read this file and the Fluent-based skill at `.claude/skills/vsf-design-rules/SKILL.md`. Reuse existing `hrm-*` components.
+- When a token or rule changes, update `design-system/tokens.css` (and `tokens.json`), this file, and the ui-ux rule file in the same change.
+- Verify Fluent 2 values against the web reference before finalizing a formal spec.
