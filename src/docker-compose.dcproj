@@ -5,8 +5,8 @@
     <DockerTargetOS>Linux</DockerTargetOS>
     <ProjectGuid>{86231711-303F-43EB-8F36-89EE3EA3BFBB}</ProjectGuid>
     <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
-    <DockerServiceUrl>http://localhost:5078</DockerServiceUrl>
-    <DockerServiceName>hrm.web</DockerServiceName>
+    <DockerServiceUrl>http://localhost:5145</DockerServiceUrl>
+    <DockerServiceName>hrm.api</DockerServiceName>
   </PropertyGroup>
 
   <ItemGroup>

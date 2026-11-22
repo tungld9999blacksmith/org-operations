@@ -1,0 +1,2 @@
+# Cấu hình bổ sung rỗng (mặc định). Không xoá: docker-compose luôn truyền file thứ hai cho collector.
+extensions: {}

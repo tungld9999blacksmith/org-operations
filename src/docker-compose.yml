@@ -1,32 +1,38 @@
 name: hrm
 
+# Môi trường giống staging / production: API + SPA, PostgreSQL, Redis, Qdrant (vector store), stack quan sát (ADR-020).
+include:
+  - observability/docker-compose.yml
+
 services:
   hrm.api:
     image: hrm.api:dev
     build:
       context: .
-      dockerfile: HRM.Api/Dockerfile
+      dockerfile: Host/HRM.Api/Dockerfile
+    # Image gồm API + SPA React (wwwroot). Mở http://localhost:5145
     ports:
       - "5145:8080"
     environment:
       # Tên khóa phải khớp với AddNpgsqlDataSource("hrm") và AddRedisClient("redis") trong HRM.Api
       ConnectionStrings__hrm: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
       ConnectionStrings__redis: "redis:6379"
+      ASPNETCORE_ENVIRONMENT: ${HRM_ASPNETCORE_ENVIRONMENT:-Staging}
+      # Telemetry: mọi log, metric, trace gửi OTLP tới collector (→ Loki, Tempo, Prometheus, Aspire dashboard, Langfuse).
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_SERVICE_NAME: hrm-api
+      # Vector store staging/production: Qdrant (appsettings.Staging/Production.json).
+      Ai__VectorStore__Qdrant__Endpoint: http://qdrant:6333
+      Ai__VectorStore__Qdrant__ApiKey: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-
-  hrm.web:
-    image: hrm.web:dev
-    build:
-      context: .
-      dockerfile: HRM.Web/Dockerfile
-    ports:
-      - "5078:8080"
-    depends_on:
-      - hrm.api
+      qdrant:
+        condition: service_started
+      otel-collector:
+        condition: service_started
 
   postgres:
     # PostgreSQL 18.7 (bản minor mới nhất của dòng 18 tại thời điểm viết; 19 chưa GA). Không dùng :latest.
@@ -71,7 +77,19 @@ services:
     depends_on:
       - redis
 
+  qdrant:
+    # Vector DB cho RAG ở staging / production (ADR-019). Dev dùng ChromaDB qua AppHost. Không dùng latest.
+    image: qdrant/qdrant:v1.19.0
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
+    ports:
+      - "6333:6333"   # REST (+ /metrics, collector thu qua receiver prometheus)
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant-data:/qdrant/storage
+
 volumes:
+  qdrant-data:
   postgres-data:
   redis-data:
   redisinsight-data:

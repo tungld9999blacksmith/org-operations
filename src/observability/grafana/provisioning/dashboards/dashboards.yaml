@@ -1,0 +1,9 @@
+# Dashboard đặt dạng JSON trong thư mục ./json (thêm dần: HRM API, job nền, AI).
+apiVersion: 1
+
+providers:
+  - name: hrm
+    folder: HRM
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

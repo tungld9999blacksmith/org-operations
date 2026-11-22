@@ -7,10 +7,3 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
     volumes:
       - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
-
-  hrm.web:
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_HTTP_PORTS: "8080"
-    volumes:
-      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro

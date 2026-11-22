@@ -1,0 +1,90 @@
+# OpenTelemetry Collector: điểm thu duy nhất cho log, metric, trace (ADR-020).
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - http://localhost:5173   # Vite dev
+            - http://localhost:5145   # hrm-api phục vụ SPA
+  # Metric hạ tầng thu bằng receiver của OTel (không cần exporter Prometheus riêng).
+  # Khi chạy stack này riêng (dev bằng AppHost), postgres/redis không cùng mạng: receiver báo lỗi kết nối, bỏ qua được.
+  postgresql:
+    endpoint: postgres:5432
+    username: hrm
+    password: ${env:POSTGRES_PASSWORD}
+    databases: [hrm]
+    collection_interval: 30s
+    tls:
+      insecure: true
+  redis:
+    endpoint: redis:6379
+    collection_interval: 30s
+  # Qdrant (staging, production) chỉ có endpoint /metrics dạng Prometheus: thu bằng receiver của collector.
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: qdrant
+          scrape_interval: 30s
+          authorization:
+            type: Bearer
+            credentials: ${env:QDRANT_API_KEY}
+          static_configs:
+            - targets: ["qdrant:6333"]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  resource:
+    attributes:
+      - key: deployment.environment.name
+        value: ${env:HRM_ENVIRONMENT}
+        action: upsert
+  batch: {}
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+  otlphttp/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+  otlp/aspire:
+    endpoint: aspire-dashboard:18889
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/tempo, otlp/aspire]
+    metrics:
+      receivers: [otlp, postgresql, redis, prometheus]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlphttp/prometheus, otlp/aspire]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlphttp/loki, otlp/aspire]
