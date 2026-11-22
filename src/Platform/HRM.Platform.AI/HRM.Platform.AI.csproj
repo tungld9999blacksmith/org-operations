@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Hạ tầng AI (ADR-019):
+    - Microsoft.Extensions.AI: IChatClient / IEmbeddingGenerator + middleware (che dữ liệu, cache Redis, OpenTelemetry, log).
+    - Semantic Kernel: điều phối prompt, plugin, agent; chạy trên IChatClient ở trên.
+    - ChromaDB: vector store cho RAG, sau port IKnowledgeIndex.
+    - MCP server (/mcp): công cụ HRM cho AI client bên ngoài, gọi đúng handler của slice.
+    - A2A: công bố agent HRM cho agent khác (Agent Card) và gọi agent bên ngoài.
+    Nhà cung cấp model dùng API tương thích OpenAI (OpenAI, Azure OpenAI v1, Ollama, vLLM) — chọn bằng cấu hình.
+  -->
+  <PropertyGroup>
+    <!-- Một số API của Semantic Kernel/M.E.AI đánh dấu [Experimental]. -->
+    <NoWarn>$(NoWarn);SKEXP0001;SKEXP0010;MEAI001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.9.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.9.0" />
+    <PackageReference Include="Microsoft.SemanticKernel" Version="1.81.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <PackageReference Include="A2A.AspNetCore" Version="1.0.0-preview4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Một HrmDbContext cho cả hệ thống (ADR-013), schema "hrm".
+    Module đăng ký IEntityTypeConfiguration của mình; context áp dụng từ assembly các module.
+    Chỉ thư mục Infrastructure của module được dùng project này.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

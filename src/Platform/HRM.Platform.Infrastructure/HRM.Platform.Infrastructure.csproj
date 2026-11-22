@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Adapter cho port ở HRM.Platform.Abstractions: đồng hồ, khoá Redis, email (Microsoft Graph), kho tệp,
+    pipeline MediatR (Logging, Authorization, Validation, Transaction + Outbox), OutboxDispatcher và job nền.
+    Redis (IConnectionMultiplexer, IDistributedCache) do host đăng ký qua Aspire: AddRedisDistributedCache("redis").
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="15.0.0" />
+    <PackageReference Include="Microsoft.Graph" Version="6.10.0" />
+    <PackageReference Include="StackExchange.Redis" Version="3.4.35" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+    <ProjectReference Include="..\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
+  </ItemGroup>
+</Project>
