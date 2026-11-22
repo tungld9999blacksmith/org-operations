@@ -1,6 +1,6 @@
 # HRM — mã nguồn
 
-Backend ASP.NET Core (.NET 10) và frontend React (Vite) của HRM. Kiến trúc theo [ADR-018](../onboarding/docs/architecture/arc42/09-architecture-decisions.md#adr-018), cùng cách tổ chức với Strata (ADR-04): **modular monolith + clean architecture trong module + vertical slice cho use case + shared kernel**.
+Backend ASP.NET Core (.NET 10) và frontend React (Vite) của HRM. Kiến trúc theo [ADR-018](../onboarding/docs/architecture/arc42/09-architecture-decisions.md), cùng cách tổ chức với Strata (ADR-04): **modular monolith + clean architecture trong module + vertical slice cho use case + shared kernel**.
 
 | Cấp | Kiểu | Ở đâu |
 |---|---|---|
