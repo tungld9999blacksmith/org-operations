@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Port cho ràng buộc hạ tầng và hợp đồng chung giữa module với host. Adapter nằm ở Platform/. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="15.0.0" />
+    <!-- Abstraction AI (IChatClient, IEmbeddingGenerator) để Features dùng mà không biết nhà cung cấp (ADR-019). -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.9.0" />
+    <!-- Attribute [McpServerToolType]/[McpServerTool] cho file Tool trong slice (ADR-019). -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.SharedKernel\HRM.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>
