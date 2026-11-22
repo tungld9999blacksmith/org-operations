@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Executable duy nhất chạy thật: API + SPA tĩnh (wwwroot) + job nền + MCP/A2A (ADR-015, ADR-019). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
+    <PackageReference Include="Aspire.Npgsql" Version="13.6.5" />
+    <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.6.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HRM.ServiceDefaults\HRM.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Infrastructure\HRM.Platform.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.AI\HRM.Platform.AI.csproj" />
+    <ProjectReference Include="..\..\Modules\IdentityAccess\HRM.IdentityAccess.csproj" />
+    <ProjectReference Include="..\..\Modules\Organization\HRM.Organization.csproj" />
+    <ProjectReference Include="..\..\Modules\Assets\HRM.Assets.csproj" />
+    <ProjectReference Include="..\..\Modules\TicketManagement\HRM.TicketManagement.csproj" />
+    <ProjectReference Include="..\..\Modules\Onboarding\HRM.Onboarding.csproj" />
+    <ProjectReference Include="..\..\Modules\Offboarding\HRM.Offboarding.csproj" />
+    <ProjectReference Include="..\..\Modules\Notifications\HRM.Notifications.csproj" />
+    <ProjectReference Include="..\..\Modules\Assistant\HRM.Assistant.csproj" />
+    <ProjectReference Include="..\..\Modules\ComplianceInspection\HRM.ComplianceInspection.csproj" />
+    <ProjectReference Include="..\..\Modules\TeamsIntegration\HRM.TeamsIntegration.csproj" />
+  </ItemGroup>
+</Project>

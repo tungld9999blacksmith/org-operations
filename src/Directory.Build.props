@@ -1,0 +1,17 @@
+<Project>
+  <!-- Thuộc tính chung cho mọi project .NET trong hrm/src. Project có thể ghi đè. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Type trong module là internal; cho phép các project test truy cập. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="HRM.UnitTests" />
+    <InternalsVisibleTo Include="HRM.IntegrationTests" />
+    <InternalsVisibleTo Include="HRM.ArchitectureTests" />
+  </ItemGroup>
+</Project>

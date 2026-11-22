@@ -1,14 +1,45 @@
 <Solution>
-  <Project Path="HRM.Api/HRM.Api.csproj" />
-  <Project Path="HRM.AppHost/HRM.AppHost.csproj" />
+  <Folder Name="/Host/">
+    <Project Path="Host/HRM.Api/HRM.Api.csproj" />
+    <Project Path="Host/HRM.AppHost/HRM.AppHost.csproj" />
+    <Project Path="Host/HRM.ServiceDefaults/HRM.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/HRM.SharedKernel/HRM.SharedKernel.csproj" />
+    <Project Path="Shared/HRM.ProcessKernel/HRM.ProcessKernel.csproj" />
+    <Project Path="Shared/HRM.Platform.Abstractions/HRM.Platform.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/Platform/">
+    <Project Path="Platform/HRM.Platform.Persistence/HRM.Platform.Persistence.csproj" />
+    <Project Path="Platform/HRM.Platform.Infrastructure/HRM.Platform.Infrastructure.csproj" />
+    <Project Path="Platform/HRM.Platform.AI/HRM.Platform.AI.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/IdentityAccess/HRM.IdentityAccess.csproj" />
+    <Project Path="Modules/Organization/HRM.Organization.csproj" />
+    <Project Path="Modules/Assets/HRM.Assets.csproj" />
+    <Project Path="Modules/TicketManagement/HRM.TicketManagement.csproj" />
+    <Project Path="Modules/Onboarding/HRM.Onboarding.csproj" />
+    <Project Path="Modules/Offboarding/HRM.Offboarding.csproj" />
+    <Project Path="Modules/Notifications/HRM.Notifications.csproj" />
+    <Project Path="Modules/Assistant/HRM.Assistant.csproj" />
+    <Project Path="Modules/ComplianceInspection/HRM.ComplianceInspection.csproj" />
+    <Project Path="Modules/TeamsIntegration/HRM.TeamsIntegration.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/HRM.UnitTests/HRM.UnitTests.csproj" />
+    <Project Path="Tests/HRM.IntegrationTests/HRM.IntegrationTests.csproj" />
+    <Project Path="Tests/HRM.ArchitectureTests/HRM.ArchitectureTests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="README.md" />
+    <File Path="docker-compose.yml" />
+    <File Path="observability/docker-compose.yml" />
+    <File Path="observability/README.md" />
+    <File Path="teams-app/appPackage/manifest.json" />
+  </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="HRM.Application/HRM.Application.csproj" />
-  <Project Path="HRM.Domain/HRM.Domain.csproj" />
-  <Project Path="HRM.Infrastructure/HRM.Infrastructure.csproj" />
-  <Project Path="HRM.ServiceDefaults/HRM.ServiceDefaults.csproj" />
-  <Project Path="HRM.SharedKernel/HRM.SharedKernel.csproj" />
-  <Project Path="HRM.Tests/HRM.Tests.csproj" />
-  <Project Path="HRM.Web/HRM.Web.csproj" />
 </Solution>
