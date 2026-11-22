@@ -43,6 +43,7 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 
 | Tài liệu | Nội dung |
 |---|---|
+| [onboarding/README.md](onboarding/README.md) · [docs/](onboarding/docs/) | **Bộ tài liệu theo template** (`docs-templates`), bước 1–4: scope, features, use cases, INVEST, acceptance criteria, business rules, NFR, information architecture, ảnh màn hình, C4 C1–C3, arc42, data model, ER, OpenAPI (61 operation). Dùng lại mã F/UC/US/BR-ONB; thêm US-ONB-40, 41, BR-ONB-20 (trạng thái thời gian) |
 | [onboarding/scope.md](onboarding/scope.md) | Problem, phân rã top-down (tầm nhìn → mục tiêu → năng lực → tính năng), goals V1, non-goals, hiện trạng prototype và chỗ lệch requirements |
 | [onboarding/onboarding-prd.md](onboarding/onboarding-prd.md) | PRD: 6 lớp feature (F-ONB-01…26), user stories theo lớp, use case (UC-ONB-13…18 mới), user flow diagram, business rules đề xuất BR-ONB-15…19 |
 | [onboarding/user-stories.md](onboarding/user-stories.md) | 34 user story (US-ONB-01…34): câu chuyện, tiêu chí chấp nhận `AC-ONB-xx.y` Given–When–Then, liên kết F/UC/trang, kết luận INVEST |
@@ -55,16 +56,19 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 | [onboarding/prototype/onboarding-hr-v2.html](onboarding/prototype/onboarding-hr-v2.html) | **v2** · Thay màn tạo hồ sơ bằng Process onboarding: danh sách (một người, nhiều người) và màn soạn 3/6/3 gồm chat nhập liệu, checklist có drawer và lệnh /agent, timeline chặng có chỉ định phòng ban hoặc người kèm ticket chấp nhận/từ chối, khác nhau theo người, thư viện tài liệu, trợ lý kế hoạch |
 | [onboarding/prototype/onboarding-tracker.html](onboarding/prototype/onboarding-tracker.html) | Màn theo dõi chung cho HR, nhân viên mới, back-office, quản lý: stepper 6 giai đoạn, việc theo từng bên, Thông tin chính được ghim, trao đổi kênh chung và nội bộ |
 | [onboarding/prototype/onboarding-newhire.html](onboarding/prototype/onboarding-newhire.html) | Cổng nhân viên mới: việc cần làm, thẻ điều hướng tới nộp hồ sơ, thông tin cá nhân, policy, lịch, hành trình, người liên hệ, hợp đồng, bài thu hoạch; cửa sổ chat hỏi về onboarding |
+| [onboarding/prototype/module/index.html](onboarding/prototype/module/index.html) · [zip](onboarding/prototype/hrm-onboarding-module.zip) | **Module onboarding theo vai trò** (bản mới nhất): dropdown 8 vai trò (HR Onboarding, HR Admin, Người mới, Quản lý, IT, Hành chính, C&B, L&D), mỗi vai trò có tab màn riêng; HR v2 + trạng thái thời gian (Đúng hạn / Sắp đến hạn / Quá hạn / Xong trễ), theo dõi chung, cổng người mới có "Việc tiếp theo", hộp ticket back-office (chấp nhận/từ chối, phân công trong phòng, đánh done kết quả, mã tài sản) |
 
 ### M2 — Offboarding
 
 | Tài liệu | Nội dung |
 |---|---|
+| [offboarding/README.md](offboarding/README.md) · [docs/](offboarding/docs/) | **Bộ tài liệu theo template**, bước 1–4 (như Onboarding; OpenAPI 53 operation). Ghi 7 quyết định thiết kế đang chờ là `D-OFB-01…07` (OPEN, ngoài backlog) |
 | [offboarding/01-requirements.md](offboarding/01-requirements.md) | Phạm vi, actor, luồng, features `F-OFB-*`, use case `UC-OFB-*`, user story `US-OFB-*`, checklist bàn giao và clearance |
 | [offboarding/prototype/offboarding-hr.html](offboarding/prototype/offboarding-hr.html) | Prototype phía HR, cùng engine với onboarding v2: danh sách hồ sơ theo LWD (một người, nhiều người, theo lý do nghỉ) và màn soạn gồm checklist chuẩn bị, stepper chặng theo LWD, kết quả cần đạt giao cho từng bên, drawer tạo ticket (mẫu thu hồi, khoá tài khoản, clearance hoặc AI tổng hợp, kèm email), drawer người nghỉ (thời hạn báo trước BR-OFB-01), tài liệu import/export, đóng hồ sơ theo BR-OFB-15 |
 | [offboarding/prototype/offboarding-employee.html](offboarding/prototype/offboarding-employee.html) | Cổng nghỉ việc cho người nghỉ: việc cần làm trước LWD, bàn giao công việc (thêm, sửa, gửi người nhận, AI gợi ý việc đang giữ từ Jira/Teams/Outlook), tài sản và tài khoản, clearance, exit interview, lịch ngày cuối, giấy tờ, quyết toán; trợ lý nghỉ việc (hỏi đáp, soạn nháp, chuyển C&B/HR) |
 | [offboarding/prototype/offboarding-handover.html](offboarding/prototype/offboarding-handover.html) | Màn nhận bàn giao cho người nhận: từng hạng mục xác nhận / hỏi lại / trả lại, AI tóm tắt và gợi ý câu hỏi nên hỏi, buổi chuyển giao có kiểm tra lịch, quyền sẽ chuyển, báo nhận đủ cho quản lý; trợ lý bàn giao (rủi ro, kế hoạch tiếp nhận 30 ngày) |
 | [offboarding/prototype/offboarding-tracker.html](offboarding/prototype/offboarding-tracker.html) | Tiến độ chung theo vai trò (HR, người nghỉ, người nhận, quản lý, IT, Hành chính, Kế toán, C&B): 6 giai đoạn, cập nhật tiến độ %, hoàn thành có kết quả, clearance ghi khoản tồn, thông tin chính ngày cuối, kênh chung/nội bộ, ẩn việc công nợ, quyết toán, exit interview với người không có quyền |
+| [offboarding/prototype/module/index.html](offboarding/prototype/module/index.html) · [zip](offboarding/prototype/hrm-offboarding-module.zip) | **Module offboarding theo vai trò** (bản mới nhất): dropdown 8 vai trò (HR, Người nghỉ, Người nhận bàn giao, Quản lý, IT, Hành chính, Kế toán, C&B), mỗi vai trò có tab màn riêng; trạng thái thời gian (Đúng hạn / Sắp đến hạn / Quá hạn / Xong trễ) do code tính. Chưa áp dụng 7 quyết định thiết kế đang chờ chốt |
 
 ### M3 — Xử lý ticket
 
