@@ -1,0 +1,142 @@
+import * as React from "react"
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { ChevronLeft, ChevronRight, Moon, ShieldAlert } from "lucide-react"
+import { cn } from "cn"
+
+import { Button } from "@/shared/components/ui/button"
+import { NativeSelect } from "@/shared/components/ui/field"
+import { Avatar, EmptyState } from "@/shared/components/primitives"
+import { moduleOfPath, roleDef, roleStore, ROLES } from "@/config/roles.config"
+import { fmtDate } from "@/shared/lib/dates"
+import { DEMO_TODAY } from "@/config/demo-clock.config"
+
+/**
+ * App shell HRM: header 48px, sidebar theo module và vai trò (mở 248px / thu gọn 64px), nội dung.
+ * Dropdown "Xem với vai trò" chỉ có ở prototype để xem màn theo từng vai trò.
+ */
+export function AppShell() {
+  const loc = useLocation()
+  const nav = useNavigate()
+  const module = moduleOfPath(loc.pathname)
+  const roles = roleStore.useStore()
+  const role = roleDef(module, roles[module])
+  const [collapsed, setCollapsed] = React.useState(false)
+  const allowed = role.key === "hr" || role.nav.some((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to.replace(/\/[A-Z]{3}-\d{4}-\d{3}$/, ""))))
+  const groups = [...new Set(ROLES[module].map((r) => r.group))]
+
+  return (
+    <div className="grid h-screen grid-rows-[48px_minmax(0,1fr)] bg-bg2 text-fg1">
+      <header className="flex items-center gap-4 border-b border-stroke2 bg-bg1 px-4">
+        <span className="text-[16px] font-semibold">HRM</span>
+        <nav className="flex h-full gap-1" aria-label="Phân hệ">
+          {(
+            [
+              ["onboarding", "Onboarding"],
+              ["offboarding", "Offboarding"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => nav(roleDef(k, roles[k]).nav[0].to)}
+              aria-current={module === k ? "page" : undefined}
+              className={cn("-mb-px border-b-2 border-transparent px-3 text-fg2 hover:text-fg1", module === k && "border-brand font-semibold text-fg1")}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <span className="flex-1" />
+        <span className="hrm-caption hidden md:inline">Hôm nay: {fmtDate(DEMO_TODAY)}</span>
+        <label htmlFor="role" className="hrm-caption">
+          Xem với vai trò
+        </label>
+        <NativeSelect
+          id="role"
+          className="h-8 w-[260px]"
+          value={role.key}
+          onChange={(e) => {
+            roleStore.set((r) => ({ ...r, [module]: e.target.value }))
+            nav(roleDef(module, e.target.value).nav[0].to)
+          }}
+        >
+          {groups.map((g) => (
+            <optgroup key={g} label={g}>
+              {ROLES[module]
+                .filter((r) => r.group === g)
+                .map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {r.label} · {r.person}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </NativeSelect>
+        <Button variant="ghost" size="icon" aria-label="Đổi chế độ sáng hoặc tối" onClick={() => document.documentElement.classList.toggle("dark")}>
+          <Moon />
+        </Button>
+        <Avatar name={role.person} />
+      </header>
+
+      <div className="grid min-h-0" style={{ gridTemplateColumns: `${collapsed ? 64 : 248}px minmax(0,1fr)` }}>
+        <nav aria-label="Điều hướng" className="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-stroke2 bg-bg2 p-2">
+          <button
+            type="button"
+            onClick={() => setCollapsed(!collapsed)}
+            aria-expanded={!collapsed}
+            title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+            className="flex h-10 items-center gap-3 rounded-lg px-3 text-fg2 hover:bg-bg3"
+          >
+            {collapsed ? <ChevronRight className="size-5 shrink-0" /> : <ChevronLeft className="size-5 shrink-0" />}
+            {!collapsed && <span>Thu gọn menu</span>}
+          </button>
+          {!collapsed && <div className="hrm-caption mt-2 px-3 pb-1 font-semibold">{module === "onboarding" ? "Onboarding" : "Offboarding"}</div>}
+          {role.nav.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.end}
+              title={n.label}
+              className={({ isActive }) =>
+                cn(
+                  "relative flex h-10 items-center gap-3 rounded-lg px-3 text-fg1 hover:bg-bg3",
+                  isActive && "bg-brand-bg2 font-semibold text-brand-fg before:absolute before:top-2 before:bottom-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand hover:bg-brand-bg2",
+                )
+              }
+            >
+              <n.icon className="size-5 shrink-0" aria-hidden />
+              {!collapsed && <span className="truncate">{n.label}</span>}
+            </NavLink>
+          ))}
+        </nav>
+
+        <main className="flex min-h-0 flex-col overflow-y-auto" id="main">
+          {!collapsed && (
+            <div className="hrm-caption flex flex-wrap gap-x-3 gap-y-0.5 border-b border-stroke2 bg-bg1 px-4 py-1.5">
+              <span className="rounded-full bg-brand-bg2 px-2 font-semibold text-brand-fg">
+                {role.label} · {role.person}
+              </span>
+              <span>
+                <b className="text-fg2">Thấy và làm:</b> {role.see}
+              </span>
+              <span>
+                <b className="text-fg2">Không:</b> {role.not}
+              </span>
+            </div>
+          )}
+          {allowed ? (
+            <Outlet />
+          ) : (
+            <EmptyState icon={ShieldAlert} title="Không có quyền">
+              Vai trò {role.label} không truy cập màn này.{" "}
+              <button type="button" className="text-sapphire-fg underline" onClick={() => nav(role.nav[0].to)}>
+                Về {role.nav[0].label}
+              </button>
+            </EmptyState>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
+
