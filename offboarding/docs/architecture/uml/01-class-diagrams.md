@@ -4,7 +4,7 @@
 >
 > Implementation status: NOT STARTED (backend); frontend PROTOTYPE ONLY
 
-Cùng quy ước lớp với [Onboarding](../../../../onboarding/docs/architecture/uml/01-class-diagrams.md): DTO ở `HRM.Offboarding/Api/Contracts`; command, handler, policy, validator, interface repository ở Application; entity ở Domain; repository ở Infrastructure.
+Cùng quy ước lớp với [Onboarding](../../../../onboarding/docs/architecture/uml/01-class-diagrams.md): DTO ở `Modules/Offboarding/Features (*Response.cs)`; command, handler, policy, validator, interface repository ở Application; entity ở Domain; repository ở Infrastructure.
 
 ## 1. Hồ sơ offboarding theo LWD (`HRM.Offboarding`)
 
@@ -12,7 +12,7 @@ Cùng quy ước lớp với [Onboarding](../../../../onboarding/docs/architectu
 classDiagram
     direction TB
 
-    class CasesController {
+    class CasesEndpoints {
         +ListAsync(CaseQuery) Task~IActionResult~
         +CreateAsync(OffboardingCreate) Task~IActionResult~
         +GetAsync(long) Task~IActionResult~
@@ -93,7 +93,7 @@ classDiagram
     }
     class OffboardingProcessRepository
 
-    CasesController --> ISender
+    CasesEndpoints --> ISender
     ISender ..> ChangeLastWorkingDayHandler
     ISender ..> CreateOffboardingHandler
     ISender ..> CloseOffboardingHandler
@@ -118,7 +118,7 @@ classDiagram
 classDiagram
     direction TB
 
-    class HandoverController {
+    class HandoverEndpoints {
         +ListAsync(long leaverId) Task~IActionResult~
         +CreateAsync(long leaverId, HandoverItemWrite) Task~IActionResult~
         +UpdateAsync(long itemId, HandoverItemWrite) Task~IActionResult~
@@ -182,7 +182,7 @@ classDiagram
     }
     class HandoverRepository
 
-    HandoverController --> ISender
+    HandoverEndpoints --> ISender
     ISender ..> RespondHandoverItemHandler
     ISender ..> ConfirmHandoverCompleteHandler
     RespondHandoverItemValidator ..> RespondHandoverItemCommand

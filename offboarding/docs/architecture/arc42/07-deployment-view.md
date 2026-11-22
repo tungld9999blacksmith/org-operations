@@ -63,3 +63,16 @@ flowchart LR
 - Xuất file quyết toán tới Payroll (SFTP / thư mục chia sẻ) chạy trong job nền của `hrm-api` — kênh cụ thể chờ D-OFB-05 (ADR-011).
 - Job cảnh báo sau LWD và hạn thanh toán có giám sát nhịp.
 - Người nghỉ truy cập cổng sau LWD bằng tài khoản tạm (ADR-016, NFR-SEC-06).
+
+## Bổ sung 22/11/2026 — môi trường, vector DB, quan sát, Teams (ADR-019–022)
+
+| Thành phần | Dev (Aspire AppHost) | Staging / Production (Docker Compose) |
+|---|---|---|
+| hrm-api (+ SPA, job, bot Teams, MCP) | `dotnet run --project Host/HRM.AppHost` | `docker compose up -d --build` (`ASPNETCORE_ENVIRONMENT=Staging/Production`) |
+| PostgreSQL, Redis | Container do AppHost quản lý | Service `postgres`, `redis` |
+| Vector DB | ChromaDB 1.5.9 (AppHost) | Qdrant v1.19.0, có API key |
+| Quan sát | Aspire dashboard của AppHost; tuỳ chọn thêm collector + LGTM (`observability/docker-compose.yml`) | Collector → Loki, Tempo, Prometheus, Grafana + Aspire dashboard container |
+| Langfuse | Tuỳ chọn, profile `langfuse` | Bật khi vận hành agent AI; cần ClickHouse, MinIO riêng |
+| Teams | Dev Tunnels → `/api/messages` | Azure Bot Service → `https://<host>/api/messages` |
+
+Cổng mặc định: API + SPA 5145, Grafana 3000, Langfuse 3001, Prometheus 9090, Aspire dashboard (docker) 18888, collector 4317/4318, Qdrant 6333. Chi tiết: [hrm/src/README](../../../../src/README.md), [observability/README](../../../../src/observability/README.md).

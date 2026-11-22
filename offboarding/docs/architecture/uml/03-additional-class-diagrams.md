@@ -9,7 +9,7 @@
 ```mermaid
 classDiagram
     direction TB
-    class ResignationsController {
+    class ResignationsEndpoints {
         +EarliestLwdAsync(EarliestLwdQuery) Task
         +CreateAsync(ResignationCreate) Task
         +GetAsync(long) Task
@@ -34,7 +34,7 @@ classDiagram
     class ResignationPolicy {
         +bool CanDecide(Actor, ResignationRequest)
     }
-    ResignationsController --> ISender
+    ResignationsEndpoints --> ISender
     ResignationRequest ..> NoticePeriodCalculator
 ```
 
@@ -45,7 +45,7 @@ classDiagram
 ```mermaid
 classDiagram
     direction TB
-    class RecoveryController {
+    class RecoveryEndpoints {
         +ListReturnsAsync(long leaverId) Task
         +RecordReturnAsync(long, AssetReturn) Task
         +ListAccessAsync(long leaverId) Task
@@ -77,7 +77,7 @@ classDiagram
         +MarkReturnedAsync(long ledgerId, DateTimeOffset, CancellationToken) Task
     }
     class AccessAfterLwdJob
-    RecoveryController --> ISender
+    RecoveryEndpoints --> ISender
     ReturnItem ..> IAssetLedger : khi nhận lại
     AccessRevocation "1" o-- "0..1" MailForwarding
 ```
@@ -89,11 +89,11 @@ classDiagram
 ```mermaid
 classDiagram
     direction TB
-    class ClearanceController {
+    class ClearanceEndpoints {
         +ListAsync(long leaverId) Task
         +SubmitAsync(long, ClearanceSubmit) Task
     }
-    class SettlementController {
+    class SettlementEndpoints {
         +GetAsync(long leaverId) Task
         +SendAsync(long leaverId) Task
     }
@@ -131,8 +131,8 @@ classDiagram
         +Result Issue(Actor)
         +Result RecordSigned(Actor, long fileId)
     }
-    ClearanceController --> ISender
-    SettlementController --> ISender
+    ClearanceEndpoints --> ISender
+    SettlementEndpoints --> ISender
     SettlementInput "1" *-- "many" SettlementLine
     FilePayrollExport ..|> IPayrollExport
 ```
@@ -144,7 +144,7 @@ Mỗi `SettlementLine` bắt buộc `Source` (BR-OFB-09, 13); số do code tính
 ```mermaid
 classDiagram
     direction TB
-    class ExitInterviewsController {
+    class ExitInterviewsEndpoints {
         +RecordAsync(long leaverId, ExitInterviewWrite) Task
         +ReportAsync(ExitReportQuery) Task
     }
@@ -163,7 +163,7 @@ classDiagram
     }
     class PrivacyBehavior~TRequest,TResponse~
     class SensitiveAttribute
-    ExitInterviewsController --> ISender
+    ExitInterviewsEndpoints --> ISender
     ExitReportBuilder ..> ExitInterview
     PrivacyBehavior --> IPrivacyFilter
 ```

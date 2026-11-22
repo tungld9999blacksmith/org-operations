@@ -17,6 +17,11 @@ ADR dùng chung cho cụm HRM định nghĩa ở [Onboarding arc42 mục 9](../.
 | ADR-015 | Một container `hrm-api` (API + SPA + job nền) | Accepted |
 | ADR-016 | OIDC, phân quyền trong HRM, tài khoản tạm | Proposed |
 | ADR-017 | Chiến lược kiểm thử cho một người | Accepted |
+| ADR-018 | Tổ chức mã: modular monolith + clean architecture + vertical slice (theo Strata) | Accepted |
+| ADR-019 | Nền tảng AI: M.E.AI, Semantic Kernel, ChromaDB (dev) / Qdrant (staging, prod), MCP, A2A | Accepted |
+| ADR-020 | Quan sát: OpenTelemetry; Aspire dashboard + Loki, Tempo, Prometheus, Grafana + Langfuse | Accepted |
+| ADR-021 | Redis: khoá job, cache model, cache đọc | Accepted |
+| ADR-022 | Kênh Teams cho ticket: Chat Bot, Tab, Adaptive Card, Message Extension | Accepted |
 
 Dưới đây là quyết định riêng của Offboarding (ADR-009…012).
 

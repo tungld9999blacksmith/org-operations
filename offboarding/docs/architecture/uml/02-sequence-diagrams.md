@@ -3,7 +3,7 @@
 > **Scope:** Step 6 · **Status:** TARGET V1, NOT STARTED
 > The `/api/v1/...` endpoints follow the [API contract](../../api/openapi.yaml).
 
-Cùng mẫu trình bày với [Onboarding](../../../../onboarding/docs/architecture/uml/02-sequence-diagrams.md): Actor → Page → Hook → Controller → Pipeline → Handler → Aggregate → Repository → PostgreSQL.
+Cùng mẫu trình bày với [Onboarding](../../../../onboarding/docs/architecture/uml/02-sequence-diagrams.md): Actor → Page → Hook → Endpoint → Pipeline → Handler → Aggregate → Repository → PostgreSQL.
 
 ## 1. Tạo hồ sơ từ đơn đã duyệt — `POST /api/v1/offboarding/cases`
 
@@ -13,7 +13,7 @@ US-OFB-14, 03 · BR-OFB-05
 sequenceDiagram
     actor HR
     participant Page as CaseListPage (M-OFB-01)
-    participant API as CasesController
+    participant API as CasesEndpoints
     participant H as CreateOffboardingHandler
     participant Tpl as IOffboardingTemplateRepository
     participant Led as IAssetLedger
@@ -49,7 +49,7 @@ US-OFB-22 · BR-OFB-01, 06, 10, 17
 sequenceDiagram
     actor HR
     participant Page as CaseEditorPage (header LWD)
-    participant API as CasesController
+    participant API as CasesEndpoints
     participant H as ChangeLastWorkingDayHandler
     participant P as OffboardingProcess
     participant N as NoticePeriodCalculator
@@ -87,7 +87,7 @@ US-OFB-05 · P-OFB-07
 sequenceDiagram
     actor R as Người nhận
     participant Page as HandoverPage
-    participant API as HandoverController
+    participant API as HandoverEndpoints
     participant Pipe as Pipeline
     participant H as RespondHandoverItemHandler
     participant I as HandoverItem
@@ -123,7 +123,7 @@ US-OFB-08 · BR-OFB-08, 09
 ```mermaid
 sequenceDiagram
     actor K as Kế toán / C&B / IT
-    participant API as ClearanceController
+    participant API as ClearanceEndpoints
     participant H as SubmitClearanceHandler
     participant C as Clearance
     participant DB as PostgreSQL
@@ -150,7 +150,7 @@ US-OFB-23 · BR-OFB-15
 sequenceDiagram
     actor HR
     participant Page as CaseEditorPage (M-OFB-04)
-    participant API as CasesController
+    participant API as CasesEndpoints
     participant H as CloseOffboardingHandler
     participant Q as IOffboardingReadDb
     participant P as OffboardingProcess

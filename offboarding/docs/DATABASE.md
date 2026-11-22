@@ -6,7 +6,7 @@
 
 PostgreSQL 18.7, schema `hrm` (ADR-004) for **HRM · Offboarding**. Mapping bằng EF Core 10 + Npgsql, tên `snake_case` (ADR-013).
 
-Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `HRM.Infrastructure/Persistence/Migrations` (chưa tạo)
+Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `Platform/HRM.Platform.Persistence/Migrations` (chưa tạo)
 
 ## Relationships (tables)
 

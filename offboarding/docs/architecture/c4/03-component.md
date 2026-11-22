@@ -80,15 +80,15 @@ Màn tiến độ chung, tin nhắn và thông báo trộn dữ liệu của nhi
 
 | Component | Project / folder |
 |---|---|
-| Resignation | `HRM.Offboarding/Application/Resignations` |
-| Offboarding Planning | `HRM.Offboarding/Application/Cases`, `Steps`, `Preparation` (engine `HRM.Domain/ProcessEngine`) |
-| Assignment & Outcomes | `HRM.Offboarding/Application/Outcomes` + engine dùng chung |
-| Handover | `HRM.Offboarding/Application/Handover` |
-| Recovery | `HRM.Offboarding/Application/Recovery` |
-| Clearance & Settlement | `HRM.Offboarding/Application/Clearance`, `Settlement`, `Documents`; xuất Payroll `HRM.Infrastructure/Payroll` (`IPayrollExport`) |
-| Exit Interview | `HRM.Offboarding/Application/ExitInterviews` |
-| Privacy Filter | `HRM.Application/Privacy` (`IPrivacyFilter`, `PrivacyBehavior`) |
-| Dùng chung | `HRM.SharedKernel`, `HRM.Domain`, `HRM.Application`, `HRM.Infrastructure`, `HRM.TicketManagement` |
+| Resignation | `Modules/Offboarding/Features (Resignations)` |
+| Offboarding Planning | `Modules/Offboarding/Features (Cases)`, `Steps`, `Preparation` (engine `Shared/HRM.ProcessKernel`) |
+| Assignment & Outcomes | `Modules/Offboarding/Features (Outcomes)` + engine dùng chung |
+| Handover | `Modules/Offboarding/Features (Handover)` |
+| Recovery | `Modules/Offboarding/Features (Recovery)` |
+| Clearance & Settlement | `Modules/Offboarding/Features (Clearance)`, `Settlement`, `Documents`; xuất Payroll `Modules/Offboarding/Infrastructure/Payroll` (`IPayrollExport`) |
+| Exit Interview | `Modules/Offboarding/Features (ExitInterviews)` |
+| Privacy Filter | `Modules/Offboarding/Common/Privacy` (`IPrivacyFilter`, `PrivacyBehavior`) |
+| Dùng chung | `Shared/HRM.SharedKernel`, `Shared/HRM.ProcessKernel`, `Shared/HRM.Platform.Abstractions`, `Platform/*`, `Modules/TicketManagement`, `Modules/Assets` (Interfaces) |
 
 Chi tiết: [07-folder-structure](../../07-folder-structure.md) · [C4 Level 4](04-code.md).
 

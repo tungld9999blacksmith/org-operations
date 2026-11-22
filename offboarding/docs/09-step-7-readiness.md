@@ -26,7 +26,7 @@ Một người, sprint 2 tuần, mỗi sprint xong một lát dọc DB → API �
 
 | Sprint (2 tuần) | Increment | Scope | Exit condition |
 |---|---|---|---|
-| S1 | I1 Foundation | Project `HRM.SharedKernel`, `HRM.Domain`, `HRM.Application`, `HRM.Infrastructure`, `HRM.Onboarding`, `HRM.Offboarding`, `HRM.TicketManagement`; `HrmDbContext` + migration đầu (`shared_*`, `sys_user_role`); pipeline Authorization / Validation / Transaction; `ProblemDetails`; `AuditInterceptor`; `IClock`, `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator`; OIDC + IdP giả lập; SPA `services/` (http, auth, `api-types.ts` sinh từ OpenAPI); CI; architecture test; xoá `/weatherforecast` | `listTemplates` trả 200/401/403 đúng; unit test tính hạn, `timeStatus` xanh; CI xanh |
+| S1 | I1 Foundation | Khung đã dựng 22/11 (`Host/`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — xem [src/README](../../src/README.md)); bổ sung pipeline MediatR, xác thực, outbox, khoá Redis; `HrmDbContext` + migration đầu (`shared_*`, `sys_user_role`); pipeline Authorization / Validation / Transaction; `ProblemDetails`; `AuditInterceptor`; `IClock`, `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator`; OIDC + IdP giả lập; SPA `services/` (http, auth, `api-types.ts` sinh từ OpenAPI); CI; architecture test; xoá `/weatherforecast` | `listTemplates` trả 200/401/403 đúng; unit test tính hạn, `timeStatus` xanh; CI xanh |
 | S2 | I2 Onboarding process | US-ONB-01, 18, 20, 27, 29, 34; một phần 41 (`timeStatus` trong phản hồi) | `createProcess` → sửa chặng → `publishProcess` chạy từ màn P-ONB-02/03 với API thật; integration test 200/400/403/404/409/422 |
 | S3 | I3 Assignment + ticket M3 | US-ONB-21, 22, 23, 24, 25, 02, 03 | Chỉ định → tạo ticket → nhận/từ chối/phân công → hoàn thành có mã tài sản → Sổ cấp phát; P-ONB-09/10 dùng API |
 | S4 | I4 Theo dõi, nhắc, thư | US-ONB-04, 15, 41, 31, 10, 28, 33 | Bảng sẵn sàng D-1, job nhắc/leo thang không gửi trùng sau restart, thư gửi qua outbox, trợ lý checklist (Gợi ý của AI) |
@@ -60,7 +60,7 @@ Một người, sprint 2 tuần, mỗi sprint xong một lát dọc DB → API �
 
 ## Definition of Done for each endpoint
 
-- Controller operation and DTO match the API contract without undocumented fields (test so phản hồi với schema OpenAPI).
+- Endpoint and DTO match the API contract without undocumented fields (test so phản hồi với schema OpenAPI).
 - Handler contains validation and authorization through the pipeline; the controller contains no business logic or SQL.
 - Repository access is parameterized (EF Core) and honors `CancellationToken`.
 - Successful and failure paths have automated tests (unit + integration Testcontainers).

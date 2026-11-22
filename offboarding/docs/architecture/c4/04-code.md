@@ -4,7 +4,7 @@
 >
 > Design status: TARGET V1 · Implementation status: NOT STARTED
 
-Cùng mẫu với [C4 Level 4 Onboarding](../../../../onboarding/docs/architecture/c4/04-code.md): Controller → MediatR → pipeline → Handler → aggregate → repository → `HrmDbContext`. Engine process (chặng, kết quả, việc chuẩn bị, tính hạn) dùng chung (ADR-009).
+Cùng mẫu với [C4 Level 4 Onboarding](../../../../onboarding/docs/architecture/c4/04-code.md): Endpoint (Minimal API) → MediatR → pipeline → Handler → aggregate → repository → `HrmDbContext`. Engine process (chặng, kết quả, việc chuẩn bị, tính hạn) dùng chung (ADR-009).
 
 ## L4.1 Đổi ngày làm việc cuối (`changeLastWorkingDay`, BR-OFB-01, 06, 10, 17, US-OFB-22)
 
@@ -12,7 +12,7 @@ Cùng mẫu với [C4 Level 4 Onboarding](../../../../onboarding/docs/architectu
 flowchart TB
     subgraph feature["Offboarding Planning + Recovery [Component]"]
         direction TB
-        ctrl["CasesController<br/><i>[Controller]</i><br/>POST /offboarding/cases/{id}/lwd"]
+        ctrl["CasesEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /offboarding/cases/{id}/lwd"]
         cmd["ChangeLastWorkingDayCommand<br/><i>[MediatR request]</i><br/>lastWorkingDay, agreedEarlier, version"]
         validator["ChangeLastWorkingDayValidator<br/><i>[FluentValidation]</i>"]
         handler["ChangeLastWorkingDayHandler<br/><i>[Class]</i>"]
@@ -51,7 +51,7 @@ flowchart TB
 flowchart TB
     subgraph feature["Handover [Component]"]
         direction TB
-        ctrl["HandoverController<br/><i>[Controller]</i><br/>POST /offboarding/handover/{id}/response"]
+        ctrl["HandoverEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /offboarding/handover/{id}/response"]
         cmd["RespondHandoverItemCommand<br/><i>[MediatR request]</i><br/>action CONFIRM / QUESTION / RETURN, text"]
         validator["RespondHandoverItemValidator<br/><i>[FluentValidation]</i><br/>text bắt buộc với QUESTION, RETURN"]
         handler["RespondHandoverItemHandler<br/><i>[Class]</i>"]
@@ -82,7 +82,7 @@ flowchart TB
 
 ## Shared Rules for Both Features
 
-- **Controller:** map DTO ↔ command; không có logic nghiệp vụ.
+- **Endpoint:** map DTO ↔ command; không có logic nghiệp vụ.
 - **Handler:** một transaction; đổi LWD cập nhật hồ sơ, chặng, kết quả, lịch khoá, hạn thanh toán và hạn ticket trong cùng transaction (Transaction boundaries ở [05-data-model](../../05-data-model.md)).
 - **Privacy:** phản hồi đọc đi qua `IPrivacyFilter` (ADR-010); lệnh ghi không trả trường công nợ cho vai trò không có quyền.
 - **Nội dung bàn giao:** `details`, `link` để nullable tới khi chốt D-OFB-04 (ADR-012); handler không đọc nội dung, chỉ trạng thái.

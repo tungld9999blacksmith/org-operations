@@ -84,7 +84,7 @@ Xem [Sequence 2](02-sequence-diagrams.md#2-đổi-lwd--post-apiv1offboardingcase
 sequenceDiagram
     actor L as Người nghỉ
     actor R as Người nhận
-    participant Api as HandoverController
+    participant Api as HandoverEndpoints
     participant H as SendHandoverItemsHandler / RespondHandoverItemHandler
     participant Out as Outbox
     L->>Api: POST .../handover/send {itemIds, receiverId}
@@ -106,7 +106,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor U as Bất kỳ bên nào
-    participant Api as TrackerController / MyOffboardingController / ClearanceController
+    participant Api as TrackerEndpoints / MyOffboardingEndpoints / ClearanceEndpoints
     participant Auth as AuthorizationBehavior
     participant Q as XxxQueryHandler
     participant Priv as PrivacyBehavior
