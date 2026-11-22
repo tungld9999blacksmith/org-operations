@@ -1,0 +1,3426 @@
+# HRM API contract (draft) — sinh từ spec_onb.py. Mỗi operation: operationId ổn định, tags, x-roles, x-scope, lỗi Problem Details.
+openapi: 3.0.4
+info:
+  title: HRM · Onboarding API
+  version: 1.0.0-draft
+  description: 'REST API contract for HRM · Onboarding (module M1).
+
+    The backend is the authorization boundary: it enforces roles (x-roles) and data scope (x-scope),
+
+    computes due dates and timeStatus, and only applies AI output after an explicit apply call.
+
+    Execution tickets run on the HRM ticket platform (M3); the ticket operations here are the part Onboarding depends on.'
+  contact:
+    name: HRM team
+servers:
+- url: /api/v1
+  description: Version 1 API relative to the deployment host
+- url: http://localhost:5000/api/v1
+  description: Local development server
+tags:
+- name: Templates
+  description: Mẫu onboarding (F-ONB-01)
+- name: Processes
+  description: Process, người mới, phát hành, đổi D0 (F-ONB-16, 14)
+- name: Steps
+  description: Chặng, khác nhau theo người (F-ONB-17, 19)
+- name: Assignment
+  description: Chỉ định phụ trách, lịch rảnh, ticket tuỳ chỉnh (F-ONB-18, 21)
+- name: Outcomes
+  description: Kết quả cần đạt (F-ONB-20)
+- name: Preparation
+  description: Checklist chuẩn bị (F-ONB-03)
+- name: Execution tickets
+  description: Ticket thực hiện trên nền tảng M3 (F-ONB-04, 28)
+- name: Tracking
+  description: Bảng theo dõi, hồ sơ, trạng thái thời gian, theo dõi chung (F-ONB-13, 15, 24, 27)
+- name: Documents review
+  description: Kiểm tra giấy tờ, OCR, đối chiếu (F-ONB-06, 07)
+- name: Portal
+  description: Cổng người mới (F-ONB-05)
+- name: Mail
+  description: Thư onboarding (F-ONB-08)
+- name: Library
+  description: Tài liệu import / export (F-ONB-22)
+- name: Integration
+  description: Định hướng, kế hoạch hội nhập (F-ONB-09, 10, 11)
+- name: AI
+  description: Gợi ý AI qua AI Gateway (F-ONB-23, 26)
+security:
+- bearerAuth: []
+paths:
+  /onboarding/templates:
+    get:
+      tags:
+      - Templates
+      summary: List templates
+      operationId: listTemplates
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Templates
+      summary: Create a template version
+      operationId: createTemplate
+      x-roles:
+      - ONB_HR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/templates/{templateId}:
+    put:
+      tags:
+      - Templates
+      summary: Save a new version of a template
+      operationId: updateTemplate
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes:
+    get:
+      tags:
+      - Processes
+      summary: List processes with overdue counts
+      operationId: listProcesses
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessStatusFilter'
+      - $ref: '#/components/parameters/TimeStatusFilter'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Processes
+      summary: Create a process (single or batch) from a template
+      operationId: createProcess
+      x-roles:
+      - ONB_HR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /onboarding/processes/{processId}:
+    get:
+      tags:
+      - Processes
+      summary: Get a process with steps, outcomes, prep tasks and time status
+      operationId: getProcess
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Processes
+      summary: Update process name or notes
+      operationId: updateProcess
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/start-date:
+    post:
+      tags:
+      - Processes
+      summary: Change D0; open due dates move by working days (BR-ONB-03)
+      operationId: changeProcessStartDate
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartDateChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartDateChangeResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/publish:
+    post:
+      tags:
+      - Processes
+      summary: Validate and publish; creates one case per new hire (BR-ONB-01, 16)
+      operationId: publishProcess
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/processes/{processId}/people:
+    post:
+      tags:
+      - Processes
+      summary: Add new hires
+      operationId: addProcessPeople
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeopleAdd'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeopleImportResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/people/import:
+    post:
+      tags:
+      - Processes
+      summary: Extract new hires from a file (Excel, CSV, PDF via OCR)
+      operationId: importProcessPeople
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeopleImportResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/processes/{processId}/people/{personId}:
+    patch:
+      tags:
+      - Processes
+      summary: Update a new hire
+      operationId: updateProcessPerson
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/PersonId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessPerson'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/people/{personId}/remove:
+    post:
+      tags:
+      - Processes
+      summary: Remove a no-show; close open tickets, create return tickets (BR-ONB-12)
+      operationId: removeProcessPerson
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/PersonId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessPerson'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/steps:
+    post:
+      tags:
+      - Steps
+      summary: Add a step
+      operationId: createStep
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/steps/{stepId}:
+    put:
+      tags:
+      - Steps
+      summary: Update time, place, new-hire action, documents
+      operationId: updateStep
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+      - Steps
+      summary: Soft-delete a step of a draft process
+      operationId: deleteStep
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/steps/{stepId}/variants:
+    put:
+      tags:
+      - Steps
+      summary: Set per-person values (BR-ONB-18)
+      operationId: setStepVariants
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VariantsWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/assignees/availability:
+    get:
+      tags:
+      - Assignment
+      summary: Free/busy of candidate assignees for a time window
+      operationId: listAssigneeAvailability
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/From'
+      - $ref: '#/components/parameters/To'
+      - $ref: '#/components/parameters/DepartmentFilter'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /onboarding/processes/{processId}/steps/{stepId}/owner:
+    put:
+      tags:
+      - Assignment
+      summary: Assign a step to a department or a person
+      operationId: assignStep
+      description: 409 ASSIGNEE_BUSY khi người đang bận và confirmBusy=false.
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepOwnerWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/steps/{stepId}/tickets:
+    post:
+      tags:
+      - Assignment
+      summary: Create a custom execution ticket, optionally with email (BR-ONB-10, 19)
+      operationId: createStepTicket
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepTicketCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/steps/{stepId}/outcomes:
+    post:
+      tags:
+      - Outcomes
+      summary: Add an outcome to a step
+      operationId: createOutcome
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - $ref: '#/components/parameters/StepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/outcomes/{outcomeId}/complete:
+    post:
+      tags:
+      - Outcomes
+      summary: Mark an outcome done (BR-ONB-15)
+      operationId: completeOutcome
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | dept | all (ONB_HR)
+      parameters:
+      - $ref: '#/components/parameters/OutcomeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeComplete'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/outcomes/{outcomeId}/reopen:
+    post:
+      tags:
+      - Outcomes
+      summary: Reopen a done outcome
+      operationId: reopenOutcome
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/OutcomeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/outcomes/{outcomeId}/acknowledge:
+    post:
+      tags:
+      - Outcomes
+      summary: New hire confirms an outcome assigned to new hires
+      operationId: acknowledgeOutcome
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/OutcomeId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/processes/{processId}/prep-tasks:
+    post:
+      tags:
+      - Preparation
+      summary: Add a preparation task
+      operationId: createPrepTask
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepTaskWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/prep-tasks/{prepTaskId}:
+    patch:
+      tags:
+      - Preparation
+      summary: Assign, mark done, mark not applicable with reason (BR-ONB-04)
+      operationId: updatePrepTask
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - SUPPORT_STAFF
+      - NEW_HIRE
+      x-scope: assigned | all (ONB_HR)
+      parameters:
+      - $ref: '#/components/parameters/PrepTaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepTaskUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrepTask'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /tickets/execution:
+    get:
+      tags:
+      - Execution tickets
+      summary: Inbox of execution tickets (mine or my department)
+      operationId: listMyTickets
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - LINE_MANAGER
+      parameters:
+      - $ref: '#/components/parameters/TicketBox'
+      - $ref: '#/components/parameters/TimeStatusFilter'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicketPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /tickets/execution/{ticketId}/accept:
+    post:
+      tags:
+      - Execution tickets
+      summary: Accept a ticket addressed to me
+      operationId: acceptTicket
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - LINE_MANAGER
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /tickets/execution/{ticketId}/decline:
+    post:
+      tags:
+      - Execution tickets
+      summary: Decline with a reason
+      operationId: declineTicket
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - LINE_MANAGER
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /tickets/execution/{ticketId}/dispatch:
+    post:
+      tags:
+      - Execution tickets
+      summary: Department lead assigns a member
+      operationId: dispatchTicket
+      x-roles:
+      - SUPPORT_LEAD
+      x-scope: dept
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DispatchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /tickets/execution/{ticketId}/progress:
+    post:
+      tags:
+      - Execution tickets
+      summary: Post a progress update visible to HR and the tracker
+      operationId: postTicketProgress
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | dept
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tickets/execution/{ticketId}/complete:
+    post:
+      tags:
+      - Execution tickets
+      summary: Complete; issuance tickets require asset codes (BR-ONB-05)
+      operationId: completeTicket
+      x-roles:
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      x-scope: assigned | dept
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketComplete'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionTicket'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/board:
+    get:
+      tags:
+      - Tracking
+      summary: Readiness D-1 and overdue items in caller scope
+      operationId: getReadinessBoard
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      parameters:
+      - $ref: '#/components/parameters/TimeStatusFilter'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessBoard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /onboarding/cases/{caseId}:
+    get:
+      tags:
+      - Tracking
+      summary: Get a case with phases, items per party, time status
+      operationId: getCase
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      x-scope: own | team | mentee | assigned | all
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/cases/{caseId}/close:
+    post:
+      tags:
+      - Tracking
+      summary: Close a case and create probation review reminder (BR-ONB-14)
+      operationId: closeCase
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/cases/{caseId}/messages:
+    get:
+      tags:
+      - Tracking
+      summary: Messages of the shared tracker; internal channel hidden from new hires
+      operationId: listTrackMessages
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/Channel'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Tracking
+      summary: Post a message
+      operationId: postTrackMessage
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackMessageWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackMessage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/cases/{caseId}/messages/{messageId}/pin:
+    post:
+      tags:
+      - Tracking
+      summary: Pin key information
+      operationId: pinTrackMessage
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/MessageId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/review:
+    get:
+      tags:
+      - Documents review
+      summary: Queue of cases with documents to review
+      operationId: listReviewQueue
+      x-roles:
+      - ONB_HR_ADMIN
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewQueuePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /onboarding/review/{caseId}:
+    get:
+      tags:
+      - Documents review
+      summary: Documents, fields with confidence, flags (no word "giả mạo", BR-DOC-08)
+      operationId: getDocumentReview
+      x-roles:
+      - ONB_HR_ADMIN
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentReview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/documents/{documentId}/fields/{fieldId}/confirm:
+    post:
+      tags:
+      - Documents review
+      summary: Confirm or correct a field; keeps OCR and final value (BR-DOC-03, 11)
+      operationId: confirmDocumentField
+      x-roles:
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      - $ref: '#/components/parameters/FieldId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldConfirm'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentField'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/documents/{documentId}/accept:
+    post:
+      tags:
+      - Documents review
+      summary: Accept when no unresolved flags (BR-DOC-04)
+      operationId: acceptDocument
+      x-roles:
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/documents/{documentId}/supplement:
+    post:
+      tags:
+      - Documents review
+      summary: Ask the new hire to re-submit
+      operationId: requestDocumentSupplement
+      x-roles:
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/documents/{documentId}/verify-original:
+    post:
+      tags:
+      - Documents review
+      summary: Mark original verified and returned (BR-DOC-05, 06)
+      operationId: verifyOriginalDocument
+      x-roles:
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OriginalVerify'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /portal/me:
+    get:
+      tags:
+      - Portal
+      summary: My next step, to-dos, schedule, documents
+      operationId: getMyPortal
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalHome'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /portal/consent:
+    post:
+      tags:
+      - Portal
+      summary: Record consent to personal data processing (BR-DOC-01)
+      operationId: recordConsent
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consent'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /portal/documents:
+    post:
+      tags:
+      - Portal
+      summary: Upload a document; OCR runs (≤15 s or background)
+      operationId: uploadDocument
+      description: 409 CONSENT_REQUIRED khi chưa có bản ghi đồng ý. Trả 202 nếu OCR chạy nền.
+      x-roles:
+      - NEW_HIRE
+      - ONB_HR
+      - ONB_HR_ADMIN
+      x-scope: own | on behalf (log)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUpload'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /portal/documents/{documentId}:
+    patch:
+      tags:
+      - Portal
+      summary: New hire corrects extracted values before submit
+      operationId: updateDocumentFields
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldsUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /portal/documents/submit:
+    post:
+      tags:
+      - Portal
+      summary: Submit documents for review; deferred items need a due date (BR-DOC-07)
+      operationId: submitDocuments
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentsSubmit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalHome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /portal/policies/{policyId}/acknowledge:
+    post:
+      tags:
+      - Portal
+      summary: Confirm a policy has been read
+      operationId: acknowledgePolicy
+      x-roles:
+      - NEW_HIRE
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/PolicyId'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalHome'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/cases/{caseId}/mail/drafts:
+    post:
+      tags:
+      - Mail
+      summary: Draft a mail from a template; AI tone optional
+      operationId: createMailDraft
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailDraftRequest'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailDraft'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/cases/{caseId}/mail:
+    post:
+      tags:
+      - Mail
+      summary: Send a mail; only on explicit HR action (BR-ONB-10)
+      operationId: sendMail
+      x-roles:
+      - ONB_HR
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MailSend'
+      responses:
+        '202':
+          description: Accepted for sending
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessRuleViolation'
+  /onboarding/processes/{processId}/library:
+    get:
+      tags:
+      - Library
+      summary: Imported documents and where they are used
+      operationId: listLibraryItems
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+      - Library
+      summary: Import a document
+      operationId: uploadLibraryItem
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUpload'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/processes/{processId}/exports:
+    get:
+      tags:
+      - Library
+      summary: Exported tickets, emails, AI content with creator and AI flag (BR-ONB-19)
+      operationId: listExportedDocuments
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/sessions:
+    post:
+      tags:
+      - Integration
+      summary: Create an orientation session
+      operationId: createSession
+      x-roles:
+      - ONB_HR
+      - SUPPORT_STAFF
+      x-scope: ONB_HR | L&D
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/sessions/{sessionId}/attendance:
+    post:
+      tags:
+      - Integration
+      summary: Record attendance and assessment results (BR-ONB-13)
+      operationId: recordAttendance
+      x-roles:
+      - ONB_HR
+      - SUPPORT_STAFF
+      parameters:
+      - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /onboarding/cases/{caseId}/integration-plan:
+    get:
+      tags:
+      - Integration
+      summary: Get the department integration plan
+      operationId: getIntegrationPlan
+      x-roles:
+      - ONB_HR
+      - LINE_MANAGER
+      - BUDDY
+      - NEW_HIRE
+      x-scope: own | team | mentee | all
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Integration
+      summary: Line manager writes the 30-60-90 plan
+      operationId: updateIntegrationPlan
+      x-roles:
+      - LINE_MANAGER
+      x-scope: team
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationPlan'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationPlan'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /ai/suggestions:
+    post:
+      tags:
+      - AI
+      summary: Request an AI suggestion; nothing changes until apply (BR-COM-02)
+      operationId: requestAiSuggestion
+      description: Chạy với quyền người gọi (NFR-AI-06); dữ liệu nhạy cảm được che (NFR-AI-02).
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiSuggestionRequest'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSuggestion'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ai/suggestions/{suggestionId}/apply:
+    post:
+      tags:
+      - AI
+      summary: Apply a suggestion through the owning component
+      operationId: applyAiSuggestion
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSuggestion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    TimeStatusFilter:
+      name: timeStatus
+      in: query
+      schema:
+        $ref: '#/components/schemas/TimeStatus'
+    TemplateId:
+      name: templateId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ProcessId:
+      name: processId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    PersonId:
+      name: personId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    StepId:
+      name: stepId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    OutcomeId:
+      name: outcomeId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    PrepTaskId:
+      name: prepTaskId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    TicketId:
+      name: ticketId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    FieldId:
+      name: fieldId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    MessageId:
+      name: messageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    SuggestionId:
+      name: suggestionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    PolicyId:
+      name: policyId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ProcessStatusFilter:
+      name: status
+      in: query
+      schema:
+        type: string
+        enum:
+        - DRAFT
+        - RUNNING
+        - DONE
+    TicketBox:
+      name: box
+      in: query
+      schema:
+        type: string
+        enum:
+        - MINE
+        - DEPT
+        default: MINE
+    Channel:
+      name: channel
+      in: query
+      schema:
+        type: string
+        enum:
+        - COMMON
+        - INTERNAL
+    From:
+      name: from
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+    To:
+      name: to
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+    DepartmentFilter:
+      name: departmentId
+      in: query
+      schema:
+        type: integer
+        format: int64
+  responses:
+    ValidationError:
+      description: Request data is invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+    Unauthorized:
+      description: Token missing, invalid, or expired
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Authenticated but lacks permission
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Resource does not exist or is outside the caller scope
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: State conflict, duplicate, or busy assignee
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    BusinessRuleViolation:
+      description: Business rule violated; violations list rule IDs
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/BusinessProblemDetails'
+  schemas:
+    TimeStatus:
+      type: string
+      enum:
+      - ON_TRACK
+      - DUE_SOON
+      - OVERDUE
+      - DONE_ON_TIME
+      - DONE_LATE
+      description: Do backend tính từ dueAt, completedAt và đồng hồ máy chủ (ADR-006). Không gửi từ client.
+    TimeInfo:
+      type: object
+      required:
+      - dueAt
+      - timeStatus
+      properties:
+        dueAt:
+          type: string
+          format: date-time
+        timeStatus:
+          $ref: '#/components/schemas/TimeStatus'
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    PageMeta:
+      type: object
+      required:
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    Actor:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        role:
+          type: string
+    AiSuggestionRequest:
+      type: object
+      required:
+      - feature
+      - targetRef
+      properties:
+        feature:
+          type: string
+          description: Tính năng AI, ví dụ ticketSummary, prepTaskSplit, planCheck
+        targetRef:
+          type: string
+        prompt:
+          type: string
+          maxLength: 2000
+    AiSuggestion:
+      type: object
+      required:
+      - id
+      - status
+      - output
+      - label
+      properties:
+        id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPLIED
+          - DISMISSED
+        label:
+          type: string
+          example: Gợi ý của AI
+        output:
+          type: string
+        model:
+          type: string
+    ProblemDetails:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - errorCode
+      - traceId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        errorCode:
+          type: string
+        detail:
+          type: string
+        traceId:
+          type: string
+    ValidationProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ProblemDetails'
+      - type: object
+        properties:
+          errors:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+    BusinessProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ProblemDetails'
+      - type: object
+        properties:
+          violations:
+            type: array
+            items:
+              type: object
+              properties:
+                rule:
+                  type: string
+                  example: BR-ONB-16
+                target:
+                  type: string
+                message:
+                  type: string
+    TemplateWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        positionGroup: &id001
+          type: string
+        departmentId: &id003
+          type: integer
+          format: int64
+        location: *id001
+        contractType: *id001
+        effectiveFrom: &id004
+          type: string
+          format: date
+        steps:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              title: *id001
+              phase:
+                $ref: '#/components/schemas/StepPhase'
+              dayOffset:
+                type: integer
+              startTime: &id002
+                type: string
+                pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+                example: 09:00
+              endTime: *id002
+              defaultDepartmentId: *id003
+              required:
+                type: boolean
+              createsTicket:
+                type: boolean
+              outcomes:
+                type: array
+                items: *id001
+            required:
+            - title
+            - phase
+            - dayOffset
+      required:
+      - name
+      - effectiveFrom
+      - steps
+    Template:
+      type: object
+      properties:
+        id: *id003
+        name: *id001
+        versionNo:
+          type: integer
+        effectiveFrom: *id004
+        stepCount:
+          type: integer
+      required:
+      - id
+      - name
+      - versionNo
+      - effectiveFrom
+    TemplatePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Template'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    ProcessType:
+      type: string
+      enum:
+      - SINGLE
+      - BATCH
+    ProcessStatus:
+      type: string
+      enum:
+      - DRAFT
+      - RUNNING
+      - DONE
+    StepPhase:
+      type: string
+      enum:
+      - BEFORE
+      - DAY1
+      - WEEK1
+    OwnerStatus:
+      type: string
+      enum:
+      - NONE
+      - SENT
+      - DEPT_ASSIGNED
+      - PENDING
+      - ACCEPTED
+      - DECLINED
+    ProcessCreate:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ProcessType'
+        name:
+          type: string
+          maxLength: 200
+        startDate: *id004
+        templateId: *id003
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonWrite'
+      required:
+      - type
+      - name
+      - startDate
+    ProcessUpdate:
+      type: object
+      properties:
+        name: *id001
+        notes: *id001
+        version:
+          type: integer
+    ProcessSummary:
+      type: object
+      properties:
+        id: *id003
+        code: *id001
+        name: *id001
+        type:
+          $ref: '#/components/schemas/ProcessType'
+        startDate: *id004
+        status:
+          $ref: '#/components/schemas/ProcessStatus'
+        peopleCount:
+          type: integer
+        stepCount:
+          type: integer
+        acceptedTickets:
+          type: integer
+        totalTickets:
+          type: integer
+        overdueSteps:
+          type: integer
+        updatedAt: &id005
+          type: string
+          format: date-time
+      required:
+      - id
+      - code
+      - name
+      - type
+      - startDate
+      - status
+      - peopleCount
+      - stepCount
+      - acceptedTickets
+      - totalTickets
+      - overdueSteps
+    ProcessPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessSummary'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    ProcessDetail:
+      allOf:
+      - $ref: '#/components/schemas/ProcessSummary'
+      - type: object
+        properties:
+          people:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProcessPerson'
+          steps:
+            type: array
+            items:
+              $ref: '#/components/schemas/Step'
+          prepTasks:
+            type: array
+            items:
+              $ref: '#/components/schemas/PrepTask'
+          version:
+            type: integer
+    StartDateChange:
+      type: object
+      properties:
+        startDate: *id004
+        version:
+          type: integer
+      required:
+      - startDate
+    StartDateChangeResult:
+      type: object
+      properties:
+        process:
+          $ref: '#/components/schemas/ProcessDetail'
+        busyAssignees:
+          type: array
+          items:
+            type: object
+            properties:
+              stepId: *id003
+              userId: *id003
+              name: *id001
+      required:
+      - process
+    PersonWrite:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        jobTitle: *id001
+        departmentId: *id003
+        managerId: *id003
+        source:
+          type: string
+          enum:
+          - EHIRING
+          - EXCEL
+          - OCR
+          - PASTE
+          - MANUAL
+      required:
+      - fullName
+    PersonUpdate:
+      type: object
+      properties:
+        fullName: *id001
+        email:
+          type: string
+          format: email
+        phone: *id001
+        jobTitle: *id001
+        departmentId: *id003
+        managerId: *id003
+    PeopleAdd:
+      type: object
+      properties:
+        people:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PersonWrite'
+      required:
+      - people
+    PeopleImportResult:
+      type: object
+      properties:
+        added:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessPerson'
+        skipped:
+          type: array
+          items:
+            type: object
+            properties:
+              row:
+                type: integer
+              reason: *id001
+        lowConfidenceFields:
+          type: array
+          items: *id001
+          description: Trường để trống vì dưới ngưỡng (BR-DOC-02)
+      required:
+      - added
+    ProcessPerson:
+      type: object
+      properties:
+        id: *id003
+        fullName: *id001
+        email: *id001
+        jobTitle: *id001
+        department: *id001
+        manager: *id001
+        source: *id001
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - REMOVED
+        caseId: *id003
+        complete:
+          type: boolean
+      required:
+      - id
+      - fullName
+      - status
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 1000
+      required:
+      - reason
+    StepWrite:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        phase:
+          $ref: '#/components/schemas/StepPhase'
+        dayOffset:
+          type: integer
+        startTime: *id002
+        endTime: *id002
+        deadlineOnly:
+          type: boolean
+        location: *id001
+        newHireAction: *id001
+        documentIds:
+          type: array
+          items: *id003
+        version:
+          type: integer
+      required:
+      - title
+      - phase
+      - dayOffset
+    VariantsWrite:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - DEVICE
+          - LOGISTICS
+          - DOCUMENTS
+          - DEPARTMENT
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              personId: *id003
+              value: *id001
+            required:
+            - personId
+            - value
+      required:
+      - kind
+      - values
+    Step:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          title: *id001
+          phase:
+            $ref: '#/components/schemas/StepPhase'
+          dayOffset:
+            type: integer
+          startTime: *id002
+          endTime: *id002
+          deadlineOnly:
+            type: boolean
+          location: *id001
+          newHireAction: *id001
+          ownerMode:
+            type: string
+            enum:
+            - DEPT
+            - PERSON
+          owner: *id001
+          ownerStatus:
+            $ref: '#/components/schemas/OwnerStatus'
+          declineReason: *id001
+          ticketId: *id003
+          variants:
+            type: array
+            items:
+              type: object
+              properties:
+                personId: *id003
+                value: *id001
+          outcomes:
+            type: array
+            items:
+              $ref: '#/components/schemas/Outcome'
+        required:
+        - id
+        - title
+        - phase
+        - dayOffset
+        - ownerStatus
+      - $ref: '#/components/schemas/TimeInfo'
+    Availability:
+      type: object
+      properties:
+        userId: *id003
+        name: *id001
+        department: *id001
+        busy:
+          type: boolean
+        busySlots:
+          type: array
+          items:
+            type: object
+            properties:
+              from: *id005
+              to: *id005
+      required:
+      - userId
+      - name
+      - busy
+    AvailabilityList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Availability'
+      required:
+      - items
+    StepOwnerWrite:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+          - DEPT
+          - PERSON
+        departmentId: *id003
+        userId: *id003
+        confirmBusy:
+          type: boolean
+          default: false
+      required:
+      - mode
+    StepTicketCreate:
+      type: object
+      properties:
+        recipient:
+          type: object
+          properties:
+            mode:
+              type: string
+              enum:
+              - DEPT
+              - PERSON
+            departmentId: *id003
+            userId: *id003
+          required:
+          - mode
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 8000
+        descriptionSource:
+          type: string
+          enum:
+          - TEMPLATE
+          - AI
+          - MANUAL
+        aiSuggestionId: *id003
+        acceptDueAt: *id005
+        includeOutcomes:
+          type: boolean
+          default: true
+        includeVariants:
+          type: boolean
+          default: true
+        documentIds:
+          type: array
+          items: *id003
+        sendEmail:
+          type: boolean
+          default: false
+        email:
+          type: object
+          properties:
+            to:
+              type: array
+              items:
+                type: string
+                format: email
+            cc:
+              type: array
+              items:
+                type: string
+                format: email
+            subject: *id001
+            body: *id001
+      required:
+      - recipient
+      - title
+      - description
+    OutcomeWrite:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 300
+        assigneeType:
+          type: string
+          enum:
+          - DEPT
+          - USER
+          - NEW_HIRE
+        assigneeRef: *id001
+      required:
+      - text
+      - assigneeType
+    OutcomeComplete:
+      type: object
+      properties:
+        result:
+          type: string
+          description: Kết quả, ví dụ mã tài sản
+        onBehalf:
+          type: boolean
+          default: false
+    Outcome:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          text: *id001
+          assigneeType: *id001
+          assignee: *id001
+          done:
+            type: boolean
+          completedBy:
+            $ref: '#/components/schemas/Actor'
+          onBehalf:
+            type: boolean
+          acknowledgements:
+            type: array
+            items:
+              type: object
+              properties:
+                personId: *id003
+                name: *id001
+                acknowledgedAt: *id005
+        required:
+        - id
+        - text
+        - assigneeType
+        - done
+      - $ref: '#/components/schemas/TimeInfo'
+    PrepTaskWrite:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 300
+        assigneeType:
+          type: string
+          enum:
+          - HR
+          - USER
+          - DEPT
+          - NEW_HIRE
+        assigneeRef: *id001
+        dueOffset:
+          type: integer
+          description: Ngày làm việc so với D0
+        stepId: *id003
+      required:
+      - text
+    PrepTaskUpdate:
+      type: object
+      properties:
+        done:
+          type: boolean
+        assigneeType: *id001
+        assigneeRef: *id001
+        notApplicableReason: *id001
+        note: *id001
+        stepId: *id003
+    PrepTask:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          text: *id001
+          assignee: *id001
+          done:
+            type: boolean
+          doneBy:
+            $ref: '#/components/schemas/Actor'
+          stepId: *id003
+          notes:
+            type: array
+            items: *id001
+        required:
+        - id
+        - text
+        - done
+      - $ref: '#/components/schemas/TimeInfo'
+    ExecutionTicket:
+      allOf:
+      - type: object
+        properties:
+          id: *id003
+          code: *id001
+          title: *id001
+          processName: *id001
+          stepId: *id003
+          status:
+            type: string
+            enum:
+            - SENT
+            - PENDING
+            - ACCEPTED
+            - DEPT_ASSIGNED
+            - DECLINED
+            - DONE
+          assignee: *id001
+          department: *id001
+          acceptDueAt: *id005
+          when: *id001
+          place: *id001
+          description: *id001
+          people:
+            type: array
+            items:
+              type: object
+              properties:
+                name: *id001
+                jobTitle: *id001
+                value: *id001
+          outcomes:
+            type: array
+            items:
+              $ref: '#/components/schemas/Outcome'
+          history:
+            type: array
+            items:
+              type: object
+              properties:
+                actor: *id001
+                action: *id001
+                at: *id005
+        required:
+        - id
+        - title
+        - status
+      - $ref: '#/components/schemas/TimeInfo'
+    ExecutionTicketPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionTicket'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    DeclineRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+        suggestedUserId: *id003
+      required:
+      - reason
+    DispatchRequest:
+      type: object
+      properties:
+        userId: *id003
+      required:
+      - userId
+    MessageWrite:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - text
+    TicketComplete:
+      type: object
+      properties:
+        assetCodes:
+          type: array
+          items:
+            type: object
+            properties:
+              personId: *id003
+              assetCode: *id001
+            required:
+            - personId
+            - assetCode
+        note: *id001
+    ReadinessBoard:
+      type: object
+      properties:
+        cases:
+          type: array
+          items:
+            type: object
+            properties:
+              caseId: *id003
+              name: *id001
+              startDate: *id004
+              readyDay1:
+                type: boolean
+              openConditions:
+                type: array
+                items: *id001
+        overdueItems:
+          type: array
+          items:
+            allOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - STEP
+                  - OUTCOME
+                  - PREP_TASK
+                  - TICKET
+                ref: *id003
+                title: *id001
+                holder: *id001
+                processName: *id001
+            - $ref: '#/components/schemas/TimeInfo'
+      required:
+      - cases
+      - overdueItems
+    CaseDetail:
+      type: object
+      properties:
+        id: *id003
+        status:
+          type: string
+          enum:
+          - PREPARING
+          - READY_DAY1
+          - INTEGRATING
+          - CLOSED
+          - CANCELLED
+        person:
+          $ref: '#/components/schemas/ProcessPerson'
+        processId: *id003
+        phases:
+          type: array
+          items:
+            type: object
+            properties:
+              name: *id001
+              done:
+                type: integer
+              total:
+                type: integer
+              overdue:
+                type: integer
+        items:
+          type: array
+          items:
+            allOf:
+            - type: object
+              properties:
+                code: *id001
+                title: *id001
+                party: *id001
+                status: *id001
+            - $ref: '#/components/schemas/TimeInfo'
+        pinned:
+          type: array
+          items: *id001
+      required:
+      - id
+      - status
+      - person
+    TrackMessageWrite:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum:
+          - COMMON
+          - INTERNAL
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        itemCode: *id001
+      required:
+      - channel
+      - text
+    TrackMessage:
+      type: object
+      properties:
+        id: *id003
+        channel: *id001
+        author:
+          $ref: '#/components/schemas/Actor'
+        text: *id001
+        itemCode: *id001
+        pinned:
+          type: boolean
+        createdAt: *id005
+      required:
+      - id
+      - channel
+      - author
+      - text
+      - createdAt
+    MessagePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackMessage'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    ReviewQueueItem:
+      type: object
+      properties:
+        caseId: *id003
+        name: *id001
+        startDate: *id004
+        pending:
+          type: integer
+        flags:
+          type: integer
+      required:
+      - caseId
+      - name
+      - pending
+    ReviewQueuePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewQueueItem'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta
+    DocumentStatus:
+      type: string
+      enum:
+      - NOT_SUBMITTED
+      - SUBMITTED
+      - NEEDS_SUPPLEMENT
+      - ACCEPTED
+      - ORIGINAL_VERIFIED
+      - DEFERRED
+    DocumentField:
+      type: object
+      properties:
+        id: *id003
+        key: *id001
+        label: *id001
+        ocrValue:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        finalValue:
+          type: string
+          nullable: true
+        isIdentity:
+          type: boolean
+        confirmedBy:
+          $ref: '#/components/schemas/Actor'
+      required:
+      - id
+      - key
+      - isIdentity
+    Document:
+      type: object
+      properties:
+        id: *id003
+        docType: *id001
+        status:
+          $ref: '#/components/schemas/DocumentStatus'
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentField'
+        flags:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - INCONSISTENT
+                - MISSING
+                - EXPIRED
+                - CHECK_ORIGINAL
+              message: *id001
+              resolved:
+                type: boolean
+        ocrPending:
+          type: boolean
+        supplementDue: *id004
+      required:
+      - id
+      - docType
+      - status
+    DocumentReview:
+      type: object
+      properties:
+        caseId: *id003
+        person:
+          $ref: '#/components/schemas/ProcessPerson'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+      required:
+      - caseId
+      - documents
+    FieldConfirm:
+      type: object
+      properties:
+        finalValue: *id001
+        resolution: *id001
+      required:
+      - finalValue
+    OriginalVerify:
+      type: object
+      properties:
+        originalReturned:
+          type: boolean
+        differences: *id001
+      required:
+      - originalReturned
+    PortalHome:
+      type: object
+      properties:
+        nextStep:
+          type: object
+          properties:
+            at: *id005
+            place: *id001
+            meet: *id001
+            bring: *id001
+            action: *id001
+        todos:
+          type: array
+          items:
+            allOf:
+            - type: object
+              properties:
+                id: *id003
+                title: *id001
+                done:
+                  type: boolean
+            - $ref: '#/components/schemas/TimeInfo'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+      required:
+      - nextStep
+      - todos
+    ConsentWrite:
+      type: object
+      properties:
+        policyVersion: *id001
+        agreed:
+          type: boolean
+          enum:
+          - true
+      required:
+      - policyVersion
+      - agreed
+    Consent:
+      type: object
+      properties:
+        id: *id003
+        policyVersion: *id001
+        agreedAt: *id005
+      required:
+      - id
+      - policyVersion
+      - agreedAt
+    FileUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        note: *id001
+      required:
+      - file
+    DocumentUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        docType: *id001
+        caseId:
+          type: integer
+          format: int64
+          description: Bắt buộc khi HR/HR Admin nộp thay
+      required:
+      - file
+      - docType
+    FieldsUpdate:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              key: *id001
+              value: *id001
+            required:
+            - key
+            - value
+      required:
+      - fields
+    DocumentsSubmit:
+      type: object
+      properties:
+        deferred:
+          type: array
+          items:
+            type: object
+            properties:
+              docType: *id001
+              dueDate: *id004
+            required:
+            - docType
+            - dueDate
+    MailDraftRequest:
+      type: object
+      properties:
+        templateId: *id003
+        aiTone:
+          type: boolean
+          default: false
+      required:
+      - templateId
+    MailDraft:
+      type: object
+      properties:
+        subject: *id001
+        body: *id001
+        aiGenerated:
+          type: boolean
+        missing:
+          type: array
+          items: *id001
+      required:
+      - subject
+      - body
+      - aiGenerated
+    MailSend:
+      type: object
+      properties:
+        to:
+          type: array
+          items:
+            type: string
+            format: email
+        subject: *id001
+        body: *id001
+        aiGenerated:
+          type: boolean
+      required:
+      - to
+      - subject
+      - body
+    LibraryItem:
+      type: object
+      properties:
+        id: *id003
+        kind:
+          type: string
+          enum:
+          - IMPORT
+          - EXPORT
+        docType: *id001
+        name: *id001
+        source: *id001
+        usedInSteps:
+          type: array
+          items: *id003
+        createdBy:
+          $ref: '#/components/schemas/Actor'
+        aiGenerated:
+          type: boolean
+        createdAt: *id005
+      required:
+      - id
+      - kind
+      - name
+      - createdBy
+      - aiGenerated
+    LibraryList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+      required:
+      - items
+    SessionWrite:
+      type: object
+      properties:
+        title: *id001
+        startAt: *id005
+        endAt: *id005
+        room: *id001
+        caseIds:
+          type: array
+          items: *id003
+      required:
+      - title
+      - startAt
+      - endAt
+    Session:
+      type: object
+      properties:
+        id: *id003
+        title: *id001
+        startAt: *id005
+        endAt: *id005
+        room: *id001
+        attendees:
+          type: array
+          items:
+            type: object
+            properties:
+              caseId: *id003
+              name: *id001
+              present:
+                type: boolean
+              score:
+                type: number
+      required:
+      - id
+      - title
+      - startAt
+    AttendanceWrite:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            type: object
+            properties:
+              caseId: *id003
+              present:
+                type: boolean
+              score:
+                type: number
+            required:
+            - caseId
+            - present
+      required:
+      - records
+    IntegrationPlan:
+      type: object
+      properties:
+        buddyUserId: *id003
+        goals:
+          type: array
+          items:
+            type: object
+            properties:
+              milestone:
+                type: string
+                enum:
+                - D30
+                - D60
+                - D90
+              text: *id001
+        checkins:
+          type: array
+          items:
+            type: object
+            properties:
+              at: *id004
+              note: *id001
