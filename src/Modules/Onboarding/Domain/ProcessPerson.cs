@@ -1,0 +1,77 @@
+using HRM.SharedKernel;
+
+namespace HRM.Onboarding.Domain;
+
+/// <summary>Người mới trong process (<c>onb_process_person</c>). Gỡ bằng <see cref="Remove"/>, không xoá cứng.</summary>
+internal sealed class ProcessPerson : Entity
+{
+    private ProcessPerson() { }
+
+    internal ProcessPerson(long processId, PersonDraft draft)
+    {
+        ProcessId = processId;
+        FullName = draft.FullName.Trim();
+        Email = NormalizeEmail(draft.Email);
+        JobTitle = Trim(draft.JobTitle);
+        DepartmentId = draft.DepartmentId;
+        ManagerId = draft.ManagerId;
+        Source = draft.Source;
+        Status = PersonStatus.Active;
+    }
+
+    public long ProcessId { get; private set; }
+    public string FullName { get; private set; } = string.Empty;
+    public string? Email { get; private set; }
+    public string? JobTitle { get; private set; }
+    public long? DepartmentId { get; private set; }
+    public long? ManagerId { get; private set; }
+    public PersonSource Source { get; private set; }
+    public PersonStatus Status { get; private set; }
+    public string? RemovedReason { get; private set; }
+
+    public bool IsActive => Status == PersonStatus.Active;
+
+    /// <summary>Đủ thông tin tối thiểu để phát hành (BR-ONB-16): họ tên, chức danh, phòng ban.</summary>
+    public bool IsComplete =>
+        !string.IsNullOrWhiteSpace(FullName)
+        && !string.IsNullOrWhiteSpace(JobTitle)
+        && DepartmentId is not null;
+
+    internal void Apply(PersonPatch patch)
+    {
+        if (patch.FullName is not null) FullName = patch.FullName.Trim();
+        if (patch.Email is not null) Email = NormalizeEmail(patch.Email);
+        if (patch.JobTitle is not null) JobTitle = Trim(patch.JobTitle);
+        if (patch.DepartmentId is not null) DepartmentId = patch.DepartmentId;
+        if (patch.ManagerId is not null) ManagerId = patch.ManagerId;
+    }
+
+    internal void Remove(string reason)
+    {
+        Status = PersonStatus.Removed;
+        RemovedReason = reason.Trim();
+    }
+
+    internal static string? NormalizeEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToLowerInvariant();
+
+    private static string? Trim(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
+
+/// <summary>Dữ liệu một người mới khi thêm vào process (đã kiểm định dạng ở tầng Features).</summary>
+internal sealed record PersonDraft(
+    string FullName,
+    string? Email,
+    string? JobTitle,
+    long? DepartmentId,
+    long? ManagerId,
+    PersonSource Source);
+
+/// <summary>Sửa một phần thông tin người mới: giá trị <c>null</c> nghĩa là giữ nguyên.</summary>
+internal sealed record PersonPatch(
+    string? FullName,
+    string? Email,
+    string? JobTitle,
+    long? DepartmentId,
+    long? ManagerId);

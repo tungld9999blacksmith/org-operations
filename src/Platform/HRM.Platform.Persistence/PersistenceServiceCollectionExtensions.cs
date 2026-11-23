@@ -13,7 +13,8 @@ public static class PersistenceServiceCollectionExtensions
     {
         GetOrAddRegistry(services);
         services.AddDbContext<HrmDbContext>((sp, options) =>
-            options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()));
+            options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>(), npgsql =>
+                npgsql.MigrationsHistoryTable("__ef_migrations_history", HrmDbContext.Schema)));
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<HrmDbContext>());
         return services;
     }

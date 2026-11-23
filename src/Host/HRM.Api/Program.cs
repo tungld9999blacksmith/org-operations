@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using HRM.IdentityAccess;
 using HRM.Organization;
 using HRM.Assets;
@@ -10,6 +12,7 @@ using HRM.ComplianceInspection;
 using HRM.TeamsIntegration;
 using HRM.Platform.AI;
 using HRM.Platform.Infrastructure;
+using HRM.Platform.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,14 +25,18 @@ builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();
 
-// Hạ tầng dùng chung, rồi từng module tự đăng ký service của mình.
-builder.Services.AddPlatform(builder.Configuration);
+// Enum trong JSON theo tên API: NewHire ↔ NEW_HIRE, Batch ↔ BATCH (openapi.yaml).
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
+
+// Hạ tầng dùng chung (xác thực, người gọi, pipeline validation, Problem Details), rồi từng module tự đăng ký service của mình.
+builder.Services.AddPlatform(builder.Configuration, builder.Environment);
 builder.Services
     .AddIdentityAccessModule()
     .AddOrganizationModule()
     .AddAssetsModule()
     .AddTicketManagementModule()
-    .AddOnboardingModule()
+    .AddOnboardingModule(builder.Configuration)
     .AddOffboardingModule()
     .AddNotificationsModule()
     .AddAssistantModule()
@@ -43,8 +50,7 @@ builder.AddHrmAi(
     typeof(TicketManagementModule).Assembly,
     typeof(AssistantModule).Assembly);
 
-// Sprint 1: AddAuthentication().AddJwtBearer(...) (ADR-016), AddAuthorization(), ProblemDetails,
-// AddHostedService<OutboxDispatcher>() và các job nhắc việc (ADR-015).
+// Sprint 1 còn lại: IdentityAccess (vai trò từ CSDL HRM, ADR-016), AddHostedService<OutboxDispatcher>(), job nhắc việc (ADR-015).
 
 var app = builder.Build();
 
@@ -55,11 +61,23 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// Lỗi → Problem Details (errorCode, traceId).
+app.UseHrmErrorHandling();
+
+// Tạo/cập nhật schema theo migration EF Core trước khi nhận request (Database:MigrateOnStartup).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await app.Services.ApplyHrmMigrationsAsync();
+}
+
 app.UseHttpsRedirection();
 
-// SPA React build ra wwwroot (Dockerfile stage "web").
+// Phục vụ tĩnh chỉ cần khi có wwwroot (chạy cục bộ không có SPA trong image API).
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Mọi route API dưới /api/v1; mỗi module map route của mình.
 var api = app.MapGroup("/api/v1");
@@ -78,8 +96,11 @@ api.MapTeamsIntegrationEndpoints();
 // Giao thức AI: MCP (/mcp) khi Ai:Mcp:Enabled; A2A khi bật agent.
 app.MapHrmAi();
 
-// Route phía client (React Router) trả về index.html.
-app.MapFallbackToFile("index.html");
+// Route phía client (React Router) trả về index.html khi SPA có trong wwwroot (chạy cục bộ thường không có).
+if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+{
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();
 

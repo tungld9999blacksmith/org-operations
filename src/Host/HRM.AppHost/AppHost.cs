@@ -21,11 +21,14 @@ var chroma = builder.AddContainer("chroma", "chromadb/chroma", "1.5.9")
     .WithHttpEndpoint(targetPort: 8000, name: "http")
     .WithVolume("hrm-chroma-data", "/data");
 
+// hrm-api chạy Development: bật xác thực giả lập X-Dev-User-Id và tự áp migration (appsettings.Development.json).
+// /health chỉ được map ở Development (ServiceDefaults), nên health check của dashboard dùng đường này.
 var api = builder.AddProject<Projects.HRM_Api>("hrm-api")
     .WithReference(hrmDb)
     .WithReference(redis)
     .WithEnvironment("Ai__VectorStore__Provider", "Chroma")
     .WithEnvironment("Ai__VectorStore__Chroma__Endpoint", chroma.GetEndpoint("http"))
+    .WithHttpHealthCheck("/health")
     .WaitFor(hrmDb)
     .WaitFor(redis);
 

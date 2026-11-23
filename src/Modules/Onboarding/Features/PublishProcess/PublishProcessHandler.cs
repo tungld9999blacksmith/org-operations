@@ -1,0 +1,69 @@
+using HRM.Onboarding.Common;
+using HRM.Onboarding.Common.Mappers;
+using HRM.Onboarding.Common.Responses;
+using HRM.Onboarding.Domain;
+using HRM.Onboarding.Domain.Repositories;
+using HRM.Platform.Abstractions.Persistence;
+using HRM.Platform.Abstractions.Security;
+using HRM.Platform.Abstractions.Time;
+using HRM.SharedKernel;
+using MediatR;
+
+namespace HRM.Onboarding.Features.PublishProcess;
+
+internal sealed class PublishProcessHandler(
+    IProcessRepository processes,
+    IUnitOfWork unitOfWork,
+    ICurrentUser currentUser,
+    IClock clock,
+    WorkSchedule schedule)
+    : IRequestHandler<PublishProcessCommand, Result<ProcessDetailResponse>>
+{
+    public async Task<Result<ProcessDetailResponse>> Handle(PublishProcessCommand request, CancellationToken cancellationToken)
+    {
+        if (!OnboardingAccess.CanManage(currentUser))
+        {
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("phát hành process"));
+        }
+
+        var process = await processes.FindAsync(request.ProcessId, cancellationToken);
+        if (process is null)
+        {
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.ResourceNotFound, OnboardingErrors.ProcessNotFound(request.ProcessId));
+        }
+
+        if (!process.IsDraft)
+        {
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.BusinessConflict,
+                new Error(ErrorCodes.BusinessConflict, "Process đã được phát hành.", $"process:{process.Id}"));
+        }
+
+        // BR-ONB-16: liệt kê đủ mọi vi phạm trong một lần trả lời (422 + violations[]).
+        var violations = process.PublishViolations();
+        if (violations.Count > 0)
+        {
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.PublishValidationFailed, violations.ToArray());
+        }
+
+        // BR-ONB-01: một người chỉ có một hồ sơ mở. Kiểm trước khi đổi trạng thái.
+        var conflicts = await processes.FindOpenCaseConflictsAsync(process.ActiveEmails(), process.Id, cancellationToken);
+        if (conflicts.Count > 0)
+        {
+            var first = conflicts[0];
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.CaseAlreadyOpen,
+                new Error(ErrorCodes.CaseAlreadyOpen,
+                    $"{first.Email} đã có hồ sơ mở trong {first.ProcessCode}.",
+                    "email"));
+        }
+
+        var now = clock.UtcNow;
+        var published = process.Publish(schedule, currentUser.UserId, now);
+        if (published.IsFailure)
+        {
+            return OnboardingErrors.Forward<ProcessDetailResponse>(published);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, now));
+    }
+}

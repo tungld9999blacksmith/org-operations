@@ -18,6 +18,32 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "http-infra": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5145",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__hrm": "Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password",
+        "ConnectionStrings__redis": "localhost:6379",
+        "Ai__VectorStore__Qdrant__Endpoint": "http://localhost:6333"
+      }
+    },
+    "http-infra-otel": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5145",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__hrm": "Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password",
+        "ConnectionStrings__redis": "localhost:6379",
+        "Ai__VectorStore__Qdrant__Endpoint": "http://localhost:6333",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+        "OTEL_SERVICE_NAME": "hrm-api"
+      }
     }
   }
 }
