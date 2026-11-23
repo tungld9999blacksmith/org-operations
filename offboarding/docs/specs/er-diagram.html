@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRM · Offboarding — Sơ đồ thực thể quan hệ</title>
+<link rel="stylesheet" href="../../../design-system/tokens.css">
+<link rel="stylesheet" href="../../../design-system/components.css">
+<style>
+  body { margin: 0; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px; }
+  h1 { font: 600 28px/36px var(--hrm-font); color: var(--fg1); margin: 0 0 4px; }
+  h2 { font: 600 20px/28px var(--hrm-font); color: var(--fg1); margin: 32px 0 8px; }
+  p, li { font: 400 14px/20px var(--hrm-font); color: var(--fg2); }
+  .meta { color: var(--fg3); font: 400 12px/16px var(--hrm-font); margin-bottom: 16px; }
+  .card { padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+  .diagram { min-width: 720px; }
+  .diagram svg { max-width: 100%; height: auto; }
+  .tab-note { font: 400 12px/16px var(--hrm-font); color: var(--fg3); }
+  table { border-collapse: collapse; width: 100%; font: 400 14px/20px var(--hrm-font); }
+  th { font: 600 12px/16px var(--hrm-font); color: var(--fg3); text-align: left; padding: 8px; border-bottom: 1px solid var(--stroke2); }
+  td { padding: 8px; border-bottom: 1px solid var(--stroke2); color: var(--fg1); vertical-align: top; }
+  code { font-family: var(--hrm-mono); font-size: 12px; }
+  .legend li { margin-bottom: 4px; }
+  .fallback { color: var(--err-fg); font: 400 14px/20px var(--hrm-font); }
+</style>
+</head>
+<body class="hrm">
+<main class="page">
+  <h1>HRM · Offboarding — Sơ đồ thực thể quan hệ</h1>
+  <p class="meta">Nguồn: <code>docs/DATABASE.md</code> của module Offboarding · PostgreSQL 18.7, schema <code>hrm</code> · Trạng thái thiết kế: TARGET V1 · Runtime: NOT CONNECTED</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Chú giải</h2>
+    <ul class="legend">
+      <li><code>PK</code> khoá chính · <code>FK</code> khoá ngoại · ghi chú trong dấu ngoặc kép là ràng buộc hoặc ghi chú</li>
+      <li>Ký hiệu quan hệ: <code>||</code> đúng một · <code>o|</code> không hoặc một · <code>o{</code> không hoặc nhiều · <code>|{</code> một hoặc nhiều</li>
+      <li>Bảng dùng chung với module Onboarding: <code>tkt_ticket</code>, <code>shared_asset_ledger</code>.</li>
+      <li>Trung tâm của module là <code>ofb_leaver</code> (người nghỉ). Mọi bảng phần bàn giao, thu hồi, clearance và quyết toán đều tham chiếu tới người nghỉ.</li>
+      <li>Cột <code>clearance.amount</code>, <code>settlement_input.*</code> và <code>exit_interview.answers</code> chỉ đọc qua Privacy Filter.</li>
+    </ul>
+  </div>
+
+  <h2>1. Quan hệ giữa các bảng</h2>
+  <div class="card"><div class="diagram" id="rel"></div></div>
+
+  <h2>2. Chi tiết cột (các cột chính)</h2>
+  <div class="card"><div class="diagram" id="detail"></div></div>
+
+  <h2>3. Danh sách enum</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Enum</th><th>Giá trị</th><th>Nhãn trên UI</th></tr></thead>
+      <tbody>
+        <tr><td><code>ofb_resignation_status</code></td><td>SUBMITTED, IN_APPROVAL, APPROVED, REJECTED, WITHDRAWN</td><td>Đã gửi, Đang duyệt, Đã duyệt, Từ chối, Đã rút</td></tr>
+        <tr><td><code>ofb_process_status</code></td><td>DRAFT, RUNNING, AWAITING_SETTLEMENT, CLOSED, CLOSED_WITH_OUTSTANDING, CANCELLED</td><td>Nháp, Đang chạy, Chờ quyết toán, Đã đóng, Đóng có tồn đọng, Đã huỷ</td></tr>
+        <tr><td><code>ofb_step_phase</code></td><td>BEFORE_LWD, LWD, AFTER_LWD</td><td>Trước ngày cuối, Ngày cuối, Sau ngày cuối</td></tr>
+        <tr><td><code>ofb_handover_status</code></td><td>DRAFT, SENT, QUESTIONED, RETURNED, ACCEPTED</td><td>Nháp, Chờ xác nhận, Đang hỏi lại, Trả lại, Đã nhận</td></tr>
+        <tr><td><code>ofb_return_condition</code></td><td>GOOD, DAMAGED, MISSING</td><td>Bình thường, Hỏng, Thiếu</td></tr>
+        <tr><td><code>ofb_clearance_status</code></td><td>PENDING, NO_RESPONSE, NONE_OUTSTANDING, OUTSTANDING</td><td>Chờ, Chưa trả lời (leo thang), Không tồn, Có khoản tồn</td></tr>
+        <tr><td><code>ofb_document_status</code></td><td>DRAFT, ISSUED, SIGNED, RETURNED_ORIGINAL</td><td>Nháp, Đã phát hành, Đã ký, Đã trả bản gốc</td></tr>
+        <tr><td><code>privacy_tag</code></td><td>NONE, DEBT, SETTLEMENT, EXIT</td><td>Dùng cho Privacy Filter</td></tr>
+        <tr><td><code>time_status</code> (tính)</td><td>ON_TRACK, DUE_SOON, OVERDUE, DONE_ON_TIME, DONE_LATE</td><td>Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="tab-note">Ghi chú: sơ đồ phản ánh <code>DATABASE.md</code> tại thời điểm viết. Các bảng <code>ofb_template</code>, <code>ofb_step</code>, <code>ofb_prep_task</code>, <code>ofb_track_message</code>, <code>ofb_exit_interview</code>, <code>ofb_access_revocation</code> (đã có cột), <code>ofb_document</code> và <code>shared_asset_ledger</code> được vẽ với tên và quan hệ. Khi bảng được chốt trong <code>DATABASE.md</code>, cần vẽ lại. Cần đối chiếu tên <code>ofb_process</code> (dữ liệu) với <code>offboarding/cases</code> (API).</p>
+  <p class="fallback" id="err" hidden>Không tải được thư viện Mermaid (cần kết nối mạng tới CDN). Mã nguồn sơ đồ vẫn có trong file <code>DATABASE.md</code>.</p>
+</main>
+
+<script type="module">
+
+  const REL = `erDiagram
+    ofb_resignation_request ||--o| ofb_leaver : approved_into
+    ofb_template ||--o{ ofb_process : instantiates
+    ofb_process ||--o{ ofb_leaver : includes
+    ofb_process ||--o{ ofb_step : has
+    ofb_process ||--o{ ofb_prep_task : prepares
+    ofb_step ||--o{ ofb_outcome : requires
+    ofb_step |o--o| tkt_ticket : assigned_via
+    ofb_leaver ||--o{ ofb_handover_item : hands_over
+    ofb_leaver ||--o{ ofb_handover_session : meets
+    ofb_leaver ||--o| ofb_handover_completion : confirmed_by
+    ofb_leaver ||--o{ ofb_return_item : returns
+    shared_asset_ledger ||--o| ofb_return_item : recovered_as
+    ofb_leaver ||--o{ ofb_access_revocation : revokes
+    ofb_leaver ||--o{ ofb_clearance : clears
+    ofb_leaver ||--o| ofb_settlement_input : settles
+    ofb_leaver ||--o{ ofb_document : receives
+    ofb_leaver ||--o| ofb_exit_interview : answers
+    ofb_process ||--o{ ofb_track_message : discusses`;
+
+  const DETAIL = `erDiagram
+    ofb_process {
+        bigint id PK
+        varchar code
+        varchar type
+        varchar reason_code
+        date last_working_day
+        date payment_due_date
+        varchar status
+        int version
+    }
+    ofb_leaver {
+        bigint id PK
+        bigint process_id FK
+        bigint employee_id FK
+        bigint resignation_id FK
+        varchar contract_type
+        date earliest_lwd
+        bigint manager_id FK
+        varchar source
+    }
+    ofb_handover_item {
+        bigint id PK
+        bigint leaver_id FK
+        bigint receiver_id FK
+        varchar kind
+        varchar title
+        text details "nullable, D-OFB-04"
+        varchar status
+        timestamptz responded_at
+    }
+    ofb_return_item {
+        bigint id PK
+        bigint leaver_id FK
+        bigint asset_ledger_id FK
+        bigint ticket_id FK
+        varchar condition
+        timestamptz received_at
+    }
+    ofb_access_revocation {
+        bigint id PK
+        bigint leaver_id FK
+        varchar system
+        timestamptz scheduled_at
+        timestamptz done_at
+        date forwarding_until
+    }
+    ofb_clearance {
+        bigint id PK
+        bigint leaver_id FK
+        bigint department_id FK
+        varchar status
+        bigint amount "confidential"
+        varchar basis
+        boolean disputed
+    }
+    ofb_settlement_input {
+        bigint id PK
+        bigint leaver_id FK
+        numeric worked_days
+        numeric unused_leave_days
+        bigint deductions_total "confidential"
+        timestamptz sent_at
+    }
+    ofb_process ||--o{ ofb_leaver : includes
+    ofb_leaver ||--o{ ofb_handover_item : hands_over
+    ofb_leaver ||--o{ ofb_return_item : returns
+    ofb_leaver ||--o{ ofb_access_revocation : revokes
+    ofb_leaver ||--o{ ofb_clearance : clears
+    ofb_leaver ||--o| ofb_settlement_input : settles`;
+
+  // Colours come from the design tokens at runtime, so no hex values live in this file.
+  // Dynamic import so that a blocked CDN shows the fallback message instead of a silent blank page.
+  const show = (id, text) => { document.getElementById(id).textContent = text; };
+  try {
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+    const css = getComputedStyle(document.body);
+    const tok = (name) => css.getPropertyValue(name).trim();
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      securityLevel: "strict",
+      fontFamily: tok("--hrm-font"),
+      themeVariables: {
+        primaryColor: tok("--bg1"),
+        primaryBorderColor: tok("--brand"),
+        primaryTextColor: tok("--fg1"),
+        lineColor: tok("--fg3"),
+        fontFamily: tok("--hrm-font"),
+      },
+    });
+    const r1 = await mermaid.render("rel-svg", REL);
+    document.getElementById("rel").innerHTML = r1.svg;
+    const r2 = await mermaid.render("detail-svg", DETAIL);
+    document.getElementById("detail").innerHTML = r2.svg;
+  } catch (e) {
+    document.getElementById("err").hidden = false;
+    show("rel", REL);
+    show("detail", DETAIL);
+    console.error(e);
+  }
+</script>
+</body>
+</html>

@@ -77,9 +77,9 @@ ADR dùng chung cho cụm HRM (Onboarding, Offboarding). Bộ Offboarding tham c
 | | |
 |---|---|
 | **Context** | Ảnh giấy tờ, tài liệu lớn; NFR-SEC-01, 03. |
-| **Decision** | Object storage mã hoá; database chỉ giữ metadata (`shared_file_object`); tải qua URL ký ngắn hạn do backend cấp. Truy cập qua `IFileStorage`: dev dùng thư mục cục bộ, production dùng kho tương thích S3 (MinIO tự host hoặc dịch vụ cloud). |
-| **Status** | Proposed — nhà cung cấp, vùng lưu OPEN |
-| **Consequences** | Cần chọn nhà cung cấp/vùng lưu. |
+| **Decision** | Object storage mã hoá; database chỉ giữ metadata (`shared_file_object`); tải qua URL ký ngắn hạn do backend cấp. Truy cập qua `IFileStorage` với một S3 API duy nhất: local (dev) dùng **MinIO**; production dùng **AWS S3**. |
+| **Status** | Accepted — 23/11/2026 (MinIO local, AWS S3 production). Vùng AWS chờ Q-15. |
+| **Consequences** | Cùng mã chạy trên MinIO và AWS S3, chỉ khác endpoint và credential theo môi trường. Vùng AWS S3 và yêu cầu lưu dữ liệu trong nước cần Pháp chế xác nhận (Q-15). |
 | **Alternatives** | Lưu BLOB trong database — nặng backup. |
 
 ## ADR-013 EF Core 10 + Npgsql, một DbContext
@@ -190,7 +190,7 @@ ADR dùng chung cho cụm HRM (Onboarding, Offboarding). Bộ Offboarding tham c
 | Nhà cung cấp model AI, nơi xử lý dữ liệu | ADR-019, Q-15 | Sprint 4 (agent) |
 | App registration Teams, Azure Bot | ADR-022 | Sprint Teams |
 | Nơi chạy Langfuse, Grafana khi production | ADR-020 | Trước go-live |
-| Kho tệp production | ADR-008 | Sprint 7 (giấy tờ) |
+| Vùng AWS S3 production (region) | Q-15, Pháp chế | Trước Sprint 7 (giấy tờ) |
 | Hosting, vùng lưu dữ liệu | Q-15, chính sách công ty | Bước 7 triển khai |
 | Nguồn lịch rảnh | Q-28 | US-ONB-21 phần (b) |
 | Chat trợ lý | Q-27 | Phát hành P2 |

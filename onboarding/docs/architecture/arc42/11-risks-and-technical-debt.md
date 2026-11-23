@@ -35,7 +35,7 @@
 | Frontend React | Accepted (ADR-001) |
 | PostgreSQL | Accepted (ADR-004) |
 | EF Core, MediatR, một container, kiểm thử | Accepted (ADR-013, 014, 015, 017) |
-| IdP, kho tệp production | OPEN (ADR-016, 008) |
+| IdP; vùng AWS S3 production | OPEN (ADR-016); ADR-008 đã chấp nhận, vùng chờ Q-15 |
 | Ticket qua M3 | Accepted |
 | Time status ở backend | Accepted; ngưỡng OPEN |
 | Chat trợ lý | OPEN (Q-27) |

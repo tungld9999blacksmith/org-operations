@@ -21,7 +21,7 @@ flowchart LR
         api["hrm-api<br/><i>ASP.NET Core .NET 10</i><br/>REST API + SPA tĩnh + job nền"]
         db[("postgres<br/><i>PostgreSQL 18.7</i>")]
         redis[("redis<br/><i>Redis 8.10.3</i>")]
-        files[("Kho tệp<br/><i>S3-compatible, mã hoá</i>")]
+        files[("Kho tệp<br/><i>MinIO (local) · AWS S3 (prod), mã hoá</i>")]
     end
     idp["IdP công ty<br/><i>OIDC</i>"]
     mail["Email / Teams"]
@@ -45,7 +45,7 @@ flowchart LR
 | Job nền | Trong `hrm-api` | Trong `hrm-api`; khoá Redis chống chạy trùng |
 | `postgres` | `AddPostgres("postgres").WithImageTag("18.7")` + pgAdmin | Container + volume; sao lưu `pg_dump` hằng ngày |
 | `redis` | `AddRedis("redis").WithImageTag("8.10.3")` + RedisInsight | Container + volume |
-| Kho tệp | Thư mục cục bộ qua `IFileStorage` | MinIO tự host hoặc dịch vụ S3 — OPEN (ADR-008) |
+| Kho tệp | MinIO qua `IFileStorage` | AWS S3 (production; region chờ Q-15) — ADR-008 |
 | Máy chủ | Máy dev | 1 máy Linux nội bộ hoặc cloud — OPEN |
 
 ## 7.4 Deployment requirements

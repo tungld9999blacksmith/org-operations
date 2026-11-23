@@ -11,7 +11,7 @@ ADR dùng chung cho cụm HRM định nghĩa ở [Onboarding arc42 mục 9](../.
 | ADR-005 | Ticket thực hiện qua nền tảng M3 | Accepted |
 | ADR-006 | Hạn và trạng thái thời gian tính ở backend | Accepted |
 | ADR-007 | AI Gateway | Accepted |
-| ADR-008 | Object storage mã hoá | Proposed |
+| ADR-008 | Object storage mã hoá: MinIO local, AWS S3 production | Accepted |
 | ADR-013 | EF Core 10 + Npgsql, một `HrmDbContext` | Accepted |
 | ADR-014 | MediatR + FluentValidation theo `operationId` | Accepted |
 | ADR-015 | Một container `hrm-api` (API + SPA + job nền) | Accepted |

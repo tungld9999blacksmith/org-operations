@@ -30,7 +30,7 @@ Một người, sprint 2 tuần, mỗi sprint xong một lát dọc DB → API �
 | S4 | I4 Theo dõi, nhắc, thư | US-ONB-04, 15, 41, 31, 10, 28, 33 | Bảng sẵn sàng D-1, job nhắc/leo thang không gửi trùng sau restart, thư gửi qua outbox, trợ lý checklist (Gợi ý của AI) |
 | S5 | I5 Offboarding hồ sơ + thu hồi | US-OFB-14, 03, 15, 16, 21, 22, 06, 07, 25, 10 | Tạo hồ sơ từ Sổ cấp phát, đổi LWD tính lại hạn và giờ khoá, cảnh báo sau LWD |
 | S6 | I6 Bàn giao, clearance, đóng | US-OFB-18, 05, 19, 08, 20, 23, 24, 04 | Bàn giao có xác nhận, clearance không mặc định "không tồn", đóng / đóng có tồn đọng; Privacy Filter có test theo vai trò |
-| S7 | I7 Cổng người mới + giấy tờ (P2) | US-ONB-05, 06, 07, 08, 09, 17, 19, 26 | Đồng ý → tải → OCR nền → HR Admin xác nhận; cần chốt Q-04, Q-06, Q-14, Q-15, ADR-008 |
+| S7 | I7 Cổng người mới + giấy tờ (P2) | US-ONB-05, 06, 07, 08, 09, 17, 19, 26 | Đồng ý → tải → OCR nền → HR Admin xác nhận; cần chốt Q-04, Q-06, Q-14, Q-15 (ADR-008 đã chấp nhận) |
 | S8 | I8 Đơn nghỉ, quyết toán, giấy tờ | US-OFB-01, 02, 13, 09, 11 | LWD sớm nhất, duyệt, rút đơn; đầu vào quyết toán có nguồn, xuất file; cần chốt D-OFB-03, 05 |
 | S9+ | P3 và quyết định chờ | US-ONB-11…14, 16, 30, 40; US-OFB-12, 17, 26…31 | Theo thứ tự ưu tiên khi các quyết định D-OFB-*, Q-27 được chốt |
 
@@ -91,7 +91,7 @@ Một người, sprint 2 tuần, mỗi sprint xong một lát dọc DB → API �
 ## Open operational decisions
 
 - IdP cho SSO (ADR-016) — cần trước S1 kết thúc; tạm dùng IdP giả lập.
-- Kho tệp production, vùng lưu OCR/AI (ADR-008, Q-15) — cần trước S7.
+- Vùng AWS S3 production và nơi xử lý OCR/AI (Q-15) — cần trước S7. Kho tệp đã chốt: MinIO local, AWS S3 production (ADR-008).
 - Chat trợ lý (Q-27) — ảnh hưởng US-ONB-30, 32; US-OFB-17, 31.
 - Ngưỡng Sắp đến hạn, ngưỡng OCR (Q-06) — đang dùng giá trị đề xuất, cấu hình được.
 - Nơi đặt máy chủ, RPO/RTO — cần trước khi triển khai thật.

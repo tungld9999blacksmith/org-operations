@@ -37,8 +37,8 @@ flowchart LR
 ## Baseline
 
 - **Current:** prototype HTML tĩnh và bản React dùng dữ liệu mẫu (`hrm/src/hrm-web`); backend mới có khung solution (`HRM.slnx`, Aspire, PostgreSQL, Redis), chưa có endpoint nghiệp vụ.
-- **Target:** React SPA → `hrm-api` (ASP.NET Core .NET 10, modular monolith, job nền trong cùng tiến trình) → PostgreSQL 18.7 schema `hrm` + Redis + kho tệp S3-compatible.
+- **Target:** React SPA → `hrm-api` (ASP.NET Core .NET 10, modular monolith, job nền trong cùng tiến trình) → PostgreSQL 18.7 schema `hrm` + Redis + kho tệp S3-compatible (MinIO local, AWS S3 production).
 - **Principle:** backend là ranh giới tin cậy duy nhất; hạn, trạng thái thời gian, quyền do backend quyết; AI chỉ gợi ý qua AI Gateway.
-- **Deferred deployment choices:** nơi đặt máy chủ, IdP, kho tệp production, vùng lưu dữ liệu OCR/AI, RPO/RTO.
+- **Deferred deployment choices:** nơi đặt máy chủ, IdP, vùng AWS S3 production, vùng lưu dữ liệu OCR/AI, RPO/RTO.
 
 Related: [C4 C1 → C3](../c4/README.md) · [Use Case Diagram](../../03-use-cases.md#use-case-diagram).

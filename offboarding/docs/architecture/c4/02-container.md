@@ -19,7 +19,7 @@ flowchart TB
         database[("PostgreSQL 18.7<br/><i>schema hrm — ADR-004</i>")]
         cache[("Redis 8.10.3<br/><i>khoá job, cache — ADR-021</i>")]
         vector[("Vector DB<br/><i>ChromaDB (dev) · Qdrant (staging, prod) — ADR-019</i>")]
-        files[("Kho tệp<br/><i>S3-compatible — ADR-008</i>")]
+        files[("Kho tệp<br/><i>MinIO (local) · AWS S3 (prod) — ADR-008</i>")]
     end
 
     subgraph obs["Quan sát [Docker — ADR-020]"]
@@ -79,7 +79,7 @@ flowchart TB
 | PostgreSQL | 18.7 (ADR-004) | Dữ liệu nghiệp vụ, audit, outbox | `Platform/HRM.Platform.Persistence/Migrations` | Schema design only |
 | Redis | 8.10.3 (ADR-021) | Khoá job, cache model/embedding, cache đọc | AppHost, docker-compose | Hạ tầng có sẵn |
 | Vector DB | ChromaDB 1.5.9 (dev, AppHost) · Qdrant 1.19.0 (staging, prod, docker-compose) (ADR-019) | Chỉ mục RAG cho chính sách, quy trình | `Platform/HRM.Platform.AI/Knowledge` | Adapter đã viết, chưa có dữ liệu |
-| Kho tệp | Thư mục cục bộ (dev), S3-compatible (prod) qua `IFileStorage` (ADR-008) | Giấy tờ, tài liệu | `Platform/HRM.Platform.Infrastructure/Files` | NOT STARTED |
+| Kho tệp | MinIO (local), AWS S3 (production) qua `IFileStorage` (ADR-008) | Giấy tờ, tài liệu | `Platform/HRM.Platform.Infrastructure/Files` | NOT STARTED |
 | OTel Collector + LGTM + Aspire dashboard | OpenTelemetry Collector, Loki, Tempo, Prometheus, Grafana, Aspire dashboard (ADR-020) | Thu và lưu log, metric, trace; dashboard, liên kết trace ↔ log | `hrm/src/observability` | Cấu hình đã viết |
 | Langfuse | Langfuse v3 tự host (ADR-020) | Quan sát AI agent: span GenAI, token, chi phí, đánh giá | `hrm/src/observability/langfuse` (profile `langfuse`) | Cấu hình đã viết |
 
