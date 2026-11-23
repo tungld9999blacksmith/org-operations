@@ -50,7 +50,7 @@ services:
       LANGFUSE_INIT_USER_NAME: HRM Admin
       LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_ADMIN_PASSWORD:-hrm-dev-password}
     ports:
-      - "3001:3000"
+      - "127.0.0.1:3001:3000"
     depends_on:
       - langfuse-postgres
       - langfuse-clickhouse
@@ -105,7 +105,7 @@ services:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_PASSWORD:-miniosecret}
     ports:
-      - "9091:9000"
+      - "127.0.0.1:9091:9000"
     volumes:
       - langfuse-minio-data:/data
 

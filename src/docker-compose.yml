@@ -1,8 +1,13 @@
-name: hrm
-
-# Môi trường giống staging / production: API + SPA, PostgreSQL, Redis, Qdrant (vector store), stack quan sát (ADR-020).
-include:
-  - observability/docker-compose.yml
+# Backend: HRM.Api (API + migration khi khởi động). Hạ tầng và observability chạy ở file riêng:
+#   docker-compose.infra.yml          postgres, redis, redisinsight, qdrant   (chạy trước, tạo network hrm-net)
+#   observability/docker-compose.yml  LGTM + OTel Collector                   (tuỳ chọn, cùng hrm-net)
+#   hrm-web/docker-compose.yml        frontend SPA (nginx)                    (tuỳ chọn)
+# Hướng dẫn: ../technical-notebook/README.md
+#
+# Lệnh (từ thư mục hrm/src):
+#   docker compose -f docker-compose.infra.yml up -d
+#   docker compose up -d --build            # file này + docker-compose.override.yml (Development)
+name: hrm-backend
 
 services:
   hrm.api:
@@ -10,86 +15,32 @@ services:
     build:
       context: .
       dockerfile: Host/HRM.Api/Dockerfile
-    # Image gồm API + SPA React (wwwroot). Mở http://localhost:5145
+    # API. Mở http://localhost:5145/api/v1 (chỉ 127.0.0.1). Swagger ở Development: /openapi/v1.json
     ports:
-      - "5145:8080"
+      - "127.0.0.1:5145:8080"
     environment:
-      # Tên khóa phải khớp với AddNpgsqlDataSource("hrm") và AddRedisClient("redis") trong HRM.Api
+      # Tên khoá phải khớp với AddNpgsqlDataSource("hrm") và AddRedisDistributedCache("redis") trong HRM.Api
       ConnectionStrings__hrm: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
       ConnectionStrings__redis: "redis:6379"
       ASPNETCORE_ENVIRONMENT: ${HRM_ASPNETCORE_ENVIRONMENT:-Staging}
-      # Telemetry: mọi log, metric, trace gửi OTLP tới collector (→ Loki, Tempo, Prometheus, Aspire dashboard, Langfuse).
+      # Schema: áp migration EF Core khi khởi động. Production nên đặt false và chạy migration riêng.
+      Database__MigrateOnStartup: ${HRM_MIGRATE_ON_STARTUP:-true}
+      # OIDC (ADR-016). Chưa có IdP cục bộ thì để trống; khi ASPNETCORE_ENVIRONMENT=Development dùng header X-Dev-User-Id.
+      Authentication__Authority: ${HRM_OIDC_AUTHORITY:-}
+      Authentication__Audience: ${HRM_OIDC_AUDIENCE:-hrm-api}
+      # Telemetry: gửi OTLP tới otel-collector khi stack observability đang chạy (hrm-net). Không chạy thì exporter chỉ ghi cảnh báo.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
       OTEL_SERVICE_NAME: hrm-api
-      # Vector store staging/production: Qdrant (appsettings.Staging/Production.json).
+      # Vector store: Qdrant trong stack hạ tầng.
       Ai__VectorStore__Qdrant__Endpoint: http://qdrant:6333
       Ai__VectorStore__Qdrant__ApiKey: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      qdrant:
-        condition: service_started
-      otel-collector:
-        condition: service_started
+    # Hạ tầng chạy ở project khác nên không dùng depends_on được. Nếu PostgreSQL chưa sẵn sàng,
+    # migration lỗi và container tự khởi động lại (on-failure).
+    restart: on-failure
+    networks:
+      - hrm-net
 
-  postgres:
-    # PostgreSQL 18.7 (bản minor mới nhất của dòng 18 tại thời điểm viết; 19 chưa GA). Không dùng :latest.
-    image: postgres:18.7
-    environment:
-      POSTGRES_DB: hrm
-      POSTGRES_USER: hrm
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hrm_dev_password}
-    ports:
-      - "5432:5432"
-    volumes:
-      # PostgreSQL 18+ lưu dữ liệu dưới /var/lib/postgresql/18/docker, nên mount ở thư mục cha /var/lib/postgresql
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hrm -d hrm"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  redis:
-    # Redis 8.10.3 (bản ổn định mới nhất đã kiểm tra). Không dùng :latest.
-    image: redis:8.10.3
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  redisinsight:
-    # Giao diện web quản lý Redis. Mở http://localhost:5540
-    # Khi thêm connection trong RedisInsight, dùng host "redis", port 6379.
-    image: redis/redisinsight:3.8.0
-    ports:
-      - "5540:5540"
-    volumes:
-      - redisinsight-data:/data
-    depends_on:
-      - redis
-
-  qdrant:
-    # Vector DB cho RAG ở staging / production (ADR-019). Dev dùng ChromaDB qua AppHost. Không dùng latest.
-    image: qdrant/qdrant:v1.19.0
-    environment:
-      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
-    ports:
-      - "6333:6333"   # REST (+ /metrics, collector thu qua receiver prometheus)
-      - "6334:6334"   # gRPC
-    volumes:
-      - qdrant-data:/qdrant/storage
-
-volumes:
-  qdrant-data:
-  postgres-data:
-  redis-data:
-  redisinsight-data:
+networks:
+  hrm-net:
+    external: true
+    name: hrm-net

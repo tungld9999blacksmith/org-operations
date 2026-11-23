@@ -19,3 +19,11 @@
 **/*.dcproj
 **/.dockerignore
 **/dist/
+
+# Image chỉ build HRM.Api (và các project nó tham chiếu). Không cần test, stack quan sát, gói Teams, AppHost.
+Tests/
+observability/
+teams-app/
+hrm-web/
+Host/HRM.AppHost/
+**/*.md

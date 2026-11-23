@@ -1,0 +1,22 @@
+# Frontend (SPA) trong container. Chạy sau docker-compose.infra.yml và docker-compose.yml (backend) để có API.
+# Lệnh (từ thư mục hrm/src/hrm-web):  docker compose up -d --build
+# Mở http://localhost:5173. Dev có HMR thì chạy npm run dev thay vì file này.
+# Hướng dẫn: ../../technical-notebook/RUN_LOCAL_DEBUG_FRONTEND.md
+name: hrm-web
+
+services:
+  hrm-web:
+    image: hrm-web:dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:5173:8080"
+    restart: unless-stopped
+    networks:
+      - hrm-net
+
+networks:
+  hrm-net:
+    external: true
+    name: hrm-net

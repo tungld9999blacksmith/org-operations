@@ -1,0 +1,86 @@
+# Hạ tầng cho backend: PostgreSQL, Redis, RedisInsight, Qdrant.
+# Dùng để debug local: chạy file này, rồi chạy HRM.Api bằng Visual Studio 2026 (hướng dẫn: ../technical-notebook/RUN_LOCAL_DEBUG_INFRA.md).
+#
+# Lệnh (từ thư mục hrm/src):
+#   docker compose -f docker-compose.infra.yml up -d
+#
+# Network "hrm-net" được file này tạo. Backend, observability và frontend join vào network này
+# để gọi postgres, redis, qdrant theo tên service. Chạy file này TRƯỚC các file khác.
+# Volume đặt tên cố định (name:) để giữ dữ liệu cũ khi tách project.
+name: hrm-infra
+
+services:
+  postgres:
+    # PostgreSQL 18.7 (bản minor mới nhất của dòng 18 tại thời điểm viết). Không dùng :latest.
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: hrm
+      POSTGRES_USER: hrm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hrm_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18+ lưu dữ liệu dưới /var/lib/postgresql/18/docker, nên mount ở thư mục cha /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - hrm-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hrm -d hrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    # Redis 8.10.3 (bản ổn định mới nhất đã kiểm tra). Không dùng :latest.
+    image: redis:8.10.3
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - hrm-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redisinsight:
+    # Giao diện web quản lý Redis. Mở http://localhost:5540. Thêm connection với host "redis", port 6379.
+    image: redis/redisinsight:3.8.0
+    ports:
+      - "127.0.0.1:5540:5540"
+    volumes:
+      - redisinsight-data:/data
+    networks:
+      - hrm-net
+    depends_on:
+      - redis
+
+  qdrant:
+    # Vector DB cho RAG (ADR-019). Dev dùng ChromaDB qua AppHost; file này dùng Qdrant cho staging-like. Không dùng latest.
+    image: qdrant/qdrant:v1.19.0
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
+    ports:
+      - "127.0.0.1:6333:6333"   # REST (+ /metrics, collector thu qua receiver prometheus)
+      - "127.0.0.1:6334:6334"   # gRPC
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - hrm-net
+
+networks:
+  hrm-net:
+    name: hrm-net
+
+volumes:
+  postgres-data:
+    name: hrm_postgres-data
+  redis-data:
+    name: hrm_redis-data
+  redisinsight-data:
+    name: hrm_redisinsight-data
+  qdrant-data:
+    name: hrm_qdrant-data
