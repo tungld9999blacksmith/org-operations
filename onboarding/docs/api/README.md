@@ -2,7 +2,7 @@
 
 > Design status: TARGET V1
 >
-> Implementation status: CONTRACT ONLY (chưa có backend)
+> Implementation status: PARTIAL — backend has the 15 process-setup operations (sprint 2, FEAT-ONB-001) in `hrm/src/Modules/Onboarding`; all other operations are contract only. See `hrm/src/RUNNING_LOCAL_BACKEND.MD` §8.
 
 ## Overview
 
@@ -147,4 +147,4 @@ npx @redocly/cli bundle docs/api/openapi.yaml
 
 ## Implementation status
 
-Contract-only. Chưa có backend, chưa lint bằng Redocly trong CI; đã kiểm tra nội bộ: mọi `$ref` phân giải được, `operationId` không trùng, tham số path khớp.
+Partial. Backend có 15 operation process setup (createProcess … publishProcess); 46 operation còn lại chỉ có contract. Chưa lint bằng Redocly trong CI; đã kiểm tra nội bộ: mọi `$ref` phân giải được, `operationId` không trùng, tham số path khớp.
