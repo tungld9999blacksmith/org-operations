@@ -2,6 +2,7 @@ using System.ClientModel;
 using System.Reflection;
 using HRM.Platform.Abstractions.AI;
 using HRM.Platform.AI.Knowledge;
+using HRM.Platform.AI.Llm;
 using HRM.Platform.AI.Masking;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SemanticKernel;
 using OpenAI;
@@ -41,8 +43,23 @@ public static class AiHostingExtensions
         var credential = new ApiKeyCredential(options.ApiKey);
 
         // IChatClient: che dữ liệu → cache Redis → gọi tool → OpenTelemetry (GenAI) → log → model.
+        // Model chính, có dự phòng và timeout nếu cấu hình Ai:FallbackChatModel (ADR-019).
         builder.Services
-            .AddChatClient(_ => new ChatClient(options.ChatModel, credential, clientOptions).AsIChatClient())
+            .AddChatClient(sp =>
+            {
+                var primary = new ChatClient(options.ChatModel, credential, clientOptions).AsIChatClient();
+                if (string.IsNullOrWhiteSpace(options.FallbackChatModel))
+                {
+                    return primary;
+                }
+
+                var fallback = new ChatClient(options.FallbackChatModel, credential, clientOptions).AsIChatClient();
+                return new FallbackChatClient(
+                    primary,
+                    fallback,
+                    options.ChatTimeout,
+                    sp.GetRequiredService<ILoggerFactory>().CreateLogger<FallbackChatClient>());
+            })
             .Use((inner, sp) => new MaskingChatClient(inner, sp.GetRequiredService<IDataMasker>()))
             .UseDistributedCache()
             .UseFunctionInvocation()

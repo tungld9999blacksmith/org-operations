@@ -1,0 +1,98 @@
+using System.Text.Json;
+using HRM.Platform.Abstractions.Caching;
+using HRM.Platform.Infrastructure.Observability;
+using Microsoft.Extensions.Logging;
+using StackExchange.Redis;
+
+namespace HRM.Platform.Infrastructure.Redis;
+
+/// <summary>
+/// Cache JSON trên Redis (ADR-021). Lỗi Redis được coi như miss: ghi log, tăng metric, không ném lên nghiệp vụ.
+/// TTL khi ghi lại được cộng jitter ±10% để nhiều khoá không hết hạn cùng lúc.
+/// </summary>
+internal sealed partial class RedisCache(IConnectionMultiplexer redis, RedisKeys keys, ILogger<RedisCache> logger) : ICache
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public async Task<T?> GetAsync<T>(string key, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var value = await redis.GetDatabase().StringGetAsync(keys.Cache(key));
+            if (!value.HasValue)
+            {
+                return default;
+            }
+
+            return JsonSerializer.Deserialize<T>(value.ToString(), Json);
+        }
+        catch (RedisException ex)
+        {
+            Degrade(ex, "get");
+            return default;
+        }
+        catch (JsonException)
+        {
+            // Dữ liệu cũ không còn khớp kiểu: coi như miss, lần ghi sau sẽ thay thế.
+            return default;
+        }
+    }
+
+    public async Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(value, Json);
+            await redis.GetDatabase().StringSetAsync(keys.Cache(key), json, ttl);
+        }
+        catch (RedisException ex)
+        {
+            Degrade(ex, "set");
+        }
+    }
+
+    public async Task RemoveAsync(string key, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await redis.GetDatabase().KeyDeleteAsync(keys.Cache(key));
+        }
+        catch (RedisException ex)
+        {
+            Degrade(ex, "remove");
+        }
+    }
+
+    public async Task<T> GetOrSetAsync<T>(
+        string key,
+        Func<CancellationToken, Task<T>> factory,
+        TimeSpan ttl,
+        CancellationToken cancellationToken = default)
+    {
+        var cached = await GetAsync<T>(key, cancellationToken);
+        if (cached is not null)
+        {
+            return cached;
+        }
+
+        var value = await factory(cancellationToken);
+        if (value is not null)
+        {
+            await SetAsync(key, value, Jitter(ttl), cancellationToken);
+        }
+
+        return value;
+    }
+
+    private static TimeSpan Jitter(TimeSpan ttl) =>
+        TimeSpan.FromTicks((long)(ttl.Ticks * (0.9 + Random.Shared.NextDouble() * 0.2)));
+
+    private void Degrade(Exception ex, string operation)
+    {
+        HrmTelemetry.CacheErrors.Add(1);
+        LogDegraded(logger, operation, ex.GetType().Name);
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Redis cache {Operation} lỗi ({ErrorType}); coi như bỏ qua cache")]
+    private static partial void LogDegraded(ILogger logger, string operation, string errorType);
+}

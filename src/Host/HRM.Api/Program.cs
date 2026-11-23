@@ -54,6 +54,9 @@ builder.AddHrmAi(
 
 var app = builder.Build();
 
+// Mã tương quan trước hết để log và Problem Details của mọi request đều có X-Correlation-Id.
+app.UseHrmCorrelation();
+
 app.MapDefaultEndpoints();
 
 if (app.Environment.IsDevelopment())

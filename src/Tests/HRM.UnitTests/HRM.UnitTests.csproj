@@ -26,5 +26,7 @@
     <ProjectReference Include="..\..\Modules\Assistant\HRM.Assistant.csproj" />
     <ProjectReference Include="..\..\Modules\ComplianceInspection\HRM.ComplianceInspection.csproj" />
     <ProjectReference Include="..\..\Modules\TeamsIntegration\HRM.TeamsIntegration.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.AI\HRM.Platform.AI.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Infrastructure\HRM.Platform.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

@@ -15,6 +15,12 @@ public sealed class AiOptions
 
     public string ChatModel { get; init; } = "";
 
+    /// <summary>Model dự phòng khi model chính lỗi hoặc quá thời gian. Để trống thì không có dự phòng.</summary>
+    public string FallbackChatModel { get; init; } = "";
+
+    /// <summary>Thời gian tối đa chờ model chính trước khi chuyển sang dự phòng (ADR-019: timeout có fallback).</summary>
+    public TimeSpan ChatTimeout { get; init; } = TimeSpan.FromSeconds(60);
+
     public string EmbeddingModel { get; init; } = "";
 
     public VectorStoreOptions VectorStore { get; init; } = new();

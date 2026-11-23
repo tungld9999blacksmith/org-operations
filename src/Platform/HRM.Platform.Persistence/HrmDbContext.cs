@@ -1,4 +1,5 @@
 using HRM.Platform.Abstractions.Persistence;
+using HRM.Platform.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Platform.Persistence;
@@ -12,6 +13,9 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
+
+        // Hạ tầng dùng chung của platform (outbox, ADR-026) rồi đến cấu hình của từng module.
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
 
         foreach (var assembly in registry.Assemblies)
         {
