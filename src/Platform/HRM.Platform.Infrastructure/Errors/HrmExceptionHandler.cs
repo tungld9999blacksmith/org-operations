@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 namespace HRM.Platform.Infrastructure.Errors;
 
 /// <summary>
-/// Ánh xạ ngoại lệ thành Problem Details (application/problem+json) có <c>errorCode</c> và <c>traceId</c>
-/// theo <c>api/README.md</c>. Không trả chi tiết nội bộ cho lỗi 500.
+/// Maps exceptions to Problem Details (application/problem+json) with <c>errorCode</c> and <c>traceId</c>
+/// per <c>api/README.md</c>. Internal details are not returned for 500 errors.
 /// </summary>
 internal sealed class HrmExceptionHandler(ILogger<HrmExceptionHandler> logger) : IExceptionHandler
 {

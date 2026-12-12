@@ -4,5 +4,5 @@ using HRM.Platform.Abstractions.Messaging;
 
 namespace HRM.Onboarding.Features.CreateStep;
 
-/// <summary>Thêm chặng vào process Nháp. Operation <c>createStep</c>.</summary>
+/// <summary>Adds a step to a Draft process. Operation <c>createStep</c>.</summary>
 internal sealed record CreateStepCommand(long ProcessId, StepDraft Draft) : ICommand<StepResponse>;

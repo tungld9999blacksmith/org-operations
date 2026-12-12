@@ -4,8 +4,8 @@ using HRM.Platform.Abstractions.Observability;
 namespace HRM.Platform.Infrastructure.Observability;
 
 /// <summary>
-/// Mã tương quan theo luồng logic (AsyncLocal). Middleware đặt khi bắt đầu request; dispatcher đặt khi xử lý outbox.
-/// Khi không có mã được đặt, dùng TraceId của Activity hiện tại (ASP.NET Core và OpenTelemetry đã có sẵn).
+/// Correlation id per logical flow (AsyncLocal). Middleware sets it when a request starts; the dispatcher sets it when processing the outbox.
+/// When no id is set, uses the TraceId of the current Activity (already provided by ASP.NET Core and OpenTelemetry).
 /// </summary>
 internal sealed class CorrelationIdAccessor : ICorrelationIdAccessor
 {
@@ -13,7 +13,7 @@ internal sealed class CorrelationIdAccessor : ICorrelationIdAccessor
 
     public string? CorrelationId => Current.Value ?? Activity.Current?.TraceId.ToString();
 
-    /// <summary>Đặt mã cho phạm vi trả về; dispose thì khôi phục mã cũ.</summary>
+    /// <summary>Sets the id for the returned scope; disposing it restores the previous id.</summary>
     public IDisposable Use(string? correlationId)
     {
         var previous = Current.Value;

@@ -8,9 +8,9 @@ using Microsoft.Extensions.Options;
 namespace HRM.Platform.Infrastructure.Security;
 
 /// <summary>
-/// Xác thực giả lập cho phát triển cục bộ, KHÔNG có chữ ký. Chỉ đăng ký khi
-/// <c>Authentication:DevHeader:Enabled = true</c> và môi trường là Development (xem <see cref="HrmAuthenticationExtensions"/>).
-/// Gửi <c>X-Dev-User-Id: 1</c> và <c>X-Dev-Roles: ONB_HR</c> để đóng vai người dùng.
+/// Simulated authentication for local development, with NO signature. Registered only when
+/// <c>Authentication:DevHeader:Enabled = true</c> and the environment is Development (see <see cref="HrmAuthenticationExtensions"/>).
+/// Send <c>X-Dev-User-Id: 1</c> and <c>X-Dev-Roles: ONB_HR</c> to act as a user.
 /// </summary>
 internal sealed class DevHeaderAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,

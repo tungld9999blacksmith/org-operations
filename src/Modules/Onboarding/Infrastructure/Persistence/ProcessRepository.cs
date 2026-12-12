@@ -1,42 +1,57 @@
+using HRM.Common.Filtering;
+using HRM.Common.Sorting;
+using HRM.Common.Specifications;
 using HRM.Onboarding.Domain;
 using HRM.Onboarding.Domain.Repositories;
 using HRM.Platform.Persistence;
+using HRM.Platform.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Onboarding.Infrastructure.Persistence;
 
-/// <summary>Cài đặt <see cref="IProcessRepository"/> bằng EF Core trên <see cref="HrmDbContext"/> dùng chung (ADR-013).</summary>
-internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
+/// <summary>
+/// Implements <see cref="IProcessRepository"/> on <see cref="SqlRepository{TEntity,TId}"/> and the shared <see cref="HrmDbContext"/> (ADR-013).
+/// Reads by id, counts and inserts use the shared base; the list with counts and the duplicate case check are custom queries.
+/// </summary>
+internal sealed class ProcessRepository(HrmDbContext db) : SqlRepository<OnboardingProcess, long>(db), IProcessRepository
 {
+    private static readonly IReadOnlyList<SortField> ListOrder = [SortField.Desc("UpdatedAt"), SortField.Desc("Id")];
+
+    /// <summary>Every aggregate read loads the full aggregate (people, steps, values, preparation tasks, cases), split into separate queries to avoid a Cartesian explosion.</summary>
+    protected override IQueryable<OnboardingProcess> Query() =>
+        Set
+            .AsSplitQuery()
+            .Include("_people")
+            .Include("_steps")
+            .Include("_steps._variants")
+            .Include("_prepTasks")
+            .Include("_cases");
+
     public Task<OnboardingProcess?> FindAsync(long processId, CancellationToken cancellationToken) =>
-        LoadAggregate()
-            .FirstOrDefaultAsync(p => p.Id == processId, cancellationToken);
+        GetByIdAsync(processId, cancellationToken);
 
     public async Task<OnboardingProcess?> FindByPrepTaskAsync(long prepTaskId, CancellationToken cancellationToken)
     {
-        var processId = await db.Set<PrepTask>()
+        var processId = await Db.Set<PrepTask>()
             .Where(t => t.Id == prepTaskId)
             .Select(t => (long?)t.ProcessId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return processId is null ? null : await FindAsync(processId.Value, cancellationToken);
+        return processId is null ? null : await GetByIdAsync(processId.Value, cancellationToken);
     }
 
-    public async Task AddAsync(OnboardingProcess process, CancellationToken cancellationToken) =>
-        await db.Set<OnboardingProcess>().AddAsync(process, cancellationToken);
+    Task IProcessRepository.AddAsync(OnboardingProcess process, CancellationToken cancellationToken) =>
+        AddAsync(process, cancellationToken);
 
     public async Task<ProcessListPage> ListAsync(ProcessListQuery query, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var processes = db.Set<OnboardingProcess>().AsNoTracking();
-
-        if (query.Status is { } status)
-        {
-            processes = processes.Where(p => p.Status == status);
-        }
+        // The list projects columns and counts only, without loading aggregates: it starts from Set, not Query().
+        IReadOnlyList<FilterCondition> filters = query.Status is { } status ? [Filter.Eq(nameof(OnboardingProcess.Status), status)] : [];
+        var processes = ApplyFilters(Set.AsNoTracking(), filters);
 
         if (query.OverdueOnly)
         {
-            var withOverdueSteps = db.Set<ProcessStep>()
+            var withOverdueSteps = Db.Set<ProcessStep>()
                 .Where(s => s.DeletedAt == null && s.DueAt < now)
                 .Select(s => s.ProcessId);
             processes = processes.Where(p => withOverdueSteps.Contains(p.Id));
@@ -44,9 +59,7 @@ internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
 
         var total = await processes.CountAsync(cancellationToken);
 
-        var items = await processes
-            .OrderByDescending(p => p.UpdatedAt)
-            .ThenByDescending(p => p.Id)
+        var items = await ApplyOrder(processes, ResolveSort(ListOrder), reverse: false)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(p => new ProcessListItem(
@@ -56,9 +69,9 @@ internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
                 p.Type,
                 p.StartDate,
                 p.Status,
-                db.Set<ProcessPerson>().Count(x => x.ProcessId == p.Id && x.Status == PersonStatus.Active),
-                db.Set<ProcessStep>().Count(x => x.ProcessId == p.Id && x.DeletedAt == null),
-                db.Set<ProcessStep>().Count(x => x.ProcessId == p.Id && x.DeletedAt == null && x.DueAt < now),
+                Db.Set<ProcessPerson>().Count(x => x.ProcessId == p.Id && x.Status == PersonStatus.Active),
+                Db.Set<ProcessStep>().Count(x => x.ProcessId == p.Id && x.DeletedAt == null),
+                Db.Set<ProcessStep>().Count(x => x.ProcessId == p.Id && x.DeletedAt == null && x.DueAt < now),
                 p.UpdatedAt))
             .ToListAsync(cancellationToken);
 
@@ -66,7 +79,7 @@ internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
     }
 
     public Task<int> CountByCodePrefixAsync(string prefix, CancellationToken cancellationToken) =>
-        db.Set<OnboardingProcess>().CountAsync(p => p.Code.StartsWith(prefix), cancellationToken);
+        CountAsync(Specification<OnboardingProcess>.Create(p => p.Code.StartsWith(prefix)), cancellationToken);
 
     public async Task<IReadOnlyList<OpenCaseConflict>> FindOpenCaseConflictsAsync(
         IReadOnlyCollection<string> emails, long excludeProcessId, CancellationToken cancellationToken)
@@ -79,9 +92,9 @@ internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
         var normalized = emails.Select(e => e.Trim().ToLowerInvariant()).Distinct().ToList();
 
         return await (
-                from c in db.Set<OnboardingCase>().AsNoTracking()
-                join person in db.Set<ProcessPerson>().AsNoTracking() on c.ProcessPersonId equals person.Id
-                join process in db.Set<OnboardingProcess>().AsNoTracking() on c.ProcessId equals process.Id
+                from c in Db.Set<OnboardingCase>().AsNoTracking()
+                join person in Db.Set<ProcessPerson>().AsNoTracking() on c.ProcessPersonId equals person.Id
+                join process in Set.AsNoTracking() on c.ProcessId equals process.Id
                 where c.ProcessId != excludeProcessId
                       && c.Status == CaseStatus.Preparing
                       && person.Email != null
@@ -89,14 +102,4 @@ internal sealed class ProcessRepository(HrmDbContext db) : IProcessRepository
                 select new OpenCaseConflict(person.Email!, process.Code))
             .ToListAsync(cancellationToken);
     }
-
-    /// <summary>Tải aggregate đầy đủ bằng tách truy vấn (AsSplitQuery) để tránh bùng nổ tích Đề các.</summary>
-    private IQueryable<OnboardingProcess> LoadAggregate() =>
-        db.Set<OnboardingProcess>()
-            .AsSplitQuery()
-            .Include("_people")
-            .Include("_steps")
-            .Include("_steps._variants")
-            .Include("_prepTasks")
-            .Include("_cases");
 }

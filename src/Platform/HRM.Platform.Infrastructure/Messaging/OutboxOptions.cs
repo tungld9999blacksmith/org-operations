@@ -1,29 +1,29 @@
 namespace HRM.Platform.Infrastructure.Messaging;
 
-/// <summary>Mục "Outbox" trong cấu hình. Giá trị mặc định khớp ADR-026 (đề xuất, có thể cấu hình theo môi trường).</summary>
+/// <summary>The "Outbox" section of the configuration. Default values match ADR-026 (proposed, configurable per environment).</summary>
 public sealed class OutboxOptions
 {
     public const string SectionName = "Outbox";
 
-    /// <summary>Tắt thì không chạy dispatcher; event vẫn được ghi vào bảng.</summary>
+    /// <summary>When disabled, the dispatcher does not run; events are still written to the table.</summary>
     public bool Enabled { get; init; } = true;
 
-    /// <summary>Khoảng quét định kỳ khi không còn việc (lưới an toàn).</summary>
+    /// <summary>Periodic scan interval when there is no work left (safety net).</summary>
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(2);
 
     public int BatchSize { get; init; } = 50;
 
-    /// <summary>Thời gian một lần claim được giữ; quá hạn thì dòng được lấy lại (at-least-once).</summary>
+    /// <summary>How long a claim is held; after it expires the row can be claimed again (at-least-once).</summary>
     public TimeSpan Lease { get; init; } = TimeSpan.FromMinutes(1);
 
-    /// <summary>Số lần thử tối đa trước khi chuyển sang DEAD.</summary>
+    /// <summary>Maximum number of attempts before moving to DEAD.</summary>
     public int MaxAttempts { get; init; } = 8;
 
     public TimeSpan BaseBackoff { get; init; } = TimeSpan.FromSeconds(5);
 
     public TimeSpan MaxBackoff { get; init; } = TimeSpan.FromMinutes(30);
 
-    /// <summary>Xoá event SUCCEEDED đã xử lý cách đây lâu hơn khoảng này (ADR-026: 7 ngày).</summary>
+    /// <summary>Deletes SUCCEEDED events processed longer ago than this period (ADR-026: 7 days).</summary>
     public TimeSpan SucceededRetention { get; init; } = TimeSpan.FromDays(7);
 
     public TimeSpan CleanupInterval { get; init; } = TimeSpan.FromHours(1);

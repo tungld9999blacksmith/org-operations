@@ -2,7 +2,7 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](README.md)
+[← Back to README](README.md)
 
 ## 1. Nguồn yêu cầu
 
@@ -62,9 +62,9 @@ Thiết kế một engine "Hồ sơ – Mẫu – Đầu việc" cho cả hai mo
 
 ## 4. Vai trò AI trong cụm
 
-Áp dụng nguyên tắc AI-1…AI-5 của spec ticket và quyết định họp 15/11 (**không có assistant chat**, thao tác bằng form).
+Applies the AI-1…AI-5 principles of the ticket spec and the decision from the 15/11 meeting (**no chat assistant**, actions done through forms).
 
-| Việc | AI làm | Code làm | Con người làm |
+| Task | AI does | Code does | Human does |
 |---|---|---|---|
 | Hồ sơ giấy tờ | OCR, phân loại giấy tờ, gợi ý giá trị trường, chỉ ra chỗ bất nhất | So khớp theo quy tắc, tính độ đầy đủ, kiểm tra hạn | HR xác nhận từng trường độ tin cậy thấp; quyết định hợp lệ |
 | Checklist | Gợi ý đầu việc bổ sung theo vị trí | Sinh checklist từ mẫu, tính hạn, nhắc, leo thang | HR chỉnh và chốt checklist |

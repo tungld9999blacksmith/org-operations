@@ -1,5 +1,5 @@
 # Domain
 
-Aggregate, value object, domain event, domain service. Chỉ phụ thuộc HRM.SharedKernel (và HRM.ProcessKernel với Onboarding, Offboarding).
+Aggregates, value objects, domain events, domain services. Depends only on HRM.SharedKernel (and HRM.ProcessKernel for Onboarding and Offboarding).
 
-Xem quy tắc ở [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và [src/README.md](../../../README.md).
+See the rules in [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and [src/README.md](../../../README.md).

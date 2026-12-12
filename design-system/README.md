@@ -8,15 +8,15 @@
 
 [← Về README HRM](../README.md)
 
-## 1. Thành phần
+## 1. Components
 
 | File | Dùng để làm gì |
 |---|---|
-| [index.html](index.html) | Trang trưng bày: màu, chữ, khoảng cách và toàn bộ component, có chế độ sáng/tối. Mở bằng trình duyệt |
-| [tokens.css](tokens.css) | **Nguồn sự thật** cho token: màu, chữ, khoảng cách, bo góc, viền, đổ bóng, motion, kích thước. Có chế độ tối |
-| [components.css](components.css) | CSS component, tiền tố `hrm-`. Dùng sau `tokens.css` |
+| [index.html](index.html) | Showcase page: colours, type, spacing and all components, with light/dark mode. Open in a browser |
+| [tokens.css](tokens.css) | **Source of truth** for tokens: colour, type, spacing, radius, border, shadow, motion, size. Includes dark mode |
+| [components.css](components.css) | Component CSS, prefix `hrm-`. Load after `tokens.css` |
 | [icons.svg](icons.svg) | Sprite 31 icon nét 1,5px, viewBox 20×20 |
-| [tokens.json](tokens.json) | Cùng giá trị với `tokens.css` ở dạng JSON, dùng để sinh token cho Blazor/Angular hoặc nhập vào Figma. Có bảng map trạng thái ticket |
+| [tokens.json](tokens.json) | Same values as `tokens.css` in JSON form, used to generate tokens for Blazor/Angular or import into Figma. Includes a ticket status mapping table |
 
 ## 2. Cách dùng
 
@@ -44,14 +44,14 @@
 
 | Nhóm | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|---|
-| Violet | `--brand` | `#6A3FB5` | `#6A3FB5` | Nút primary, mục chọn, bước hiện tại, progress |
-| | `--brand-hover` / `--brand-pressed` | `#582F9E` / `#3F1F78` | `#7B56C4` / `#582F9E` | Hover, nhấn |
-| | `--brand-fg` | `#6A3FB5` | `#B9A0F0` | Chữ, icon violet |
-| | `--brand-bg2` / `--brand-stroke2` | `#F1ECFA` / `#CDBDEB` | `#2A1F40` / `#4A3570` | Nền và viền mục chọn |
+| Violet | `--brand` | `#6A3FB5` | `#6A3FB5` | Primary button, selected item, current step, progress |
+| | `--brand-hover` / `--brand-pressed` | `#582F9E` / `#3F1F78` | `#7B56C4` / `#582F9E` | Hover, pressed |
+| | `--brand-fg` | `#6A3FB5` | `#B9A0F0` | Violet text and icons |
+| | `--brand-bg2` / `--brand-stroke2` | `#F1ECFA` / `#CDBDEB` | `#2A1F40` / `#4A3570` | Background and border of selected items |
 | Sapphire | `--hrm-sapphire` | `#0B3D91` | `#0B3D91` | Khối thông tin đậm |
-| | `--hrm-sapphire-fg` | `#0B3D91` | `#7FA7EA` | Link, chữ thông tin |
-| | `--hrm-sapphire-tint` / `--hrm-sapphire-stroke` | `#E8EFFA` / `#A9C1E8` | `#14243F` / `#24457A` | Panel AI, MessageBar info, badge Đang xử lý |
-| | `--hrm-focus` | `#0B3D91` | `#7FA7EA` | Viền focus, vạch focus ô nhập |
+| | `--hrm-sapphire-fg` | `#0B3D91` | `#7FA7EA` | Links, info text |
+| | `--hrm-sapphire-tint` / `--hrm-sapphire-stroke` | `#E8EFFA` / `#A9C1E8` | `#14243F` / `#24457A` | AI panel, info MessageBar, In-progress badge |
+| | `--hrm-focus` | `#0B3D91` | `#7FA7EA` | Focus border, focus line on inputs |
 | Trung tính | `--bg1…4`, `--fg1…3`, `--fg-dis`, `--stroke1`, `--stroke2`, `--stroke-acc` | Fluent 2 | Fluent 2 | Nền, chữ, viền |
 | Ngữ nghĩa | `--ok-*`, `--warn-*`, `--err-*` (fg, bg, bd) | Fluent 2 | Fluent 2 | Thành công, cảnh báo, lỗi |
 
@@ -65,8 +65,8 @@ Tương phản đã kiểm: chữ trắng trên violet 7,0:1, trên sapphire 10,
 | Cỡ chữ | `--hrm-caption` 12/16 · `--hrm-body` 14/20 · `--hrm-subtitle2` 16/22 · `--hrm-subtitle1` 20/28 · `--hrm-title3` 24/32 · `--hrm-title2` 28/36 |
 | Khoảng cách | `--hrm-space-0-5` 2 · `-1` 4 · `-2` 8 · `-3` 12 · `-4` 16 · `-5` 20 · `-6` 24 · `-8` 32 |
 | Bo góc | `--hrm-radius-sm` 4 (nút, ô nhập, badge) · `--hrm-radius-md` 8 (card, modal, drawer) |
-| Viền | 1px thường · 2px focus và nhấn · 3px chỉ báo chọn |
-| Đổ bóng | `--sh2` card bấm được · `--sh8` popover · `--sh16` toast · `--sh28` drawer, modal · `--sh64` hộp xác nhận |
+| Border | 1px normal · 2px focus and emphasis · 3px selection indicator |
+| Shadow | `--sh2` clickable card · `--sh8` popover · `--sh16` toast · `--sh28` drawer, modal · `--sh64` confirmation box |
 | Motion | `--hrm-ease` · `--hrm-dur-fast` 100ms · `--hrm-dur-mid` 200ms · `--hrm-dur-slow` 300ms |
 | Kích thước | control 36 (lg 40) · hàng bảng 40 · header 48 · sidebar 248 (thu gọn 64) · drawer 480 · modal 480 · icon 20/16 · nội dung tối đa 1240 |
 | Breakpoint | sm 320 · md 480 · lg 640 (sidebar thu gọn) · xl 1024 · xxl 1366 · xxxl 1920 |

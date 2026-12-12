@@ -6,9 +6,9 @@ using StackExchange.Redis;
 namespace HRM.Platform.Infrastructure.Redis;
 
 /// <summary>
-/// Giới hạn cửa sổ cố định trên Redis. Tăng bộ đếm và đặt TTL trong một lệnh Lua nên atomic.
-/// Cửa sổ bắt đầu từ lần hit đầu tiên. Redis lỗi thì cho qua (fail-open) và ghi log: giới hạn tần suất
-/// là lớp bảo vệ, không phải quy tắc nghiệp vụ, nên không chặn người dùng khi hạ tầng hỏng.
+/// Fixed-window limit on Redis. Increments the counter and sets the TTL in one Lua script, so it is atomic.
+/// The window starts at the first hit. If Redis fails, requests pass (fail-open) and are logged: rate limiting
+/// is a protective layer, not a business rule, so it does not block users when the infrastructure fails.
 /// </summary>
 internal sealed partial class RedisRateLimiter(IConnectionMultiplexer redis, RedisKeys keys, ILogger<RedisRateLimiter> logger) : IRateLimiter
 {

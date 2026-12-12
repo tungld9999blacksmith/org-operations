@@ -4,7 +4,7 @@ Tài liệu này thay thế các bài triển khai Railway và Vercel của EV C
 
 > Trạng thái: mục tiêu triển khai là **một gói cho một người vận hành** (ADR-015): một tiến trình API, một PostgreSQL, một Redis, một Qdrant, hai container cho SPA và API. Không có worker riêng.
 
-## 1. Thành phần
+## 1. Components
 
 | Thành phần | Image hoặc nguồn | Ghi chú |
 |---|---|---|
@@ -19,9 +19,9 @@ Các file compose:
 
 | File | Project | Vai trò |
 |---|---|---|
-| `hrm/src/docker-compose.infra.yml` | `hrm-infra` | Hạ tầng; tạo network `hrm-net` |
+| `hrm/src/docker-compose.infra.yml` | `hrm-infra` | Infrastructure; creates the `hrm-net` network |
 | `hrm/src/docker-compose.yml` | `hrm-backend` | `hrm.api` |
-| `hrm/src/docker-compose.override.yml` | (gộp vào backend) | Biến Development; chỉ dùng khi phát triển |
+| `hrm/src/docker-compose.override.yml` | (merged into the backend) | Development variables; use only during development |
 | `hrm/src/observability/docker-compose.yml` | `hrm-observability` | LGTM và collector |
 | `hrm/src/hrm-web/docker-compose.yml` | `hrm-web` | SPA |
 
@@ -29,19 +29,19 @@ Thứ tự khởi động: hạ tầng → backend → observability và SPA. Co
 
 ## 2. Biến môi trường
 
-Đặt trong file `.env` cạnh compose (không commit) hoặc trong secret store của nền tảng.
+Put it in a `.env` file next to compose (not committed) or in the platform's secret store.
 
 | Biến | Môi trường | Ghi chú |
 |---|---|---|
-| `ASPNETCORE_ENVIRONMENT` | Staging, Production | Không đặt `Development` ở đây. Development bật header giả lập |
-| `ConnectionStrings__hrm` | tất cả | Chuỗi PostgreSQL. Bắt buộc |
-| `ConnectionStrings__redis` | tất cả | Chuỗi Redis. Bắt buộc |
-| `Database__MigrateOnStartup` | | `true` ở Staging; **`false` ở Production** (xem mục 4) |
-| `Authentication__Authority`, `Authentication__Audience` | Staging, Production | OIDC (ADR-016). Thiếu thì mọi token bị từ chối |
-| `Ai__Enabled`, `Ai__ApiKey`, `Ai__Endpoint` | khi bật AI | Khoá API chỉ đặt trong secret store |
+| `ASPNETCORE_ENVIRONMENT` | Staging, Production | Do not set `Development` here. Development enables the simulated headers |
+| `ConnectionStrings__hrm` | all | PostgreSQL connection string. Required |
+| `ConnectionStrings__redis` | all | Redis connection string. Required |
+| `Database__MigrateOnStartup` | | `true` in Staging; **`false` in Production** (see section 4) |
+| `Authentication__Authority`, `Authentication__Audience` | Staging, Production | OIDC (ADR-016). If missing, every token is rejected |
+| `Ai__Enabled`, `Ai__ApiKey`, `Ai__Endpoint` | when AI is enabled | API keys go only in the secret store |
 | `Ai__VectorStore__Qdrant__ApiKey` | Staging, Production | Khoá Qdrant |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | khi có collector | `hrm-api` là tên dịch vụ |
-| `Observability:CollectorEndpoint` | chỉ AppHost | Không dùng khi triển khai |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | when a collector exists | `hrm-api` is the service name |
+| `Observability:CollectorEndpoint` | AppHost only | Not used in deployment |
 
 Ghi đè trong compose: `${VAR:-mặc định}`. Không để mặc định của máy dev (`hrm_dev_password`, `hrm_dev_qdrant_key`) trong môi trường thật.
 
@@ -52,7 +52,7 @@ Ràng buộc đã có trong code:
 
 ## 3. Build image
 
-Từ `hrm/src`:
+From `hrm/src`:
 
 ```powershell
 docker compose -f docker-compose.infra.yml up -d
@@ -61,7 +61,7 @@ cd hrm-web
 docker compose up -d --build                 # SPA
 ```
 
-Để build image mà không kèm override Development (giống triển khai thật), dùng lệnh trực tiếp:
+To build the image without the Development override (as in a real deployment), use the direct command:
 
 ```powershell
 docker build -f Host/HRM.Api/Dockerfile -t hrm.api:<phiên-bản> .
@@ -76,7 +76,7 @@ Dockerfile API: build context là `hrm/src`; `.dockerignore` loại `Tests/`, `o
 
 | Chế độ | Khi nào | Cách làm |
 |---|---|---|
-| Tự động khi khởi động | Staging, môi trường thử nghiệm nội bộ | `Database__MigrateOnStartup=true`. Nhiều bản API cùng khởi động có thể đua nhau migrate; chỉ triển khai một bản |
+| Automatic at startup | Staging, internal test environment | `Database__MigrateOnStartup=true`. Several API instances starting together can race to migrate; deploy only one instance |
 | Thủ công | Production | `MigrateOnStartup=false`; chạy migration bằng bước riêng trước khi thay bản API |
 
 Chạy migration thủ công từ máy có mã nguồn và chuỗi kết nối đúng:

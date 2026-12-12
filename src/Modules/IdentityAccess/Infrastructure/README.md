@@ -1,5 +1,5 @@
 # Infrastructure
 
-EF Core configuration, repository, adapter cài đặt port. Không được Features tham chiếu.
+EF Core configuration, repositories, adapters implementing the ports. Features must not reference it.
 
-Xem quy tắc ở [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và [src/README.md](../../../README.md).
+See the rules in [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and [src/README.md](../../../README.md).

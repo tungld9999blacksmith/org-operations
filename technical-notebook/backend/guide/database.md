@@ -48,8 +48,8 @@ builder.Ignore(p => p.ActiveSteps);   // thuộc tính tính toán, không ánh 
 
 | Quy ước | Cách làm | Lý do |
 |---|---|---|
-| Tên bảng | `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_prep_task`, `onb_case` | Khớp [05-data-model.md](../../../onboarding/docs/05-data-model.md) |
-| Tên cột | snake_case, khai báo rõ bằng `HasColumnName` | EF Core mặc định dùng PascalCase |
+| Table name | `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_prep_task`, `onb_case` | Matches [05-data-model.md](../../../onboarding/docs/05-data-model.md) |
+| Column name | snake_case, declared explicitly with `HasColumnName` | EF Core uses PascalCase by default |
 | Enum | `HasConversion<string>()`, lưu theo tên C# (`Draft`, `Running`) | Đọc được trực tiếp trong SQL; check constraint viết cùng tên |
 | Khoá | `UseIdentityByDefaultColumn()` | Khớp `bigint identity` |
 | Thời điểm | `DateTimeOffset` → `timestamptz`, lưu UTC | ADR-006 |
@@ -90,54 +90,18 @@ Xoá: aggregate dùng xoá mềm (`deleted_at`) cho chặng khi process còn Nh�
 
 ## Migration
 
-### Tạo và áp dụng
+Quy trình tạo, kiểm tra và áp dụng migration được tách sang tài liệu riêng: [migrations.md](migrations.md). Tóm tắt:
 
-Chạy từ `hrm/src`. Cần `dotnet-ef` 10.0.15 (`dotnet tool install --global dotnet-ef --version 10.0.15`).
-
-```powershell
-cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
-
-# Lệnh thiết kế chỉ cần chuỗi kết nối có định dạng đúng; không cần DB đang chạy để tạo file migration
-$env:ConnectionStrings__hrm = "Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password"
-$env:ConnectionStrings__redis = "localhost:6379"
-
-dotnet ef migrations add <TenMigration> `
-  --project Platform\HRM.Platform.Persistence `
-  --startup-project Host\HRM.Api `
-  --output-dir Migrations `
-  --context HrmDbContext
-```
-
-Áp dụng:
-
-- **Khi chạy API**: `Database:MigrateOnStartup = true` (mặc định ở Development và Staging) gọi `Database.MigrateAsync()` trước khi nhận request. Xem `Platform/HRM.Platform.Persistence/DatabaseMigrationExtensions.cs`.
-- **Thủ công**: `dotnet ef database update --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api`.
-- **Production**: đặt `MigrateOnStartup = false` và chạy migration bằng quy trình riêng (xem [../operations/deployment.md](../../operations/deployment.md)).
-
-### Quy tắc
-
-- Mỗi migration một thay đổi logic. Đặt tên theo mục đích: `InitialOnboarding`, `AddProcessNotes`.
-- **Không sửa migration đã áp dụng** ở môi trường dùng chung. Tạo migration mới để sửa.
-- Sau khi đổi cấu hình hoặc entity, luôn tạo migration và đọc lại file sinh ra. Kiểm tra: tên bảng, check constraint, index, `Down()`.
-- Khi đổi entity nhưng chưa tạo migration, `MigrateAsync` không báo lỗi; schema thiếu cột và API lỗi khi chạy. Kiểm tra bằng `dotnet ef migrations list` sau mỗi thay đổi.
-- Migration sinh ra có thể chứa `CREATE SCHEMA hrm`. Đây là đúng.
-
-### Xử lý sự cố
-
-| Triệu chứng | Nguyên nhân | Cách xử lý |
-|---|---|---|
-| `ef migrations remove` hoặc `database update` báo `Failed to connect` | Hai lệnh này cần kết nối DB thật | Chạy infra trước. `migrations add` không cần DB (đã kiểm: tạo file thành công khi DB tắt) |
-| `Npgsql: password authentication failed` khi API khởi động | Mật khẩu trong chuỗi kết nối khác container | Đồng bộ với `POSTGRES_PASSWORD` |
-| `permission denied for schema hrm` | User không có quyền | Dùng user `hrm` của compose infra |
-| Log lặp `No instantiatable types implementing IEntityTypeConfiguration` | Module chưa có cấu hình EF | Bình thường với module khung (Offboarding, Assets…); không ảnh hưởng |
-| Muốn làm lại từ đầu (chỉ local) | Schema cũ không khớp | `docker compose -f docker-compose.infra.yml down -v`, rồi chạy lại infra và API. Không làm trên môi trường dùng chung |
+- Công cụ: `dotnet-ef` 10.0.15, chạy từ `hrm/src` với `--startup-project Host/HRM.Api`.
+- Tạo migration: `dotnet ef migrations add <Tên>`. Áp dụng: `dotnet ef database update`.
+- API ở Development và Staging tự áp migration khi khởi động (`Database:MigrateOnStartup`). Production đặt `false`.
 
 ## Đường dẫn dữ liệu cục bộ
 
 - Volume `hrm_postgres-data` giữ database giữa các lần `down`/`up`. Xoá bằng `down -v`.
 - Kết nối bằng công cụ SQL: host `localhost`, port `5432`, database `hrm`, user `hrm`. Mật khẩu mặc định `hrm_dev_password` (xem [../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md)).
 
-## Tham khảo
+## References
 
 - [Data model Onboarding](../../../onboarding/docs/05-data-model.md) và [ENT-ONB-001](../../../onboarding/docs/specs/process-setup-and-publish/us-001.entity.md).
 - [Redis](redis.md) cho dữ liệu tạm; PostgreSQL là nguồn sự thật, Redis không giữ dữ liệu duy nhất (ADR-030).

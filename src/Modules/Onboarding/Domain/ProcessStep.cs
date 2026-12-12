@@ -3,8 +3,8 @@ using HRM.SharedKernel;
 namespace HRM.Onboarding.Domain;
 
 /// <summary>
-/// Chặng của process (<c>onb_step</c>). Hạn <see cref="DueAt"/> do aggregate tính, không nhận từ client.
-/// Xoá mềm bằng <see cref="DeletedAt"/> (chỉ khi process còn Nháp).
+/// A step of the process (<c>onb_step</c>). The <see cref="DueAt"/> deadline is calculated by the aggregate, not taken from the client.
+/// Soft-deleted via <see cref="DeletedAt"/> (only while the process is Draft).
 /// </summary>
 internal sealed class ProcessStep : Entity
 {
@@ -58,7 +58,7 @@ internal sealed class ProcessStep : Entity
 
     internal void SoftDelete(DateTimeOffset now) => DeletedAt = now;
 
-    /// <summary>Thay toàn bộ giá trị của một nhóm (<paramref name="kind"/>) cho chặng này.</summary>
+    /// <summary>Replaces all values of one group (<paramref name="kind"/>) for this step.</summary>
     internal void ReplaceVariants(VariantKind kind, IReadOnlyList<(long PersonId, string Value)> values)
     {
         _variants.RemoveAll(v => v.Kind == kind);
@@ -70,7 +70,7 @@ internal sealed class ProcessStep : Entity
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-/// <summary>Dữ liệu chặng khi tạo hoặc sửa.</summary>
+/// <summary>Step data for create or update.</summary>
 internal sealed record StepDraft(
     string Title,
     StepPhase Phase,

@@ -4,7 +4,7 @@
 
 Engine process (chặng, kết quả, việc chuẩn bị, tính hạn), ticket M3, AI Gateway và pipeline dùng chung với Onboarding — xem [UML Onboarding](../../../../onboarding/docs/architecture/uml/README.md). Tài liệu này chỉ mô tả phần riêng.
 
-| Document | Content |
+| Tài liệu | Nội dung |
 |---|---|
 | [Class diagrams](01-class-diagrams.md) | Hồ sơ offboarding theo LWD, Handover |
 | [Sequence diagrams](02-sequence-diagrams.md) | Tạo hồ sơ từ Sổ cấp phát, đổi LWD, phản hồi hạng mục, clearance, đóng hồ sơ |

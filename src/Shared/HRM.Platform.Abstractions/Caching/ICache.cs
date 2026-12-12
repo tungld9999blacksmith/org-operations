@@ -1,8 +1,8 @@
 namespace HRM.Platform.Abstractions.Caching;
 
 /// <summary>
-/// Cache phía Redis (ADR-021): chỉ là bản sao, không là nguồn chuẩn. Redis lỗi thì mọi thao tác đọc
-/// coi như miss và quay về CSDL; không bao giờ ném lỗi Redis lên tầng nghiệp vụ.
+/// Redis-side cache (ADR-021): a copy only, not the source of truth. If Redis fails, every read
+/// treated as a miss and falls back to the database; Redis errors are never thrown up to the business layer.
 /// </summary>
 public interface ICache
 {
@@ -12,7 +12,7 @@ public interface ICache
 
     Task RemoveAsync(string key, CancellationToken cancellationToken = default);
 
-    /// <summary>Đọc cache; miss thì gọi <paramref name="factory"/> và ghi lại với TTL có jitter (chống tuyết lở cache).</summary>
+    /// <summary>Reads the cache; on a miss calls <paramref name="factory"/> and writes the result back with a jittered TTL (prevents cache stampede).</summary>
     Task<T> GetOrSetAsync<T>(
         string key,
         Func<CancellationToken, Task<T>> factory,

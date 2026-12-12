@@ -7,8 +7,8 @@ using StackExchange.Redis;
 namespace HRM.Platform.Infrastructure.Redis;
 
 /// <summary>
-/// Cache JSON trên Redis (ADR-021). Lỗi Redis được coi như miss: ghi log, tăng metric, không ném lên nghiệp vụ.
-/// TTL khi ghi lại được cộng jitter ±10% để nhiều khoá không hết hạn cùng lúc.
+/// JSON cache on Redis (ADR-021). Redis errors are treated as misses: log them, increment a metric, and do not throw to the business layer.
+/// The TTL when written is given ±10% jitter so many keys do not expire at the same time.
 /// </summary>
 internal sealed partial class RedisCache(IConnectionMultiplexer redis, RedisKeys keys, ILogger<RedisCache> logger) : ICache
 {
@@ -33,7 +33,7 @@ internal sealed partial class RedisCache(IConnectionMultiplexer redis, RedisKeys
         }
         catch (JsonException)
         {
-            // Dữ liệu cũ không còn khớp kiểu: coi như miss, lần ghi sau sẽ thay thế.
+            // Old data no longer matches the type: treat it as a miss; the next write replaces it.
             return default;
         }
     }

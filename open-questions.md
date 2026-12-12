@@ -2,7 +2,7 @@
 
 > Draft 0.1 · 17/11/2026
 
-[← Về README](README.md)
+[← Back to README](README.md)
 
 Mức: **Chặn** = phải trả lời trước khi chốt PRD · **Cần** = trả lời trước khi thiết kế chi tiết · **Sau** = có thể để sau.
 

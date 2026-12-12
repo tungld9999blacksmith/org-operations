@@ -1,6 +1,6 @@
 namespace HRM.Platform.Abstractions.Persistence;
 
-/// <summary>Lưu mọi thay đổi của request trong một transaction (TransactionBehavior gọi).</summary>
+/// <summary>Saves all changes of the request in one transaction (called by TransactionBehavior).</summary>
 public interface IUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

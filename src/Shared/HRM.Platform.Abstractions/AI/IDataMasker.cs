@@ -1,6 +1,6 @@
 namespace HRM.Platform.Abstractions.AI;
 
-/// <summary>Che dữ liệu nhạy cảm trước khi gửi model (NFR-AI-02). Không che được thì trả <c>null</c> và không gửi.</summary>
+/// <summary>Masks sensitive data before sending to the model (NFR-AI-02). If masking fails, returns <c>null</c> and nothing is sent.</summary>
 public interface IDataMasker
 {
     string? Mask(string text);

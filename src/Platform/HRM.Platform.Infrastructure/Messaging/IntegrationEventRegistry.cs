@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace HRM.Platform.Infrastructure.Messaging;
 
-/// <summary>Khớp tên kiểu event (lưu trong outbox) với cách giải mã và gọi đúng handler.</summary>
+/// <summary>Matches the event type name (stored in the outbox) to how it is decoded and to the correct handler.</summary>
 internal interface IIntegrationEventRegistration
 {
     string EventType { get; }
@@ -23,7 +23,7 @@ internal sealed class IntegrationEventRegistration<TEvent> : IIntegrationEventRe
         var integrationEvent = JsonSerializer.Deserialize<TEvent>(payload, IntegrationEventJson.Options)
             ?? throw new InvalidOperationException($"Payload không đọc được thành {EventType}.");
 
-        // ADR-026: mỗi event_type có đúng một handler. Thiếu hoặc thừa đều là lỗi cấu hình, không bỏ qua im lặng.
+        // ADR-026: each event_type has exactly one handler. A missing or extra handler is a configuration error and must not be ignored silently.
         var handlers = services.GetServices<IIntegrationEventHandler<TEvent>>().ToList();
         if (handlers.Count != 1)
         {
@@ -34,7 +34,7 @@ internal sealed class IntegrationEventRegistration<TEvent> : IIntegrationEventRe
     }
 }
 
-/// <summary>Bảng tra cứu event_type → đăng ký. Dựng một lần khi khởi động.</summary>
+/// <summary>Lookup table from event_type to registration. Built once at startup.</summary>
 internal sealed class IntegrationEventRegistry
 {
     private readonly Dictionary<string, IIntegrationEventRegistration> _byType;
@@ -50,7 +50,7 @@ internal sealed class IntegrationEventRegistry
 
 public static class IntegrationEventHandlerServiceCollectionExtensions
 {
-    /// <summary>Đăng ký handler của một integration event. Module gọi trong Add&lt;Module&gt;Module().</summary>
+    /// <summary>Registers the handler of an integration event. Modules call it in Add&lt;Module&gt;Module().</summary>
     public static IServiceCollection AddIntegrationEventHandler<TEvent, THandler>(this IServiceCollection services)
         where TEvent : IIntegrationEvent
         where THandler : class, IIntegrationEventHandler<TEvent>

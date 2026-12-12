@@ -1,8 +1,8 @@
 namespace HRM.Platform.Infrastructure.Redis;
 
 /// <summary>
-/// Mọi khoá Redis của HRM đi qua đây để có chung tiền tố (dễ SCAN, xoá khi test, tách theo môi trường).
-/// Ví dụ: <c>Cache("employee:42")</c> → <c>hrm:cache:employee:42</c>.
+/// All HRM Redis keys go through here so they share one prefix (easy to SCAN, delete in tests, separate per environment).
+/// Example: <c>Cache("employee:42")</c> → <c>hrm:cache:employee:42</c>.
 /// </summary>
 public sealed class RedisKeys(string prefix = "hrm")
 {

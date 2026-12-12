@@ -4,8 +4,8 @@ using System.Diagnostics.Metrics;
 namespace HRM.Platform.Infrastructure.Observability;
 
 /// <summary>
-/// ActivitySource và Meter của platform. Tên bắt đầu bằng "HRM." nên HRM.ServiceDefaults thu tự động (ADR-020).
-/// Không ghi nội dung nghiệp vụ hay dữ liệu cá nhân vào tag.
+/// ActivitySource and Meter of the platform. Names start with "HRM." so HRM.ServiceDefaults collects them automatically (ADR-020).
+/// Do not put business content or personal data into tags.
 /// </summary>
 public static class HrmTelemetry
 {

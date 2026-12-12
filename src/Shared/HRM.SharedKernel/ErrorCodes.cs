@@ -1,6 +1,6 @@
 namespace HRM.SharedKernel;
 
-/// <summary>Mã lỗi API. Nguồn: hrm/onboarding/docs/api/README.md. Không tự thêm mã ngoài danh sách đã chốt.</summary>
+/// <summary>API error codes. Source: hrm/onboarding/docs/api/README.md. Do not add codes outside the agreed list.</summary>
 public static class ErrorCodes
 {
     // Chung

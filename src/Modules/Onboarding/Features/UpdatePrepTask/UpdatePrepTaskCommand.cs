@@ -5,7 +5,7 @@ using HRM.Platform.Abstractions.Messaging;
 namespace HRM.Onboarding.Features.UpdatePrepTask;
 
 /// <summary>
-/// Cập nhật việc chuẩn bị: hoàn thành, mở lại, "Không áp dụng" (kèm lý do, BR-ONB-04), đổi bên thực hiện.
-/// Operation <c>updatePrepTask</c>. Quyền người được giao tự cập nhật việc của mình chưa có: hiện chỉ HR.
+/// Updates a preparation task: complete, reopen, "Not applicable" (with a reason, BR-ONB-04), change the responsible party.
+/// Operation <c>updatePrepTask</c>. Assignees updating their own tasks is not yet supported: HR only for now.
 /// </summary>
 internal sealed record UpdatePrepTaskCommand(long PrepTaskId, PrepTaskPatch Patch) : ICommand<PrepTaskResponse>;

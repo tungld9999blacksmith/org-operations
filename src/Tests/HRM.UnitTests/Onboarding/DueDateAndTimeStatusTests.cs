@@ -11,7 +11,7 @@ public class DueDateAndTimeStatusTests
     [Fact]
     public void Due_date_without_time_uses_default_deadline_in_ho_chi_minh_time()
     {
-        // Thứ Hai 2026-11-23, 17:30 giờ Việt Nam (UTC+7) = 10:30 UTC.
+        // Monday 2026-11-23, 17:30 Vietnam time (UTC+7) = 10:30 UTC.
         var due = DueDateCalculator.For(new DateOnly(2026, 11, 23), 0, time: null, Schedule);
 
         Assert.Equal(new DateTimeOffset(2026, 11, 23, 10, 30, 0, TimeSpan.Zero), due);
@@ -20,7 +20,7 @@ public class DueDateAndTimeStatusTests
     [Fact]
     public void Positive_offset_skips_weekend()
     {
-        // Thứ Sáu 2026-11-27 + 1 ngày làm việc = thứ Hai 2026-11-30.
+        // Friday 2026-11-27 plus 1 working day = Monday 2026-11-30.
         var date = DueDateCalculator.AddWorkingDays(new DateOnly(2026, 11, 27), 1);
 
         Assert.Equal(new DateOnly(2026, 11, 30), date);
@@ -29,7 +29,7 @@ public class DueDateAndTimeStatusTests
     [Fact]
     public void Negative_offset_skips_weekend()
     {
-        // Thứ Hai 2026-11-30 - 1 ngày làm việc = thứ Sáu 2026-11-27.
+        // Monday 2026-11-30 minus 1 working day = Friday 2026-11-27.
         var date = DueDateCalculator.AddWorkingDays(new DateOnly(2026, 11, 30), -1);
 
         Assert.Equal(new DateOnly(2026, 11, 27), date);
@@ -40,7 +40,7 @@ public class DueDateAndTimeStatusTests
     {
         var due = DueDateCalculator.For(new DateOnly(2026, 11, 23), 0, new TimeOnly(11, 30), Schedule);
 
-        // 11:30 giờ Việt Nam = 04:30 UTC.
+        // 11:30 Vietnam time = 04:30 UTC.
         Assert.Equal(new DateTimeOffset(2026, 11, 23, 4, 30, 0, TimeSpan.Zero), due);
     }
 

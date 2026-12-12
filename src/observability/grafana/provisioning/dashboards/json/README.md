@@ -1,6 +1,6 @@
 # Dashboard Grafana
 
-Đặt file `*.json` vào đây; Grafana tự nạp vào thư mục **HRM**. Gợi ý bộ đầu tiên:
+Put `*.json` files here; Grafana loads them automatically into the **HRM** folder. Suggested first set:
 
 | Dashboard | Nguồn |
 |---|---|

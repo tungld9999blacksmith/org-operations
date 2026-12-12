@@ -28,7 +28,7 @@ Health check (`/health`, `/alive`) không được ghi trace.
 |---|---|---|
 | Grafana → Explore | Tìm trace theo tên, truy vấn log, vẽ metric | http://localhost:3000 |
 | Aspire dashboard | Xem nhanh trace của một lượt chạy, dễ hơn khi debug | http://localhost:18888 |
-| Visual Studio 2026 | Debug từng bước; trace không cần mở trình duyệt | — |
+| Visual Studio 2026 | Step-by-step debugging; traces do not need a browser | — |
 
 Grafana chạy ẩn danh với quyền Admin (chỉ dùng local). Không mở cổng này ra mạng.
 
@@ -39,8 +39,8 @@ Trong Grafana: **Explore** → datasource **Tempo**.
 | Mục đích | TraceQL |
 |---|---|
 | Mọi trace của API | `{ resource.service.name = "hrm-api" }` |
-| Yêu cầu chậm hơn 500 ms | `{ resource.service.name = "hrm-api" && duration > 500ms }` |
-| Yêu cầu lỗi server | `{ resource.service.name = "hrm-api" && span.http.response.status_code >= 500 }` |
+| Requests slower than 500 ms | `{ resource.service.name = "hrm-api" && duration > 500ms }` |
+| Server error requests | `{ resource.service.name = "hrm-api" && span.http.response.status_code >= 500 }` |
 | Một endpoint | `{ resource.service.name = "hrm-api" && name = "POST /api/v1/onboarding/processes/{processId}/publish" }` |
 
 Mỗi trace có span gốc là route HTTP và các span con của `HttpClient`, EF Core nếu được thu.
@@ -70,7 +70,7 @@ Datasource **Prometheus**. Vài truy vấn để kiểm tra:
 |---|---|
 | API còn sống | `up` |
 | Số request theo giây | `sum(rate(http_server_request_duration_seconds_count[1m]))` |
-| Độ trễ p95 | `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))` |
+| p95 latency | `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))` |
 | Metric PostgreSQL (receiver) | `{__name__=~"postgresql.*"}` (tên tuỳ phiên bản receiver; chưa kiểm chứng tên cụ thể) |
 | Metric Redis (receiver) | `{__name__=~"redis.*"}` |
 

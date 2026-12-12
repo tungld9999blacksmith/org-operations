@@ -1,12 +1,12 @@
 namespace HRM.Platform.Abstractions.Files;
 
 /// <summary>
-/// Kho tệp (ADR-008, ADR-024). Một API duy nhất cho đĩa cục bộ (dev) và S3/MinIO (staging, production);
-/// đổi nhà cung cấp chỉ đổi cấu hình <c>Storage:Provider</c>. Database chỉ lưu <c>fileKey</c>.
+/// File storage (ADR-008, ADR-024). One API for local disk (dev) and S3/MinIO (staging, production);
+/// changing provider only changes the <c>Storage:Provider</c> configuration. The database stores only the <c>fileKey</c>.
 /// </summary>
 public interface IFileStorage
 {
-    /// <summary>Lưu tệp và trả về khoá tệp (<c>fileKey</c>) ổn định, không chứa tên gốc do người dùng nhập.</summary>
+    /// <summary>Stores a file and returns a stable file key (<c>fileKey</c>) that does not contain the user-supplied original name.</summary>
     Task<string> SaveAsync(Stream content, string fileName, string contentType, CancellationToken cancellationToken = default);
 
     Task<Stream> OpenReadAsync(string fileKey, CancellationToken cancellationToken = default);
@@ -16,8 +16,8 @@ public interface IFileStorage
     Task DeleteAsync(string fileKey, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// URL tải ký có hạn (ADR-008). Trả null khi nhà cung cấp không có URL ký (đĩa cục bộ):
-    /// khi đó API phải phục vụ tệp qua <see cref="OpenReadAsync"/>.
+    /// Signed download URL with expiry (ADR-008). Returns null when the provider has no signed URLs (local disk):
+    /// in that case the API must serve the file through <see cref="OpenReadAsync"/>.
     /// </summary>
     Task<Uri?> CreateDownloadUrlAsync(string fileKey, TimeSpan validFor, CancellationToken cancellationToken = default);
 }

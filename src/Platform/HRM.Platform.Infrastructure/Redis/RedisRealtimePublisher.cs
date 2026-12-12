@@ -7,8 +7,8 @@ using StackExchange.Redis;
 namespace HRM.Platform.Infrastructure.Redis;
 
 /// <summary>
-/// Pub/sub đẩy realtime (ADR-030). Không đảm bảo giao nhận: lỗi Redis chỉ ghi log, client đang offline
-/// đồng bộ lại qua REST. Không dùng cho việc phải chắc chắn xảy ra (việc đó đi qua outbox).
+/// Pub/sub pushes realtime updates (ADR-030). Delivery is not guaranteed: a Redis error is only logged, and offline clients
+/// resync over REST. Do not use it for work that must happen for sure (that goes through the outbox).
 /// </summary>
 internal sealed partial class RedisRealtimePublisher(IConnectionMultiplexer redis, RedisKeys keys, ILogger<RedisRealtimePublisher> logger) : IRealtimePublisher
 {

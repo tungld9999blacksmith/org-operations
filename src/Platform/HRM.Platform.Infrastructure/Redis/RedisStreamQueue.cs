@@ -7,9 +7,9 @@ using StackExchange.Redis;
 namespace HRM.Platform.Infrastructure.Redis;
 
 /// <summary>
-/// Hàng đợi trên Redis Streams (ADR-030). Consumer đọc lại message của chính nó chưa ACK trước,
-/// rồi mới đọc message mới. Lỗi Redis được ném ra: hàng đợi không được âm thầm mất việc.
-/// Message không đọc được JSON được ACK và bỏ qua kèm log, để không chặn cả hàng đợi.
+/// Queue on Redis Streams (ADR-030). A consumer first re-reads its own un-ACKed messages,
+/// and only then reads new messages. Redis errors are thrown: the queue must not silently lose work.
+/// A message whose JSON cannot be read is ACKed and skipped with a log entry, so it does not block the whole queue.
 /// </summary>
 internal sealed partial class RedisStreamQueue(IConnectionMultiplexer redis, RedisKeys keys, ILogger<RedisStreamQueue> logger) : IMessageQueue
 {
@@ -44,7 +44,7 @@ internal sealed partial class RedisStreamQueue(IConnectionMultiplexer redis, Red
 
         var db = redis.GetDatabase();
 
-        // "0" trả về các message đã giao cho consumer này mà chưa ACK (sau khi khởi động lại); ">" là message mới.
+        // "0" returns messages already delivered to this consumer but not yet ACKed (after a restart); ">" means new messages.
         var entries = await db.StreamReadGroupAsync(stream, group, consumer, "0", count);
         if (entries.Length == 0)
         {
@@ -66,7 +66,7 @@ internal sealed partial class RedisStreamQueue(IConnectionMultiplexer redis, Red
             }
             catch (JsonException)
             {
-                // Rơi xuống nhánh bỏ qua bên dưới.
+                // Falls through to the skip branch below.
             }
 
             LogPoisonMessage(logger, queue, entry.Id.ToString());
@@ -95,7 +95,7 @@ internal sealed partial class RedisStreamQueue(IConnectionMultiplexer redis, Red
         }
         catch (RedisServerException ex) when (ex.Message.Contains("BUSYGROUP", StringComparison.Ordinal))
         {
-            // Nhóm đã tồn tại: không sao.
+            // Group already exists: that is fine.
         }
 
         _groupsReady.TryAdd(marker, 0);

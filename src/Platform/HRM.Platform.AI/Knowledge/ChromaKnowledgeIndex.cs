@@ -7,8 +7,8 @@ using Microsoft.Extensions.Options;
 namespace HRM.Platform.AI.Knowledge;
 
 /// <summary>
-/// Adapter IKnowledgeIndex trên REST API v2 của ChromaDB (dev). Embedding do IEmbeddingGenerator (M.E.AI) tạo,
-/// Chroma chỉ lưu và tìm. Collection dùng không gian cosine; điểm = 1 - khoảng cách.
+/// IKnowledgeIndex adapter over the ChromaDB REST API v2 (dev). Embeddings are created by IEmbeddingGenerator (M.E.AI),
+/// Chroma only stores and searches. The collection uses cosine space; score = 1 - distance.
 /// </summary>
 internal sealed class ChromaKnowledgeIndex(
     HttpClient http,

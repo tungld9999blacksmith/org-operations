@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Khối kỹ thuật thuần, không phụ thuộc công nghệ (không EF Core, không ASP.NET, không package ngoài):
+    Specification, bộ lọc / sắp xếp động, phân trang (offset, keyset, cursor), cổng repository và
+    GenericRepository trừu tượng. Adapter cụ thể (EF Core / PostgreSQL) nằm ở Platform/HRM.Platform.Persistence.
+  -->
+</Project>

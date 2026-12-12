@@ -5,7 +5,7 @@ namespace HRM.Platform.Abstractions.Endpoints;
 
 public static class EndpointRouteBuilderExtensions
 {
-    /// <summary>Tìm mọi lớp cài đặt <see cref="IEndpoint"/> trong assembly của module và map route.</summary>
+    /// <summary>Finds every class implementing <see cref="IEndpoint"/> in the module's assembly and maps its routes.</summary>
     public static IEndpointRouteBuilder MapEndpointsFromAssembly(this IEndpointRouteBuilder app, Assembly assembly)
     {
         var endpointTypes = assembly.GetTypes()

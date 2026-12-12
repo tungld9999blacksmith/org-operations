@@ -66,7 +66,7 @@ Keep the status names from the ticket spec. Colors map as follows; always show i
 | In progress (Đang xử lý) | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` | Spinner |
 | Approved (Đã duyệt) | `--ok-bg` | `--ok-fg`, border `--ok-bd` | Check |
 | Rejected (Từ chối) | `--err-bg` | `--err-fg`, border `--err-bd` | X |
-| Violation (Vi phạm, Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` | Warning triangle |
+| Violation (Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` | Warning triangle |
 
 Status, current holder, and due date sit in the same position on every ticket screen.
 
@@ -186,3 +186,30 @@ These rules apply to every feature specification (ff, entity, api, fe, agent) in
 ### 11.5 Review
 
 - A spec changes `Status` from `Draft` to `Review` only when the author has completed every section. `Approved` requires the approval table to be filled in by the people named there.
+
+## 12. API models and test data
+
+Use the tool in `tools/api_sync` (see [tools/api_sync/README.md](tools/api_sync/README.md)) for two jobs:
+
+1. Creating the API models the frontend needs.
+2. Creating test data for the backend API.
+
+Do not hand-write either one. Do not copy a backend DTO into a TypeScript interface, and do not write request payloads by hand when `mock` can generate them from the same schema.
+
+### 12.1 API models for the frontend
+
+- The backend DTOs are the only source. Run `check` to see what changed, then `sync` (or `sync --models <Name>` for a narrow change).
+- Start the backend in Development first, because the tool reads `/openapi/v1.json` from it: `cd src && dotnet run --project Host/HRM.Api --launch-profile http`. To work offline, pass a saved OpenAPI JSON file with `--source`.
+- Output goes to `src/hrm-web/src/shared/api/generated/api-models.ts`, with its state in `.api-sync/`. Never edit these files by hand. Commit them in the same change as the DTO change.
+- Frontend code imports the generated types through the API layer in `modules/<module>/api/*.api.ts`, not directly in components.
+- Before a commit that touches DTOs, run `check`. Exit code `1` means the generated TypeScript is out of date: run `sync` and commit the result.
+
+### 12.2 Test data for the backend
+
+- Generate sample JSON with `mock` from the schema, with a fixed `--seed` so tests are reproducible.
+- Write backend test data to `src/Tests/HRM.IntegrationTests/TestData/`, not to the frontend mocks folder. The folder is created the first time it is needed. Run from `hrm/`, for example: `python tools/api_sync/api_sync.py mock <ModelName> -n 5 --seed 42 --mock-out src/Tests/HRM.IntegrationTests/TestData`.
+- Business rules that the schema cannot express (date ranges, approval order, leave balance) must be set with `--set` or in the test code. Do not depend on random values for them.
+- Use `--llm` only for long free-text fields, and only when the generated text is reviewed before it is committed.
+- Sample data must be fictional. Never copy real employee data, IDs, or account numbers from production or client material into test data.
+- Assertions in tests must not depend on the random values; regenerate the files with the same seed after a DTO change.
+- Keep the `LLM_API_KEY` in `tools/api_sync/.env` only. Never commit it.

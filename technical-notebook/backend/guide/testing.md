@@ -6,9 +6,9 @@ Tài liệu này thay thế bài pytest của EV Care. HRM dùng **xUnit 2.9.3**
 
 | Project | Kiểm gì | Trạng thái |
 |---|---|---|
-| `Tests/HRM.UnitTests` | Aggregate, quy tắc hạn, handler với port giả | Có 16 test (Onboarding) |
-| `Tests/HRM.IntegrationTests` | Endpoint + PostgreSQL thật (Testcontainers) | Mới có csproj, chưa có test; chưa thêm `Testcontainers.PostgreSql` và `Microsoft.AspNetCore.Mvc.Testing` |
-| `Tests/HRM.ArchitectureTests` | Luật phụ thuộc module, thư mục, slice (NetArchTest) | Mới có csproj; chưa thêm `NetArchTest.Rules` |
+| `Tests/HRM.UnitTests` | Aggregates, deadline rules, handlers with fake ports | 16 tests (Onboarding) |
+| `Tests/HRM.IntegrationTests` | Endpoints + real PostgreSQL (Testcontainers) | Only the csproj exists, no tests yet; `Testcontainers.PostgreSql` and `Microsoft.AspNetCore.Mvc.Testing` not added yet |
+| `Tests/HRM.ArchitectureTests` | Dependency rules for modules, folders, slices (NetArchTest) | Only the csproj exists; `NetArchTest.Rules` not added yet |
 
 Danh sách package chưa thêm nằm trong [src/README.md](../../../src/README.md) mục 7.
 
@@ -19,7 +19,7 @@ Cấu hình chung trong `Directory.Build.props`:
 
 ## 2. Chạy
 
-Từ `hrm/src`:
+From `hrm/src`:
 
 ```powershell
 dotnet test Tests\HRM.UnitTests                             # toàn bộ unit test
@@ -62,7 +62,7 @@ public class OnboardingProcessTests
 }
 ```
 
-Quy tắc:
+Rules:
 
 - **Thời gian cố định.** Không dùng `DateTime.Now` hay `DateTimeOffset.UtcNow` trong test. Truyền `now` như tham số, như `OnboardingProcess` đã làm.
 - **Tên test mô tả hành vi**: `Method_điều_kiện_kết_quả` hoặc câu tiếng Anh như các test hiện có. Tên có thể dài.
@@ -115,9 +115,9 @@ Viết bằng NetArchTest.Rules (thêm package), mỗi luật một test.
 
 ## 8. Lỗi thường gặp
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
+| Symptom | Cause | How to handle |
 |---|---|---|
-| `CS0122: ... is inaccessible due to its protection level` | Test truy cập type internal không qua `InternalsVisibleTo` | Kiểm `Directory.Build.props` có `HRM.UnitTests` |
-| `Assert.Equal` lệch một giờ | So sánh `DateTimeOffset` với múi giờ khác | Viết cả giá trị kỳ vọng bằng UTC (`TimeSpan.Zero`) |
+| `CS0122: ... is inaccessible due to its protection level` | The test accesses an internal type without `InternalsVisibleTo` | Check that `Directory.Build.props` includes `HRM.UnitTests` |
+| `Assert.Equal` off by one hour | Comparing `DateTimeOffset` values in different time zones | Write the expected value in UTC (`TimeSpan.Zero`) |
 | Test pass trên máy này, fail trên máy khác | Phụ thuộc giờ hệ thống hoặc múi giờ | Dùng `IClock` và thời gian cố định |
-| `dotnet test` báo không tìm thấy project | Chạy từ sai thư mục | Chạy từ `hrm/src` |
+| `dotnet test` reports no project found | Run from the wrong folder | Run from `hrm/src` |

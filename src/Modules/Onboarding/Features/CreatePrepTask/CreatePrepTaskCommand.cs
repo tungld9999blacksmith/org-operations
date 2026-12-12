@@ -4,5 +4,5 @@ using HRM.Platform.Abstractions.Messaging;
 
 namespace HRM.Onboarding.Features.CreatePrepTask;
 
-/// <summary>Thêm việc chuẩn bị vào process Nháp. Operation <c>createPrepTask</c>.</summary>
+/// <summary>Adds a preparation task to a Draft process. Operation <c>createPrepTask</c>.</summary>
 internal sealed record CreatePrepTaskCommand(long ProcessId, PrepTaskDraft Draft) : ICommand<PrepTaskResponse>;

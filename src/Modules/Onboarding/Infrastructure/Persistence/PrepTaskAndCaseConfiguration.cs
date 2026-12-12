@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HRM.Onboarding.Infrastructure.Persistence;
 
-/// <summary>Bảng <c>onb_prep_task</c> (việc chuẩn bị).</summary>
+/// <summary>Table <c>onb_prep_task</c> (preparation task).</summary>
 internal sealed class PrepTaskConfiguration : IEntityTypeConfiguration<PrepTask>
 {
     public void Configure(EntityTypeBuilder<PrepTask> builder)
@@ -28,7 +28,7 @@ internal sealed class PrepTaskConfiguration : IEntityTypeConfiguration<PrepTask>
         builder.Property(t => t.StepId).HasColumnName("step_id");
         builder.Property(t => t.NotApplicableReason).HasColumnName("na_reason").HasMaxLength(1000);
 
-        // Truy vấn việc quá hạn chưa xong (ENT-ONB-001 mục 11).
+        // Query for overdue unfinished tasks (ENT-ONB-001 section 11).
         builder.HasIndex(t => t.DueAt)
             .HasFilter("done_at IS NULL")
             .HasDatabaseName("ix_onb_prep_task_due_open");
@@ -40,7 +40,7 @@ internal sealed class PrepTaskConfiguration : IEntityTypeConfiguration<PrepTask>
     }
 }
 
-/// <summary>Bảng <c>onb_case</c>: một hồ sơ mở cho mỗi người mới (BR-ONB-01).</summary>
+/// <summary>Table <c>onb_case</c>: one open case per new hire (BR-ONB-01).</summary>
 internal sealed class OnboardingCaseConfiguration : IEntityTypeConfiguration<OnboardingCase>
 {
     public void Configure(EntityTypeBuilder<OnboardingCase> builder)

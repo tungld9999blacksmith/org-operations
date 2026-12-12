@@ -6,7 +6,7 @@ using HRM.ProcessKernel;
 
 namespace HRM.Onboarding.Common.Mappers;
 
-/// <summary>Domain ↔ response (ADR-028). Trạng thái thời gian tính tại đây, từ đồng hồ máy chủ (ADR-006).</summary>
+/// <summary>Domain ↔ response (ADR-028). Time status is calculated here, from the server clock (ADR-006).</summary>
 internal static class ProcessMapper
 {
     public static ProcessSummaryResponse ToSummary(ProcessListItem item) => new(

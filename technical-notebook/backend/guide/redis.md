@@ -6,16 +6,16 @@ Tài liệu này thay thế bộ tiện ích Redis của EV Care (cache strategi
 
 ## 1. Vai trò
 
-| Việc | Cách làm | Quyết định |
+| Task | How | Decision |
 |---|---|---|
 | Cache phản hồi model AI, embedding | `IDistributedCache` (qua `UseDistributedCache` của M.E.AI) | ADR-019, ADR-021 |
 | Khoá job nền để chỉ một bản API chạy | `IDistributedLock` | ADR-015, ADR-021 |
-| Đẩy sự kiện realtime cho client | Pub/sub, chỉ phát **sau khi** outbox đã commit | ADR-030 |
+| Push realtime events to clients | Pub/sub, published **only after** the outbox has committed | ADR-030 |
 | Cache đọc ngắn hạn | `IDistributedCache` | ADR-021 |
 
 Không dùng Redis để: lưu trạng thái nghiệp vụ, làm hàng đợi công việc không mất, lưu session người dùng, hay chống phát hành trùng (dùng khoá lạc quan trong PostgreSQL).
 
-## 2. Cấu hình
+## 2. Configuration
 
 | Nơi | Giá trị |
 |---|---|
@@ -46,7 +46,7 @@ Cài đặt `RedisDistributedLock` (`Platform/HRM.Platform.Infrastructure/Lockin
 - `LockTakeAsync(key, token, expiry)` đặt TTL, nên khoá tự hết hạn nếu tiến trình chết.
 - Giải phóng bằng `LockReleaseAsync` chỉ khi giá trị còn khớp token, nên một bản không xoá khoá của bản khác.
 
-Quy tắc:
+Rules:
 
 - Thời hạn khoá dài hơn thời gian chạy tối đa của công việc. Nếu công việc chạy lâu hơn, khoá hết hạn và bản khác có thể chạy song song.
 - Khoá là cơ chế điều phối, không phải ràng buộc dữ liệu. Ràng buộc dữ liệu nằm trong PostgreSQL (unique, khoá lạc quan).

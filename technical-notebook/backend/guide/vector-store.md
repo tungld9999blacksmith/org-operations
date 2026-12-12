@@ -19,7 +19,7 @@ public sealed record KnowledgeChunk(string Id, string Text, IReadOnlyDictionary<
 public sealed record KnowledgeHit(string Id, string Text, double Score, IReadOnlyDictionary<string, string> Metadata);
 ```
 
-Điểm quan trọng:
+Key points:
 
 - `Score` là cosine, **cao hơn là gần hơn**. Hai adapter quy đổi về cùng một thang.
 - Tên collection do người gọi chọn. Adapter không tự tạo tên.
@@ -31,9 +31,9 @@ public sealed record KnowledgeHit(string Id, string Text, double Score, IReadOnl
 |---|---|---|
 | Khi nào | Dev, chạy cùng AppHost | Staging, production |
 | Lớp | `ChromaKnowledgeIndex` | `QdrantKnowledgeIndex` |
-| Đăng ký | `Ai:VectorStore:Provider = Chroma` (mặc định) | `Provider = Qdrant` |
+| Registration | `Ai:VectorStore:Provider = Chroma` (default) | `Provider = Qdrant` |
 | Endpoint | `Ai:VectorStore:Chroma:Endpoint` (mặc định `http://localhost:8000`) | `Ai:VectorStore:Qdrant:Endpoint` (mặc định `http://localhost:6333`) |
-| Xác thực | không | header `api-key` từ `Ai:VectorStore:Qdrant:ApiKey` |
+| Authentication | none | `api-key` header from `Ai:VectorStore:Qdrant:ApiKey` |
 | Image | `chromadb/chroma:1.5.9` (AppHost) | `qdrant/qdrant:v1.19.0` (compose infra) |
 
 Chọn adapter khi khởi động: `AiHostingExtensions` đăng ký `IKnowledgeIndex` theo `Provider`. Đổi provider không tự chuyển dữ liệu; phải nạp lại tài liệu.
@@ -86,7 +86,7 @@ Port contract: không có test tích hợp cho adapter. Khi viết, dùng `HRM.I
 - Đổi tên collection không xoá collection cũ. Dọn bằng tay sau khi kiểm tra.
 - Không commit `QDRANT_API_KEY` thật. Giá trị trong compose chỉ dành cho máy phát triển ([security-pii.md](security-pii.md) mục 6).
 
-## Tham khảo
+## References
 
 - [Qdrant: query points](https://api.qdrant.tech/api-reference/search/query-points) và [payload indexes](https://qdrant.tech/documentation/manage-data/indexing/).
 - [ai-platform.md](ai-platform.md): cấu hình AI chung.

@@ -1,6 +1,6 @@
 namespace HRM.SharedKernel;
 
-/// <summary>Sự kiện trong một module, phát trong cùng transaction.</summary>
+/// <summary>Event within one module, raised in the same transaction.</summary>
 public interface IDomainEvent
 {
     DateTimeOffset OccurredAt { get; }

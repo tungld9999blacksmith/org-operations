@@ -16,10 +16,10 @@ Trên thanh công cụ, chọn profile trong ô danh sách cạnh nút Start:
 
 | Profile | Khi nào | Biến môi trường chính |
 |---|---|---|
-| `http-infra` | Debug thường, không gửi telemetry | `ConnectionStrings__hrm`, `ConnectionStrings__redis`, `ASPNETCORE_ENVIRONMENT=Development` |
-| `http-infra-otel` | Debug và xem trace trên Grafana (cần [observability](RUN_LOCAL_DEBUG_OBSERVABILITY.md)) | như trên, cộng `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` |
-| `http` | Chạy không có hạ tầng (kiểm tra `/health` hoặc lỗi kết nối) | chỉ `ASPNETCORE_ENVIRONMENT` |
-| `https` | Cần HTTPS cục bộ | như `http` |
+| `http-infra` | Normal debugging, no telemetry sent | `ConnectionStrings__hrm`, `ConnectionStrings__redis`, `ASPNETCORE_ENVIRONMENT=Development` |
+| `http-infra-otel` | Debugging and viewing traces in Grafana (needs [observability](RUN_LOCAL_DEBUG_OBSERVABILITY.md)) | same as above, plus `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` |
+| `http` | Runs without infrastructure (checks `/health` or connection errors) | only `ASPNETCORE_ENVIRONMENT` |
+| `https` | Requires local HTTPS | same as `http` |
 
 Profile `http-infra` và `http-infra-otel` đã khai báo chuỗi kết nối trỏ về `localhost` (xem `Properties/launchSettings.json`). Không cần user-secrets.
 
@@ -35,7 +35,7 @@ curl http://localhost:5145/health
 
 `/health` trả `200` khi PostgreSQL và Redis kết nối được. Nếu `503`, kiểm tra hạ tầng.
 
-Đặt breakpoint trong `Modules\Onboarding\Features\...\Handler.cs`. Gọi API (xem mục 3), breakpoint sẽ dừng.
+Set a breakpoint in `Modules\Onboarding\Features\...\Handler.cs`. Call the API (see section 3), and the breakpoint will stop.
 
 ### 1.4. Dữ liệu và migration
 
@@ -66,8 +66,8 @@ Header giả lập đăng nhập (chỉ có khi `ASPNETCORE_ENVIRONMENT=Developm
 
 | Header | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `X-Dev-User-Id` | `1` | Mã người dùng (bắt buộc) |
-| `X-Dev-Roles` | `ONB_HR` | `ONB_HR` ghi và đọc; `ONB_HR_ADMIN` chỉ đọc |
+| `X-Dev-User-Id` | `1` | User id (required) |
+| `X-Dev-Roles` | `ONB_HR` | `ONB_HR` writes and reads; `ONB_HR_ADMIN` reads only |
 
 ```powershell
 $hr = @{ "X-Dev-User-Id" = "1"; "X-Dev-Roles" = "ONB_HR" }
@@ -98,14 +98,14 @@ Lưu ý: container không attach debugger. Muốn breakpoint, dùng cách A ho�
 - Container: `docker compose down` (trong `hrm\src`).
 - Hạ tầng: xem [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) mục 6.
 
-## 6. Sự cố
+## 6. Incidents
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
+| Symptom | Cause | How to handle |
 |---|---|---|
-| `/health` trả `503` | PostgreSQL hoặc Redis không kết nối được | `docker compose -f docker-compose.infra.yml ps`; kiểm tra chuỗi kết nối trong profile |
+| `/health` returns `503` | PostgreSQL or Redis cannot be reached | `docker compose -f docker-compose.infra.yml ps`; check the connection string in the profile |
 | Khởi động lỗi `Npgsql` hoặc `password authentication failed` | Chuỗi kết nối không khớp với container | So `Password` với `POSTGRES_PASSWORD` (mặc định `hrm_dev_password`) |
 | Mọi API trả `401` | Thiếu `X-Dev-User-Id`, hoặc không ở Development | Xem mục 3; `ASPNETCORE_ENVIRONMENT` phải là `Development` |
-| `403 ACCESS_DENIED` | Vai trò không đủ | Dùng `X-Dev-Roles: ONB_HR` cho thao tác ghi |
+| `403 ACCESS_DENIED` | The role is not enough | Use `X-Dev-Roles: ONB_HR` for write operations |
 | Trace không hiện trên Grafana | Chạy profile `http-infra` (không có OTel) | Dùng `http-infra-otel` và bật observability |
 | Log cảnh báo `Failed to export` | Collector không chạy | Bình thường khi không bật observability; bật stack hoặc bỏ `OTEL_EXPORTER_OTLP_ENDPOINT` |
 | Sửa `Program.cs` không có tác dụng | Chạy bản cũ | Dừng và chạy lại, hoặc dùng Hot Reload |

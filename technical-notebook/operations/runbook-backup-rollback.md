@@ -12,8 +12,8 @@ Mục tiêu lấy từ đặc tả, chưa đo được trong môi trường th�
 |---|---|---|
 | Phát hành process (10 người, 12 chặng) | tối đa 5 giây; mục tiêu thực tế dưới 1 giây | NFR-PERF-03, [us-001.api.md](../../onboarding/docs/specs/process-setup-and-publish/us-001.api.md) mục 17 |
 | Timeout request | 30 giây (Kestrel); command database 15 giây | us-001.api.md mục 18 |
-| Tỷ lệ lỗi 5xx | chưa chốt | — |
-| Độ sẵn sàng | chưa chốt | — |
+| 5xx error rate | not yet settled | — |
+| Availability | not settled | — |
 
 Cách đo: trace trong Tempo (`duration`), metric `http_server_request_duration_seconds` trong Prometheus ([observability](../observability/observability-usage.md)).
 
@@ -85,7 +85,7 @@ EF Core không có lệnh rollback tự động an toàn. Cách làm:
 
 4. Rollback mã nguồn về commit tương ứng, rồi build và triển khai lại API.
 
-Lưu ý:
+Note:
 
 - Không sửa migration đã áp dụng trên môi trường dùng chung (xem [database.md](../backend/guide/database.md)). Tạo migration sửa mới.
 - Thao tác này xoá cột hoặc bảng nếu `Down()` làm vậy; kiểm tra dữ liệu trước.
@@ -123,7 +123,7 @@ Khi đổi model embedding, phải nạp lại toàn bộ collector (xem [vector
 | Triệu chứng | Nguyên nhân | Việc cần làm |
 |---|---|---|
 | API không lên sau migration | Migration lỗi giữa chừng | Đọc log; kiểm `__ef_migrations_history`; nếu bảng dở dang, khôi phục bản sao lưu (mục 3) |
-| `password authentication failed` sau khi đổi mật khẩu | Chuỗi kết nối cũ | Cập nhật secret, khởi động lại API |
+| `password authentication failed` after changing the password | Old connection string | Update the secret and restart the API |
 | Dữ liệu trùng sau khi retry | Command không idempotent | Ghi nhận; sửa command hoặc thêm khoá chống trùng |
 | Outbox có bản ghi `DEAD` | Handler lỗi vĩnh viễn | Xử lý dữ liệu nguồn; chuyển lại `PENDING` sau khi kiểm tra |
 

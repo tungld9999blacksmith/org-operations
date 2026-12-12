@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HRM.Onboarding.Infrastructure.Persistence;
 
-/// <summary>Bảng <c>onb_process_person</c>. Email lưu dạng chữ thường (xem <see cref="ProcessPerson.NormalizeEmail"/>).</summary>
+/// <summary>Table <c>onb_process_person</c>. Email is stored in lower case (see <see cref="ProcessPerson.NormalizeEmail"/>).</summary>
 internal sealed class ProcessPersonConfiguration : IEntityTypeConfiguration<ProcessPerson>
 {
     public void Configure(EntityTypeBuilder<ProcessPerson> builder)
@@ -27,7 +27,7 @@ internal sealed class ProcessPersonConfiguration : IEntityTypeConfiguration<Proc
         builder.Property(p => p.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(p => p.RemovedReason).HasColumnName("removed_reason").HasMaxLength(1000);
 
-        // Một người chỉ xuất hiện một lần trong cùng process khi còn hoạt động (ENT-ONB-001 mục 10).
+        // A person appears only once in the same process while active (ENT-ONB-001 section 10).
         builder.HasIndex(p => new { p.ProcessId, p.Email })
             .IsUnique()
             .HasFilter("status = 'Active' AND email IS NOT NULL")

@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 namespace HRM.Platform.Infrastructure.Http;
 
 /// <summary>
-/// Gắn X-Correlation-Id cho mỗi request. Không tự sinh nếu framework đã có: ASP.NET Core tạo Activity với TraceId
-/// (W3C traceparent) và OpenTelemetry xuất nó; middleware này chỉ bổ sung header và đưa mã vào log scope.
-/// Header đến từ client được kiểm định (độ dài và ký tự) trước khi tin dùng.
+/// Attaches X-Correlation-Id to each request. Does not generate one if the framework already has it: ASP.NET Core creates an Activity with a TraceId
+/// (W3C traceparent) and OpenTelemetry export it; this middleware only adds the header and puts the id into the log scope.
+/// Headers from the client are validated (length and characters) before being trusted.
 /// </summary>
 internal sealed partial class CorrelationIdMiddleware(
     RequestDelegate next,
@@ -46,7 +46,7 @@ internal sealed partial class CorrelationIdMiddleware(
 
 public static class CorrelationIdApplicationBuilderExtensions
 {
-    /// <summary>Đặt gần đầu pipeline, trước xử lý lỗi, để mọi log và Problem Details đều có mã.</summary>
+    /// <summary>Placed near the start of the pipeline, before error handling, so every log and Problem Details carries the id.</summary>
     public static IApplicationBuilder UseHrmCorrelationId(this IApplicationBuilder app) =>
         app.UseMiddleware<CorrelationIdMiddleware>();
 }

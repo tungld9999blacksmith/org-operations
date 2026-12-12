@@ -3,16 +3,16 @@ using HRM.Onboarding.Domain;
 
 namespace HRM.Onboarding.Common.Bodies;
 
-// Thân yêu cầu HTTP, khớp các schema *Write / *Update trong openapi.yaml.
-// Trường bắt buộc đánh [JsonRequired]: thiếu thì STJ trả 400 trước khi vào handler.
-// Giờ "HH:mm" đọc từ chuỗi (STJ không đọc TimeOnly dạng "11:00"); sai định dạng → 400 VALIDATION_FAILED.
+// HTTP request body, matching the *Write / *Update schemas in openapi.yaml.
+// Required fields are marked [JsonRequired]: if missing, STJ returns 400 before the handler runs.
+// Times "HH:mm" are read from a string (STJ does not read TimeOnly values such as "11:00"); wrong format → 400 VALIDATION_FAILED.
 
 internal sealed record CreateProcessBody(
     [property: JsonRequired] ProcessType Type,
     [property: JsonRequired] string Name,
     [property: JsonRequired] DateOnly StartDate,
     IReadOnlyList<PersonWriteBody>? People);
-// templateId (openapi) chưa có mẫu trong bản này: trường bị bỏ qua.
+// templateId (openapi): no template exists in this version, so the field is ignored.
 
 internal sealed record ProcessUpdateBody(string? Name, int? Version);
 
@@ -85,7 +85,7 @@ internal sealed record PrepTaskWriteBody(
 }
 
 /// <summary>
-/// Cập nhật việc chuẩn bị. <c>stepId</c> null nghĩa là không đổi chặng (chưa có cách bỏ liên kết chặng qua API).
+/// Updates a preparation task. <c>stepId</c> null means the step does not change (there is no API way to unlink a step yet).
 /// </summary>
 internal sealed record PrepTaskUpdateBody(
     bool? Done,
@@ -105,7 +105,7 @@ internal sealed record PrepTaskUpdateBody(
 
 internal static class TimeParser
 {
-    /// <summary>Đọc "HH:mm" hoặc trả null khi không có giá trị. Sai định dạng ném BadHttpRequestException (400).</summary>
+    /// <summary>Reads "HH:mm" or returns null when there is no value. A wrong format throws BadHttpRequestException (400).</summary>
     public static TimeOnly? Parse(string? value, string field)
     {
         if (string.IsNullOrWhiteSpace(value))

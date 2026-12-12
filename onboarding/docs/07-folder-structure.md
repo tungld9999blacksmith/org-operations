@@ -7,7 +7,7 @@ Tài liệu này chỉ ghi phần riêng của module Onboarding: thư mục nà
 
 ## 1. Nguyên tắc
 
-1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel.
+1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel. Quy tắc chi tiết: ADR-023…029 (arc42 mục 9).
 2. Mỗi `operationId` = một slice `Features/<OperationId>/` gồm Command/Query, Validator, Handler, Response, Endpoint (Minimal API). Không dùng controller.
 3. Handler không dùng EF Core hay HTTP; kiểm phạm vi dữ liệu trong handler. Endpoint không chứa nghiệp vụ.
 4. Onboarding không tham chiếu `Domain`/`Features` của module khác; chỉ dùng `Interfaces` hoặc integration event.
@@ -69,14 +69,15 @@ Modules/Onboarding/                            # class library HRM.Onboarding
 │   ├── OnboardingProcess.cs                   # aggregate, kế thừa ProcessBase (HRM.ProcessKernel)
 │   ├── OnboardingStep.cs, Outcome.cs, PrepTask.cs, ProcessPerson.cs
 │   ├── OnboardingCase.cs, CaseDocument.cs     # hồ sơ người mới, giấy tờ
+│   ├── Repositories/IProcessRepository.cs, ICaseRepository.cs   # internal (ADR-023)
 │   └── Events/                                # ProcessPublished, StartDateChanged, DocumentAccepted …
-├── Interfaces/                                # PUBLIC
-│   ├── Ports/IProcessRepository.cs, ICaseRepository.cs
+├── Interfaces/                                # PUBLIC: chỉ API interface cho module khác và integration event
 │   ├── IOnboardingQueries.cs                  # cho module khác (Offboarding đọc người mới đã vào làm)
 │   └── Events/NewHireStartedIntegrationEvent.cs
-├── Common/                                    # ErrorMapping (Result → ProblemDetails), OnboardingPermissions
+├── Common/                                    # ErrorMapping (Result → ProblemDetails), OnboardingPermissions, Mappers/ (ADR-028)
 ├── Infrastructure/Tickets/StepTicketCallback.cs # cài IStepTicketCallback (Interfaces của TicketManagement)
 ├── Infrastructure/Persistence/                # *Configuration.cs (bảng onb_*), repository
+├── Jobs/                                      # BackgroundService (ADR-027): chỉ gửi command qua ISender
 ├── Features/<UseCase>/                        # một slice mỗi operationId (mục 6)
 └── OnboardingModule.cs
 Modules/TicketManagement/Features/             # slice ticket thực hiện (completeTicket …)

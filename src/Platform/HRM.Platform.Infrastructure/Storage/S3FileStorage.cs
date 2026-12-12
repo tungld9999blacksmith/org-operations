@@ -7,8 +7,8 @@ using Microsoft.Extensions.Options;
 namespace HRM.Platform.Infrastructure.Storage;
 
 /// <summary>
-/// Kho tệp trên S3 API (ADR-008): MinIO khi dev, AWS S3 khi production. Cùng mã, chỉ khác endpoint và khoá.
-/// Upload cần stream có độ dài biết trước (seekable), để SDK đặt Content-Length.
+/// File storage over the S3 API (ADR-008): MinIO in development, AWS S3 in production. Same code, only the endpoint and keys differ.
+/// Upload needs a stream with a known length (seekable), so the SDK can set Content-Length.
 /// </summary>
 internal sealed class S3FileStorage(IAmazonS3 s3, IOptions<StorageOptions> options) : IFileStorage
 {

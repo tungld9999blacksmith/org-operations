@@ -2,11 +2,11 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 >
-> Chủ sở hữu: @Tùng · Người soạn: BA/HR (AI hỗ trợ soạn nháp)
+> Owner: @Tùng · Author: BA/HR (AI assisted with the draft)
 
-[← Về README](README.md)
+[← Back to README](README.md)
 
-## 1. Vấn đề
+## 1. Problem
 
 | Ai | Đang gặp gì |
 |---|---|
@@ -32,7 +32,7 @@ Chỉ số dưới đây là **đề xuất**, cần chốt baseline và ngưỡ
 
 ## 3. Người dùng
 
-| Vai trò | Việc chính trong cụm |
+| Role | Main work in the group |
 |---|---|
 | **HR Onboarding / HRBP** | Khởi tạo và điều phối hồ sơ, gửi thông tin, tổ chức định hướng, kiểm tra giấy tờ |
 | **HR Admin (hồ sơ)** | Đối chiếu kết quả OCR, xác nhận bản cứng |

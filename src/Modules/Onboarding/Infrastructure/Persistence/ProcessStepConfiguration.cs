@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HRM.Onboarding.Infrastructure.Persistence;
 
-/// <summary>Bảng <c>onb_step</c> và <c>onb_step_variant</c>.</summary>
+/// <summary>Tables <c>onb_step</c> and <c>onb_step_variant</c>.</summary>
 internal sealed class ProcessStepConfiguration : IEntityTypeConfiguration<ProcessStep>
 {
     public void Configure(EntityTypeBuilder<ProcessStep> builder)

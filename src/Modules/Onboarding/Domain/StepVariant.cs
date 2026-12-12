@@ -2,7 +2,7 @@ using HRM.SharedKernel;
 
 namespace HRM.Onboarding.Domain;
 
-/// <summary>Giá trị khác nhau theo người của một chặng (<c>onb_step_variant</c>, BR-ONB-18).</summary>
+/// <summary>Values of a step that differ per person (<c>onb_step_variant</c>, BR-ONB-18).</summary>
 internal sealed class StepVariant : Entity
 {
     private StepVariant() { }

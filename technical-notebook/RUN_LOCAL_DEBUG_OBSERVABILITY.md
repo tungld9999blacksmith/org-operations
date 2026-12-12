@@ -4,21 +4,21 @@ Hướng dẫn dựng stack quan sát để xem trace, log và metric của back
 
 Tham khảo kiến trúc: [observability/README.md](../src/observability/README.md) và ADR-020 trong `onboarding/docs/architecture/arc42/09-architecture-decisions.md`.
 
-## 1. Thành phần
+## 1. Components
 
 | Service | Vai trò | Địa chỉ trên máy |
 |---|---|---|
-| `otel-collector` | Nhận OTLP (gRPC 4317, HTTP 4318), chia traces / metrics / logs. Đọc metric `postgres` và `redis` qua network `hrm-net` | 4317, 4318, health 13133 |
-| `tempo` | Lưu trace (TraceQL) | API 3200 |
-| `loki` | Lưu log (LogQL) | 3100 |
-| `prometheus` | Lưu metric (PromQL) | 9090 |
-| `grafana` | Giao diện: Explore, dashboard, nối trace–log–metric | http://localhost:3000 |
-| `aspire-dashboard` | Giao diện Aspire (trace, log, metric theo cách Aspire) | http://localhost:18888 |
-| `langfuse` (tuỳ chọn) | Quan sát span AI agent | xem `observability/README.md` |
+| `otel-collector` | Receives OTLP (gRPC 4317, HTTP 4318), splits traces / metrics / logs. Reads `postgres` and `redis` metrics through the `hrm-net` network | 4317, 4318, health 13133 |
+| `tempo` | Stores traces (TraceQL) | API 3200 |
+| `loki` | Stores logs (LogQL) | 3100 |
+| `prometheus` | Stores metrics (PromQL) | 9090 |
+| `grafana` | UI: Explore, dashboards, linking trace–log–metric | http://localhost:3000 |
+| `aspire-dashboard` | Aspire UI (traces, logs, metrics the Aspire way) | http://localhost:18888 |
+| `langfuse` (optional) | Observes AI agent spans | see `observability/README.md` |
 
 Grafana cho phép truy cập ẩn danh với quyền Admin (chỉ dùng local). Dữ liệu của Tempo, Loki và Prometheus nằm trong volume `hrm-observability_*`.
 
-## 2. Chuẩn bị
+## 2. Preparation
 
 - Hạ tầng đã chạy: [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) mục 3. Collector cần `hrm-net` tồn tại; nếu chưa có, lệnh `up` báo `network hrm-net not found`.
 - Docker Desktop đang chạy.
@@ -30,7 +30,7 @@ cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
 docker compose -f observability/docker-compose.yml up -d
 ```
 
-Kiểm tra:
+Check:
 
 ```powershell
 docker compose -f observability/docker-compose.yml ps
@@ -44,7 +44,7 @@ Xem collector đã nhận dữ liệu chưa (sau khi backend gửi telemetry):
 docker logs hrm-observability-otel-collector-1 2>&1 | Select-String "Traces|Logs|Metrics|Exporting failed"
 ```
 
-Đúng khi có dòng `Traces`, `Logs`, `Metrics`, và không có `Exporting failed` kéo dài.
+Correct when there are `Traces`, `Logs`, `Metrics` lines and no prolonged `Exporting failed`.
 
 ## 4. Nối backend với collector
 
@@ -65,7 +65,7 @@ Kiểm tra backend có gửi telemetry: gọi vài API (ví dụ `GET /api/v1/on
 
 Log của backend có `trace_id`. Bấm giá trị này trong Loki để mở trace trong Tempo.
 
-## 6. Dừng
+## 6. Stop
 
 ```powershell
 docker compose -f observability/docker-compose.yml stop     # giữ dữ liệu
@@ -78,13 +78,13 @@ Dữ liệu telemetry là dữ liệu dev; xoá volume khi không cần giữ l�
 docker compose -f observability/docker-compose.yml down -v
 ```
 
-## 7. Sự cố
+## 7. Incidents
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
+| Symptom | Cause | How to handle |
 |---|---|---|
-| `network hrm-net not found` | Chưa chạy compose infra | Chạy `docker compose -f docker-compose.infra.yml up -d` trước |
+| `network hrm-net not found` | Infra compose has not been run | Run `docker compose -f docker-compose.infra.yml up -d` first |
 | Cổng 4317 / 4318 đã bị chiếm | Collector của phiên bản cũ hoặc tiến trình khác | `Get-NetTCPConnection -LocalPort 4317 -State Listen`; dừng tiến trình đó |
-| `Exporting failed` | Tempo, Loki hoặc Prometheus chưa sẵn sàng | `docker logs hrm-observability-tempo-1` (tương tự loki, prometheus) |
+| `Exporting failed` | Tempo, Loki or Prometheus is not ready | `docker logs hrm-observability-tempo-1` (same for loki, prometheus) |
 | Collector báo lỗi kết nối `postgres:5432` hoặc `redis:6379` | Infra không chạy trên `hrm-net` | Chạy infra; receiver này bỏ qua được khi không có postgres |
 | Grafana trống | Backend chưa gửi, hoặc chọn sai khoảng thời gian | Kiểm tra profile có OTel; chọn "Last 15 minutes" |
 | Compose báo `include` không tìm thấy `langfuse/docker-compose.yml` | Thiếu file trong repo | Kiểm tra `observability/langfuse/docker-compose.yml` |

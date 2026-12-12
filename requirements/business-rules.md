@@ -2,13 +2,13 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md)
+[← Back to README](../README.md)
 
 Mã `BR-01…BR-13` thuộc spec ticket và UC-08, không định nghĩa lại ở đây. Căn cứ pháp lý là bản BA tổng hợp, **cần Pháp chế xác nhận** (Q-14). Các con số có ghi "cấu hình" là tham số, giá trị do HR chốt.
 
 ## 1. Onboarding
 
-| ID | Quy tắc | Căn cứ / lý do |
+| ID | Rule | Basis / reason |
 |---|---|---|
 | BR-ONB-01 | Mỗi nhân viên mới có đúng một hồ sơ onboarding đang mở. Không chốt hồ sơ khi thiếu ngày đi làm, vị trí, phòng ban, quản lý trực tiếp | Vận hành |
 | BR-ONB-02 | Checklist sinh từ mẫu có hiệu lực tại ngày tạo. Đổi mẫu không ảnh hưởng hồ sơ đang chạy | Vận hành |
@@ -27,7 +27,7 @@ Mã `BR-01…BR-13` thuộc spec ticket và UC-08, không định nghĩa lại �
 
 ## 2. Hồ sơ giấy tờ, OCR, AI check
 
-| ID | Quy tắc | Căn cứ / lý do |
+| ID | Rule | Basis / reason |
 |---|---|---|
 | BR-DOC-01 | Nhân viên phải đồng ý xử lý dữ liệu cá nhân, trong đó nêu rõ việc dùng OCR/AI, trước khi tải giấy tờ. Lưu bản ghi đồng ý | Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15; NĐ 356/2025/NĐ-CP |
 | BR-DOC-02 | Trường có độ tin cậy dưới ngưỡng **không tự điền**; để người xử lý | Họp 15/11 mục 5 |
@@ -44,7 +44,7 @@ Mã `BR-01…BR-13` thuộc spec ticket và UC-08, không định nghĩa lại �
 
 ## 3. Offboarding
 
-| ID | Quy tắc | Căn cứ / lý do |
+| ID | Rule | Basis / reason |
 |---|---|---|
 | BR-OFB-01 | LWD sớm nhất tính theo thời hạn báo trước: 45 ngày (HĐ không xác định thời hạn), 30 ngày (HĐ xác định thời hạn 12–36 tháng), 3 ngày làm việc (HĐ dưới 12 tháng). Sớm hơn cần thoả thuận hai bên. Ngành nghề đặc thù theo quy định riêng | BLLĐ 2019 Đ.35 |
 | BR-OFB-02 | Trong thời gian thử việc, mỗi bên được huỷ thoả thuận mà không cần báo trước | BLLĐ 2019 Đ.27 |
@@ -65,7 +65,7 @@ Mã `BR-01…BR-13` thuộc spec ticket và UC-08, không định nghĩa lại �
 
 ## 4. Dùng chung
 
-| ID | Quy tắc | Căn cứ / lý do |
+| ID | Rule | Basis / reason |
 |---|---|---|
 | BR-COM-01 | Áp dụng AI-1…AI-5 của spec ticket cho toàn cụm | Spec ticket v2.0 |
 | BR-COM-02 | Mọi nội dung AI tạo có nhãn "AI gợi ý", có nút Áp dụng / Bỏ qua, và được ghi log | AI-4; CLAUDE.md |

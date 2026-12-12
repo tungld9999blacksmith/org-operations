@@ -12,9 +12,9 @@ using NpgsqlTypes;
 namespace HRM.Platform.Infrastructure.Messaging;
 
 /// <summary>
-/// Xử lý outbox (ADR-026, ADR-027) trong tiến trình hrm-api.
-/// Claim bằng <c>FOR UPDATE SKIP LOCKED</c> cùng lease nên nhiều instance không xử lý trùng một dòng.
-/// At-least-once: thành công → SUCCEEDED; lỗi → PENDING với backoff luỹ thừa và jitter; quá số lần → DEAD.
+/// Processes the outbox (ADR-026, ADR-027) in the hrm-api process.
+/// Claims use <c>FOR UPDATE SKIP LOCKED</c> together with the lease, so multiple instances never process the same row twice.
+/// At-least-once: success → SUCCEEDED; failure → PENDING with exponential backoff and jitter; too many attempts → DEAD.
 /// </summary>
 internal sealed partial class OutboxDispatcher(
     NpgsqlDataSource dataSource,
@@ -43,7 +43,7 @@ internal sealed partial class OutboxDispatcher(
                 var claimed = await DispatchBatchAsync(stoppingToken);
                 await CleanupIfDueAsync(stoppingToken);
 
-                // Lô đầy nghĩa là còn việc: quét lại ngay, không chờ.
+                // A full batch means more work remains: scan again immediately, without waiting.
                 if (claimed == _options.BatchSize)
                 {
                     continue;
@@ -55,7 +55,7 @@ internal sealed partial class OutboxDispatcher(
             }
             catch (Exception ex)
             {
-                // Lỗi hạ tầng tạm thời (CSDL): ghi tên lớp lỗi rồi thử lại ở vòng sau.
+                // Temporary infrastructure error (database): log the exception type and retry in the next cycle.
                 LogBatchFailed(logger, ex.GetType().Name);
             }
 
@@ -70,7 +70,7 @@ internal sealed partial class OutboxDispatcher(
         }
     }
 
-    /// <summary>Claim một lô, xử lý tuần tự và trả về số dòng đã claim.</summary>
+    /// <summary>Claims a batch, processes it sequentially and returns the number of claimed rows.</summary>
     internal async Task<int> DispatchBatchAsync(CancellationToken cancellationToken)
     {
         var claimed = await ClaimAsync(clock.UtcNow, cancellationToken);
@@ -106,7 +106,7 @@ internal sealed partial class OutboxDispatcher(
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            // Chỉ ghi tên lớp lỗi, không ghi thông báo: thông báo có thể chứa dữ liệu cá nhân (ADR-026, ADR-027).
+            // Log only the exception type name, not the message: the message may contain personal data (ADR-026, ADR-027).
             var errorType = ex.GetType().Name;
             var dead = ex is UnknownEventTypeException || message.Attempts >= _options.MaxAttempts;
 
@@ -125,7 +125,7 @@ internal sealed partial class OutboxDispatcher(
         }
     }
 
-    /// <summary>base × 2^(n-1), giới hạn bởi MaxBackoff, cộng jitter ±10% để tránh thử lại đồng loạt.</summary>
+    /// <summary>base × 2^(n-1), capped by MaxBackoff, plus ±10% jitter to avoid retries all at once.</summary>
     internal TimeSpan Backoff(int attempts)
     {
         var exponent = Math.Clamp(attempts - 1, 0, 30);
@@ -176,7 +176,7 @@ internal sealed partial class OutboxDispatcher(
         return result;
     }
 
-    /// <summary>Cập nhật trạng thái một dòng và nhả lease để lần sau được claim khi đến hạn.</summary>
+    /// <summary>Updates the status of one row and releases the lease so it can be claimed again when due.</summary>
     private async Task UpdateAsync(
         long id,
         string status,
@@ -205,7 +205,7 @@ internal sealed partial class OutboxDispatcher(
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    /// <summary>Xoá event SUCCEEDED đã xử lý quá lâu (ADR-026). DEAD được giữ lại để điều tra.</summary>
+    /// <summary>Deletes SUCCEEDED events that were processed too long ago (ADR-026). DEAD events are kept for investigation.</summary>
     private async Task CleanupIfDueAsync(CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;

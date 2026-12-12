@@ -4,7 +4,7 @@ Tài liệu này thay thế bài "test module qua Swagger + mock EV system" củ
 
 Mục đích: kiểm luồng nghiệp vụ đầu-cuối trên API đang chạy, với database thật. Đây là test thủ công, bổ trợ cho [testing.md](testing.md) (unit) và cho `IntegrationTests` khi có.
 
-## 1. Chuẩn bị
+## 1. Preparation
 
 1. Hạ tầng đang chạy ([RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md)).
 2. API đang chạy, một trong ba cách:
@@ -21,19 +21,19 @@ Mục đích: kiểm luồng nghiệp vụ đầu-cuối trên API đang chạy,
 
 ## 2. Đóng vai người dùng
 
-Ở `Development`, ba header quyết định người gọi:
+In `Development`, three headers determine the caller:
 
 | Header | Giá trị ví dụ | Ý nghĩa |
 |---|---|---|
-| `X-Dev-User-Id` | `1` | Mã người dùng, số dương. Thiếu hoặc không hợp lệ thì `401` |
-| `X-Dev-Roles` | `ONB_HR` | `ONB_HR`: đọc và ghi. `ONB_HR_ADMIN`: chỉ đọc |
-| `Content-Type` | `application/json; charset=utf-8` | Bắt buộc khi có body; `charset` giữ tiếng Việt |
+| `X-Dev-User-Id` | `1` | User id, positive number. Missing or invalid → `401` |
+| `X-Dev-Roles` | `ONB_HR` | `ONB_HR`: read and write. `ONB_HR_ADMIN`: read only |
+| `Content-Type` | `application/json; charset=utf-8` | Required when there is a body; `charset` keeps Vietnamese text intact |
 
 Bảng quyền thao tác:
 
 | Thao tác | `ONB_HR` | `ONB_HR_ADMIN` | Không có header |
 |---|---|---|---|
-| Đọc (GET) | 200 | 200 | 401 |
+| Read (GET) | 200 | 200 | 401 |
 | Ghi (POST, PATCH, PUT, DELETE) | 2xx | 403 `ACCESS_DENIED` | 401 |
 
 ## 3. Gửi request trên Windows
@@ -73,7 +73,7 @@ Mỗi bước ghi mã trả về mong đợi. Bước nào không khớp là l�
 
 ### 4.1 Tạo và đọc process
 
-| # | Thao tác | Mong đợi |
+| # | Action | Expected |
 |---|---|---|
 | 1 | `POST /processes` với `type=BATCH`, `startDate` sau hôm nay, một người mới đủ thông tin | `201`, `status = DRAFT`, `code` dạng `PRC-yymm-nnn` |
 | 2 | `GET /processes?page=1&pageSize=5` | `200`, có `items` và `meta` |
@@ -96,7 +96,7 @@ Body mẫu bước 1:
 
 ### 4.2 Người mới và chặng
 
-| # | Thao tác | Mong đợi |
+| # | Action | Expected |
 |---|---|---|
 | 6 | `POST /processes/{id}/people` với người thứ hai | `200`, `added` có một phần tử |
 | 7 | `POST /processes/{id}/people` với email trùng người thứ nhất | `400 VALIDATION_FAILED`, `errors` theo `people[0].email` |
@@ -120,7 +120,7 @@ Body chặng:
 
 ### 4.3 Giá trị theo người và việc chuẩn bị
 
-| # | Thao tác | Mong đợi |
+| # | Action | Expected |
 |---|---|---|
 | 12 | `PUT /processes/{id}/steps/{stepId}/variants` với `kind = DEVICE` | `200`, `hasVariants = true` |
 | 13 | `POST /processes/{id}/prep-tasks` với `dueOffset = -1` | `201`, có `dueAt` và `timeStatus` |
@@ -129,7 +129,7 @@ Body chặng:
 
 ### 4.4 Phát hành (BR-ONB-16, BR-ONB-01)
 
-| # | Thao tác | Mong đợi |
+| # | Action | Expected |
 |---|---|---|
 | 16 | `POST /processes/{id}/publish` khi chặng thiếu địa điểm | `422 PUBLISH_VALIDATION_FAILED`, `violations[]` có `rule = BR-ONB-16` |
 | 17 | Sửa chặng cho đủ địa điểm, rồi publish | `200`, `status = RUNNING` |
@@ -139,7 +139,7 @@ Body chặng:
 
 ### 4.5 Phân quyền và rule sau phát hành
 
-| # | Thao tác | Mong đợi |
+| # | Action | Expected |
 |---|---|---|
 | 21 | `GET /processes/{id}` với `ONB_HR_ADMIN` | `200` |
 | 22 | `POST /processes` với `ONB_HR_ADMIN` | `403 ACCESS_DENIED` |
@@ -163,10 +163,10 @@ Trạng thái trong DB dùng tên C# (`Running`, `Preparing`), không phải `RU
 
 | Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
-| `401` dù có header | Thiếu `X-Dev-User-Id`, hoặc không ở Development | Kiểm `ASPNETCORE_ENVIRONMENT`, `Authentication:DevHeader:Enabled` |
-| `400` với tiếng Việt bị lỗi | Gửi không kèm `charset=utf-8` | Dùng `--data-binary @file` hoặc `[Encoding]::UTF8.GetBytes` |
-| `500` | PostgreSQL ngừng hoặc migration chưa áp | Xem log API; kiểm `docker compose -f docker-compose.infra.yml ps` |
-| `409` ở bước 4 | `version` cũ | Đọc lại process, lấy `version` mới |
+| `401` even with headers | Missing `X-Dev-User-Id`, or not in Development | Check `ASPNETCORE_ENVIRONMENT`, `Authentication:DevHeader:Enabled` |
+| `400` with garbled Vietnamese | Sent without `charset=utf-8` | Use `--data-binary @file` or `[Encoding]::UTF8.GetBytes` |
+| `500` | PostgreSQL stopped or migration not applied | See the API log; check `docker compose -f docker-compose.infra.yml ps` |
+| `409` at step 4 | stale `version` | Reload the process and get the new `version` |
 | Bước 20 không ra `409` | Process thứ nhất chưa phát hành, hoặc email khác | Kiểm bước 17 đã `RUNNING` và email giống nhau |
 
 ## 7. Ghi lại kết quả

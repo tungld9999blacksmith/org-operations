@@ -16,10 +16,10 @@ using HRM.Platform.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Aspire: OpenTelemetry (log, metric, trace → Aspire dashboard và/hoặc OTel Collector → LGTM), health check, resilience.
+// Aspire: OpenTelemetry (logs, metrics, traces → Aspire dashboard and/or OTel Collector → LGTM), health checks, resilience.
 builder.AddServiceDefaults();
 
-// PostgreSQL ("hrm") và Redis ("redis": IConnectionMultiplexer + IDistributedCache) khớp AppHost và docker-compose.
+// PostgreSQL ("hrm") and Redis ("redis": IConnectionMultiplexer + IDistributedCache) match AppHost and docker-compose.
 builder.AddNpgsqlDataSource("hrm");
 builder.AddRedisDistributedCache("redis");
 
@@ -29,7 +29,7 @@ builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
 
-// Hạ tầng dùng chung (xác thực, người gọi, pipeline validation, Problem Details), rồi từng module tự đăng ký service của mình.
+// Shared infrastructure (authentication, caller, validation pipeline, Problem Details), then each module registers its own services.
 builder.Services.AddPlatform(builder.Configuration, builder.Environment);
 builder.Services
     .AddIdentityAccessModule()
@@ -43,18 +43,18 @@ builder.Services
     .AddComplianceInspectionModule()
     .AddTeamsIntegrationModule();
 
-// AI: IChatClient (M.E.AI), Semantic Kernel, ChromaDB, MCP server. Tắt khi Ai:Enabled = false.
+// AI: IChatClient (M.E.AI), Semantic Kernel, ChromaDB, MCP server. Disabled when Ai:Enabled = false.
 builder.AddHrmAi(
     typeof(OnboardingModule).Assembly,
     typeof(OffboardingModule).Assembly,
     typeof(TicketManagementModule).Assembly,
     typeof(AssistantModule).Assembly);
 
-// Sprint 1 còn lại: IdentityAccess (vai trò từ CSDL HRM, ADR-016), AddHostedService<OutboxDispatcher>(), job nhắc việc (ADR-015).
+// Remaining Sprint 1 items: IdentityAccess (roles from the HRM database, ADR-016), AddHostedService<OutboxDispatcher>(), reminder job (ADR-015).
 
 var app = builder.Build();
 
-// Mã tương quan trước hết để log và Problem Details của mọi request đều có X-Correlation-Id.
+// The correlation id comes first, so logs and Problem Details of every request include X-Correlation-Id.
 app.UseHrmCorrelation();
 
 app.MapDefaultEndpoints();
@@ -64,10 +64,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Lỗi → Problem Details (errorCode, traceId).
+// Errors → Problem Details (errorCode, traceId).
 app.UseHrmErrorHandling();
 
-// Tạo/cập nhật schema theo migration EF Core trước khi nhận request (Database:MigrateOnStartup).
+// Creates/updates the schema from EF Core migrations before accepting requests (Database:MigrateOnStartup).
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await app.Services.ApplyHrmMigrationsAsync();
@@ -75,14 +75,14 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 
 app.UseHttpsRedirection();
 
-// Phục vụ tĩnh chỉ cần khi có wwwroot (chạy cục bộ không có SPA trong image API).
+// Static file serving is needed only when wwwroot exists (local runs have no SPA in the API image).
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Mọi route API dưới /api/v1; mỗi module map route của mình.
+// All API routes are under /api/v1; each module maps its own routes.
 var api = app.MapGroup("/api/v1");
 api.MapIdentityAccessEndpoints();
 api.MapOrganizationEndpoints();
@@ -94,12 +94,12 @@ api.MapNotificationsEndpoints();
 api.MapAssistantEndpoints();
 api.MapComplianceInspectionEndpoints();
 api.MapTeamsIntegrationEndpoints();
-// Teams Bot Service gọi /api/messages (ngoài /api/v1) — map trong TeamsIntegration khi bật Teams:Enabled.
+// Teams Bot Service calls /api/messages (outside /api/v1) — mapped in TeamsIntegration when Teams:Enabled is on.
 
-// Giao thức AI: MCP (/mcp) khi Ai:Mcp:Enabled; A2A khi bật agent.
+// AI protocols: MCP (/mcp) when Ai:Mcp:Enabled; A2A when the agent is enabled.
 app.MapHrmAi();
 
-// Route phía client (React Router) trả về index.html khi SPA có trong wwwroot (chạy cục bộ thường không có).
+// Client-side routes (React Router) return index.html when the SPA is in wwwroot (usually absent in local runs).
 if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
 {
     app.MapFallbackToFile("index.html");

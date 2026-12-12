@@ -1,6 +1,6 @@
 namespace HRM.Platform.Abstractions.Messaging;
 
-/// <summary>Sự kiện giữa các module, ghi vào outbox cùng transaction rồi phát bởi OutboxDispatcher.</summary>
+/// <summary>Event between modules, written to the outbox in the same transaction and then published by OutboxDispatcher.</summary>
 public interface IIntegrationEvent
 {
     Guid Id { get; }

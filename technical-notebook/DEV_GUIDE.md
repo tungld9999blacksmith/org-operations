@@ -1,8 +1,8 @@
 # DEV GUIDE — HRM
 
-Điểm bắt đầu cho dev backend và hạ tầng: mục lục mọi hướng dẫn trong repo và các việc thường làm hằng ngày. Đường dẫn trong file này tính từ `hrm/technical-notebook/`.
+Starting point for backend and infrastructure developers: the index of all guides in the repo and common daily tasks. Paths in this file are relative to `hrm/technical-notebook/`.
 
-## Mục lục
+## Table of contents
 
 1. [Mục lục hướng dẫn dev](#1-mục-lục-hướng-dẫn-dev)
 2. [Đăng nhập giả lập khi phát triển](#2-đăng-nhập-giả-lập-khi-phát-triển)
@@ -19,63 +19,69 @@
 
 ### Bắt đầu và chạy local
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [README.md](README.md) | Bốn môi trường local và thứ tự khởi động |
-| [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) | Hạ tầng Docker: PostgreSQL, Redis, RedisInsight, Qdrant |
+| [README.md](README.md) | Four local environments and the startup order |
+| [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) | Docker infrastructure: PostgreSQL, Redis, RedisInsight, Qdrant |
 | [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) | Debug `HRM.Api` trong Visual Studio 2026 |
 | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) | Stack LGTM và OpenTelemetry Collector |
-| [RUN_LOCAL_DEBUG_FRONTEND.md](RUN_LOCAL_DEBUG_FRONTEND.md) | `hrm-web`: Vite hoặc container nginx |
-| [../src/RUNNING_LOCAL_BACKEND.MD](../src/RUNNING_LOCAL_BACKEND.MD) | Chạy backend, luồng thử nhanh, phạm vi đã có |
-| [../CLAUDE.md](../CLAUDE.md) · [../src/README.md](../src/README.md) | Quy tắc thiết kế UI; cấu trúc và quy tắc backend |
+| [RUN_LOCAL_DEBUG_FRONTEND.md](RUN_LOCAL_DEBUG_FRONTEND.md) | `hrm-web`: Vite or an nginx container |
+| [local-scripts.md](local-scripts.md) | Script `infra-stack`, `dev-stack`, `compose-build` (PowerShell và sh) |
+| [../src/RUNNING_LOCAL_BACKEND.MD](../src/RUNNING_LOCAL_BACKEND.MD) | Running the backend, quick test flow, current scope |
+| [../CLAUDE.md](../CLAUDE.md) · [../src/README.md](../src/README.md) | UI design rules; backend structure and rules |
 
 ### Backend (`backend/guide/`)
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [backend/guide/api.md](backend/guide/api.md) | Cấu trúc module, vertical slice, luồng request, lỗi, phân quyền |
-| [backend/guide/database.md](backend/guide/database.md) | PostgreSQL, EF Core, `HrmDbContext`, migration, ràng buộc |
-| [backend/guide/background-jobs.md](backend/guide/background-jobs.md) | `BackgroundService` trong cùng tiến trình, khoá phân tán |
-| [backend/guide/outbox.md](backend/guide/outbox.md) | Transactional outbox (thiết kế, chưa triển khai) |
+| [backend/guide/api.md](backend/guide/api.md) | Module structure, vertical slices, request flow, errors, authorization |
+| [backend/guide/database.md](backend/guide/database.md) | PostgreSQL, EF Core, `HrmDbContext`, mapping conventions, constraints |
+| [backend/guide/migrations.md](backend/guide/migrations.md) | EF Core tools: create, apply, verify migrations; commands; incidents |
+| [backend/guide/background-jobs.md](backend/guide/background-jobs.md) | `BackgroundService` in the same process, distributed locks |
+| [backend/guide/outbox.md](backend/guide/outbox.md) | Transactional outbox (design, not yet implemented) |
 | [backend/guide/redis.md](backend/guide/redis.md) | Redis: cache, khoá, pub/sub |
 | [backend/guide/vector-store.md](backend/guide/vector-store.md) | `IKnowledgeIndex`, Chroma và Qdrant |
-| [backend/guide/ai-platform.md](backend/guide/ai-platform.md) | Nền tảng AI: M.E.AI, Semantic Kernel, MCP, RAG; trạng thái |
-| [backend/guide/security-pii.md](backend/guide/security-pii.md) | Dữ liệu cá nhân trong log, telemetry, AI; bí mật |
-| [backend/guide/swagger.md](backend/guide/swagger.md) | OpenAPI JSON, file `HRM.Api.http`, định dạng lỗi |
-| [backend/guide/testing.md](backend/guide/testing.md) | xUnit: unit, tích hợp, kiến trúc; trạng thái |
-| [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) | Test thủ công API Onboarding: luồng 24 bước |
-| [backend/guide/reference.md](backend/guide/reference.md) | Bảng ADR, phiên bản thư viện, liên kết chính thức |
+| [backend/guide/ai-platform.md](backend/guide/ai-platform.md) | AI platform: M.E.AI, Semantic Kernel, MCP, RAG; status |
+| [backend/guide/security-pii.md](backend/guide/security-pii.md) | Personal data in logs, telemetry, AI; secrets |
+| [backend/guide/swagger.md](backend/guide/swagger.md) | OpenAPI JSON, the `HRM.Api.http` file, error format |
+| [backend/guide/testing.md](backend/guide/testing.md) | xUnit: unit, integration, architecture; status |
+| [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) | Manual testing of the Onboarding API: a 24-step flow |
+| [backend/guide/reference.md](backend/guide/reference.md) | ADR table, library versions, official links |
 
 ### Quan sát (observability)
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [observability/observability-usage.md](observability/observability-usage.md) | Tìm trace, log, metric; TraceQL, LogQL, PromQL; xử lý khi không thấy dữ liệu |
+| [observability/observability-usage.md](observability/observability-usage.md) | Finding traces, logs, metrics; TraceQL, LogQL, PromQL; handling when no data is found |
 
 ### Vận hành
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [operations/deployment.md](operations/deployment.md) | Image, compose, biến môi trường, migration, kiểm tra sau triển khai |
-| [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) | Sao lưu, khôi phục, rollback migration và image |
+| [operations/deployment.md](operations/deployment.md) | Images, compose, environment variables, migrations, post-deployment checks |
+| [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) | Backup, restore, rollback of migrations and images |
 
 ### Nghiệp vụ, đặc tả và hợp đồng
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [../00-overview.md](../00-overview.md) · [../01-prd.md](../01-prd.md) | Tổng quan và PRD |
-| [../onboarding/docs/api/openapi.yaml](../onboarding/docs/api/openapi.yaml) | Hợp đồng API Onboarding (nguồn sự thật cho path, body, lỗi) |
-| [../onboarding/docs/api/README.md](../onboarding/docs/api/README.md) | Mô tả API: lỗi, phân trang, vai trò, chính sách AI |
+| [../00-overview.md](../00-overview.md) · [../01-prd.md](../01-prd.md) | Overview and PRD |
+| [../onboarding/docs/api/openapi.yaml](../onboarding/docs/api/openapi.yaml) | Onboarding API contract (source of truth for paths, bodies, errors) |
+| [../onboarding/docs/api/README.md](../onboarding/docs/api/README.md) | API description: errors, paging, roles, AI policy |
 | [../onboarding/docs/requirements/business-rules.md](../onboarding/docs/requirements/business-rules.md) | Quy tắc nghiệp vụ `BR-ONB-*` |
-| [../onboarding/docs/specs/README.md](../onboarding/docs/specs/README.md) | Đặc tả theo tính năng (ff, entity, api, fe) |
-| [../onboarding/docs/architecture/arc42/09-architecture-decisions.md](../onboarding/docs/architecture/arc42/09-architecture-decisions.md) | ADR-001 đến ADR-030 |
+| [../onboarding/docs/specs/README.md](../onboarding/docs/specs/README.md) | Feature specifications (ff, entity, api, fe) |
+| [../onboarding/docs/architecture/arc42/09-architecture-decisions.md](../onboarding/docs/architecture/arc42/09-architecture-decisions.md) | ADR-001 to ADR-030 |
 
 ### Công cụ và frontend
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [../tools/api_sync/README.md](../tools/api_sync/README.md) | Đồng bộ model TypeScript từ OpenAPI, sinh dữ liệu mẫu |
-| [../src/hrm-web/CLAUDE.md](../src/hrm-web/CLAUDE.md) | Lệnh và kiến trúc frontend |
+| [../tools/api_sync/README.md](../tools/api_sync/README.md) | Syncs TypeScript models from OpenAPI, generates sample data |
+| [../src/hrm-web/CLAUDE.md](../src/hrm-web/CLAUDE.md) | Frontend commands and architecture |
+
+### Frontend (`frontend/`)
+
+Hướng dẫn riêng cho `hrm-web`, bắt đầu từ [frontend/DEV_GUIDE.md](frontend/DEV_GUIDE.md): lệnh, cấu trúc, package, quy ước viết code, gọi API, kiểm thử.
 
 > Thêm hướng dẫn mới? Thêm một dòng vào bảng phù hợp ở trên, và thêm liên kết từ [README.md](README.md) nếu là môi trường mới.
 
@@ -83,7 +89,7 @@
 
 ## 2. Đăng nhập giả lập khi phát triển
 
-Ở `Development`, API nhận danh tính qua header (không có chữ ký, không dùng ngoài máy dev):
+In `Development`, the API receives identity through headers (no signature, never use outside a dev machine):
 
 ```text
 X-Dev-User-Id: 1
@@ -141,7 +147,7 @@ $env:ConnectionStrings__redis = "localhost:6379"
 dotnet ef migrations add <TenMigration> --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api --output-dir Migrations --context HrmDbContext
 ```
 
-Đọc lại file sinh ra trước khi commit. Khi API khởi động ở Development, migration được áp tự động. Quy tắc và xử lý sự cố: [backend/guide/database.md](backend/guide/database.md).
+Review the generated file before committing, then apply and verify it following [backend/guide/migrations.md](backend/guide/migrations.md). When the API starts in Development, migrations are applied automatically.
 
 ---
 
@@ -172,23 +178,23 @@ Không sửa tay file sinh ra. Dữ liệu mẫu cho test backend viết vào `s
 
 Bộ tài liệu của EV Care (`P-146/DEV_GUIDE.md`) được rà soát khi dựng bộ này. Các mục sau **không được chuyển** và lý do:
 
-| Tài liệu của EV Care | Lý do | Thay bằng |
+| Documents of EV Care | Reason | Replaced by |
 |---|---|---|
 | `backend/guide/SUPABASE.MD` | HRM dùng PostgreSQL trong Docker, không dùng Supabase | [database.md](backend/guide/database.md) |
-| `backend/guide/alembic.md`, `backend/guide/data-access.md` | Công cụ khác (Alembic, repository SQLModel); HRM dùng EF Core | [database.md](backend/guide/database.md) |
-| `backend/guide/agent.md`, `backend/guide/agent-memory.md` | Quy ước agent và bộ nhớ riêng của EV Care | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) |
-| `backend/guide/swagger.md` (phần Swagger UI) | HRM không cài Swagger UI | [backend/guide/swagger.md](backend/guide/swagger.md) |
+| `backend/guide/alembic.md`, `backend/guide/data-access.md` | Other tools (Alembic, SQLModel repository); HRM uses EF Core | [database.md](backend/guide/database.md) |
+| `backend/guide/agent.md`, `backend/guide/agent-memory.md` | Agent conventions and memory specific to EV Care | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) |
+| `backend/guide/swagger.md` (Swagger UI section) | HRM does not install Swagger UI | [backend/guide/swagger.md](backend/guide/swagger.md) |
 | `docs/technology/celery-background-jobs.md` | HRM không dùng Celery | [backend/guide/background-jobs.md](backend/guide/background-jobs.md) |
-| `docs/technology/llm-routing-and-fallback.md`, `docs/technology/prompt-management.md` | Chưa có nhu cầu; ghi nhận ở mục "chưa có" | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) mục 8 |
-| `docs/technology/oem-m2m-auth.md` | Không có hệ thống hãng xe | — |
-| `docs/technology/observability.md` | Trùng với bài thiết lập observability | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
-| `docs/observability/OBSERVABILITY_SETUP.md`, `LOCAL_TESTING_GUIDE.md` | Trùng với `RUN_LOCAL_DEBUG_OBSERVABILITY.md` | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
-| `docs/observability/GRAFANA_ALERTING.md`, `AGENT_COST_LATENCY.md` | Chưa có cảnh báo hay agent để đo | Ghi nhận trong [observability-usage.md](observability/observability-usage.md) mục 7 |
-| `docs/deployments/RAILWAY_*`, `VERCEL_*` | HRM chưa dùng Railway hay Vercel | [operations/deployment.md](operations/deployment.md) |
+| `docs/technology/llm-routing-and-fallback.md`, `docs/technology/prompt-management.md` | Not needed yet; recorded in the "not yet" section | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) section 8 |
+| `docs/technology/oem-m2m-auth.md` | No vehicle-manufacturer system | — |
+| `docs/technology/observability.md` | Duplicates the observability setup guide | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
+| `docs/observability/OBSERVABILITY_SETUP.md`, `LOCAL_TESTING_GUIDE.md` | Duplicates `RUN_LOCAL_DEBUG_OBSERVABILITY.md` | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
+| `docs/observability/GRAFANA_ALERTING.md`, `AGENT_COST_LATENCY.md` | No alerts or agents to measure yet | Recorded in [observability-usage.md](observability/observability-usage.md) section 7 |
+| `docs/deployments/RAILWAY_*`, `VERCEL_*` | HRM does not use Railway or Vercel | [operations/deployment.md](operations/deployment.md) |
 | `docs/RUN_LOCAL_BACKEND*.md`, `RUN_FIREBASE_REAL.md` | Firebase và Railway không dùng | [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) |
-| `docs/runbooks/LOAD_SLO_ROLLBACK_BACKUP.md` | Viết lại cho PostgreSQL và Docker | [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) |
-| `backend/guide/qdrant.md` | Viết lại theo `IKnowledgeIndex` | [backend/guide/vector-store.md](backend/guide/vector-store.md) |
-| `backend/guide/outbox.md`, `redis.md`, `api.md`, `reference.md`, `testing.md` | Có, viết lại theo HRM | Cùng tên trong `backend/guide/` |
-| `docs/guide/`, `docs/specs/`, `docs/architecture/` | Bỏ qua theo yêu cầu | — |
-| `docs/product/`, `docs/designs/`, `docs/plans/`, `docs/reports/`, `docs/WORKSHOP_*.md` | Nghiệp vụ, báo cáo và kế hoạch riêng của EV Care | Nghiệp vụ HRM: [../01-prd.md](../01-prd.md), [../onboarding/](../onboarding/) |
-| `DEV_GUIDE.md` mục 2–6 (mock hãng xe, `find`, onboarding Gmail, RAG nguồn) | Gắn với mock hãng xe và dữ liệu VinFast | [testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) |
+| `docs/runbooks/LOAD_SLO_ROLLBACK_BACKUP.md` | Rewritten for PostgreSQL and Docker | [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) |
+| `backend/guide/qdrant.md` | Rewritten for `IKnowledgeIndex` | [backend/guide/vector-store.md](backend/guide/vector-store.md) |
+| `backend/guide/outbox.md`, `redis.md`, `api.md`, `reference.md`, `testing.md` | Exists, rewritten for HRM | Same names in `backend/guide/` |
+| `docs/guide/`, `docs/specs/`, `docs/architecture/` | Skipped as requested | — |
+| `docs/product/`, `docs/designs/`, `docs/plans/`, `docs/reports/`, `docs/WORKSHOP_*.md` | Business, reports and plans specific to EV Care | HRM business: [../01-prd.md](../01-prd.md), [../onboarding/](../onboarding/) |
+| `DEV_GUIDE.md` sections 2–6 (vehicle-maker mock, `find`, Gmail onboarding, RAG sources) | Tied to a vehicle-maker mock and VinFast data | [testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) |

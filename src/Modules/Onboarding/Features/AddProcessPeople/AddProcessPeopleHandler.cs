@@ -40,7 +40,7 @@ internal sealed class AddProcessPeopleHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Nhập từ giấy tờ/Excel (BR-DOC-02, lowConfidenceFields, skipped) thuộc sprint nhập liệu; hiện luôn rỗng.
+        // Import from documents/Excel (BR-DOC-02, lowConfidenceFields, skipped) belongs to the data-entry sprint; currently always empty.
         return Result<PeopleImportResponse>.Success(new PeopleImportResponse(
             added.Value.Select(ProcessMapper.ToPerson).ToList(),
             [],

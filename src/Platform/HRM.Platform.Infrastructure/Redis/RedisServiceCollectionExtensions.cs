@@ -8,8 +8,8 @@ namespace HRM.Platform.Infrastructure.Redis;
 public static class RedisServiceCollectionExtensions
 {
     /// <summary>
-    /// Bộ công cụ Redis (ADR-021, ADR-030). Cần IConnectionMultiplexer do host đăng ký qua Aspire
-    /// (AddRedisDistributedCache("redis")). Khoá phân tán (IDistributedLock) đăng ký trong AddPlatform.
+    /// Redis toolkit (ADR-021, ADR-030). Requires an IConnectionMultiplexer registered by the host through Aspire
+    /// (AddRedisDistributedCache("redis")). The distributed lock (IDistributedLock) is registered in AddPlatform.
     /// </summary>
     public static IServiceCollection AddHrmRedis(this IServiceCollection services)
     {

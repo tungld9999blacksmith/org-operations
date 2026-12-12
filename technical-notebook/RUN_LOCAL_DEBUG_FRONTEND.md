@@ -4,7 +4,7 @@ Frontend là ứng dụng React + Vite + TypeScript, nằm ở `hrm/src/hrm-web`
 
 > Frontend là React, không phải Blazor. Quy tắc UI và cấu trúc: `hrm/src/hrm-web/README.md` và `hrm/src/hrm-web/CLAUDE.md`.
 
-## 1. Chuẩn bị
+## 1. Preparation
 
 - Node.js 22 LTS: `node --version`.
 - Cài gói (chỉ khi lần đầu hoặc khi `package.json` đổi):
@@ -64,24 +64,24 @@ Kiểm tra proxy:
 curl -i http://localhost:5173/api/v1/onboarding/processes -H "X-Dev-User-Id: 1" -H "X-Dev-Roles: ONB_HR"
 ```
 
-Đúng khi trả `200` (hoặc lỗi nghiệp vụ JSON từ API), không phải HTML của SPA.
+Correct when it returns `200` (or a business-error JSON from the API), not the SPA's HTML.
 
 Dừng: `docker compose down` trong `hrm\src\hrm-web`.
 
 ## 4. Lưu ý
 
-- Container và `npm run dev` cùng dùng cổng 5173. Chỉ chạy một trong hai.
+- The container and `npm run dev` both use port 5173. Run only one of them.
 - Nếu sửa `nginx.conf`, rebuild: `docker compose up -d --build`.
 - Hot reload không áp dụng cho container. Sửa code frontend thì chạy cách A.
 - Khi `npm install` cài lại `node_modules` trên Windows sau khi build trong Linux, Vite có thể báo thiếu binding native. Xoá `node_modules` rồi `npm install` trên Windows.
 
 ## 5. Sự cố
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
+| Symptom | Cause | How to handle |
 |---|---|---|
-| `Failed to resolve import "…"` | Gói mới chưa cài | `npm install`, rồi khởi động lại Vite |
+| `Failed to resolve import "…"` | New package not installed | `npm install`, then restart Vite |
 | Trang trắng, lỗi CORS trên `/api` | Gọi API trực tiếp từ domain khác | Dùng proxy `/api` của Vite (cách A) hoặc nginx (cách B) |
-| `/api` trả HTML thay vì JSON | Backend chưa chạy hoặc proxy sai | Kiểm tra `http://localhost:5145/health`; với cách B kiểm tra `docker compose logs hrm-web` |
+| `/api` returns HTML instead of JSON | Backend is not running or the proxy is wrong | Check `http://localhost:5145/health`; for method B check `docker compose logs hrm-web` |
 | Container báo `host not found` khi gọi `/api` | Backend chưa chạy trong `hrm-net` | Chạy `docker compose up -d` trong `hrm\src`; nginx tự phân giải lại khi backend lên |
 | Dữ liệu mẫu thay vì dữ liệu thật | `VITE_API_MODE=mock` | Đặt `VITE_API_MODE=http` trong `.env.local` và khởi động lại Vite |
-| `docker compose up` báo lỗi `npm ci` | `package-lock.json` lệch `package.json` | `npm install` trên máy rồi commit `package-lock.json` |
+| `docker compose up` fails with `npm ci` | `package-lock.json` does not match `package.json` | Run `npm install` on your machine, then commit `package-lock.json` |

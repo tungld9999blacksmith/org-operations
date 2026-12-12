@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông báo · HRM</title>
+<link rel="stylesheet" href="assets/hrm-ticket-config.css">
+</head>
+<body>
+<header class="app-header">
+<span class="logo">HRM</span>
+<span class="t-caption">Cấu hình loại ticket · Prototype v3.5</span>
+<span class="spacer"></span>
+<button class="btn btn-subtle btn-icon" id="theme-toggle" type="button" aria-label="Đổi chế độ sáng / tối"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5A6 6 0 017.5 4.5a6 6 0 108 8z"/></svg></button>
+<span class="avatar" aria-label="HR Admin">HA</span>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Điều hướng chính">
+<a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9L10 3.5 16.5 9v7.5h-4.5v-4.5h-4v4.5H3.5z"/></svg><span class="label">Tổng quan</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="1.5"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg><span class="label">Nghỉ và OT</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="7" r="2.5"/><path d="M3.5 16c.8-3 2.6-4.5 4.5-4.5s3.7 1.5 4.5 4.5"/><circle cx="14" cy="8" r="2"/><path d="M13.5 11.5c1.6.2 2.6 1.4 3 3.5"/></svg><span class="label">Tuyển dụng</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5H5v11h3M11 7l3 3-3 3M14 10H7.5"/></svg><span class="label">Onboarding</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5h3v11h-3M9 7l-3 3 3 3M6 10h6.5"/></svg><span class="label">Offboarding</span></a><a class="nav-item" href="#"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l6 2.5v4.5c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V5.5z"/></svg><span class="label">Thanh tra</span></a>
+<p class="nav-group t-caption">Quản trị</p>
+<a class="nav-item" href="00-ticket-types.html" aria-current="page"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6L15 15M5 15l1.4-1.4M13.6 6.4L15 5"/></svg><span class="label">Cấu hình loại ticket</span></a>
+<a class="nav-item" href="09-connectors.html"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v4M13 3v4M5 7h10v3a5 5 0 01-10 0zM10 15v2.5"/></svg><span class="label">Kết nối API và MCP</span></a>
+</nav>
+<main class="content"><div class="page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="00-ticket-types.html">Loại ticket</a><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg><a href="01-versions.html">Nghỉ phép năm</a><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg><span aria-current="page">Version 3.0.0</span></nav>
+<div class="titlebar">
+<h1 class="t-title2">Nghỉ phép năm</h1>
+<span class="badge mono">LEAVE_ANNUAL</span>
+<span class="badge"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11.5 5.5l3 3"/></svg>v3.0.0 · Nháp</span>
+<span class="spacer"></span>
+<button class="btn" type="button"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5h9l2 2v9h-11z"/><path d="M7 4.5v3.5h5V4.5M7 15.5v-4h6v4"/></svg>Lưu nháp</button>
+</div>
+<ol class="steps" aria-label="Các bước cấu hình"><li class="done"><a href="02-source.html"><span class="dot"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>Nguồn tạo<span class="vh"> (đã xong)</span></a></li><li class="done"><a href="03-actors.html"><span class="dot"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>Actor<span class="vh"> (đã xong)</span></a></li><li class="done"><a href="04-form.html"><span class="dot"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>Form chung<span class="vh"> (đã xong)</span></a></li><li class=""><a href="05-notify.html" aria-current="step"><span class="dot">4</span>Thông báo<span class="vh"> (đang làm)</span></a></li><li class="warn"><a href="06-flow.html"><span class="dot"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5l7 12.5H3z"/><path d="M10 8.5v3.5"/><path d="M10 14.2v.3"/></svg></span>Luồng xử lý<span class="vh"> (có cảnh báo)</span></a></li><li class="todo"><a href="07-simulate.html"><span class="dot">6</span>Mô phỏng<span class="vh"> (chưa làm)</span></a></li><li class="todo"><a href="08-review-publish.html"><span class="dot">7</span>Phát hành<span class="vh"> (chưa làm)</span></a></li></ol>
+<div class="msgbar" role="note"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 9v4.5M10 6.5v.3"/></svg><span><strong>Mẫu thông báo</strong> chỉ quy định nội dung, nguồn tham số, người gửi và kênh. <strong>Người nhận và thời điểm gửi</strong> chọn ở nơi dùng mẫu: tab Thông báo của từng node ở bước 5, hook, subscription, sensor.</span></div><section class="card" style="padding:0;gap:0"><div class="card-head" style="padding:20px 20px 12px"><div><h2 class="t-sub2">Mẫu thông báo</h2><p class="t-caption">Bấm Sửa để soạn mẫu: chèn tham số, đính kèm tệp từ context, xem trước.</p></div><button class="btn" type="button" id="tpl-add"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Thêm mẫu</button></div><div class="table-wrap"><table><thead><tr><th>Mẫu</th><th>Người gửi</th><th>Kênh</th><th>Tham số</th><th>Đính kèm</th><th>Kiểm tra</th><th><span class="vh">Thao tác</span></th></tr></thead><tbody id="tpl-body"></tbody></table></div></section><section class="card" style="padding:0;gap:0"><div class="card-head" style="padding:20px 20px 12px"><div><h2 class="t-sub2">Kênh</h2><p class="t-caption">Khai báo kết nối một lần, mẫu và hook dùng lại.</p></div><button class="btn" type="button" data-add="channel"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Thêm kênh</button></div><div class="table-wrap"><table><thead><tr><th>Kênh</th><th>Loại</th><th>Kết nối</th><th>Giờ yên lặng</th><th>Trạng thái</th><th><span class="vh">Thao tác</span></th></tr></thead><tbody id="ch-body"></tbody></table></div></section><section class="card" style="padding:0;gap:0"><div class="card-head" style="padding:20px 20px 12px"><div><h2 class="t-sub2">Hook thông báo</h2><p class="t-caption">Gửi khi có sự kiện ở một node. Cũng sửa được ở tab Thông báo của node (bước 5).</p></div><button class="btn" type="button" data-add="hook"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Thêm hook</button></div><div class="table-wrap"><table><thead><tr><th>Gắn ở</th><th>Khi nào</th><th>Mẫu</th><th>Người nhận</th><th>Kênh</th><th><span class="vh">Thao tác</span></th></tr></thead><tbody id="hk-body"></tbody></table></div></section><section class="card" style="padding:0;gap:0"><div class="card-head" style="padding:20px 20px 12px"><div><h2 class="t-sub2">Subscription</h2><p class="t-caption">Nhận theo tag, áp dụng cho nhiều loại ticket.</p></div><button class="btn" type="button" data-add="sub"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Thêm subscription</button></div><div class="table-wrap"><table><thead><tr><th>Tag</th><th>Chế độ</th><th>Mẫu</th><th>Người nhận</th><th><span class="vh">Thao tác</span></th></tr></thead><tbody id="sb-body"></tbody></table></div></section><section class="card" style="padding:0;gap:0"><div class="card-head" style="padding:20px 20px 12px"><div><h2 class="t-sub2">Sensor</h2><p class="t-caption">Theo dõi thời gian hoặc điều kiện, rồi thông báo hoặc hành động.</p></div><button class="btn" type="button" data-add="sensor"><svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>Thêm sensor</button></div><div class="table-wrap"><table><thead><tr><th>Loại</th><th>Gắn ở</th><th>Kích hoạt khi</th><th>Hành động</th><th>Mẫu</th><th>Người nhận</th><th><span class="vh">Thao tác</span></th></tr></thead><tbody id="sn-body"></tbody></table></div></section><div class="drawer-backdrop" id="nd-bg" hidden></div>
+<aside class="drawer wide" id="nd" role="dialog" aria-modal="true" aria-labelledby="nd-title" hidden>
+<header><h2 class="t-sub2" id="nd-title">Mẫu thông báo</h2><button class="btn btn-subtle btn-icon" type="button" id="nd-close" aria-label="Đóng"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
+<div class="body"><div class="nd-grid"><div class="nd-left">
+<section><div class="grid2"><div class="field"><label for="nd-name">Tên mẫu</label><input class="input" id="nd-name"></div><div class="field"><label for="nd-id">Mã mẫu</label><input class="input mono" id="nd-id"></div></div></section>
+<section><h3 class="section-title">Người gửi (trigger)</h3><div class="seg" role="group" aria-label="Loại người gửi" id="nd-kind"><button type="button" data-kind="system">System</button><button type="button" data-kind="user">User Actor</button><button type="button" data-kind="agent">Agent Actor</button></div>
+<div class="field" id="nd-actor-wrap" style="margin-top:8px"><label for="nd-actor">Actor gửi</label><select class="input" id="nd-actor"></select></div></section>
+<section><h3 class="section-title">Kênh</h3><div class="actions"><label class="check"><input type="checkbox" data-ch="email">Email</label><label class="check"><input type="checkbox" data-ch="teams">Teams chat</label><label class="check"><input type="checkbox" data-ch="slack">Slack</label><label class="check"><input type="checkbox" data-ch="inapp">Trong hệ thống</label><label class="check"><input type="checkbox" data-ch="sms">SMS</label></div><p class="help">Mẫu không chọn người nhận. Người nhận chọn ở nơi dùng mẫu.</p></section>
+
+<section><h3 class="section-title">Nội dung</h3><div class="field"><label for="nd-subject">Tiêu đề</label><input class="input" id="nd-subject"></div>
+<div class="field" style="margin-top:8px"><label for="nd-body">Nội dung</label><textarea class="input" id="nd-body" style="height:140px"></textarea><span class="help">Bấm tham số bên dưới để chèn vào vị trí con trỏ. Bộ lọc: <span class="mono">| date</span>, <span class="mono">| number</span>, <span class="mono">| default:"—"</span>.</span></div>
+<div id="nd-params" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div></section>
+<section><h3 class="section-title">Đính kèm từ context</h3><div id="nd-att" style="display:flex;flex-direction:column;gap:4px"></div></section>
+</div><div class="nd-right">
+<section><h3 class="section-title">Kiểm tra</h3><ul class="result" id="nd-check" aria-live="polite"></ul></section>
+<section><h3 class="section-title">Xem trước với dữ liệu mẫu</h3><div class="grid2"><div class="field"><label for="nd-pv-to">Người nhận mẫu</label><select class="input" id="nd-pv-to"></select></div><div class="field"><span class="legend">Kênh</span><div class="seg" role="group" aria-label="Kênh xem trước" id="nd-pv-ch"></div></div></div>
+<div id="nd-pv" style="margin-top:12px"></div></section></div></div></div>
+<footer><button class="btn btn-subtle" type="button" id="nd-cancel">Huỷ</button><button class="btn" type="button" id="nd-save">Lưu mẫu</button></footer></aside><script>(function(){
+/* ===== Danh mục dùng chung ===== */
+var TPLS=[["tpl_new_task","Có đơn cần duyệt",["teams","inapp"]],["tpl_approved","Báo đơn đã duyệt",["teams","email"]],["tpl_risk","Cảnh báo rủi ro",["inapp","slack"]],["tpl_sla","Nhắc quá hạn xử lý",["teams","sms"]]];
+var CHN={email:"Email",teams:"Teams",slack:"Slack",inapp:"Trong hệ thống",sms:"SMS",webhook:"Webhook"};
+var R_ACTOR=["requester","approver_l1","approver_l2","hr_lead","handover"],R_ROLE=["hr_ops","payroll","it_helpdesk","head_of_unit"],
+ R_REL=["Quản lý của requester","Quản lý của người xử lý","Người nhận bàn giao (form.handover_to)"],R_GROUP=["Teams · #hr-leave","Slack · #ops-leave"],
+ R_PEOPLE=["Vũ Thị Hạnh · HR Ops","Đỗ Minh Khoa · Payroll","Ngô Lan · IT Helpdesk","Phạm Thu Hà · HR Lead"];
+var NODES=[["T1","T1 Điền đơn"],["T2","T2 Quản lý duyệt"],["T3","T3 Trưởng BP duyệt"],["SY","SY Trừ phép"],["E2","End: Hoàn thành"],["E1","End: Từ chối"]];
+var EVENTS=[["enter","Khi bắt đầu task"],["submit","Khi người xử lý bấm Gửi"],["leave","Khi chuyển sang node kế"],["periodic","Định kỳ khi task còn mở"],["sla","Khi quá SLA"],["end","Khi ticket kết thúc tại node này"]];
+var KLBL={actor:"Actor",role:"Role",rel:"Quan hệ",user:"Người",group:"Kênh nhóm"};
+var DATA={
+ channels:[{name:"Teams · Chat cá nhân",type:"teams",conf:"App HRM Bot · gửi thẻ duyệt nhanh",quiet:"22:00–07:00",rate:"20 tin/phút",on:true},{name:"Teams · #hr-leave",type:"teams",conf:"Kênh của HR",quiet:"",rate:"",on:true},
+  {name:"Slack · #ops-leave",type:"slack",conf:"Workspace congty · bot hrm-bot",quiet:"",rate:"1 tin/giây",on:true},{name:"Email",type:"email",conf:"no-reply@hrm.congty.vn · Microsoft Graph",quiet:"",rate:"",on:true},
+  {name:"Thông báo trong hệ thống",type:"inapp",conf:"Chuông và hộp thư HRM",quiet:"",rate:"",on:true},{name:"SMS",type:"sms",conf:"Nhà cung cấp SMS · brandname HRM",quiet:"21:00–08:00",rate:"",on:false}],
+ hooks:[{node:"T1",event:"submit",tpl:"tpl_new_task",rc:[{k:"actor",v:"approver_l1"}],ch:["teams","inapp"],cond:"",every:""},
+  {node:"T2",event:"submit",tpl:"tpl_approved",rc:[{k:"actor",v:"requester"},{k:"rel",v:"Người nhận bàn giao (form.handover_to)"}],ch:["teams","email"],cond:'tasks.T2.decision = "approve"',every:""},
+  {node:"T2",event:"periodic",tpl:"tpl_sla",rc:[{k:"actor",v:"approver_l1"}],ch:["teams"],cond:"",every:"24 giờ làm việc, tối đa 3 lần"},
+  {node:"E2",event:"end",tpl:"tpl_approved",rc:[{k:"role",v:"payroll"},{k:"user",v:"Vũ Thị Hạnh · HR Ops"}],ch:["email"],cond:"",every:""}],
+ subs:[{tag:"leave.completed",filter:'ticket.legal_entity = "VN01"',rc:[{k:"role",v:"hr_ops"}],mode:"ACT",sla:"8 giờ",tpl:"tpl_approved",digest:"Gửi ngay"},
+  {tag:"leave.risk.high",filter:"",rc:[{k:"actor",v:"approver_l2"}],mode:"INFORM",sla:"",tpl:"tpl_risk",digest:"Gửi ngay"},
+  {tag:"ticket.sla.breached",filter:"",rc:[{k:"group",v:"Teams · #hr-leave"}],mode:"INFORM",sla:"",tpl:"tpl_sla",digest:"Gom theo giờ"}],
+ sensors:[{kind:"Thời gian trong task",node:"T2",when:"Sau 48 giờ làm việc",action:"Chuyển quản lý của người xử lý",tpl:"tpl_sla",rc:[{k:"rel",v:"Quản lý của người xử lý"}],repeat:"Không lặp"},
+  {kind:"Mốc thời gian",node:"T2",when:"1 ngày trước form.period.start, chưa kết thúc",action:"Chỉ thông báo",tpl:"tpl_sla",rc:[{k:"actor",v:"approver_l1"},{k:"actor",v:"requester"}],repeat:"Mỗi 4 giờ, tối đa 2 lần"}]};
+window.HRMN={DATA:DATA,TPLS:TPLS,CHN:CHN,EVENTS:EVENTS,NODES:NODES};
+function $(s){return document.querySelector(s)}function $$(s){return [].slice.call(document.querySelectorAll(s))}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tplName(id){var t=TPLS.filter(function(x){return x[0]===id})[0];return t?t[1]:id}
+function rcText(rc){return rc.map(function(r){return '<span class="badge">'+KLBL[r.k]+": "+esc(r.v)+"</span>"}).join(" ")}
+HRMN.rcText=rcText;HRMN.tplName=tplName;HRMN.evName=function(e){return (EVENTS.filter(function(x){return x[0]===e})[0]||["",e])[1]};
+/* ===== Drawer chung ===== */
+var host=document.createElement("div");host.innerHTML='<div class="drawer-backdrop" id="ed-bg" hidden></div><aside class="drawer" id="ed" role="dialog" aria-modal="true" aria-labelledby="ed-title" hidden style="width:min(600px,100vw)">'+
+ '<header><h2 class="t-sub2" id="ed-title"></h2><button class="btn btn-subtle btn-icon" type="button" id="ed-close" aria-label="Đóng">×</button></header><div class="body" id="ed-body" style="display:flex;flex-direction:column;gap:16px"></div>'+
+ '<footer><button class="btn btn-danger" type="button" id="ed-del" style="margin-right:auto">Xoá</button><button class="btn btn-subtle" type="button" id="ed-cancel">Huỷ</button><button class="btn" type="button" id="ed-save">Lưu</button></footer></aside>';
+document.body.appendChild(host);
+var W=null,K=null,CB=null,IDX=null;
+function F(l,c,h){return '<div class="field"><label>'+l+"</label>"+c+(h?'<span class="help">'+h+"</span>":"")+"</div>"}
+function inp(k,v,ph,mono){return '<input class="input'+(mono?" mono":"")+'" data-e="'+k+'" value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':"")+">"}
+function sel(k,v,opts){return '<select class="input" data-e="'+k+'">'+opts.map(function(o){o=Array.isArray(o)?o:[o,o];return '<option value="'+esc(o[0])+'"'+(o[0]===v?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select>"}
+function chChips(sel2,allowed){return '<div class="chips">'+Object.keys(CHN).filter(function(c){return c!=="webhook"}).map(function(c){var dis=allowed&&allowed.indexOf(c)<0;return '<button type="button" class="chip" data-ech="'+c+'" aria-pressed="'+(sel2.indexOf(c)>=0)+'"'+(dis?' disabled title="Mẫu không hỗ trợ kênh này"':"")+">"+CHN[c]+"</button>"}).join("")+"</div>"}
+function rcPicker(rc){var has=function(k,v){return rc.some(function(r){return r.k===k&&r.v===v})};
+ function grp(k,list,lbl){return '<div><span class="legend">'+lbl+'</span><div class="chips" style="margin-top:4px">'+list.map(function(v){return '<button type="button" class="chip" data-rk="'+k+'" data-rv="'+esc(v)+'" aria-pressed="'+has(k,v)+'">'+esc(v)+"</button>"}).join("")+"</div></div>"}
+ var ext=rc.filter(function(r){return r.k==="role"||r.k==="user"||r.k==="group"}).length;
+ return '<div class="rc-picker">'+grp("actor",R_ACTOR,"Actor trong ticket")+grp("rel",R_REL,"Quan hệ với người trong ticket")+grp("role",R_ROLE,"Role (mọi người giữ role)")+
+  '<div><span class="legend">Người cụ thể</span><div style="display:flex;gap:6px;margin-top:4px"><input class="input" list="ed-people" id="ed-person" placeholder="Tìm nhân viên" aria-label="Tìm nhân viên"><datalist id="ed-people">'+R_PEOPLE.map(function(p){return '<option value="'+esc(p)+'">'}).join("")+'</datalist><button class="btn" type="button" id="ed-addp">Thêm</button></div>'+
+  '<div class="chips" style="margin-top:6px">'+rc.filter(function(r){return r.k==="user"}).map(function(r){return '<button type="button" class="chip" aria-pressed="true" data-rk="user" data-rv="'+esc(r.v)+'">'+esc(r.v)+" ×</button>"}).join("")+"</div></div>"+
+  grp("group",R_GROUP,"Kênh nhóm")+'<p class="help">Đã chọn '+rc.length+" người nhận"+(ext?'. <span style="color:var(--warn-fg)">Người nhận ngoài actor ('+ext+') xem nội dung theo quyền "Người theo dõi": tham số bị ẩn hiện "—".</span>':".")+"</p></div>"}
+var FORMS={
+ channel:function(o){return F("Tên kênh",inp("name",o.name))+F("Loại",sel("type",o.type,Object.keys(CHN).map(function(c){return [c,CHN[c]]})))+
+  F("Kết nối",inp("conf",o.conf,{teams:"App/bot, tenant",slack:"Workspace, bot token",email:"Địa chỉ gửi, dịch vụ",sms:"Nhà cung cấp, brandname",inapp:"",webhook:"URL, chữ ký"}[o.type]),"Bí mật (token, khoá) lưu ở kho bí mật, không hiện ở đây.")+
+  '<div class="grid2">'+F("Giờ yên lặng",inp("quiet",o.quiet,"22:00–07:00"),"Trong giờ này tin được giữ lại, gửi sau")+F("Giới hạn tần suất",inp("rate",o.rate,"20 tin/phút"))+"</div>"+
+  '<label class="check"><input type="checkbox" data-e="on"'+(o.on?" checked":"")+'>Đang bật</label><div class="actions"><button class="btn" type="button" id="ed-test">Gửi thử</button><span class="t-caption" id="ed-test-out"></span></div>'},
+ hook:function(o){var t=TPLS.filter(function(x){return x[0]===o.tpl})[0];return '<div class="grid2">'+F("Gắn ở node / task",sel("node",o.node,NODES))+F("Khi nào",sel("event",o.event,EVENTS))+"</div>"+
+  (o.event==="periodic"?F("Chu kỳ",inp("every",o.every,"24 giờ làm việc, tối đa 3 lần")):"")+F("Điều kiện (tuỳ chọn)",inp("cond",o.cond,'tasks.T2.decision = "approve"',true),"Biểu thức trên context. Để trống là luôn gửi.")+
+  F("Mẫu thông báo",sel("tpl",o.tpl,TPLS.map(function(x){return [x[0],x[1]+" · "+x[0]]})),"Mẫu quyết định nội dung, người gửi và kênh có thể dùng.")+
+  '<div><span class="legend">Kênh gửi lần này</span>'+chChips(o.ch,t?t[2]:null)+"</div>"+'<div><span class="legend">Người nhận</span>'+rcPicker(o.rc)+"</div>"},
+ sub:function(o){return '<div class="grid2">'+F("Tag (topic)",inp("tag",o.tag,"leave.*",true),"Cho phép wildcard: leave.*")+F("Bộ lọc",inp("filter",o.filter,'ticket.legal_entity = "VN01"',true))+"</div>"+
+  '<div class="grid2">'+F("Chế độ",sel("mode",o.mode,[["ACT","ACT · phải xử lý"],["INFORM","INFORM · chỉ nhận tin"]]))+(o.mode==="ACT"?F("SLA xử lý",inp("sla",o.sla,"8 giờ")):F("Gom tin",sel("digest",o.digest,["Gửi ngay","Gom theo giờ","Tóm tắt cuối ngày"])))+"</div>"+
+  F("Mẫu thông báo",sel("tpl",o.tpl,TPLS.map(function(x){return [x[0],x[1]+" · "+x[0]]})))+'<div><span class="legend">Người nhận</span>'+rcPicker(o.rc)+"</div>"},
+ sensor:function(o){return '<div class="grid2">'+F("Loại sensor",sel("kind",o.kind,["Thời gian trong task","Mốc thời gian","Điều kiện dữ liệu","Lịch định kỳ"]))+F("Gắn ở",sel("node",o.node,NODES))+"</div>"+
+  F("Kích hoạt khi",inp("when",o.when,{"Thời gian trong task":"Sau 48 giờ làm việc","Mốc thời gian":"1 ngày trước form.period.start","Điều kiện dữ liệu":"form.handover_doc = null sau 2 ngày","Lịch định kỳ":"17:00 thứ Sáu"}[o.kind]))+
+  '<div class="grid2">'+F("Hành động",sel("action",o.action,["Chỉ thông báo","Chuyển quản lý của người xử lý","Publish tag ticket.sla.breached","Đưa tới End: Hết hạn"]))+F("Lặp",inp("repeat",o.repeat,"Mỗi 4 giờ, tối đa 2 lần"),"Bắt buộc có giới hạn lặp")+"</div>"+
+  F("Mẫu thông báo",sel("tpl",o.tpl,TPLS.map(function(x){return [x[0],x[1]+" · "+x[0]]})))+'<div><span class="legend">Người nhận</span>'+rcPicker(o.rc)+"</div>"}};
+var TITLES={channel:"Kênh",hook:"Hook thông báo",sub:"Subscription",sensor:"Sensor"};
+var BLANK={channel:{name:"Kênh mới",type:"teams",conf:"",quiet:"",rate:"",on:true},hook:{node:"T2",event:"submit",tpl:"tpl_new_task",rc:[],ch:["teams"],cond:"",every:""},
+ sub:{tag:"",filter:"",rc:[],mode:"INFORM",sla:"",tpl:"tpl_new_task",digest:"Gửi ngay"},sensor:{kind:"Thời gian trong task",node:"T2",when:"",action:"Chỉ thông báo",tpl:"tpl_sla",rc:[],repeat:"Không lặp"}};
+HRMN.open=function(kind,obj,idx,cb){K=kind;IDX=idx;CB=cb;W=JSON.parse(JSON.stringify(obj||BLANK[kind]));$("#ed-title").textContent=(idx==null?"Thêm ":"Sửa ")+TITLES[kind].toLowerCase();$("#ed-del").hidden=idx==null;draw();$("#ed").hidden=$("#ed-bg").hidden=false;$("#ed-close").focus()};
+function draw(){$("#ed-body").innerHTML=FORMS[K](W)+validate()}
+function validate(){var m=[];if((K==="hook"||K==="sub"||K==="sensor")&&!W.rc.length)m.push("Chưa chọn người nhận.");if(K==="hook"&&!W.ch.length)m.push("Chưa chọn kênh gửi.");
+ if(K==="sub"&&!W.tag)m.push("Chưa nhập tag.");if(K==="sensor"&&!W.when)m.push("Chưa nhập điều kiện kích hoạt.");if(K==="sensor"&&W.repeat&&!/Không lặp|tối đa/.test(W.repeat))m.push("Sensor lặp phải có giới hạn (\"tối đa N lần\").");
+ setTimeout(function(){$("#ed-save").disabled=m.length>0},0);return m.length?'<ul class="result">'+m.map(function(x){return '<li><span style="color:var(--err-fg)">✕</span>'+esc(x)+"</li>"}).join("")+"</ul>":""}
+function close(){$("#ed").hidden=$("#ed-bg").hidden=true}
+document.addEventListener("click",function(e){var t=e.target,b;if(!t.closest||!t.closest("#ed")){if(t.id==="ed-bg")close();return}
+ if((b=t.closest("[data-ech]"))&&!b.disabled){var i=W.ch.indexOf(b.dataset.ech);i>=0?W.ch.splice(i,1):W.ch.push(b.dataset.ech);draw();return}
+ if((b=t.closest("[data-rk]"))){var k=b.dataset.rk,v=b.dataset.rv,j=W.rc.findIndex(function(r){return r.k===k&&r.v===v});j>=0?W.rc.splice(j,1):W.rc.push({k:k,v:v});draw();return}
+ if(t.closest("#ed-addp")){var p=$("#ed-person").value.trim();if(p&&!W.rc.some(function(r){return r.k==="user"&&r.v===p}))W.rc.push({k:"user",v:p});draw();return}
+ if(t.closest("#ed-test")){$("#ed-test-out").textContent=W.on?"Đã gửi tin thử tới bạn qua "+CHN[W.type]+".":"Kênh đang tắt.";return}
+ if(t.closest("#ed-close")||t.closest("#ed-cancel")){close();return}
+ if(t.closest("#ed-del")){CB&&CB(null,IDX,true);close();return}
+ if(t.closest("#ed-save")){CB&&CB(W,IDX,false);close()}});
+document.addEventListener("input",function(e){var t=e.target;if(!t.closest||!t.closest("#ed")||!t.dataset.e||t.tagName==="SELECT")return;W[t.dataset.e]=t.type==="checkbox"?t.checked:t.value;
+ var v=$("#ed-body .result");if(v)v.outerHTML=validate();else if(validate())$("#ed-body").insertAdjacentHTML("beforeend",validate());else $("#ed-save").disabled=false});
+document.addEventListener("change",function(e){var t=e.target;if(!t.closest||!t.closest("#ed")||!t.dataset.e)return;W[t.dataset.e]=t.type==="checkbox"?t.checked:t.value;
+ if(t.dataset.e==="tpl"&&K==="hook"){var tp=TPLS.filter(function(x){return x[0]===W.tpl})[0];W.ch=W.ch.filter(function(c){return tp[2].indexOf(c)>=0});if(!W.ch.length)W.ch=[tp[2][0]]}
+ if(t.tagName==="SELECT"||t.type==="checkbox")draw()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#ed").hidden)close()});
+/* ===== Bảng ở màn Thông báo ===== */
+var TB={channel:["ch-body",function(o,i){return '<td style="font-weight:600">'+esc(o.name)+'</td><td>'+CHN[o.type]+'</td><td>'+esc(o.conf)+'</td><td>'+esc(o.quiet||"—")+'</td><td>'+(o.on?'<span class="badge ok">✓ Bật</span>':'<span class="badge">Tắt</span>')+"</td>"},"channels"],
+ hook:["hk-body",function(o){return '<td>'+esc((NODES.filter(function(n){return n[0]===o.node})[0]||[,o.node])[1])+'</td><td><span class="badge">'+esc(HRMN.evName(o.event))+"</span>"+(o.every?'<br><span class="t-caption">'+esc(o.every)+"</span>":"")+(o.cond?'<br><span class="t-caption mono">'+esc(o.cond)+"</span>":"")+'</td><td>'+esc(tplName(o.tpl))+'</td><td>'+rcText(o.rc)+'</td><td>'+o.ch.map(function(c){return CHN[c]}).join(", ")+"</td>"},"hooks"],
+ sub:["sb-body",function(o){return '<td class="mono">'+esc(o.tag)+'</td><td>'+(o.mode==="ACT"?'<span class="badge sel">ACT · '+esc(o.sla)+"</span>":'<span class="badge">INFORM · '+esc(o.digest)+"</span>")+'</td><td>'+esc(tplName(o.tpl))+'</td><td>'+rcText(o.rc)+"</td>"},"subs"],
+ sensor:["sn-body",function(o){return '<td>'+esc(o.kind)+'</td><td>'+esc(o.node)+'</td><td>'+esc(o.when)+'</td><td>'+esc(o.action)+'<br><span class="t-caption">'+esc(o.repeat)+'</span></td><td>'+esc(tplName(o.tpl))+'</td><td>'+rcText(o.rc)+"</td>"},"sensors"]};
+function table(kind){var d=TB[kind],el=document.getElementById(d[0]);if(!el)return;el.innerHTML=DATA[d[2]].map(function(o,i){return "<tr>"+d[1](o,i)+'<td><button class="btn btn-subtle" type="button" data-edit="'+kind+'" data-i="'+i+'">Sửa</button></td></tr>'}).join("")}
+HRMN.table=table;
+function saver(kind){return function(o,i,del){var arr=DATA[TB[kind][2]];if(del)arr.splice(i,1);else if(i==null)arr.push(o);else arr[i]=o;table(kind);document.dispatchEvent(new CustomEvent("hrmn:change",{detail:kind}))}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-edit],[data-add]");if(!b)return;var kind=b.dataset.edit||b.dataset.add;if(!TB[kind])return;
+ var i=b.dataset.i!=null?+b.dataset.i:null;HRMN.open(kind,i!=null?DATA[TB[kind][2]][i]:null,i,saver(kind))});
+HRMN.saver=saver;
+["channel","hook","sub","sensor"].forEach(table);
+})();
+</script><script>(function(){
+var ACT={requester:["Nguyễn Văn An","Chuyên viên","an.nv@congty.vn"],approver_l1:["Trần Thị Bình","Trưởng nhóm","binh.tt@congty.vn"],approver_l2:["Lê Minh Châu","Trưởng bộ phận","chau.lm@congty.vn"],
+ hr_lead:["Phạm Thu Hà","HR Lead","ha.pt@congty.vn"],handover:["Phạm Quốc Dũng","Chuyên viên","dung.pq@congty.vn"]};
+var AGENTS={risk_checker:"Trợ lý AI · risk_checker"};
+var CTX={"context.form.days":3,"context.form.period.start":"2026-11-26","context.form.leave_type":"annual","context.form.reason":"Việc gia đình","context.tasks.T2.decision":"approve",
+ "context.tasks.T2.note":"Nhớ bàn giao task tích hợp API","context.rules.balance_rule.result":"HopLe","context.agent.risk_checker.risk":"medium","ticket.id":"LEAVE-2026-000123","ticket.type":"Nghỉ phép năm","ticket.url":"https://hrm.congty.vn/t/LEAVE-2026-000123","ticket.step":4};
+var WATCH=["context.form.reason","context.tasks.T2.note","context.agent.risk_checker.risk"];var HIDDEN={handover:WATCH,requester:["context.agent.risk_checker.risk"],ext_hrops:WATCH};
+ACT.ext_hrops=["Vũ Thị Hạnh","HR Ops (ngoài ticket)","hanh.vt@congty.vn"];
+var SAMPLE_RC=[["requester","Nguyễn Văn An · actor requester"],["handover","Phạm Quốc Dũng · actor handover"],["ext_hrops","Vũ Thị Hạnh · HR Ops, ngoài ticket (quyền Người theo dõi)"]];
+var FILES=[["form.handover_doc","doc","bien-ban-ban-giao.pdf",0.47],["form.medical_photo","image","giay-kham.jpg",1.2],["tasks.T2.signed_minutes","doc","bien-ban-ky.docx",2.4],["form.explain_audio","audio","giai-trinh.m4a",3.1],["form.handover_video","video","huong-dan-ban-giao.mp4",18]];
+var FILE_HIDDEN={handover:["form.medical_photo"],ext_hrops:["form.medical_photo"]};
+var PARAMS=[["Ticket",["ticket.id","ticket.type","ticket.url","ticket.step"]],["Người gửi",["sender.Name","sender.Title","sender.Email"]],["Người nhận",["recipient.Name"]],
+ ["Actor",["requester.Name","approver_l1.Name","approver_l2.Name","handover.Name"]],
+ ["Context",["context.form.days","context.form.period.start | date","context.form.leave_type","context.form.reason","context.tasks.T2.decision","context.tasks.T2.note","context.rules.balance_rule.result","context.agent.risk_checker.risk"]]];
+var CH={email:"Email",teams:"Teams",slack:"Slack",inapp:"Trong hệ thống",sms:"SMS"};
+var TPL=[
+ {id:"tpl_new_task",name:"Có đơn cần duyệt",sender:{kind:"system",actor:""},channels:["teams","inapp"],subject:"Đơn nghỉ {{ticket.id}} cần bạn duyệt",
+  body:"Chào {{recipient.Name}},\n{{requester.Name}} xin nghỉ {{context.form.days}} ngày từ {{context.form.period.start | date}}.\nLý do: {{context.form.reason}}\nMở ticket: {{ticket.url}}",att:["form.handover_doc"]},
+ {id:"tpl_approved",name:"Báo đơn đã duyệt",sender:{kind:"user",actor:"approver_l1"},channels:["teams","email"],subject:"Đơn nghỉ {{ticket.id}} đã được duyệt",
+  body:"Chào {{recipient.Name}},\n{{sender.Name}} đã duyệt đơn nghỉ {{context.form.days}} ngày từ {{context.form.period.start | date}}.\nGhi chú: {{context.tasks.T2.note | default:\"—\"}}",att:["form.handover_doc","tasks.T2.signed_minutes"]},
+ {id:"tpl_risk",name:"Cảnh báo rủi ro cho Trưởng BP",sender:{kind:"agent",actor:"risk_checker"},channels:["inapp","slack"],subject:"Rủi ro {{context.agent.risk_checker.risk}} · {{ticket.id}}",
+  body:"Đơn của {{requester.Name}} ({{context.form.days}} ngày) có rủi ro {{context.agent.risk_checker.risk}}.\nĐây là gợi ý của AI, không phải quyết định.",att:[]},
+ {id:"tpl_sla",name:"Nhắc quá hạn xử lý",sender:{kind:"system",actor:""},channels:["teams","sms"],subject:"Nhắc: {{ticket.id}} chờ bạn xử lý",body:"{{recipient.Name}} ơi, đơn nghỉ của {{requester.Name}} đang chờ bạn xử lý. Mở: {{ticket.url}}",att:[]}];
+var cur=null,W=null,prevTo=null,prevCh=null;
+function $(s){return document.querySelector(s)}function $$(s){return [].slice.call(document.querySelectorAll(s))}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function senderName(t){return t.sender.kind==="system"?"HRM · Hệ thống":t.sender.kind==="agent"?AGENTS[t.sender.actor]:ACT[t.sender.actor][0]}
+function known(p){if(/^private\./.test(p))return "private";if(CTX[p]!==undefined)return true;if(/^sender\.(Name|Title|Email)$/.test(p)||p==="recipient.Name")return true;var m=p.match(/^(\w+)\.Name$/);return !!(m&&ACT[m[1]])}
+function parse(text){var out=[],re=/\{\{\s*([^}|]+?)\s*(\|\s*([^}]+?))?\s*\}\}/g,m;while((m=re.exec(text)))out.push({raw:m[0],p:m[1].trim(),f:(m[3]||"").trim()});return out}
+function val(t,p,rcpt){if(p==="recipient.Name")return ACT[rcpt][0];if(p==="sender.Name")return senderName(t);
+ if(p==="sender.Title")return t.sender.kind==="user"?ACT[t.sender.actor][1]:t.sender.kind==="agent"?"Trợ lý AI":"Hệ thống";if(p==="sender.Email")return t.sender.kind==="user"?ACT[t.sender.actor][2]:"no-reply@hrm.congty.vn";
+ var m=p.match(/^(\w+)\.Name$/);if(m&&ACT[m[1]])return ACT[m[1]][0];if((HIDDEN[rcpt]||[]).indexOf(p)>=0)return {hidden:true};return CTX[p]}
+function filt(v,f){if(!f)return v;if(f==="date"&&/^\d{4}-\d{2}-\d{2}$/.test(v)){var a=v.split("-");return a[2]+"/"+a[1]+"/"+a[0]}if(f==="number")return Number(v).toLocaleString("vi-VN");
+ if(f==="upper")return String(v).toUpperCase();var d=f.match(/^default\s*:\s*"(.*)"$/);if(d&&(v===""||v==null))return d[1];return v}
+function render(t,text,rcpt){return text.replace(/\{\{\s*([^}|]+?)\s*(\|\s*([^}]+?))?\s*\}\}/g,function(_,p,__,f){p=p.trim();var k=known(p);if(k!==true)return "⟦"+p+"⟧";var v=val(t,p,rcpt);if(v&&v.hidden)return "—";return filt(v,(f||"").trim())})}
+function check(t){var msgs=[],ps=parse(t.subject+"\n"+t.body);
+ if(!t.channels.length)msgs.push(["err","Chưa chọn kênh."]);
+ ps.forEach(function(x){var k=known(x.p);if(k==="private")msgs.push(["err","Không dùng context riêng trong mẫu: {{"+x.p+"}}"]);else if(!k)msgs.push(["err","Tham số không tồn tại: {{"+x.p+"}}"])});
+ var hid=ps.filter(function(x){return WATCH.indexOf(x.p)>=0}).map(function(x){return x.p});hid=hid.filter(function(v,i){return hid.indexOf(v)===i});
+ if(hid.length)msgs.push(["warn","Tham số có thể bị ẩn với người nhận không có quyền xem (ví dụ người ngoài ticket): "+hid.map(function(p){return "{{"+p+"}}"}).join(", ")+". Bản gửi người đó hiện \"—\"."]);
+ if(t.sender.kind==="user"&&t.channels.some(function(c){return ["email","teams","slack"].indexOf(c)>=0}))msgs.push(["info","Gửi thay mặt "+ACT[t.sender.actor][0]+": cần OAuth uỷ quyền. Thiếu uỷ quyền thì gửi bằng System, ghi \"thay mặt\"."]);
+ if(t.sender.kind==="agent")msgs.push(["info","Tin từ Agent luôn có nhãn AI."]);
+ if(t.channels.indexOf("sms")>=0){var len=render(t,t.body,"requester").length;if(len>160)msgs.push(["warn","SMS dài "+len+" ký tự (> 160): sẽ tách nhiều tin. SMS chỉ gửi văn bản, không đính kèm."])}
+ var size=t.att.reduce(function(s,a){return s+FILES.filter(function(f){return f[0]===a})[0][3]},0);if(t.channels.indexOf("email")>=0&&size>10)msgs.push(["warn","Tổng đính kèm "+size.toFixed(1)+" MB > 10 MB: email gửi link tải có hạn 7 ngày."]);
+ msgs.push(["info","Người nhận và thời điểm gửi cấu hình ở nơi dùng mẫu: tab Thông báo của node (bước 5), hook, subscription, sensor."]);
+ return msgs}
+/* ---------- bảng ---------- */
+function table(){$("#tpl-body").innerHTML=TPL.map(function(t,i){var ps=parse(t.subject+t.body),c=check(t),e=c.filter(function(x){return x[0]==="err"}).length,w=c.filter(function(x){return x[0]==="warn"}).length;
+ return '<tr><td><strong>'+esc(t.name)+'</strong><br><span class="t-caption mono">'+t.id+'</span></td><td>'+{system:"System",user:"User · "+t.sender.actor,agent:"Agent · "+t.sender.actor}[t.sender.kind]+'</td><td>'+t.channels.map(function(c){return CH[c]}).join(", ")+
+  '</td><td class="num">'+ps.length+'</td><td class="num">'+t.att.length+'</td><td>'+(e?'<span class="badge" style="color:var(--err-fg)">✕ '+e+" lỗi</span>":w?'<span class="badge warn">! '+w+" cảnh báo</span>":'<span class="badge ok">✓ Hợp lệ</span>')+
+  '</td><td><button class="btn btn-subtle" type="button" data-tpl="'+i+'">Sửa</button></td></tr>'}).join("");
+ if(window.HRMN){HRMN.TPLS.length=0;TPL.forEach(function(t){HRMN.TPLS.push([t.id,t.name,t.channels.slice()])});["hook","sub","sensor"].forEach(HRMN.table)}}
+/* ---------- drawer ---------- */
+function chips(list,sel,attr){return list.map(function(a){return '<button type="button" class="chip" data-'+attr+'="'+a+'" aria-pressed="'+(sel.indexOf(a)>=0)+'">'+a+"</button>"}).join("")}
+function open(i){cur=i;W=JSON.parse(JSON.stringify(i==null?{id:"tpl_moi",name:"Mẫu mới",sender:{kind:"system",actor:""},channels:["inapp"],subject:"",body:"",att:[]}:TPL[i]));prevTo=null;prevCh=null;draw();$("#nd").hidden=$("#nd-bg").hidden=false;$("#nd-close").focus()}
+function close(save){if(save){if(cur==null)TPL.push(W);else TPL[cur]=W;table()}$("#nd").hidden=$("#nd-bg").hidden=true}
+function draw(){var t=W;$("#nd-title").textContent="Mẫu thông báo · "+t.name;
+ $("#nd-name").value=t.name;$("#nd-id").value=t.id;
+ $$("#nd-kind button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.kind===t.sender.kind?"true":"false")});
+ var opts=t.sender.kind==="user"?["requester","approver_l1","approver_l2","hr_lead"]:t.sender.kind==="agent"?Object.keys(AGENTS):[];$("#nd-actor-wrap").hidden=!opts.length;
+ $("#nd-actor").innerHTML=opts.map(function(a){return '<option'+(a===t.sender.actor?" selected":"")+">"+a+"</option>"}).join("");
+ $$("[data-ch]").forEach(function(c){c.checked=t.channels.indexOf(c.dataset.ch)>=0});
+ 
+ $("#nd-subject").value=t.subject;$("#nd-body").value=t.body;
+ $("#nd-att").innerHTML=FILES.map(function(f){return '<label class="check"><input type="checkbox" data-att="'+f[0]+'"'+(t.att.indexOf(f[0])>=0?" checked":"")+'><span><span class="mono">'+f[0]+'</span><small>'+{doc:"Tài liệu",image:"Ảnh",audio:"Audio",video:"Video"}[f[1]]+" · "+f[2]+" · "+f[3]+" MB</small></span></label>"}).join("");
+ drawPreview()}
+function drawPreview(){var t=W,c=check(t);var nerr=c.filter(function(x){return x[0]==="err"}).length;$("#nd-save").disabled=nerr>0;$("#nd-save").title=nerr?"Sửa lỗi trước khi lưu":"";
+ $("#nd-check").innerHTML=c.length?c.map(function(x){return '<li><span style="color:var(--'+(x[0]==="err"?"err":x[0]==="warn"?"warn":"fg2")+'-fg,var(--fg2))">'+(x[0]==="err"?"✕":x[0]==="warn"?"!":"i")+"</span><span>"+esc(x[1])+"</span></li>"}).join(""):'<li><span class="ok">✓</span>Mẫu hợp lệ</li>';
+ var rc=SAMPLE_RC.map(function(x){return x[0]});if(prevTo==null)prevTo=rc[0];if(prevCh==null||t.channels.indexOf(prevCh)<0)prevCh=t.channels[0]||null;
+ $("#nd-pv-to").innerHTML=SAMPLE_RC.map(function(r){return '<option value="'+r[0]+'"'+(r[0]===prevTo?" selected":"")+">"+esc(r[1])+"</option>"}).join("");
+ $("#nd-pv-ch").innerHTML=t.channels.map(function(c){return '<button type="button" data-pvch="'+c+'" aria-pressed="'+(c===prevCh)+'">'+CH[c]+"</button>"}).join("");
+ var box=$("#nd-pv");if(!prevTo||!prevCh){box.innerHTML='<p class="t-caption">Chọn kênh và người nhận để xem trước.</p>';return}
+ var atts=t.att.filter(function(a){return (FILE_HIDDEN[prevTo]||[]).indexOf(a)<0}).map(function(a){return FILES.filter(function(f){return f[0]===a})[0]});
+ if(prevCh==="sms")atts=[];var size=atts.reduce(function(s,f){return s+f[3]},0),asLink=prevCh!=="email"||size>10;
+ var from=senderName(t)+(t.sender.kind==="agent"?' <span class="badge info">AI</span>':"");
+ box.innerHTML='<div class="nt-prev nt-'+prevCh+'"><div class="nt-meta">'+(prevCh==="sms"?"SMS từ HRM → "+esc(ACT[prevTo][0]):prevCh==="email"?"Từ: "+from+"<br>Tới: "+esc(ACT[prevTo][0])+" &lt;"+ACT[prevTo][2]+"&gt;":from+" → "+esc(ACT[prevTo][0]))+'</div><div class="nt-subj">'+esc(render(t,t.subject,prevTo))+'</div><div class="nt-body">'+esc(render(t,t.body,prevTo)).replace(/\n/g,"<br>")+"</div>"+
+  (atts.length?'<div class="nt-att">'+atts.map(function(f){return '<span class="badge">'+(asLink?"Link · ":"Tệp · ")+esc(f[2])+" · "+f[3]+" MB</span>"}).join(" ")+(asLink?'<div class="t-caption">Gửi dạng link tải, hạn 7 ngày</div>':"")+"</div>":"")+
+  ((prevCh==="teams"||prevCh==="slack")?'<div class="actions"><span class="btn" aria-disabled="true">Mở ticket</span></div>':"")+"</div>"}
+function insertAtCursor(p){var el=document.activeElement&&(document.activeElement.id==="nd-subject"||document.activeElement.id==="nd-body")?document.activeElement:(window._ndLast||$("#nd-body"));
+ var tok="{{"+p+"}}",s=el.selectionStart==null?el.value.length:el.selectionStart,e=el.selectionEnd==null?s:el.selectionEnd;el.value=el.value.slice(0,s)+tok+el.value.slice(e);el.focus();el.setSelectionRange(s+tok.length,s+tok.length);
+ W[el.id==="nd-subject"?"subject":"body"]=el.value;drawPreview()}
+$("#nd-params").innerHTML=PARAMS.map(function(g){return '<div><span class="legend">'+g[0]+'</span><div class="chips" style="margin-top:4px">'+g[1].map(function(p){return '<button type="button" class="chip mono" data-param="'+p+'">'+p+"</button>"}).join("")+"</div></div>"}).join("")+
+ '<p class="help">Context riêng (private) không dùng được trong mẫu.</p>';
+document.addEventListener("focusin",function(e){if(e.target.id==="nd-subject"||e.target.id==="nd-body")window._ndLast=e.target});
+document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("[data-param]"))e.preventDefault()});
+document.addEventListener("click",function(e){var b;if(!e.target.closest)return;
+ if((b=e.target.closest("[data-tpl]"))){open(+b.dataset.tpl);return}if(e.target.closest("#tpl-add")){open(null);return}
+ if(!e.target.closest("#nd")){if(e.target.id==="nd-bg")close(false);return}
+ if((b=e.target.closest("[data-kind]"))){W.sender.kind=b.dataset.kind;W.sender.actor=b.dataset.kind==="user"?"approver_l1":b.dataset.kind==="agent"?"risk_checker":"";draw();return}
+ 
+ 
+ if((b=e.target.closest("[data-param]"))){insertAtCursor(b.dataset.param);return}
+ if((b=e.target.closest("[data-pvch]"))){prevCh=b.dataset.pvch;drawPreview();return}
+ if(e.target.closest("#nd-close")||e.target.closest("#nd-cancel")){close(false);return}if(e.target.closest("#nd-save")){close(true)}});
+document.addEventListener("input",function(e){var t=e.target;if(!t.closest||!t.closest("#nd"))return;
+ if(t.id==="nd-name"){W.name=t.value;$("#nd-title").textContent="Mẫu thông báo · "+t.value}else if(t.id==="nd-id")W.id=t.value;else if(t.id==="nd-subject")W.subject=t.value;else if(t.id==="nd-body")W.body=t.value;else return;drawPreview()});
+document.addEventListener("change",function(e){var t=e.target;if(!t.closest||!t.closest("#nd"))return;
+ if(t.dataset.ch){var k=W.channels.indexOf(t.dataset.ch);t.checked?(k<0&&W.channels.push(t.dataset.ch)):(k>=0&&W.channels.splice(k,1));drawPreview();return}
+ if(t.dataset.att){var j=W.att.indexOf(t.dataset.att);t.checked?(j<0&&W.att.push(t.dataset.att)):(j>=0&&W.att.splice(j,1));drawPreview();return}
+ if(t.id==="nd-actor"){W.sender.actor=t.value;drawPreview();return}if(t.id==="nd-pv-to"){prevTo=t.value;drawPreview()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#nd").hidden)close(false)});
+table();
+})();
+</script>
+<div class="footer-nav"><a class="btn" href="04-form.html">Quay lại</a><a class="btn btn-primary" href="06-flow.html">Tiếp: Luồng xử lý<svg class="ic ic16" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></div>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@ using HRM.Platform.Persistence.Outbox;
 
 namespace HRM.Platform.Infrastructure.Messaging;
 
-/// <summary>Ghi event vào <c>shared_outbox_message</c> bằng cùng HrmDbContext của use case (cùng transaction, ADR-029).</summary>
+/// <summary>Writes the event to <c>shared_outbox_message</c> using the same HrmDbContext as the use case (same transaction, ADR-029).</summary>
 internal sealed class EfOutbox(HrmDbContext db, IClock clock, ICorrelationIdAccessor correlation) : IOutbox
 {
     public void Add(IIntegrationEvent integrationEvent, string? dedupKey = null)

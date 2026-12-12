@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Http;
 namespace HRM.Platform.Infrastructure.Security;
 
 /// <summary>
-/// Người gọi hiện tại lấy từ <see cref="HttpContext.User"/>. <c>NameIdentifier</c> là mã người dùng HRM.
-/// Vai trò được kiểm từ claim role; ADR-016 yêu cầu vai trò lấy từ CSDL HRM khi có IdentityAccess (Sprint 1).
+/// The current caller is taken from <see cref="HttpContext.User"/>. <c>NameIdentifier</c> is the HRM user id.
+/// Roles are checked from the role claim; ADR-016 requires roles from the HRM database once IdentityAccess exists (Sprint 1).
 /// </summary>
 internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {

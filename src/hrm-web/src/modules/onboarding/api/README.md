@@ -1,3 +1,3 @@
 # api
 
-Hàm gọi API theo resource (`processes.api.ts`), dùng `@/shared/api/http-client`. Mỗi hàm = một operationId.
+API call functions per resource (`processes.api.ts`), using `@/shared/api/http-client`. Each function = one operationId.

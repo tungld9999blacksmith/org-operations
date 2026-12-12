@@ -7,26 +7,26 @@ React 19 + TypeScript + Vite, Tailwind v4, shadcn (base-nova), React Router 7, T
 | Lệnh | Việc |
 |---|---|
 | `npm run dev` | Vite dev server (proxy `/api` → hrm-api, xem `vite.config.ts`) |
-| `npm run build` | `tsc -b` rồi `vite build` (Docker copy `dist/` vào `wwwroot` của hrm-api) |
-| `npm run lint` | ESLint, gồm luật ranh giới thư mục |
+| `npm run build` | `tsc -b` then `vite build` (Docker copies `dist/` into the `wwwroot` of hrm-api) |
+| `npm run lint` | ESLint, including folder boundary rules |
 
 ## Cấu trúc
 
 ```text
 src/
-├── main.tsx                     # điểm vào
-├── app/                         # khởi động: app.tsx, providers.tsx (TanStack Query, toast), router.tsx (ghép route các module)
-├── config/                      # api.config.ts (VITE_API_MODE, base URL), roles.config.ts, demo-clock.config.ts (bỏ khi có API)
-├── styles/index.css             # token HRM, Tailwind v4, lớp hrm-*
-├── layout/shell/app-shell.tsx   # header, menu theo vai trò, "Xem với vai trò"
-├── shared/                      # dùng chung, không biết module nào
+├── main.tsx                     # entry point
+├── app/                         # bootstrap: app.tsx, providers.tsx (TanStack Query, toast), router.tsx (merges module routes)
+├── config/                      # api.config.ts (VITE_API_MODE, base URL), roles.config.ts, demo-clock.config.ts (remove once the API exists)
+├── styles/index.css             # HRM tokens, Tailwind v4, hrm-* classes
+├── layout/shell/app-shell.tsx   # header, role-based menu, "View as role"
+├── shared/                      # shared code, knows no module
 │   ├── components/ui/           # shadcn: button, card, dialog, field, sheet, table
 │   ├── components/              # status-badge, time-status-badge, primitives, toast, assistant-chat
 │   ├── lib/                     # dates, time-status, store (mock), utils (cn)
 │   ├── api/                     # http-client (fetch + ProblemDetails → ApiError), problem-details
-│   ├── process-engine/          # engine process dùng chung Onboarding/Offboarding (khớp HRM.ProcessKernel)
+│   ├── process-engine/          # process engine shared by Onboarding/Offboarding (matches HRM.ProcessKernel)
 │   └── journey-tracker/         # màn theo dõi chung
-└── modules/                     # khớp hrm/src/Modules
+└── modules/                     # matches hrm/src/Modules
     ├── onboarding/
     ├── offboarding/
     └── tickets/                 # hộp ticket back-office; Tab Teams (features/teams-tab)
@@ -36,13 +36,13 @@ Mỗi module:
 
 ```text
 modules/<module>/
-├── routes.ts                    # RouteObject[] lazy-load, router gốc ghép vào
-├── api/                         # gọi /api/v1 theo resource, một hàm = một operationId
-├── models/                      # *.api.model.ts (sinh từ openapi.yaml) · *.dto.model.ts (UI)
+├── routes.ts                    # RouteObject[] lazy-loaded, merged into the root router
+├── api/                         # calls /api/v1 per resource, one function = one operationId
+├── models/                      # *.api.model.ts (generated from openapi.yaml) · *.dto.model.ts (UI)
 ├── hooks/                       # TanStack Query: use<Resource>Query, use<OperationId>Mutation
-├── config/                      # cấu hình module (ProcessConfig, trạng thái, tracker)
-├── services/                    # store mock tạm thời (TD-04)
-├── mocks/                       # dữ liệu prototype (VITE_API_MODE=mock)
+├── config/                      # module configuration (ProcessConfig, statuses, tracker)
+├── services/                    # temporary mock store (TD-04)
+├── mocks/                       # prototype data (VITE_API_MODE=mock)
 └── features/<feature>/
     ├── presentation/            # trang, component của feature
     └── hooks/ | components/ …   # chỉ khi feature cần riêng

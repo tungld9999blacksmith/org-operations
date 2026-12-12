@@ -1,8 +1,8 @@
 namespace HRM.Platform.Abstractions.Messaging;
 
 /// <summary>
-/// Hàng đợi có consumer group (ADR-030: Redis Streams). Dùng cho việc phải xử lý ít nhất một lần,
-/// người tiêu thụ phải idempotent. Message chưa ACK được giao lại cho cùng consumer khi nó khởi động lại.
+/// Queue with consumer groups (ADR-030: Redis Streams). Used for work that must be processed at least once,
+/// the consumer must be idempotent. An un-ACKed message is redelivered to the same consumer when it restarts.
 /// </summary>
 public interface IMessageQueue
 {

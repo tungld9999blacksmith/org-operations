@@ -24,10 +24,10 @@ namespace HRM.Platform.Infrastructure;
 public static class PlatformServiceCollectionExtensions
 {
     /// <summary>
-    /// Đăng ký adapter hạ tầng dùng chung. Host gọi một lần trước các Add&lt;Module&gt;Module().
-    /// Cần host đã đăng ký NpgsqlDataSource ("hrm") và Redis ("redis") qua Aspire.
-    /// Gồm: đồng hồ, Redis (khoá, cache, rate limit, pub/sub, queue), outbox và dispatcher, kho tệp, mã tương quan.
-    /// Chưa có: IEmailSender (adapter Microsoft Graph, Sprint 1 và sau).
+    /// Registers the shared infrastructure adapters. The host calls it once before the Add&lt;Module&gt;Module() calls.
+    /// Requires the host to have registered NpgsqlDataSource ("hrm") and Redis ("redis") through Aspire.
+    /// Includes: clock, Redis (locks, cache, rate limit, pub/sub, queue), outbox and dispatcher, file storage, correlation id.
+    /// Not yet: IEmailSender (Microsoft Graph adapter, Sprint 1 and later).
     /// </summary>
     public static IServiceCollection AddPlatform(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
@@ -36,20 +36,20 @@ public static class PlatformServiceCollectionExtensions
         services.AddHrmRedis();
         services.AddSingleton<IDistributedLock, RedisDistributedLock>();
 
-        // Mã tương quan, outbox (ghi cùng transaction, ADR-026), kho tệp (ADR-008).
+        // Correlation id, outbox (written in the same transaction, ADR-026), file storage (ADR-008).
         services.AddHrmCorrelation();
         services.AddHrmOutbox(configuration);
         services.AddHrmStorage(configuration);
 
-        // Người gọi: lấy từ HttpContext (ICurrentUser) và xác thực (JWT hoặc DevHeader khi bật cho dev).
+        // Caller: taken from HttpContext (ICurrentUser) and authentication (JWT, or DevHeader when enabled for development).
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddHrmAuthentication(configuration, environment);
 
-        // Pipeline MediatR: kiểm tra FluentValidation trước handler (ADR-014).
+        // MediatR pipeline: FluentValidation runs before the handler (ADR-014).
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
-        // Lỗi → Problem Details (errorCode, traceId).
+        // Errors → Problem Details (errorCode, traceId).
         services.AddProblemDetails();
         services.AddExceptionHandler<HrmExceptionHandler>();
 
@@ -57,11 +57,11 @@ public static class PlatformServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Host gọi sau Build() để bật bộ xử lý lỗi toàn cục.</summary>
+    /// <summary>The host calls this after Build() to enable the global error handler.</summary>
     public static IApplicationBuilder UseHrmErrorHandling(this IApplicationBuilder app) =>
         app.UseExceptionHandler();
 
-    /// <summary>Host gọi sớm trong pipeline (trước UseHrmErrorHandling) để log và lỗi đều có X-Correlation-Id.</summary>
+    /// <summary>The host calls this early in the pipeline (before UseHrmErrorHandling) so logs and errors include X-Correlation-Id.</summary>
     public static IApplicationBuilder UseHrmCorrelation(this IApplicationBuilder app) =>
         app.UseHrmCorrelationId();
 }

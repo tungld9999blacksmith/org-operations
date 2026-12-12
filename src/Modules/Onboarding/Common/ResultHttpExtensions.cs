@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Http;
 namespace HRM.Onboarding.Common;
 
 /// <summary>
-/// Ánh xạ <see cref="Result"/> sang HTTP: <c>errorCode</c> → status, Problem Details (application/problem+json).
-/// Vi phạm BR-ONB-16 đi kèm <c>violations[]</c> (rule, target, message), theo <c>api/README.md</c>.
+/// Maps <see cref="Result"/> to HTTP: <c>errorCode</c> → status, Problem Details (application/problem+json).
+/// BR-ONB-16 violations come with <c>violations[]</c> (rule, target, message), per <c>api/README.md</c>.
 /// </summary>
 internal static class ResultHttpExtensions
 {

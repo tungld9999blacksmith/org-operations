@@ -3,8 +3,8 @@ using HRM.SharedKernel;
 namespace HRM.Onboarding.Domain;
 
 /// <summary>
-/// Hồ sơ onboarding của một người mới (<c>onb_case</c>), mở khi process được phát hành (BR-ONB-01).
-/// Chỉ tạo ở bản này; các bước sau (sẵn sàng, đóng hồ sơ) thuộc sprint sau.
+/// The onboarding case of one new hire (<c>onb_case</c>), opened when the process is published (BR-ONB-01).
+/// Only created in this version; later steps (readiness, closing the case) belong to later sprints.
 /// </summary>
 internal sealed class OnboardingCase : Entity
 {

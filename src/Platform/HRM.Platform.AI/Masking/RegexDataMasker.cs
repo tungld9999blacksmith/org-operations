@@ -4,8 +4,8 @@ using HRM.Platform.Abstractions.AI;
 namespace HRM.Platform.AI.Masking;
 
 /// <summary>
-/// Bộ che mặc định: email, số điện thoại, dãy số dài (CCCD, tài khoản). Sprint 4 bổ sung từ điển tên người
-/// và chặn từ khoá sức khoẻ theo bộ mẫu kiểm thử AI-ONB-002.
+/// Default masker: email, phone numbers, long digit sequences (national ID, account numbers). Sprint 4 adds a dictionary of person names
+/// and blocks health-related keywords per the AI-ONB-002 test set.
 /// </summary>
 internal sealed partial class RegexDataMasker : IDataMasker
 {

@@ -2,7 +2,7 @@
 
 > **Status:** Step 6 — thiết kế mức mã cho ASP.NET Core (.NET 10) + React; chưa có mã backend
 
-| Document | Content |
+| Tài liệu | Nội dung |
 |---|---|
 | [Class diagrams](01-class-diagrams.md) | Engine process + Processes (soạn, phát hành), Execution tickets (M3) |
 | [Sequence diagrams](02-sequence-diagrams.md) | Phát hành process, đổi D0, hoàn thành ticket cấp phát, từ chối ticket, đánh done kết quả — kèm nhánh lỗi |

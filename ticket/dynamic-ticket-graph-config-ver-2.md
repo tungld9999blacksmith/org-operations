@@ -1,23 +1,23 @@
-# Thiết kế cấu hình ticket dạng đồ thị (Dynamic Ticket Graph Config)
+# Dynamic Ticket Graph Config — design
 
-> Phiên bản tài liệu: 1.0 · 17/11/2026 · Trạng thái: Draft
-> Thay thế luồng duyệt tuyến tính (Steps) trong `03-dynamic-ticket-brainstorm.md` bằng **đồ thị có hướng**.
+> Document version: 1.0 · 17/11/2026 · Status: Draft
+> Replaces the linear approval flow (Steps) in `03-dynamic-ticket-brainstorm.md` with a **directed graph**.
 
-## 0. Tóm tắt
+## 0. Summary
 
-| # | Yêu cầu | Giải pháp |
+| # | Requirement | Solution |
 |---|---|---|
-| 1 | Có gate và điều kiện mới sang bước sau | Node **Gate** + **điều kiện trên cạnh** (edge guard) |
-| 2 | Cấu hình dạng đồ thị, người duyệt chọn đi tiếp hoặc trả lại | **Đồ thị có hướng**. Mỗi quyết định của node Human gắn với một cạnh: **forward** (đi tiếp) hoặc **backward** (trả về node đã qua) |
-| 3 | Cấu hình thời gian và đánh version ticket | **Config version** (template) + **Ticket revision** (ticket thật). Ticket ghim version config tại lúc gửi |
-| 4 | Node cho AI-Agent theo role, instruction, tool riêng | Node **Agent**: role, instruction, danh sách tool được gọi, kiểu kết quả, quyền quyết định giới hạn |
-| 5 | Tag kiểu pub/sub (Kafka) | Mỗi sự kiện **publish** lên **topic** theo tag. **Subscription** chọn consumer và chế độ: **xử lý** hoặc **chỉ nhận thông báo** |
-| 6 | Sensor gửi thông báo sau một khoảng thời gian | Node/hook **Sensor**: theo dõi thời gian hoặc điều kiện, khi đạt thì báo, chuyển người, hoặc publish tag |
-| 7 | Gửi thông báo trong luồng duyệt | **Notification hook** trên node và cạnh: khi vào, khi ra, khi có quyết định |
+| 1 | Gates and conditions required before the next step | **Gate** node + **conditions on edges** (edge guard) |
+| 2 | Graph-shaped configuration; the approver chooses to move on or return | **Directed graph**. Each decision of a Human node is tied to one edge: **forward** (move on) or **backward** (return to a node already passed) |
+| 3 | Time configuration and ticket versioning | **Config version** (template) + **Ticket revision** (real ticket). A ticket pins the config version at submission |
+| 4 | AI-Agent nodes by role, with their own instruction and tools | **Agent** node: role, instruction, list of callable tools, result type, limited decision rights |
+| 5 | Tags as pub/sub (Kafka-style) | Each event is **published** to a **topic** by tag. A **subscription** chooses the consumer and mode: **process** or **notify only** |
+| 6 | Sensor sends a notification after a period of time | **Sensor** node/hook: monitors time or a condition; when reached, notifies, reassigns, or publishes a tag |
+| 7 | Send notifications within the approval flow | **Notification hook** on nodes and edges: on entry, on exit, when a decision is made |
 
 ---
 
-## 1. Mô hình khái niệm
+## 1. Conceptual model
 
 ```mermaid
 classDiagram
@@ -26,44 +26,44 @@ classDiagram
     }
     class ConfigVersion {
         version (2.1.0)
-        trạng thái: Draft / Published / Deprecated
-        hiệu lực từ - đến
-        chính sách cho ticket đang chạy
+        status: Draft / Published / Deprecated
+        effective from - to
+        policy for running tickets
     }
     class Graph {
         start node
         end nodes
     }
     class Node {
-        id, loại
-        role / người xử lý
+        id, type
+        role / assignee
         SLA, field ACL
         hooks: on_enter, on_exit
     }
     class Edge {
         from, to
-        hướng: forward / backward
-        quyết định kích hoạt
-        điều kiện (guard)
+        direction: forward / backward
+        triggering decision
+        condition (guard)
         tags publish
     }
     class Topic {
         tag (leave.approved)
     }
     class Subscription {
-        consumer: role / người / nhóm / kênh
-        chế độ: ACT / INFORM
+        consumer: role / person / group / channel
+        mode: ACT / INFORM
         kênh: Teams, email, app
     }
     class Sensor {
-        loại: thời gian / điều kiện / lịch
-        hành động
+        type: time / condition / schedule
+        action
     }
     class Ticket {
-        số ticket
+        ticket number
         config version (ghim)
         revision
-        token: node hiện tại
+        token: current node
     }
     class Event {
         ai, làm gì, lúc nào
@@ -82,132 +82,132 @@ classDiagram
     Event "*" --> "*" Topic
 ```
 
-**Nguyên lý chạy:** mỗi ticket có một **token**, tức vị trí hiện tại trên đồ thị. Khi một node hoàn tất, engine xét các cạnh đi ra theo thứ tự ưu tiên, chọn cạnh có quyết định và điều kiện khớp, rồi chuyển token sang node đích. Mọi bước chuyển sinh ra một **Event**. Event được publish lên các **topic** theo tag, và các consumer đã đăng ký sẽ nhận.
+**Operating principle:** each ticket has a **token**, its current position on the graph. When a node completes, the engine checks the outgoing edges in priority order, picks the edge whose decision and condition match, and moves the token to the target node. Every transition produces an **Event**. The event is published to **topics** by tag, and registered consumers receive it.
 
 ---
 
-## 2. Các loại node
+## 2. Node types
 
-| Loại | Ký hiệu | Ai xử lý | Đầu ra | Dùng cho |
+| Type | Symbol | Handled by | Output | Used for |
 |---|---|---|---|---|
-| **Start** | ● | Người tạo | Ticket đã gửi | Điểm vào duy nhất |
-| **Human** | ▭ | Một người theo role | **Quyết định** do config định nghĩa | Phê duyệt, xem xét, thực hiện |
-| **Agent** | ⬡ | AI-Agent theo role | Kết quả có cấu trúc + đề xuất | Kiểm tra, tóm tắt, phân loại, soạn nháp |
-| **Gate** | ◇ | Hệ thống | Mở hoặc đóng | Điều kiện để sang bước sau; hội tụ nhánh song song |
-| **System** | ▣ | Hệ thống | Thành công / lỗi | Trừ số dư, ghi bảng công, gọi API |
-| **Wait** | ⧗ | Hệ thống | Hết chờ / quá hạn | Chờ giấy tờ, chờ đến ngày hiệu lực |
-| **Parallel** | ⫽ | Hệ thống | Tách thành nhiều token | Nhiều bên xử lý cùng lúc |
-| **End** | ◉ | — | Kết quả cuối: Đã duyệt / Từ chối / Huỷ / Hết hạn | Điểm kết thúc |
+| **Start** | ● | Creator | Ticket submitted | The only entry point |
+| **Human** | ▭ | One person by role | **Decisions** defined by the config | Approve, review, perform |
+| **Agent** | ⬡ | AI-Agent by role | Structured result + suggestion | Checks, summarises, classifies, drafts |
+| **Gate** | ◇ | System | Open or closed | Condition to move to the next step; merges parallel branches |
+| **System** | ▣ | System | Success / error | Deducts balance, writes timesheet, calls API |
+| **Wait** | ⧗ | System | Wait ends / overdue | Waits for documents, waits until the effective date |
+| **Parallel** | ⫽ | System | Splits into several tokens | Several parties handle it at the same time |
+| **End** | ◉ | — | Final result: Approved / Rejected / Cancelled / Expired | End point |
 
-Sensor và Notification **không phải node**. Chúng là **hook gắn vào node hoặc cạnh**, vì không làm thay đổi vị trí token. Ngoại lệ duy nhất: hành động "chuyển người" hoặc "hết hạn" của Sensor.
+Sensor and Notification are **not nodes**. They are **hooks attached to nodes or edges**, because they do not change the token's position. The only exception: the "reassign" or "expire" action of a Sensor.
 
 ---
 
-## 3. Node Human và quyết định (yêu cầu 2)
+## 3. Human node and decisions (requirement 2)
 
-Mỗi node Human là **một người, với một vai trò**. Người đó chỉ chọn được những quyết định có trong config. **Mỗi quyết định phải gắn với đúng một cạnh đi ra.**
+Each Human node is **one person, with one role**. That person can only choose the decisions present in the config. **Each decision must be tied to exactly one outgoing edge.**
 
-| Quyết định | Hướng | Cạnh tới | Ví dụ |
+| Decision | Direction | Edge to | Example |
 |---|---|---|---|
-| Duyệt | forward | Node tiếp theo | Manager → Trưởng BP |
-| Duyệt một phần | forward | Node tiếp theo, kèm dữ liệu đã sửa | Duyệt 2/3 ngày |
-| Chuyển tiếp cho người khác | forward | Node "Xin ý kiến", rồi quay về | Hỏi Quản lý dự án |
-| Yêu cầu bổ sung | **backward** | Một node **đã đi qua** do config chỉ định | Trả về Nhân viên |
-| Trả về bước trước | **backward** | Node đứng ngay trước | Trưởng BP trả về Manager |
-| Từ chối | forward | End (Từ chối) | Kết thúc |
+| Approve | forward | Next node | Manager → Department head |
+| Partially approve | forward | Next node, with the edited data | Approve 2 of 3 days |
+| Forward to someone else | forward | "Ask for opinion" node, then return | Ask the project manager |
+| Request more information | **backward** | A node **already passed** that the config specifies | Returns to the employee |
+| Return to previous step | **backward** | The node immediately before | Department head returns to manager |
+| Reject | forward | End (Rejected) | Ends |
 
-**Quy tắc cho cạnh backward**
+**Rules for backward edges**
 
-- Chỉ được trỏ tới node **đã nằm trên đường đi** của ticket (tổ tiên). Không trỏ tới nhánh chưa chạy.
-- Phải có **giới hạn số lần quay lại** (ví dụ tối đa 3 lần cho mỗi cặp node). Vượt giới hạn thì chuyển HR Ops.
-- Khi node nhận lại xử lý xong, config chọn **chạy lại từ đầu** hay **nhảy thẳng về node đã trả** (`resume: origin`).
-- Mỗi lần quay lại sinh **revision** mới của ticket (mục 7).
+- A backward edge may point only to a node **already on the ticket's path** (an ancestor). It must not point to a branch that has not run.
+- There must be a **limit on the number of returns** (for example at most 3 per pair of nodes). Beyond the limit, pass to HR Ops.
+- When a node receives the item back and finishes, the config chooses **re-run from the start** or **jump straight back to the node that returned it** (`resume: origin`).
+- Each return creates a new **revision** of the ticket (section 7).
 
-**Cấu hình của một node Human**
+**Configuration of a Human node**
 
-| Trường | Ví dụ |
+| Field | Example |
 |---|---|
-| Người xử lý | `line_manager_of(subject)`; dự phòng `manager_of(assignee)` |
-| Quyết định cho phép | Duyệt, Duyệt một phần, Yêu cầu bổ sung, Từ chối |
-| Bắt buộc lý do khi | Từ chối, Yêu cầu bổ sung |
-| Quyền với từng trường | Lý do: xem · Giấy tờ y tế: ẩn · Số ngày: sửa (khi duyệt một phần) |
-| SLA | Nhắc sau 24 giờ làm việc; chuyển cấp trên sau 48 giờ |
-| Kênh xử lý | Web, Teams (thẻ duyệt), email |
-| AI hỗ trợ tại node | Tóm tắt lịch team; gắn cờ rủi ro (chỉ gợi ý) |
+| Assignee | `line_manager_of(subject)`; fallback `manager_of(assignee)` |
+| Allowed decisions | Approve, Partially approve, Request more information, Reject |
+| Reason required for | Reject, Request more information |
+| Field permissions | Reason: view · Medical documents: hidden · Number of days: edit (when partially approving) |
+| SLA | Reminder after 24 working hours; escalate to the manager after 48 hours |
+| Handling channel | Web, Teams (approval card), email |
+| AI support at node | Summarises the team calendar; flags risk (suggestions only) |
 
 ---
 
-## 4. Gate và điều kiện (yêu cầu 1)
+## 4. Gate and conditions (requirement 1)
 
-Có **hai cách** đặt điều kiện. Dùng cả hai cho hai mục đích khác nhau:
+There are **two ways** to set conditions. Use both for different purposes:
 
-| Cách | Đặt ở đâu | Dùng khi |
+| Method | Where to place it | Use when |
 |---|---|---|
-| **Guard trên cạnh** | Mỗi cạnh có một biểu thức điều kiện | Rẽ nhánh đơn giản: `so_ngay > 5` thì sang Trưởng BP |
-| **Node Gate** | Một node riêng, gom nhiều điều kiện | Cần **chặn lại** đến khi đủ điều kiện: có giấy tờ **và** HR đã xác nhận **và** kỳ công chưa khoá |
+| **Edge guard** | Each edge has a condition expression | Simple branching: `so_ngay > 5` goes to the department head |
+| **Gate node** | A separate node that groups several conditions | Must **hold** until all conditions are met: documents present **and** HR confirmed **and** the pay period is not locked |
 
-**Node Gate có 3 chế độ**
+**Gate node has 3 modes**
 
-| Chế độ | Ý nghĩa | Ví dụ |
+| Mode | Meaning | Example |
 |---|---|---|
-| `ALL` | Mọi điều kiện đúng thì mở | Giấy tờ đã nộp **và** số dư đủ |
-| `ANY` | Một điều kiện đúng là mở | Manager **hoặc** người được uỷ quyền đã duyệt |
-| `JOIN` | Chờ đủ N/M nhánh song song về | 2/2 người cùng duyệt (IT và Security) |
+| `ALL` | All conditions must be true to open the gate | Documents submitted **and** balance sufficient |
+| `ANY` | One true condition opens the gate | Manager **or** the delegated approver has approved |
+| `JOIN` | Waits until N of M parallel branches arrive | 2/2 people approve together (IT and Security) |
 
-**Khi Gate chưa mở:**
-- Giữ nguyên và kiểm tra lại khi dữ liệu thay đổi (sự kiện `ticket.updated`).
-- Quá hạn thì Sensor của Gate xử lý (mục 6).
+**When the Gate is not open:**
+- Kept as is and re-checked when the data changes (event `ticket.updated`).
+- When overdue, the Gate's sensor handles it (section 6).
 
-**Ngôn ngữ điều kiện:** biểu thức đơn giản trên các trường của ticket và dữ liệu hệ thống, ví dụ `form.so_ngay > 5 && subject.contract_type != "CTV"`. Giao diện cho HR là bộ dựng điều kiện dạng hàng: *trường · phép so sánh · giá trị*.
+**Condition language:** simple expressions on ticket fields and system data, for example `form.so_ngay > 5 && subject.contract_type != "CTV"`. The HR interface is a row-based condition builder: *field · comparison · value*.
 
-**Thứ tự xét cạnh:** mỗi cạnh có `priority`. Engine lấy cạnh **đầu tiên** khớp. Bắt buộc có một cạnh `default` để không bao giờ bị kẹt.
+**Edge evaluation order:** each edge has a `priority`. The engine takes the **first** matching edge. A `default` edge is required so the token is never stuck.
 
 ---
 
-## 5. Node Agent (yêu cầu 4)
+## 5. Agent node (requirement 4)
 
-Mỗi node Agent là một **AI-Agent với một vai trò riêng**: instruction riêng, tool riêng, kiểu kết quả riêng.
+Each Agent node is an **AI-Agent with its own role**: its own instruction, its own tools, its own result type.
 
-| Trường | Ý nghĩa | Ví dụ: "Agent kiểm tra đơn nghỉ" |
+| Field | Meaning | Example: "Agent checks leave request" |
 |---|---|---|
-| Role | Vai trò của agent | `leave_checker` |
-| Instruction | Hướng dẫn (prompt) | "Kiểm tra trùng lịch team, rủi ro dự án, tính hợp lệ của giấy tờ. Không quyết định duyệt." |
-| Tools được phép gọi | Danh sách trắng | `get_team_calendar`, `get_project_deadlines`, `read_leave_balance`, `ocr_document` |
-| Tools bị cấm | Danh sách đen, luôn áp dụng | `approve_ticket`, `update_balance`, `send_external_email` |
-| Quyền dữ liệu | Chạy với quyền của ai | Quyền của node kế tiếp (Manager); che dữ liệu y tế |
-| Kết quả (schema) | Dữ liệu có cấu trúc | `{risk: low/medium/high, reasons[], summary, suggested_decision}` |
-| Quyền quyết định | Agent được làm gì với token | `ADVISORY`: chỉ gợi ý · `ROUTE`: được chọn cạnh **không phải phê duyệt** |
-| Timeout, lỗi | Khi agent lỗi hoặc quá giờ | Bỏ qua, chuyển token sang node kế tiếp, gắn nhãn "AI không chạy được" |
-| Model, phiên bản prompt | Để kiểm tra lại sau này | Ghi vào Event |
+| Role | Agent role | `leave_checker` |
+| Instruction | Guidance (prompt) | "Check team calendar conflicts, project risk, and document validity. Do not decide approval." |
+| Allowed tools | Allowlist | `get_team_calendar`, `get_project_deadlines`, `read_leave_balance`, `ocr_document` |
+| Banned tools | Denylist, always applied | `approve_ticket`, `update_balance`, `send_external_email` |
+| Data permission | Runs with whose permissions | Permissions of the next node (Manager); medical data masked |
+| Result (schema) | Structured data | `{risk: low/medium/high, reasons[], summary, suggested_decision}` |
+| Decision permission | What the agent may do with the token | `ADVISORY`: suggestions only · `ROUTE`: may choose an edge that is **not an approval** |
+| Timeout, error | When the agent fails or runs over time | Skip, pass the token to the next node, label "AI could not run" |
+| Model, prompt version | To review later | Recorded in the Event |
 
-**Quy tắc an toàn (bắt buộc khi xuất bản)**
+**Safety rules (required when publishing)**
 
-1. Agent **không được** có cạnh dẫn thẳng tới `End (Đã duyệt)`. Mọi đường tới phê duyệt phải qua ít nhất một node Human.
-2. Agent ở chế độ `ROUTE` chỉ được rẽ giữa các nhánh **kiểm tra, phân loại**. Ví dụ rủi ro cao thì thêm bước HR; rủi ro thấp thì đi luồng thường.
-3. Kết quả của agent hiện cho người duyệt ở node kế tiếp với nhãn **"Gợi ý của AI"**.
-4. Mọi lần gọi tool được ghi log.
+1. An agent **must not** have an edge leading straight to `End (Approved)`. Every path to approval must pass through at least one Human node.
+2. An agent in `ROUTE` mode may only branch between **check and classify** paths. For example, high risk adds an HR step; low risk takes the normal flow.
+3. The agent's result is shown to the approver at the next node with the label **"AI suggestion"**.
+4. Every tool call is logged.
 
-**Ví dụ các agent theo role**
+**Example agents by role**
 
-| Role | Instruction (tóm tắt) | Tools |
+| Role | Instruction (summary) | Tools |
 |---|---|---|
-| `leave_checker` | Kiểm tra trùng lịch, rủi ro dự án | `get_team_calendar`, `get_project_deadlines` |
-| `doc_verifier` | Đọc giấy tờ, so ngày trên giấy với ngày nghỉ | `ocr_document` |
-| `ot_anomaly` | Phát hiện OT bất thường so với lịch sử | `get_ot_history`, `get_timesheet` |
-| `jd_writer` | Soạn JD cho yêu cầu tuyển dụng | `get_jd_templates`, `get_role_profile` |
+| `leave_checker` | Checks calendar conflicts, project risk | `get_team_calendar`, `get_project_deadlines` |
+| `doc_verifier` | Reads documents, compares dates on the paper with leave dates | `ocr_document` |
+| `ot_anomaly` | Detects overtime that is abnormal compared with history | `get_ot_history`, `get_timesheet` |
+| `jd_writer` | Drafts a JD for a recruitment request | `get_jd_templates`, `get_role_profile` |
 
 ---
 
-## 6. Tag, topic và subscription (yêu cầu 5)
+## 6. Tags, topics and subscriptions (requirement 5)
 
-Cơ chế giống Kafka: **producer** (node, cạnh, sensor) publish **event** lên **topic** theo tag. **Consumer** đăng ký topic và chọn chế độ nhận.
+Works like Kafka: **producers** (nodes, edges, sensors) publish **events** to **topics** by tag. **Consumers** subscribe to topics and choose a receive mode.
 
 ```mermaid
 flowchart LR
     subgraph Producers
-        N1["Node Manager<br/>quyết định Duyệt"]
-        S1["Sensor<br/>quá 48 giờ"]
-        A1["Agent<br/>rủi ro cao"]
+        N1["Manager node<br/>Approve decision"]
+        S1["Sensor<br/>over 48 hours"]
+        A1["Agent<br/>high risk"]
     end
     subgraph Topics
         T1(["leave.approved"])
@@ -215,9 +215,9 @@ flowchart LR
         T3(["leave.risk.high"])
     end
     subgraph Consumers
-        C1["HR Ops<br/>ACT: ghi nhận"]
-        C2["Người nhận bàn giao<br/>INFORM"]
-        C3["Cấp trên Manager<br/>ACT: xử lý thay"]
+        C1["HR Ops<br/>ACT: record"]
+        C2["Handover recipient<br/>INFORM"]
+        C3["Manager's manager<br/>ACT: handle on their behalf"]
         C4["Kênh Teams #hr-alerts<br/>INFORM"]
     end
     N1 --> T1
@@ -230,165 +230,165 @@ flowchart LR
     T3 --> C4
 ```
 
-**Đặt tên tag:** `<miền>.<đối tượng>.<sự kiện>`, ví dụ `leave.approved`, `ot.cap.near`, `ticket.returned`, `ticket.sla.breached`, `recruit.budget.over`. Có 2 loại:
+**Tag naming:** `<domain>.<object>.<event>`, for example `leave.approved`, `ot.cap.near`, `ticket.returned`, `ticket.sla.breached`, `recruit.budget.over`. There are 2 types:
 
-- **Tag hệ thống:** tự sinh cho mọi ticket, như `ticket.created`, `ticket.state.changed`, `ticket.closed`.
-- **Tag tuỳ chỉnh:** HR gắn vào node, cạnh hoặc quyết định, ví dụ `hr.timesheet.update`.
+- **System tag:** generated automatically for every ticket, such as `ticket.created`, `ticket.state.changed`, `ticket.closed`.
+- **Custom tag:** HR attaches it to a node, edge or decision, for example `hr.timesheet.update`.
 
 **Subscription**
 
-| Trường | Giá trị |
+| Field | Value |
 |---|---|
 | Topic | `leave.approved` (cho phép wildcard: `leave.*`) |
-| Bộ lọc | `ticket.legal_entity == "VN01"` |
-| Consumer | Role (`hr_ops`), người cụ thể, nhóm, hoặc kênh (Teams channel, webhook) |
-| Chế độ | **ACT**: tạo việc trong hộp việc, phải xác nhận đã xử lý, có SLA riêng · **INFORM**: chỉ gửi thông báo |
+| Filter | `ticket.legal_entity == "VN01"` |
+| Consumer | Role (`hr_ops`), specific person, group, or channel (Teams channel, webhook) |
+| Mode | **ACT**: creates a task in the inbox, must be confirmed as handled, has its own SLA · **INFORM**: sends a notification only |
 | Kênh | Teams, email, in-app, webhook |
-| Gom tin | Gửi ngay / gom theo giờ / tóm tắt cuối ngày |
-| Tắt nhắc | Ngoài giờ làm việc, ngày lễ |
+| Grouping | Send immediately / group by hour / end-of-day summary |
+| Reminders off | Outside working hours, public holidays |
 
-**Đảm bảo giao nhận**
+**Delivery guarantee**
 
-- **Ít nhất một lần (at-least-once):** consumer phải idempotent theo `event_id`.
-- **Consumer ACT không xác nhận trong SLA:** publish `subscription.task.overdue` để chuyển cấp trên.
-- **Phạm vi subscription:** gắn với **config version** (định nghĩa trong template), hoặc **toàn cục** (HR đăng ký cho mọi loại ticket).
+- **At least once:** the consumer must be idempotent by `event_id`.
+- **ACT consumer does not confirm within the SLA:** publish `subscription.task.overdue` to escalate to the manager.
+- **Subscription scope:** tied to a **config version** (defined in the template), or **global** (HR registers it for every ticket type).
 
 ---
 
-## 7. Sensor (yêu cầu 6) và Notification hook (yêu cầu 7)
+## 7. Sensor (requirement 6) and Notification hook (requirement 7)
 
 ### 7.1 Sensor
 
-Sensor theo dõi một điều kiện, khi điều kiện đạt thì thực hiện hành động.
+A sensor watches a condition; when the condition is met, it performs the action.
 
-| Loại sensor | Kích hoạt khi | Ví dụ |
+| Sensor type | Triggered when | Example |
 |---|---|---|
-| **Thời gian trong node** | Token ở một node quá X giờ làm việc | Manager chưa duyệt sau 24 giờ |
-| **Mốc thời gian của ticket** | Trước hoặc sau một mốc | 1 ngày trước ngày bắt đầu nghỉ mà chưa duyệt |
-| **Điều kiện dữ liệu** | Biểu thức trở thành đúng | Giấy tờ chưa nộp sau 30 ngày |
-| **Lịch định kỳ** | Theo cron | 17:00 mỗi thứ Sáu gửi danh sách ticket chờ |
+| **Time in node** | Token stays at a node longer than X working hours | Manager has not approved after 24 hours |
+| **Ticket time milestone** | Before or after a milestone | 1 day before the leave start date and still not approved |
+| **Data condition** | Expression becomes true | Documents not submitted after 30 days |
+| **Recurring schedule** | Cron-based | 17:00 every Friday, send the list of pending tickets |
 
-| Hành động | Ví dụ |
+| Action | Example |
 |---|---|
-| `notify(người, mẫu)` | Nhắc Manager |
-| `publish(tag)` | Publish `ticket.sla.breached` để subscription xử lý |
-| `reassign(người)` | Chuyển ticket cho cấp trên |
-| `transition(cạnh)` | Đưa token sang End (Hết hạn) |
-| `repeat(chu kỳ, tối đa n lần)` | Nhắc lại mỗi 24 giờ, tối đa 3 lần |
+| `notify(person, template)` | Reminds the manager |
+| `publish(tag)` | Publishes `ticket.sla.breached` for subscriptions to handle |
+| `reassign(person)` | Moves the ticket to the manager |
+| `transition(edge)` | Moves the token to End (Expired) |
+| `repeat(period, max n times)` | Reminds again every 24 hours, at most 3 times |
 
-**Cấu hình chung cho mọi sensor:**
-- Tính theo **giờ làm việc** hay **giờ lịch**.
-- **Lịch làm việc** theo pháp nhân.
-- **Múi giờ** theo người nhận.
-- **Khung tắt nhắc.**
+**Common configuration for every sensor:**
+- Calculated in **working hours** or **calendar hours**.
+- **Working calendar** per legal entity.
+- **Time zone** of the recipient.
+- **Quiet hours.**
 
 ### 7.2 Notification hook
 
-Gắn trực tiếp vào node hoặc cạnh trong luồng duyệt, không cần tạo topic.
+Attached directly to a node or edge in the approval flow; no topic needs to be created.
 
-| Hook | Khi nào | Ví dụ |
+| Hook | When | Example |
 |---|---|---|
-| `on_enter(node)` | Token vào node | Báo Manager có đơn mới |
-| `on_exit(node)` | Token rời node | Báo nhân viên "Manager đã xử lý" |
-| `on_decision(node, quyết định)` | Khi chọn một quyết định | Khi "Yêu cầu bổ sung": báo nhân viên kèm lý do |
-| `on_edge(cạnh)` | Khi đi qua một cạnh | Khi đi cạnh "nghỉ > 5 ngày": báo Quản lý dự án |
+| `on_enter(node)` | Token enters the node | Notify the manager of a new request |
+| `on_exit(node)` | Token leaves the node | Notify the employee "Manager has handled it" |
+| `on_decision(node, decision)` | When a decision is chosen | When "Request more information": notify the employee with the reason |
+| `on_edge(edge)` | When passing an edge | When taking the edge "leave > 5 days": notify the project manager |
 
-**Khi nào dùng hook, khi nào dùng tag:** hook dành cho **người trong luồng** (người gửi, người duyệt). Tag và subscription dành cho **bên ngoài luồng**, những bên muốn theo dõi nhiều loại ticket (HR Ops, C&B, kênh báo cáo).
-
----
-
-## 8. Thời gian và version (yêu cầu 3)
-
-### 8.1 Version của config (template)
-
-| Trường | Ý nghĩa |
-|---|---|
-| `version` | Dạng `MAJOR.MINOR.PATCH`. **MAJOR:** đổi cấu trúc đồ thị (thêm hoặc bớt node, cạnh) · **MINOR:** đổi điều kiện, SLA, subscription · **PATCH:** sửa chữ, mẫu thông báo |
-| Trạng thái | Draft, Published, Deprecated, Retired |
-| `effective_from`, `effective_to` | Khoảng thời gian version được dùng cho **ticket mới** |
-| `in_flight_policy` | Ticket đang chạy: `KEEP` (giữ version cũ) hoặc `MIGRATE` (chuyển sang version mới, kèm bảng ánh xạ node cũ sang node mới) |
-| Người tạo, người duyệt | Thay đổi config cũng phải được duyệt (HR soạn, HR Lead duyệt) |
-
-### 8.2 Version của ticket thật
-
-Mỗi ticket ghi lại:
-
-| Trường | Ví dụ |
-|---|---|
-| Số ticket | `LEAVE-2026-000123` |
-| Config version đã ghim | `LEAVE_ANNUAL@2.1.0` |
-| **Revision** | Tăng mỗi lần nội dung bị sửa: gửi lại sau khi bị trả về, duyệt một phần, sửa sau duyệt |
-| Đường đi | Danh sách các node đã qua, kể cả lần quay lại |
-
-Hiển thị trên ticket: `LEAVE-2026-000123 · v2.1.0 · rev 3`. Mỗi revision lưu **ảnh chụp dữ liệu form**, để người duyệt so sánh được rev 2 với rev 3.
-
-### 8.3 Thời gian trong config
-
-| Cấp | Cấu hình |
-|---|---|
-| Ticket | Kiểu thời gian sự kiện (khoảng ngày, giờ…), thời hạn tổng của ticket, báo trước, cho gửi lùi ngày |
-| Node | SLA xử lý, giờ làm việc hay giờ lịch |
-| Sensor | Mốc kích hoạt, chu kỳ lặp |
-| Subscription | Cách gom tin, khung tắt nhắc |
-| Chung | Lịch làm việc, ngày lễ theo pháp nhân, múi giờ |
+**When to use a hook, when to use a tag:** hooks are for **people inside the flow** (sender, approver). Tags and subscriptions are for **outside the flow**, parties who want to follow many ticket types (HR Ops, C&B, reporting channels).
 
 ---
 
-## 9. Ví dụ: Ticket nghỉ phép năm dạng đồ thị
+## 8. Time and versions (requirement 3)
+
+### 8.1 Version of the config (template)
+
+| Field | Meaning |
+|---|---|
+| `version` | Format `MAJOR.MINOR.PATCH`. **MAJOR:** changes the graph structure (adds or removes nodes, edges) · **MINOR:** changes conditions, SLA, subscriptions · **PATCH:** text fixes, notification templates |
+| Status | Draft, Published, Deprecated, Retired |
+| `effective_from`, `effective_to` | Period in which the version is used for **new tickets** |
+| `in_flight_policy` | Running tickets: `KEEP` (keep the old version) or `MIGRATE` (move to the new version, with a mapping table from old nodes to new nodes) |
+| Creator, approver | Config changes must also be approved (HR drafts, HR Lead approves) |
+
+### 8.2 Version of the real ticket
+
+Each ticket records:
+
+| Field | Example |
+|---|---|
+| Ticket number | `LEAVE-2026-000123` |
+| Pinned config version | `LEAVE_ANNUAL@2.1.0` |
+| **Revision** | Increases each time the content is edited: resubmitted after being returned, partially approved, edited after approval |
+| Path | List of nodes passed, including returns |
+
+Shown on the ticket: `LEAVE-2026-000123 · v2.1.0 · rev 3`. Each revision stores a **snapshot of the form data**, so the approver can compare rev 2 with rev 3.
+
+### 8.3 Time in config
+
+| Level | Configuration |
+|---|---|
+| Ticket | Event time type (date range, hours…), overall ticket deadline, advance notice, allow sending backdated |
+| Node | Processing SLA, working hours or calendar hours |
+| Sensor | Trigger milestone, repeat period |
+| Subscription | How messages are grouped, quiet hours |
+| Common | Working calendar, public holidays per legal entity, time zone |
+
+---
+
+## 9. Example: annual leave ticket as a graph
 
 ```mermaid
 flowchart TD
-    S(("Start<br/>Nhân viên gửi")) --> AG{{"Agent leave_checker<br/>ADVISORY"}}
-    AG --> G1{"Gate: ALL<br/>đủ số dư · không trùng · kỳ chưa khoá"}
-    G1 -- "mở" --> M["Human: Manager"]
-    G1 -- "đóng" --> S
-    M -- "Duyệt, so_ngay ≤ 5" --> SYS["System: trừ phép, ghi bảng công"]
-    M -- "Duyệt, so_ngay > 5" --> H["Human: Trưởng bộ phận"]
-    M -. "Yêu cầu bổ sung (backward)" .-> S
-    M -- "Từ chối" --> ER(("End: Từ chối"))
-    H -- "Duyệt" --> SYS
-    H -. "Trả về Manager (backward)" .-> M
-    H -- "Từ chối" --> ER
-    SYS -- "OK" --> EA(("End: Đã duyệt"))
-    SYS -- "Lỗi" --> OPS["Human: HR Ops"]
+    S(("Start<br/>Employee submits")) --> AG{{"Agent leave_checker<br/>ADVISORY"}}
+    AG --> G1{"Gate: ALL<br/>enough balance · no overlap · pay period not locked"}
+    G1 -- "open" --> M["Human: Manager"]
+    G1 -- "closed" --> S
+    M -- "Approve, so_ngay ≤ 5" --> SYS["System: deduct leave, write timesheet"]
+    M -- "Approve, so_ngay > 5" --> H["Human: Department head"]
+    M -. "Request more information (backward)" .-> S
+    M -- "Reject" --> ER(("End: Rejected"))
+    H -- "Approve" --> SYS
+    H -. "Return to Manager (backward)" .-> M
+    H -- "Reject" --> ER
+    SYS -- "OK" --> EA(("End: Approved"))
+    SYS -- "Error" --> OPS["Human: HR Ops"]
     OPS --> EA
 ```
 
-Hook, sensor và tag gắn trên đồ thị này:
+Hooks, sensors and tags attached to this graph:
 
-| Gắn ở | Loại | Cấu hình |
+| Attached to | Type | Configuration |
 |---|---|---|
-| Node Manager | Sensor | Sau 24 giờ làm việc: nhắc Manager · sau 48 giờ: `reassign(manager_of(Manager))` + publish `ticket.sla.breached` |
-| Node Manager | Hook `on_decision(Yêu cầu bổ sung)` | Báo nhân viên kèm lý do |
-| Cạnh Manager → Trưởng BP | Hook `on_edge` | Báo Quản lý dự án (INFORM) |
-| Ticket | Sensor mốc thời gian | 1 ngày trước ngày nghỉ mà chưa tới End: báo Manager và nhân viên |
-| End (Đã duyệt) | Tag | `leave.approved` → HR Ops (ACT: kiểm tra bảng công), người nhận bàn giao (INFORM), kênh Teams của team (INFORM) |
-| Agent | Tag | `leave.risk.high` khi rủi ro cao → Trưởng BP (INFORM) |
+| Node Manager | Sensor | After 24 working hours: remind the manager · after 48 hours: `reassign(manager_of(Manager))` + publish `ticket.sla.breached` |
+| Node Manager | Hook `on_decision(Request more information)` | Notify the employee with the reason |
+| Edge Manager → Department head | Hook `on_edge` | Notify the project manager (INFORM) |
+| Ticket | Time-milestone sensor | 1 day before the leave date and not yet at End: notify manager and employee |
+| End (Approved) | Tag | `leave.approved` → HR Ops (ACT: check the timesheet), handover recipient (INFORM), team's Teams channel (INFORM) |
+| Agent | Tag | `leave.risk.high` when risk is high → department head (INFORM) |
 
-Vòng đời token khi có một lần bị trả về:
+Token lifecycle when it is returned once:
 
 ```mermaid
 sequenceDiagram
     participant NV as Nhân viên
     participant AG as Agent
     participant M as Manager
-    participant H as Trưởng BP
+    participant H as Department head
     participant BUS as Topic bus
-    NV->>AG: Gửi (rev 1, config 2.1.0)
-    AG-->>M: Gợi ý của AI: rủi ro trung bình
-    M->>H: Duyệt (so_ngay = 7)
-    H-->>M: Trả về Manager: "Ai làm thay task X?"
-    M-->>NV: Yêu cầu bổ sung người nhận bàn giao
-    NV->>AG: Gửi lại (rev 2)
-    AG-->>M: Gợi ý của AI: rủi ro thấp
-    M->>H: Duyệt
-    H->>BUS: Duyệt → publish leave.approved
-    BUS-->>NV: INFORM: đơn đã duyệt
+    NV->>AG: Submit (rev 1, config 2.1.0)
+    AG-->>M: AI suggestion: medium risk
+    M->>H: Approve (so_ngay = 7)
+    H-->>M: Return to Manager: "Who covers task X?"
+    M-->>NV: Request more information from the handover recipient
+    NV->>AG: Resubmit (rev 2)
+    AG-->>M: AI suggestion: low risk
+    M->>H: Approve
+    H->>BUS: Approve → publish leave.approved
+    BUS-->>NV: INFORM: request approved
 ```
 
 ---
 
-## 10. Cấu hình mẫu (YAML)
+## 10. Sample configuration (YAML)
 
 ```yaml
 ticket_type: LEAVE_ANNUAL
@@ -404,7 +404,7 @@ nodes:
   - id: checker
     type: agent
     role: leave_checker
-    instruction: "Kiểm tra trùng lịch team và rủi ro dự án. Không quyết định duyệt."
+    instruction: "Check team calendar conflicts and project risk. Do not decide approval."
     tools: [get_team_calendar, get_project_deadlines, read_leave_balance]
     deny_tools: [approve_ticket, update_balance]
     output_schema: { risk: enum[low, medium, high], reasons: list, summary: text }
@@ -468,41 +468,41 @@ subscriptions:
 
 ---
 
-## 11. Kiểm tra bắt buộc trước khi xuất bản config
+## 11. Checks required before publishing the config
 
-| # | Quy tắc | Lý do |
+| # | Rule | Reason |
 |---|---|---|
-| V1 | Có đúng một Start; mọi node đi tới được ít nhất một End | Không có ticket bị kẹt |
-| V2 | Mỗi quyết định của node Human gắn với đúng một cạnh | Người duyệt không bấm vào "ngõ cụt" |
-| V3 | Mỗi node có cạnh `default` hoặc các guard phủ kín mọi trường hợp | Không kẹt token |
-| V4 | Cạnh backward chỉ trỏ về node tổ tiên, có `max_returns` | Tránh vòng lặp vô hạn |
-| V5 | Không có đường tới `End (Đã duyệt)` mà không qua node Human | AI không tự duyệt |
-| V6 | Agent không có tool nằm trong danh sách cấm của hệ thống | An toàn |
-| V7 | Mỗi subscription ACT có consumer đang tồn tại và có SLA | Không ai bị giao việc mồ côi |
-| V8 | Node Human có trường bắt buộc thì người đó được quyền xem trường ấy | Không duyệt "mù" |
-| V9 | Sensor có giới hạn lặp | Tránh spam thông báo |
-| V10 | Mô phỏng ít nhất 3 kịch bản (đi thẳng, bị trả về, quá hạn) chạy đến End | Kiểm thử trước khi dùng thật |
+| V1 | Exactly one Start; every node can reach at least one End | No ticket gets stuck |
+| V2 | Each decision of a Human node is tied to exactly one edge | Approvers never click into a dead end |
+| V3 | Every node has a `default` edge or guards that cover every case | Tokens never get stuck |
+| V4 | Backward edges point only to ancestor nodes and have `max_returns` | Prevents infinite loops |
+| V5 | No path to `End (Approved)` that skips a Human node | AI does not approve on its own |
+| V6 | An agent has no tool on the system's banned list | Safety |
+| V7 | Every ACT subscription has a live consumer and an SLA | No orphaned tasks |
+| V8 | A Human node with required fields gives that person access to those fields | No blind approvals |
+| V9 | Sensors have a repeat limit | Avoids notification spam |
+| V10 | Simulate at least 3 scenarios (straight through, returned, overdue) to End | Test before real use |
 
 ---
 
-## 12. Ảnh hưởng tới giao diện cấu hình
+## 12. Impact on the configuration UI
 
-| Màn hình | Thay đổi so với prototype hiện tại |
+| Screen | Change from the current prototype |
 |---|---|
-| Luồng duyệt | Đổi từ danh sách bước sang **canvas đồ thị**: kéo thả node, nối cạnh, cạnh backward nét đứt |
-| Thuộc tính node | Các tab: Người xử lý · Quyết định và cạnh · Quyền trường · SLA và Sensor · Hook thông báo · Tag. Node Agent có thêm Instruction · Tools · Kết quả |
-| Thuộc tính cạnh | Quyết định kích hoạt, guard, priority, hướng, hook `on_edge`, tag |
-| Màn hình mới: Tag và Subscription | Danh mục tag, danh sách subscription theo topic, chế độ ACT/INFORM |
-| Mô phỏng | Chạy token từng bước trên đồ thị; chọn quyết định tại từng node; xem event và các bên nhận |
-| Phiên bản | So sánh 2 version trên đồ thị (node thêm, bớt, đổi) và chọn `in_flight_policy` |
+| Approval flow | Changes from a list of steps to a **graph canvas**: drag-and-drop nodes, connect edges, backward edges shown dashed |
+| Node properties | Tabs: Assignee · Decisions and edges · Field permissions · SLA and Sensor · Notification hooks · Tag. Agent nodes also have Instruction · Tools · Result |
+| Edge properties | Triggering decision, guard, priority, direction, `on_edge` hook, tag |
+| New screens: Tag and Subscription | Tag catalogue, subscription list by topic, ACT/INFORM mode |
+| Simulation | Run the token step by step on the graph; choose the decision at each node; view events and recipients |
+| Version | Compare two versions of the graph (nodes added, removed, changed) and choose `in_flight_policy` |
 
 ---
 
-## 13. Câu hỏi mở
+## 13. Open questions
 
-- [ ] Agent có được chế độ `ROUTE` không, hay chỉ `ADVISORY` trong giai đoạn đầu?
-- [ ] Khi `MIGRATE` ticket đang chạy sang version mới, ai duyệt bảng ánh xạ node?
-- [ ] Topic bus dùng Kafka thật, hay bảng outbox trong database cho giai đoạn đầu?
-- [ ] Người ngoài luồng (consumer INFORM) có được mở xem chi tiết ticket không, hay chỉ thấy nội dung thông báo?
-- [ ] Giới hạn `max_returns` mặc định là bao nhiêu? Vượt giới hạn thì chuyển ai?
-- [ ] HR công ty con có được tự tạo tag và subscription, hay chỉ HR tập đoàn?
+- [ ] Should agents get `ROUTE` mode, or only `ADVISORY` in the early phase?
+- [ ] When a running ticket is `MIGRATE`d to a new version, who approves the node mapping table?
+- [ ] Should the topic bus use real Kafka, or an outbox table in the database for the early phase?
+- [ ] Can people outside the flow (INFORM consumers) open ticket details, or only see the notification content?
+- [ ] What is the default `max_returns` limit? Who takes over when it is exceeded?
+- [ ] Can subsidiary HR create their own tags and subscriptions, or only group HR?

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HRM.Platform.Persistence.Outbox;
 
-/// <summary>Ánh xạ bảng outbox (Fluent API, ADR-028). Tên bảng và cột viết tay theo snake_case để khớp SQL của dispatcher.</summary>
+/// <summary>Maps the outbox table (Fluent API, ADR-028). Table and column names are written by hand in snake_case to match the dispatcher's SQL.</summary>
 internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
 {
     public void Configure(EntityTypeBuilder<OutboxMessage> builder)
@@ -28,7 +28,7 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
 
         builder.HasIndex(x => x.EventId).IsUnique();
         builder.HasIndex(x => x.DedupKey).IsUnique().HasFilter("dedup_key IS NOT NULL");
-        // Chỉ mục cho truy vấn claim: PENDING đến hạn.
+        // Index for the claim query: PENDING rows that are due.
         builder.HasIndex(x => new { x.Status, x.NextAttemptAt }).HasDatabaseName("ix_shared_outbox_message_status_next");
     }
 }

@@ -4,8 +4,8 @@ using Microsoft.Extensions.AI;
 namespace HRM.Platform.AI.Masking;
 
 /// <summary>
-/// Middleware IChatClient ngoài cùng: che dữ liệu nhạy cảm trong tin nhắn trước khi tới cache, log, telemetry và model.
-/// Không che được → ném lỗi, không gửi (NFR-AI-02).
+/// Outermost IChatClient middleware: masks sensitive data in messages before they reach the cache, logs, telemetry and the model.
+/// If masking fails → throw, do not send (NFR-AI-02).
 /// </summary>
 internal sealed class MaskingChatClient(IChatClient innerClient, IDataMasker masker) : DelegatingChatClient(innerClient)
 {

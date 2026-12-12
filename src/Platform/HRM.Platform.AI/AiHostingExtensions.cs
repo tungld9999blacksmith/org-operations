@@ -22,9 +22,9 @@ namespace HRM.Platform.AI;
 public static class AiHostingExtensions
 {
     /// <summary>
-    /// Đăng ký hạ tầng AI. Gọi sau AddPlatform() (cần IDistributedCache Redis cho cache phản hồi model).
-    /// Telemetry AI (span GenAI của M.E.AI, Semantic Kernel, MCP) đi qua OpenTelemetry; collector chuyển thêm sang Langfuse.
-    /// <paramref name="toolAssemblies"/>: assembly module chứa công cụ MCP ([McpServerToolType]).
+    /// Registers AI infrastructure. Call after AddPlatform() (needs the Redis IDistributedCache for the model response cache).
+    /// AI telemetry (GenAI spans from M.E.AI, Semantic Kernel, MCP) goes through OpenTelemetry; the collector also forwards it to Langfuse.
+    /// <paramref name="toolAssemblies"/>: module assemblies that contain MCP tools ([McpServerToolType]).
     /// </summary>
     public static IHostApplicationBuilder AddHrmAi(this IHostApplicationBuilder builder, params Assembly[] toolAssemblies)
     {
@@ -42,8 +42,8 @@ public static class AiHostingExtensions
         var clientOptions = new OpenAIClientOptions { Endpoint = new Uri(options.Endpoint) };
         var credential = new ApiKeyCredential(options.ApiKey);
 
-        // IChatClient: che dữ liệu → cache Redis → gọi tool → OpenTelemetry (GenAI) → log → model.
-        // Model chính, có dự phòng và timeout nếu cấu hình Ai:FallbackChatModel (ADR-019).
+        // IChatClient: data masking → Redis cache → tool calls → OpenTelemetry (GenAI) → logging → model.
+        // Primary model, with fallback and timeout when Ai:FallbackChatModel is configured (ADR-019).
         builder.Services
             .AddChatClient(sp =>
             {
@@ -71,10 +71,10 @@ public static class AiHostingExtensions
             .UseDistributedCache()
             .UseOpenTelemetry(sourceName: AiTelemetry.SourceName);
 
-        // Semantic Kernel dùng IChatClient đã đăng ký; plugin do module Assistant thêm.
+        // Semantic Kernel uses the registered IChatClient; plugins are added by the Assistant module.
         builder.Services.AddKernel();
 
-        // Vector store cho RAG: Chroma (dev) hoặc Qdrant (staging, production), cùng port IKnowledgeIndex.
+        // Vector store for RAG: Chroma (dev) or Qdrant (staging, production), behind the same IKnowledgeIndex port.
         if (options.VectorStore.Provider == VectorStoreProvider.Qdrant)
         {
             builder.Services.AddHttpClient<IKnowledgeIndex, QdrantKnowledgeIndex>((sp, http) =>
@@ -93,7 +93,7 @@ public static class AiHostingExtensions
                 http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<AiOptions>>().Value.VectorStore.Chroma.Endpoint.TrimEnd('/') + "/"));
         }
 
-        // MCP server: công cụ trong slice của module (file <UseCase>Tool.cs) gọi lại handler qua ISender.
+        // MCP server: tools in a module slice (file <UseCase>Tool.cs) call the handler again through ISender.
         if (options.Mcp.Enabled)
         {
             var mcp = builder.Services.AddMcpServer().WithHttpTransport();
@@ -103,12 +103,12 @@ public static class AiHostingExtensions
             }
         }
 
-        // A2A (Agent2Agent): công bố Agent Card (/.well-known/agent-card.json) và task endpoint cho agent HRM
-        // bằng A2A.AspNetCore khi module Assistant có agent đầu tiên (ADR-019).
+        // A2A (Agent2Agent): publishes the Agent Card (/.well-known/agent-card.json) and the task endpoint for the HRM agent
+        // using A2A.AspNetCore once the Assistant module has its first agent (ADR-019).
         return builder;
     }
 
-    /// <summary>Map endpoint giao thức AI: MCP (Streamable HTTP). Gọi sau UseAuthentication/UseAuthorization.</summary>
+    /// <summary>Maps the AI protocol endpoint: MCP (Streamable HTTP). Call after UseAuthentication/UseAuthorization.</summary>
     public static IEndpointRouteBuilder MapHrmAi(this IEndpointRouteBuilder app)
     {
         var options = app.ServiceProvider.GetRequiredService<IOptions<AiOptions>>().Value;

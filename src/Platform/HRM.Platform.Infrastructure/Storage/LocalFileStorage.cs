@@ -4,8 +4,8 @@ using Microsoft.Extensions.Options;
 namespace HRM.Platform.Infrastructure.Storage;
 
 /// <summary>
-/// Kho tệp trên đĩa cho môi trường dev. Đường dẫn luôn nằm trong thư mục gốc (kiểm tra sau khi ghép).
-/// <c>contentType</c> không được lưu vì đĩa không có metadata; API phục vụ tệp phải tự đặt header.
+/// File storage on disk for development. Paths always stay inside the root directory (checked after combining).
+/// <c>contentType</c> is not stored because the disk has no metadata; the API serving the file must set the header itself.
 /// </summary>
 internal sealed class LocalFileStorage : IFileStorage
 {
@@ -50,7 +50,7 @@ internal sealed class LocalFileStorage : IFileStorage
         return Task.CompletedTask;
     }
 
-    /// <summary>Đĩa cục bộ không có URL ký; trả null theo hợp đồng của IFileStorage.</summary>
+    /// <summary>The local disk has no signed URL; returns null per the IFileStorage contract.</summary>
     public Task<Uri?> CreateDownloadUrlAsync(string fileKey, TimeSpan validFor, CancellationToken cancellationToken = default)
     {
         ResolvePath(fileKey);

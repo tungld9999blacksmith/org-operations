@@ -8,7 +8,7 @@ namespace HRM.Platform.Persistence;
 
 public static class PersistenceServiceCollectionExtensions
 {
-    /// <summary>Đăng ký HrmDbContext trên NpgsqlDataSource mà host đã đăng ký (Aspire: AddNpgsqlDataSource("hrm")).</summary>
+    /// <summary>Registers HrmDbContext on the NpgsqlDataSource the host has registered (Aspire: AddNpgsqlDataSource("hrm")).</summary>
     public static IServiceCollection AddHrmPersistence(this IServiceCollection services)
     {
         GetOrAddRegistry(services);
@@ -19,7 +19,7 @@ public static class PersistenceServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Module gọi để HrmDbContext áp dụng cấu hình EF Core trong assembly của module.</summary>
+    /// <summary>Called by a module so HrmDbContext applies the EF Core configuration in the module's assembly.</summary>
     public static IServiceCollection AddModelAssembly(this IServiceCollection services, Assembly assembly)
     {
         GetOrAddRegistry(services).Add(assembly);

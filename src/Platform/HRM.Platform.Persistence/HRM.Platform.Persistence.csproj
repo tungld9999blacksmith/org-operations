@@ -10,5 +10,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\HRM.Common\HRM.Common.csproj" />
   </ItemGroup>
 </Project>

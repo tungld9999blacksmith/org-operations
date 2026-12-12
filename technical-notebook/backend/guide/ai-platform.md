@@ -8,31 +8,31 @@ Tài liệu này thay thế ba tài liệu AI của EV Care (quy ước agent, h
 
 | Thành phần | Vị trí | Trạng thái |
 |---|---|---|
-| `IChatClient` (M.E.AI) qua endpoint tương thích OpenAI | `AiHostingExtensions.AddHrmAi` | Đã đăng ký; chỉ hoạt động khi `Ai:Enabled = true` |
+| `IChatClient` (M.E.AI) through an OpenAI-compatible endpoint | `AiHostingExtensions.AddHrmAi` | Registered; works only when `Ai:Enabled = true` |
 | Pipeline `IChatClient`: che dữ liệu → cache phản hồi (Redis) → gọi tool → OpenTelemetry → log | `MaskingChatClient`, `UseDistributedCache`, `UseFunctionInvocation`, `UseOpenTelemetry`, `UseLogging` | Đã đăng ký |
-| `IEmbeddingGenerator` | `AddEmbeddingGenerator` | Đã đăng ký khi bật AI |
+| `IEmbeddingGenerator` | `AddEmbeddingGenerator` | Registered when AI is enabled |
 | Semantic Kernel | `AddKernel()` | Đã đăng ký; chưa có plugin nào |
 | Che dữ liệu (`IDataMasker`) | `Masking/RegexDataMasker.cs` | Luôn đăng ký, kể cả khi AI tắt |
-| Vector store cho RAG (`IKnowledgeIndex`) | `Knowledge/ChromaKnowledgeIndex.cs`, `QdrantKnowledgeIndex.cs` | Hai adapter có sẵn; chưa module nào gọi |
+| Vector store for RAG (`IKnowledgeIndex`) | `Knowledge/ChromaKnowledgeIndex.cs`, `QdrantKnowledgeIndex.cs` | Two adapters exist; no module calls them yet |
 | MCP server | `MapMcp` khi `Ai:Mcp:Enabled = true` | Khung có sẵn; chưa có tool (`[McpServerToolType]`) |
 | A2A (Agent Card, task endpoint) | — | Chưa triển khai (ADR-019, bước sau) |
 | Module Assistant (gợi ý AI, agent) | `Modules/Assistant/` | Chỉ có README khung |
 
 Nguyên tắc chung: [ADR-019](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (nền tảng AI), [ADR-007](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (AI Gateway).
 
-## 2. Cấu hình
+## 2. Configuration
 
 Section `Ai` trong `appsettings` (mặc định trong `appsettings.json`: `Enabled = false`):
 
 | Khoá | Ý nghĩa | Ghi chú |
 |---|---|---|
-| `Ai:Enabled` | Bật `IChatClient` và embedding | `false` thì mọi luồng làm tay vẫn chạy (NFR-AI-05) |
+| `Ai:Enabled` | Enables `IChatClient` and embeddings | With `false`, every manual flow still works (NFR-AI-05) |
 | `Ai:Endpoint` | Endpoint tương thích OpenAI, ví dụ `https://api.openai.com/v1` hoặc Ollama | |
-| `Ai:ApiKey` | Khoá API model | **Không** đặt trong `appsettings`; dùng user-secrets hoặc biến môi trường |
-| `Ai:ChatModel`, `Ai:EmbeddingModel` | Tên model | Chưa chốt model cụ thể trong repo |
-| `Ai:VectorStore:Provider` | `Chroma` (dev) hoặc `Qdrant` (staging, production) | Xem [vector-store.md](vector-store.md) |
-| `Ai:VectorStore:Dimensions` | Số chiều vector | Phải khớp model embedding |
-| `Ai:Mcp:Enabled`, `Ai:Mcp:Path` | Bật MCP và đường dẫn (mặc định `/mcp`) | Chỉ bật khi đã có xác thực (ADR-016) |
+| `Ai:ApiKey` | Model API key | **Do not** put it in `appsettings`; use user-secrets or environment variables |
+| `Ai:ChatModel`, `Ai:EmbeddingModel` | Model names | No specific model is settled in the repo yet |
+| `Ai:VectorStore:Provider` | `Chroma` (dev) or `Qdrant` (staging, production) | See [vector-store.md](vector-store.md) |
+| `Ai:VectorStore:Dimensions` | Vector dimension | Must match the embedding model |
+| `Ai:Mcp:Enabled`, `Ai:Mcp:Path` | Enables MCP and its path (default `/mcp`) | Enable only when authentication exists (ADR-016) |
 
 Ghi đè bằng biến môi trường dùng dấu gạch dưới kép: `Ai__Enabled=true`, `Ai__VectorStore__Provider=Qdrant`.
 

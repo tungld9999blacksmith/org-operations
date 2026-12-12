@@ -1,13 +1,13 @@
 namespace HRM.Platform.Persistence.Outbox;
 
-/// <summary>Giá trị lưu trong cột <c>status</c> (ADR-026). Lưu chuỗi để đọc được trực tiếp trong CSDL.</summary>
+/// <summary>Values stored in the <c>status</c> column (ADR-026). Stored as strings so they can be read directly in the database.</summary>
 public static class OutboxStatus
 {
-    /// <summary>Chờ phát, hoặc đang lỗi và chờ lần thử kế (xem <c>next_attempt_at</c>).</summary>
+    /// <summary>Waiting to be dispatched, or failed and waiting for the next attempt (see <c>next_attempt_at</c>).</summary>
     public const string Pending = "PENDING";
 
     public const string Succeeded = "SUCCEEDED";
 
-    /// <summary>Vượt số lần thử; giữ để điều tra, có thao tác requeue của vận hành.</summary>
+    /// <summary>Exceeded the attempt limit; kept for investigation, with an operator requeue action.</summary>
     public const string Dead = "DEAD";
 }

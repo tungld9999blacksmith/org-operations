@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace HRM.Platform.Infrastructure.Storage;
 
 /// <summary>
-/// Khoá tệp: <c>yyyy/MM/&lt;32 ký tự hex&gt;.&lt;đuôi&gt;</c>. Tên gốc do người dùng nhập không dùng làm khoá,
-/// nên không có path traversal và không lộ tên file. Chỉ giữ đuôi an toàn để trả về đúng loại tệp.
+/// File key: <c>yyyy/MM/&lt;32 hex characters&gt;.&lt;extension&gt;</c>. The user-supplied original name is not used as the key,
+/// so there is no path traversal and the file name is not exposed. Only a safe extension is kept so the correct file type is returned.
 /// </summary>
 internal static partial class StorageKey
 {

@@ -6,6 +6,7 @@
   </Folder>
   <Folder Name="/Shared/">
     <Project Path="Shared/HRM.SharedKernel/HRM.SharedKernel.csproj" />
+    <Project Path="Shared/HRM.Common/HRM.Common.csproj" />
     <Project Path="Shared/HRM.ProcessKernel/HRM.ProcessKernel.csproj" />
     <Project Path="Shared/HRM.Platform.Abstractions/HRM.Platform.Abstractions.csproj" />
   </Folder>

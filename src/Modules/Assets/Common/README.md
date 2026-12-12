@@ -1,5 +1,5 @@
 # Common
 
-Lớp dùng chung cho nhiều feature của module (mapping lỗi, quyền, helper).
+Shared code used by several features of the module (error mapping, permissions, helpers).
 
-Xem quy tắc ở [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và [src/README.md](../../../README.md).
+See the rules in [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and [src/README.md](../../../README.md).

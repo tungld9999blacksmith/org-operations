@@ -1,15 +1,15 @@
 namespace HRM.ProcessKernel;
 
 /// <summary>
-/// Tính <see cref="TimeStatus"/> từ hạn, thời điểm hoàn thành và "bây giờ" (đồng hồ máy chủ).
-/// Thuần tuý: không đọc đồng hồ hệ thống, không đọc cấu hình. Người gọi truyền <c>now</c> vào.
+/// Calculates <see cref="TimeStatus"/> from the deadline, completion time and "now" (server clock).
+/// Pure: does not read the system clock or configuration. The caller passes in <c>now</c>.
 /// </summary>
 public static class TimeStatusCalculator
 {
-    /// <param name="dueAt">Hạn (UTC).</param>
-    /// <param name="completedAt">Thời điểm hoàn thành (UTC), <c>null</c> nếu chưa xong.</param>
-    /// <param name="now">Đồng hồ máy chủ (UTC).</param>
-    /// <param name="dueSoonWindow">Khoảng "sắp đến hạn" (đề xuất 2 giờ, BR-ONB-20 còn mở, cấu hình).</param>
+    /// <param name="dueAt">Due time (UTC).</param>
+    /// <param name="completedAt">Completion time (UTC), <c>null</c> if not finished.</param>
+    /// <param name="now">Server clock (UTC).</param>
+    /// <param name="dueSoonWindow">"Due soon" window (proposed 2 hours, BR-ONB-20 still open, configurable).</param>
     public static TimeStatus Calculate(DateTimeOffset dueAt, DateTimeOffset? completedAt, DateTimeOffset now, TimeSpan dueSoonWindow)
     {
         if (completedAt is { } done)

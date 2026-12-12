@@ -1,8 +1,8 @@
 namespace HRM.ProcessKernel;
 
 /// <summary>
-/// Trạng thái thời gian do server tính (BR-ONB-20, BR-OFB-17, ADR-006). Tên khớp enum <c>TimeStatus</c> trong openapi.yaml.
-/// Không lưu xuống CSDL: tính khi đọc từ hạn, thời điểm hoàn thành và đồng hồ máy chủ.
+/// Time status is calculated by the server (BR-ONB-20, BR-OFB-17, ADR-006). Names match the <c>TimeStatus</c> enum in openapi.yaml.
+/// Not stored in the database: calculated on read from the deadline, completion time and the server clock.
 /// </summary>
 public enum TimeStatus
 {

@@ -1,8 +1,8 @@
 namespace HRM.Onboarding.Domain;
 
 /// <summary>
-/// Tính hạn (<c>due_at</c>, UTC) từ D0 và số ngày làm việc lệch so với D0 (BR-ONB-03, BR-ONB-20).
-/// Chặng có giờ kết thúc dùng giờ đó; chặng chỉ có hạn (hoặc không có giờ) dùng <see cref="WorkSchedule.DefaultDeadline"/>.
+/// Calculates the deadline (<c>due_at</c>, UTC) from D0 and the working-day offset from D0 (BR-ONB-03, BR-ONB-20).
+/// A step with an end time uses that time; a step with only a date (or no time) uses <see cref="WorkSchedule.DefaultDeadline"/>.
 /// </summary>
 internal static class DueDateCalculator
 {
@@ -14,7 +14,7 @@ internal static class DueDateCalculator
         return new DateTimeOffset(utc, TimeSpan.Zero);
     }
 
-    /// <summary>Cộng (hoặc trừ, nếu âm) số ngày làm việc thứ Hai–thứ Sáu. Ngày gốc không đổi nếu offset = 0.</summary>
+    /// <summary>Adds (or subtracts, if negative) Monday–Friday working days. The start date is unchanged if offset = 0.</summary>
     public static DateOnly AddWorkingDays(DateOnly start, int days)
     {
         var current = start;

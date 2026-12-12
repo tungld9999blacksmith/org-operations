@@ -38,14 +38,14 @@ internal sealed class PublishProcessHandler(
                 new Error(ErrorCodes.BusinessConflict, "Process đã được phát hành.", $"process:{process.Id}"));
         }
 
-        // BR-ONB-16: liệt kê đủ mọi vi phạm trong một lần trả lời (422 + violations[]).
+        // BR-ONB-16: list every violation in one response (422 + violations[]).
         var violations = process.PublishViolations();
         if (violations.Count > 0)
         {
             return Result<ProcessDetailResponse>.Failure(ErrorCodes.PublishValidationFailed, violations.ToArray());
         }
 
-        // BR-ONB-01: một người chỉ có một hồ sơ mở. Kiểm trước khi đổi trạng thái.
+        // BR-ONB-01: a person can have only one open case. Check before changing status.
         var conflicts = await processes.FindOpenCaseConflictsAsync(process.ActiveEmails(), process.Id, cancellationToken);
         if (conflicts.Count > 0)
         {

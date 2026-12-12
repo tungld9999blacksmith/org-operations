@@ -34,14 +34,14 @@ Theo data model:
 | Cột | Ý nghĩa |
 |---|---|
 | `id` | khoá |
-| `event_type` | tên event duy nhất, ví dụ `process.published` |
-| `aggregate_type`, `aggregate_id` | nguồn gốc (để tra cứu) |
-| `payload` | `jsonb`, chỉ chứa id và dữ liệu tối thiểu |
-| `dedup_key` | unique, chống ghi trùng cùng một sự kiện |
+| `event_type` | unique event name, for example `process.published` |
+| `aggregate_type`, `aggregate_id` | origin (for lookup) |
+| `payload` | `jsonb`, contains only ids and minimal data |
+| `dedup_key` | unique, prevents writing the same event twice |
 | `status` | `PENDING`, `SUCCEEDED`, `DEAD` |
-| `attempts`, `next_attempt_at`, `lease_until` | điều khiển retry |
-| `last_error_type` | loại lỗi cuối cùng, không ghi nội dung nhạy cảm |
-| `created_at`, `processed_at`, `trace_id` | thời gian và liên kết trace |
+| `attempts`, `next_attempt_at`, `lease_until` | control retries |
+| `last_error_type` | type of the last error; sensitive content is not recorded |
+| `created_at`, `processed_at`, `trace_id` | time and trace link |
 
 Ghi chú: danh sách `status` ở đây viết hoa theo data model. Khi viết EF configuration, giữ cùng quy ước với các enum khác trong DB (tên C#, xem [database.md](database.md)) nếu chọn enum C#; hoặc ghi rõ quy ước này trong migration.
 
@@ -80,7 +80,7 @@ await unitOfWork.SaveChangesAsync(cancellationToken);   // dữ liệu và event
 
 Mỗi event có đúng một handler. Cần nhiều phản ứng cho một sự việc thì phát nhiều event, hoặc để một handler gọi lần lượt các bước idempotent.
 
-Quy tắc:
+Rules:
 
 - **Idempotent.** Outbox bảo đảm *at-least-once*: worker chết sau khi gửi nhưng trước khi đánh dấu xong, event chạy lại. Dùng `event.Id` làm khoá chống trùng khi gọi dịch vụ ngoài, hoặc kiểm tra trạng thái trong DB trước khi làm.
 - **Tách lỗi tạm và lỗi vĩnh viễn.** Lỗi tạm (mạng, rate limit): ném lỗi để dispatcher retry với backoff. Lỗi vĩnh viễn (aggregate không còn tồn tại): đánh dấu `DEAD` ngay.
@@ -88,7 +88,7 @@ Quy tắc:
 
 ## 6. Retry và dead-letter
 
-| Tình huống | Kết quả |
+| Scenario | Outcome |
 |---|---|
 | Handler hoàn thành | `SUCCEEDED` |
 | Lỗi tạm | `PENDING`, lần sau sau backoff lũy thừa |

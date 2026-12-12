@@ -1,6 +1,6 @@
 # 9. Architecture Decisions
 
-ADR dùng chung cho cụm HRM (Onboarding, Offboarding). Bộ Offboarding tham chiếu cùng số. Stack chốt ngày 22/11/2026: ASP.NET Core API + React, một người phát triển (ADR-001, 002, 004, 013–017). Cấu trúc mã theo kiến trúc Strata, AI, quan sát, Redis, Teams: ADR-018–022.
+ADR dùng chung cho cụm HRM (Onboarding, Offboarding). Bộ Offboarding tham chiếu cùng số. ADR-009…012 được định nghĩa trong [offboarding arc42 mục 9](../../../../offboarding/docs/architecture/arc42/09-architecture-decisions.md) (cùng không gian số); ADR-023…030 là quyết định về ranh giới module, giao tiếp, outbox, job nền, transaction và domain. Stack chốt ngày 22/11/2026: ASP.NET Core API + React, một người phát triển (ADR-001, 002, 004, 013–017). Cấu trúc mã theo kiến trúc Strata, AI, quan sát, Redis, Teams: ADR-018–022.
 
 ## ADR-001 Frontend React SPA
 
@@ -181,6 +181,87 @@ ADR dùng chung cho cụm HRM (Onboarding, Offboarding). Bộ Offboarding tham c
 | **Status** | Accepted — 22/11/2026 (app registration, tenant: chờ IdP ADR-016) |
 | **Consequences** | Quy tắc ticket chỉ ở TicketManagement, Teams không có đường tắt. Tin nhắn chủ động cần lưu ConversationReference. Dev cần Dev Tunnels. Telemetry bot đi qua OpenTelemetry như phần còn lại. |
 | **Alternatives** | Teams SDK (Teams AI library v2) — gọn cho Teams nhưng chỉ một kênh; Power Automate — không kiểm soát quyền và dữ liệu như backend. |
+
+## ADR-023 Ranh giới module và quyền sở hữu entity
+
+| | |
+|---|---|
+| **Context** | Onboarding, Offboarding và TicketManagement dùng chung người nhận việc, phòng ban, ticket và Sổ cấp phát. Khi một module đọc hoặc ghi bảng của module khác, ràng buộc ẩn tăng lên và sửa một module làm vỡ module khác. |
+| **Decision** | (1) Mỗi module (`Modules/<X>`) **sở hữu** entity, aggregate, repository và bảng của mình, tên bảng có tiền tố module (`onb_`, `ofb_`, `tkt_`). Chỉ module sở hữu được ghi vào bảng đó. (2) Module khác cần dữ liệu thì inject **interface public** trong `Modules/<X>/Interfaces/`; module sở hữu cài đặt interface này. Interface trả DTO hoặc contract, không trả entity hay aggregate. (3) Entity **dùng chung** (người nhận việc, phòng ban, Sổ cấp phát `shared_asset_ledger`) đặt trong `Shared/HRM.SharedKernel`, gồm model, entity và interface repository. Cài đặt EF nằm trong `HRM.Platform.Persistence`. Mỗi bảng dùng chung có **một module chủ** ghi trong bảng quyền sở hữu của `05-data-model`; module khác chỉ đọc. (4) Repository của aggregate nội bộ nằm trong `Domain/Repositories`, kiểu `internal`, không public. |
+| **Status** | Accepted — theo quyết định của chủ dự án, 23/11/2026. |
+| **Consequences** | Ranh giới module được giữ bằng quy tắc (interface public, repository internal). Compiler chỉ chặn truy cập giữa assembly; truy cập bảng chéo cần `HRM.ArchitectureTests` (xem `discussions/architecture-enforcement.md`). Vai trò "chủ" của bảng dùng chung phải ghi rõ trong `05-data-model`. |
+| **Alternatives** | Entity dùng chung chỉ truy cập qua API của module chủ, không có SharedKernel: ranh giới chặt hơn nhưng mọi nơi đọc đều phụ thuộc module chủ và tăng số lượt gọi. Phù hợp hơn nếu tách service sau này. |
+
+## ADR-024 Hạ tầng dùng chung, trừu tượng hoá bằng interface
+
+| | |
+|---|---|
+| **Context** | Redis, object storage (MinIO local, AWS S3 production — ADR-008), email, OpenTelemetry và đồng hồ hệ thống được dùng bởi nhiều module. Nếu module gọi SDK trực tiếp thì đổi nhà cung cấp phải sửa nhiều nơi. |
+| **Decision** | Hạ tầng kỹ thuật là dùng chung toàn dự án, nằm ở `HRM.Platform.*` (adapter cài đặt) và `HRM.Platform.Abstractions` (interface). Tầng ứng dụng của module (`Domain`, `Common`, `Features`) chỉ phụ thuộc interface: `IClock`, `IFileStorage`, `IEmailSender`, `IDistributedLock`, `IOutbox`, `IUnitOfWork`, `ICurrentUser`. Chỉ `HRM.Platform.*` được tham chiếu SDK (AWS SDK, StackExchange.Redis, Microsoft Graph). Implementation được chọn theo cấu hình theo môi trường. |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. |
+| **Consequences** | Chuyển MinIO sang AWS S3 không đổi code module. Mọi thành phần kỹ thuật mới phải có interface trước khi dùng. Kiểm tra "không tham chiếu SDK ngoài Platform" đưa vào `HRM.ArchitectureTests`. |
+| **Alternatives** | Gọi SDK trực tiếp trong module để giảm lớp trung gian: nhanh hơn lúc đầu nhưng khó thay thế và khó test. |
+
+## ADR-025 Giao tiếp giữa các module: gọi đồng bộ qua interface (V1)
+
+| | |
+|---|---|
+| **Context** | Cần một cách giao tiếp đơn giản nhất cho V1 (một người phát triển, một tiến trình). Giao tiếp bất đồng bộ cần cho thông báo và tệp, nhưng không cần cho mọi lời gọi. |
+| **Decision** | (1) Module A cần chức năng của module B thì **inject interface public** của B (B đăng ký DI) và gọi trực tiếp. (2) Cài đặt của interface gọi **Handler** của B qua `ISender` (MediatR), để quy tắc nghiệp vụ và kiểm quyền chỉ có một nơi. (3) A không gọi repository, entity hay bảng của B. (4) Hiệu ứng phụ bất đồng bộ (email, thông báo, tệp) đi qua outbox (ADR-026), không gọi đồng bộ. (5) Lời gọi xuyên module chạy trong cùng transaction (ADR-029). |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. Điểm (2) là giả định cần xác nhận: xem mục "Cần xác nhận" trong `discussions/architecture-enforcement.md`. |
+| **Consequences** | Đơn giản, dễ debug, một transaction. Ràng buộc gọi lẫn nhau (A → B) vẫn còn; cần giữ đồ thị phụ thuộc không có chu trình. Khi tách tiến trình sau này, các interface này là điểm chuyển sang HTTP hoặc message. |
+| **Alternatives** | Domain event trong tiến trình (MediatR notification) cho mọi tương tác: tách rời hơn, nhưng luồng nghiệp vụ bị phân mảnh và khó theo dõi. Message broker: thêm thành phần vận hành, chưa cần ở V1. |
+
+## ADR-026 Transactional outbox
+
+| | |
+|---|---|
+| **Context** | Phát hành process ghi dữ liệu và tạo ticket; phải gửi email, thông báo và tệp. Nếu gửi trực tiếp sau commit, tiến trình chết giữa chừng làm mất việc phụ, hoặc gửi việc chưa được commit. |
+| **Decision** | (1) Bảng `shared_outbox_message` (tên thống nhất; các spec trước dùng `outbox_message` và `shared_outbox`) ghi **trong cùng transaction** với dữ liệu nghiệp vụ, gồm: `id`, `event_type`, `schema_version`, `aggregate_type`, `aggregate_id`, `payload` (jsonb, chỉ chứa id và dữ liệu tối thiểu), `dedup_key` (unique, nullable), `status` (`PENDING`, `SUCCEEDED`, `DEAD`), `attempts`, `next_attempt_at`, `lease_until`, `last_error_type` (chỉ tên lớp lỗi), `created_at`, `processed_at`, `trace_id`. (2) Interface `IOutbox.Publish(...)` chỉ thêm dòng, không commit. (3) `OutboxDispatcher` là `BackgroundService` (ADR-027): claim bằng `SELECT … FOR UPDATE SKIP LOCKED` kèm `lease_until`; gọi handler theo `event_type`; thành công → `SUCCEEDED`; lỗi → `PENDING` với backoff `base × 2^(n-1)`, jitter, tối đa `max`; vượt số lần → `DEAD`. (4) Mỗi `event_type` có đúng một handler, và **handler phải idempotent** (at-least-once). (5) Dọn dẹp: xoá `SUCCEEDED` cũ hơn 7 ngày; `DEAD` giữ để điều tra, có thao tác requeue. (6) Dispatcher được đánh thức sau commit bằng tín hiệu trong tiến trình và vẫn quét định kỳ làm lưới an toàn. |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. Tham khảo thiết kế dự án P-146 (`backend/guide/outbox.md`), chuyển sang .NET. |
+| **Consequences** | Đảm bảo không mất việc phụ; đổi lại là at-least-once và độ trễ vài giây. Mọi handler phải có khoá chống trùng (`event_id` hoặc `dedup_key`). Thêm một bảng và một worker phải theo dõi. Các event `DEAD` cần quy trình xử lý của vận hành. |
+| **Alternatives** | Gọi trực tiếp sau commit: đơn giản nhưng mất việc khi lỗi. Redis Streams hoặc pub/sub làm nguồn: không bảo đảm ghi cùng transaction với dữ liệu (xem ADR-030). Hangfire enqueue cùng transaction: khả thi nhưng thêm lược đồ riêng. |
+
+## ADR-027 Background job
+
+| | |
+|---|---|
+| **Context** | Có nhiều việc định kỳ và việc nền: nhắc và leo thang, cảnh báo sau LWD, cảnh báo thanh toán, dispatcher outbox, dọn dữ liệu, xử lý OCR. ADR-015 đã chốt một tiến trình `hrm-api`, không có worker riêng. |
+| **Decision** | (1) Mỗi job là `BackgroundService` đăng ký trong `hrm-api`. Job nằm trong `Modules/<X>/Jobs/` và có một lớp `IJob` (tên, lịch, hàm `RunAsync`). (2) **Thân job chỉ gửi một command qua `ISender`** tới handler của module sở hữu; job không chứa nghiệp vụ. (3) Mỗi lần chạy chỉ có một bản: khoá phân tán `IDistributedLock` (Redis, ADR-021) với TTL lớn hơn thời gian chạy tối đa, tự gia hạn. (4) Job **idempotent**: khoá nghiệp vụ (ví dụ `shared_reminder_log` với `(item, mốc)`) chặn việc làm lại. (5) Lỗi retry với backoff; ghi log có `traceId`, không ghi dữ liệu cá nhân. (6) Danh mục job và lịch: arc42 mục 8.15. |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. |
+| **Consequences** | Không cần thêm thành phần vận hành. Job phụ thuộc Redis cho khoá; khi Redis lỗi thì job không chạy và phải cảnh báo, không chạy song song. Cần kiểm thử job với đồng hồ giả (`IClock`) và kiểm thử restart giữa chừng. |
+| **Alternatives** | Hangfire: có dashboard và retry, nhưng thêm lược đồ và vận hành. Quartz.NET: lịch mạnh, cấu hình nặng. Celery (P-146): chỉ dùng cho Python. Chọn BackgroundService cho V1 và xem lại nếu cần dashboard hoặc lịch phức tạp. |
+
+## ADR-028 Domain thuần, cấu hình EF Core bằng Fluent API, Mapper trong Common
+
+| | |
+|---|---|
+| **Context** | Nếu Domain phụ thuộc EF Core (data annotations, kiểu của EF) thì quy tắc nghiệp vụ phụ thuộc hạ tầng và khó test. Cần cách chuyển đổi rõ ràng giữa request, domain và response. |
+| **Decision** | (1) `Domain` không tham chiếu EF Core, ASP.NET, MediatR, Redis hay SDK; không dùng data annotations. (2) Aggregate giữ invariant bằng method và setter `private`. (3) Ánh xạ bảng bằng `IEntityTypeConfiguration<T>` (Fluent API) trong `Modules/<X>/Infrastructure/Persistence/Configurations/`. (4) **Mapper** nằm trong `Modules/<X>/Common/Mappers/`, chuyển đổi hai chiều: Request → Command, Domain → Response. Mapper là code của module, viết tường minh (không dùng mapper dựa trên reflection). (5) Luồng: Endpoint nhận Request → Mapper → Command → Handler → Domain → Repository → Mapper → Response. |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. Lựa chọn công cụ sinh mã cho Mapper (viết tay hay source generator) để mở ở `discussions/architecture-enforcement.md`. |
+| **Consequences** | Domain test được không cần database. Phải viết Mapper cho mỗi response; đổi lại có code rõ ràng, dễ truy vết. |
+| **Alternatives** | Entity EF làm domain (anemic): nhanh nhưng vi phạm DDD và phụ thuộc EF. AutoMapper: reflection, lỗi khó truy vết. |
+
+## ADR-029 Ranh giới transaction
+
+| | |
+|---|---|
+| **Context** | Một nghiệp vụ có thể thay đổi nhiều aggregate, có khi nhiều module (phát hành process tạo hồ sơ và ticket M3; hoàn thành ticket cấp phát ghi Sổ cấp phát và cập nhật chặng). Cần quy tắc rõ về nơi mở và nơi commit transaction. |
+| **Decision** | (A) **Một use case = một transaction**, mở bởi pipeline (`TransactionBehavior`), mức Read Committed, `SaveChangesAsync` một lần cho mỗi use case. (B) Aggregate thuộc module nào thì **module đó là nơi duy nhất** được sửa aggregate; mọi thay đổi đi qua handler của module. (C) Nghiệp vụ xuyên module: handler của module khởi tạo nghiệp vụ gọi interface của module khác **trong cùng transaction** (cùng `IUnitOfWork` và `HrmDbContext`); module được gọi không tự commit. (D) Hiệu ứng ngoài database (email, S3, Teams, file Payroll) không nằm trong transaction; đi qua outbox ghi cùng transaction (ADR-026). (E) Đồng thời: `version` (lạc quan) làm mặc định; khoá bi quan `SELECT … FOR UPDATE` cho thao tác chống chạy đồng thời (phát hành, đặt lịch). |
+| **Status** | Accepted — theo yêu cầu chủ dự án, 23/11/2026. |
+| **Consequences** | Nghiệp vụ xuyên module là atomic. Mọi module phải đi qua handler để tham gia transaction. Nếu sau này tách database thì quy tắc (C) phải chuyển sang saga với outbox; khi đó ADR-002 cần xem lại. |
+| **Alternatives** | Mỗi module một transaction và bù trừ khi lỗi: linh hoạt nhưng phức tạp và không cần ở V1 trên một database. Transaction phân tán (2PC): không phù hợp với hạ tầng hiện tại. |
+
+## ADR-030 Redis và pub/sub: vai trò và giới hạn
+
+| | |
+|---|---|
+| **Context** | Cần đẩy thông báo realtime tới client đang mở và tới Teams (ADR-022). P-146 dùng Redis pub/sub cho realtime và Redis Streams cho hàng đợi, và xác định Postgres là nguồn chuẩn. |
+| **Decision** | (1) Redis dùng cho: cache (có TTL, không là nguồn chuẩn), khoá phân tán (job, phát hành), rate limit và **pub/sub**. (2) Pub/sub chỉ dùng để **đẩy realtime** sau khi dispatcher outbox đã xử lý và commit event. Pub/sub không đảm bảo giao nhận, nên không dùng cho việc phải chắc chắn xảy ra. (3) Client offline đồng bộ lại qua REST khi mở lại. (4) Redis lỗi thì cache quay về DB, khoá không cấp được thì thao tác bị từ chối an toàn (không chạy song song), và realtime tạm mất; dữ liệu không mất. |
+| **Status** | Proposed — cân nhắc theo yêu cầu chủ dự án; cần xác nhận. |
+| **Consequences** | Thông báo realtime có thể tới trễ hoặc không tới khi Redis lỗi; giao diện phải tải lại dữ liệu khi có sự kiện. Không cần thêm message broker ở V1. |
+| **Alternatives** | Redis Streams làm kênh chính: đảm bảo hơn, nhưng thêm consumer và xử lý lại. Message broker (RabbitMQ, Kafka): không cần ở V1. SignalR: có thể dùng làm kênh tới client, quyết định sau. |
+
 
 ## Decisions deferred
 

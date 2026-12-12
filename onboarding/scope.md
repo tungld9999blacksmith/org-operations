@@ -4,7 +4,7 @@
 
 [← Về README](../README.md) · [PRD onboarding](onboarding-prd.md) · [User stories](user-stories.md) · [INVEST](invest-requirements.md) · [Information architecture](information-architecture.md) · [Requirements gốc](01-requirements.md)
 
-## 1. Problem
+## 1. Vấn đề
 
 | Ai | Vấn đề hiện tại | Hệ quả |
 |---|---|---|

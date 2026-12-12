@@ -6,15 +6,15 @@ Mở `00-ticket-types.html` bằng trình duyệt, bấm tên "Nghỉ phép năm
 
 | File | Màn hình |
 |---|---|
-| `00-ticket-types.html` | Danh sách loại ticket, 3 cách tạo mới |
-| `01-general-trigger.html` | Thông tin chung, Trigger (nguồn tạo, kênh, điều kiện đủ tư cách) |
-| `02-actors.html` | Người tham gia và quy tắc khi không tìm được người duyệt |
-| `03-time-resources.html` | Thời gian, Tài nguyên (hạn mức số dư phép), Nơi xảy ra |
-| `04-form-builder.html` | Form builder: trường, điều kiện bắt buộc, mức nhạy cảm, quyền xem theo bước |
-| `05-workflow.html` | Luồng duyệt, thuộc tính bước, phần AI được làm, tác động sau duyệt |
-| `06-simulate-publish.html` | Mô phỏng chuỗi người duyệt, kiểm tra trước khi xuất bản, phiên bản |
-| `assets/hrm-ticket-config.css` | Token và component theo `CLAUDE.md` của HRM (Fluent 2, violet, sapphire) |
-| `assets/app.js` | Tương tác nhỏ: đổi sáng/tối, nút phân đoạn, mô phỏng, chọn trường |
+| `00-ticket-types.html` | List of ticket types, 3 ways to create a new one |
+| `01-general-trigger.html` | General information, Trigger (creation source, channel, eligibility conditions) |
+| `02-actors.html` | Participants and rules when no approver can be found |
+| `03-time-resources.html` | Time, resources (leave balance quota), locations |
+| `04-form-builder.html` | Form builder: fields, required conditions, sensitivity level, view permission per step |
+| `05-workflow.html` | Approval flow, step properties, what AI may do, effects after approval |
+| `06-simulate-publish.html` | Simulates the approver chain, checks before publishing, versions |
+| `assets/hrm-ticket-config.css` | Tokens and components following the HRM `CLAUDE.md` (Fluent 2, violet, sapphire) |
+| `assets/app.js` | Small interactions: light/dark switch, segmented buttons, simulation, field selection |
 
 ## Ghi chú thiết kế
 

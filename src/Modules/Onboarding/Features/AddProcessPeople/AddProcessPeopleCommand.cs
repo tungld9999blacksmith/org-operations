@@ -4,6 +4,6 @@ using HRM.Platform.Abstractions.Messaging;
 
 namespace HRM.Onboarding.Features.AddProcessPeople;
 
-/// <summary>Thêm người mới vào process Nháp. Operation <c>addProcessPeople</c>.</summary>
+/// <summary>Adds new hires to a Draft process. Operation <c>addProcessPeople</c>.</summary>
 internal sealed record AddProcessPeopleCommand(long ProcessId, IReadOnlyList<PersonDraft> People)
     : ICommand<PeopleImportResponse>;

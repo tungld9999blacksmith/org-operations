@@ -9,7 +9,7 @@ namespace HRM.Platform.Infrastructure.Storage;
 
 public static class StorageServiceCollectionExtensions
 {
-    /// <summary>Chọn IFileStorage theo Storage:Provider. Module chỉ inject IFileStorage (ADR-024).</summary>
+    /// <summary>Selects IFileStorage by Storage:Provider. Modules inject only IFileStorage (ADR-024).</summary>
     public static IServiceCollection AddHrmStorage(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<StorageOptions>().Bind(configuration.GetSection(StorageOptions.SectionName));

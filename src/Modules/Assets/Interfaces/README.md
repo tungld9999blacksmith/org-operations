@@ -1,5 +1,5 @@
 # Interfaces
 
-Thư mục public duy nhất: API interface cho module khác, port, integration event.
+The only public folder: API interfaces for other modules, ports, integration events.
 
-Xem quy tắc ở [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và [src/README.md](../../../README.md).
+See the rules in [ADR-018](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and [src/README.md](../../../README.md).

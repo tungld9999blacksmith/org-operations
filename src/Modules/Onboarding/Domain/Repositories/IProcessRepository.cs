@@ -1,26 +1,26 @@
 namespace HRM.Onboarding.Domain.Repositories;
 
 /// <summary>
-/// Cổng truy cập aggregate <see cref="OnboardingProcess"/> (ADR-023: interface nằm trong Domain, cài đặt ở Infrastructure).
-/// Handler chỉ dùng cổng này, không dùng EF Core.
+/// Access port for the <see cref="OnboardingProcess"/> aggregate (ADR-023: the interface lives in Domain, the implementation in Infrastructure).
+/// Handlers use only this port, never EF Core.
 /// </summary>
 internal interface IProcessRepository
 {
-    /// <summary>Tải aggregate đầy đủ (người, chặng, giá trị, việc chuẩn bị, hồ sơ) để sửa. <c>null</c> nếu không có.</summary>
+    /// <summary>Loads the full aggregate (people, steps, values, preparation tasks, cases) for editing. <c>null</c> if not found.</summary>
     Task<OnboardingProcess?> FindAsync(long processId, CancellationToken cancellationToken);
 
-    /// <summary>Tải process chứa một việc chuẩn bị, dùng cho <c>updatePrepTask</c> (chỉ có <c>prepTaskId</c>).</summary>
+    /// <summary>Loads the process that contains a preparation task, used by <c>updatePrepTask</c> (which only has <c>prepTaskId</c>).</summary>
     Task<OnboardingProcess?> FindByPrepTaskAsync(long prepTaskId, CancellationToken cancellationToken);
 
     Task AddAsync(OnboardingProcess process, CancellationToken cancellationToken);
 
-    /// <summary>Danh sách process kèm số đếm (không tải aggregate). Phân trang theo <see cref="ProcessListQuery"/>.</summary>
+    /// <summary>List of processes with counts (aggregates are not loaded). Paged by <see cref="ProcessListQuery"/>.</summary>
     Task<ProcessListPage> ListAsync(ProcessListQuery query, DateTimeOffset now, CancellationToken cancellationToken);
 
-    /// <summary>Số process có mã bắt đầu bằng <paramref name="prefix"/>, để sinh mã <c>PRC-yymm-nnn</c>.</summary>
+    /// <summary>Number of processes whose code starts with <paramref name="prefix"/>, used to generate <c>PRC-yymm-nnn</c> codes.</summary>
     Task<int> CountByCodePrefixAsync(string prefix, CancellationToken cancellationToken);
 
-    /// <summary>Các email (không phân biệt hoa thường) đang có hồ sơ mở ở process khác (BR-ONB-01).</summary>
+    /// <summary>Emails (case-insensitive) that have an open case in another process (BR-ONB-01).</summary>
     Task<IReadOnlyList<OpenCaseConflict>> FindOpenCaseConflictsAsync(
         IReadOnlyCollection<string> emails, long excludeProcessId, CancellationToken cancellationToken);
 }

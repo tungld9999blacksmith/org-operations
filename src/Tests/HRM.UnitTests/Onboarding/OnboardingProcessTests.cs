@@ -64,7 +64,7 @@ public class OnboardingProcessTests
         Assert.Equal(ProcessStatus.Running, process.Status);
         Assert.Equal(Now, process.PublishedAt);
         Assert.Equal(2, process.Cases.Count);
-        // Chặng có giờ kết thúc 11:30 giờ Việt Nam, D0 = 01/12/2026 → 04:30 UTC.
+        // A step with an end time of 11:30 Vietnam time, D0 = 01/12/2026 → 04:30 UTC.
         Assert.Equal(new DateTimeOffset(2026, 12, 1, 4, 30, 0, TimeSpan.Zero), process.ActiveSteps.Single().DueAt);
     }
 
@@ -94,7 +94,7 @@ public class OnboardingProcessTests
         Assert.True(changed.IsSuccess);
         var after = process.ActiveSteps.Single().DueAt;
         Assert.NotEqual(before, after);
-        // D0 mới 2026-12-07 (thứ Hai) + 1 ngày làm việc = thứ Ba 2026-12-08, 11:30 giờ Việt Nam = 04:30 UTC.
+        // New D0 2026-12-07 (Monday) + 1 working day = Tuesday 2026-12-08, 11:30 Vietnam time = 04:30 UTC.
         Assert.Equal(new DateTimeOffset(2026, 12, 8, 4, 30, 0, TimeSpan.Zero), after);
     }
 

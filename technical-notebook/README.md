@@ -24,10 +24,12 @@ Ba compose là ba project Docker độc lập, nối với nhau bằng network c
 
 | Nhóm | Tài liệu |
 |---|---|
-| Điểm bắt đầu | [DEV_GUIDE.md](DEV_GUIDE.md) |
+| Starting point | [DEV_GUIDE.md](DEV_GUIDE.md) (backend) · [frontend/DEV_GUIDE.md](frontend/DEV_GUIDE.md) (frontend) |
+| Frontend | [frontend/guide/](frontend/guide/): [setup-and-commands](frontend/guide/setup-and-commands.md), [project-structure](frontend/guide/project-structure.md), [packages](frontend/guide/packages.md), [coding-conventions](frontend/guide/coding-conventions.md), [api-integration](frontend/guide/api-integration.md), [testing-and-quality](frontend/guide/testing-and-quality.md) |
+| Script | [local-scripts.md](local-scripts.md): `infra-stack`, `dev-stack`, `compose-build` |
 | Backend | [backend/guide/](backend/guide/): [api](backend/guide/api.md), [database](backend/guide/database.md), [testing](backend/guide/testing.md), [testing-onboarding-api](backend/guide/testing-onboarding-api.md), [background-jobs](backend/guide/background-jobs.md), [outbox](backend/guide/outbox.md), [redis](backend/guide/redis.md), [vector-store](backend/guide/vector-store.md), [ai-platform](backend/guide/ai-platform.md), [security-pii](backend/guide/security-pii.md), [swagger](backend/guide/swagger.md), [reference](backend/guide/reference.md) |
 | Quan sát | [observability/observability-usage.md](observability/observability-usage.md) |
-| Vận hành | [operations/deployment.md](operations/deployment.md), [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) |
+| Operations | [operations/deployment.md](operations/deployment.md), [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) |
 
 ## 4. Mật khẩu và giá trị mặc định
 
@@ -44,8 +46,8 @@ Muốn đổi: đặt biến môi trường trước khi chạy compose. Không 
 
 | Dịch vụ | Địa chỉ trên máy | Ghi chú |
 |---|---|---|
-| hrm-api (VS 2026 hoặc container) | http://localhost:5145 | OpenAPI: `/openapi/v1.json` khi Development |
-| hrm-web (Vite hoặc container) | http://localhost:5173 | Chỉ chạy một trong hai |
+| hrm-api (VS 2026 or container) | http://localhost:5145 | OpenAPI: `/openapi/v1.json` in Development |
+| hrm-web (Vite or container) | http://localhost:5173 | Run only one of them |
 | PostgreSQL | localhost:5432 | user `hrm`, database `hrm` |
 | Redis | localhost:6379 | |
 | RedisInsight | http://localhost:5540 | |

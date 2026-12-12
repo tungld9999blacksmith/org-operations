@@ -50,6 +50,10 @@ Sơ đồ: [C3 — Component](../c4/03-component.md).
 
 ## 5.5 Dependency Rules
 
+- Module sở hữu entity, aggregate, repository và bảng của mình (ADR-023). Module khác chỉ gọi interface public của module đó; không truy cập bảng của nhau.
+- Entity dùng chung nằm trong SharedKernel, mỗi bảng dùng chung có một module chủ ghi (ADR-023).
+- Hạ tầng kỹ thuật chỉ qua interface trong `HRM.Platform.Abstractions`; SDK chỉ nằm trong `HRM.Platform.*` (ADR-024).
+- Giao tiếp đồng bộ qua interface public (ADR-025); bất đồng bộ qua outbox (ADR-026); xuyên module trong cùng transaction (ADR-029).
 - Component nghiệp vụ gọi nhau qua interface ứng dụng, không truy cập bảng của nhau.
 - Chỉ Due & Time Status định nghĩa lịch làm việc và ngưỡng; component khác không tự so sánh giờ.
 - AI Gateway không ghi bảng nghiệp vụ.

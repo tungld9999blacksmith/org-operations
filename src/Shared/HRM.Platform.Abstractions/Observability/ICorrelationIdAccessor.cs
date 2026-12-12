@@ -1,11 +1,11 @@
 namespace HRM.Platform.Abstractions.Observability;
 
 /// <summary>
-/// Mã tương quan của request hiện tại (header X-Correlation-Id, mặc định là TraceId của OpenTelemetry).
-/// Module đọc qua interface này; không đọc HttpContext trực tiếp.
+/// Correlation id of the current request (X-Correlation-Id header, defaults to the OpenTelemetry TraceId).
+/// Modules read through this interface; they do not read HttpContext directly.
 /// </summary>
 public interface ICorrelationIdAccessor
 {
-    /// <summary>Mã đang hoạt động, hoặc null khi chạy ngoài request/job đã gắn mã.</summary>
+    /// <summary>The active correlation id, or null when running outside a request/job that has one.</summary>
     string? CorrelationId { get; }
 }

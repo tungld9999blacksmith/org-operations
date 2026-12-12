@@ -3,8 +3,8 @@ using HRM.ProcessKernel;
 
 namespace HRM.Onboarding.Common.Responses;
 
-// Hình dạng khớp các schema trong openapi.yaml (ProcessPage, ProcessDetail, Step, PrepTask…).
-// Enum được ghi theo tên API (SNAKE_UPPER) nhờ JsonStringEnumConverter ở HRM.Api.
+// The shape matches the schemas in openapi.yaml (ProcessPage, ProcessDetail, Step, PrepTask…).
+// Enums are written by API name (SNAKE_UPPER) thanks to JsonStringEnumConverter in HRM.Api.
 
 internal sealed record PageMeta(int Page, int PageSize, int TotalItems, int TotalPages);
 
@@ -46,7 +46,7 @@ internal sealed record StartDateChangeResponse(
     ProcessDetailResponse Process,
     IReadOnlyList<BusyAssigneeResponse> BusyAssignees);
 
-/// <summary>Người được giao đang bận khi đổi D0 (BR-ONB-17, cần lịch rảnh của Sprint 3). Hiện luôn rỗng.</summary>
+/// <summary>Assignees who are busy when D0 changes (BR-ONB-17, needs the Sprint 3 availability calendar). Currently always empty.</summary>
 internal sealed record BusyAssigneeResponse(long StepId, long UserId, string Name);
 
 internal sealed record PeopleImportResponse(

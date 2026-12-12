@@ -2,7 +2,7 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md)
+[← Back to README](../README.md)
 
 Tài liệu này **không** viết lại UC-08. Nguồn gốc: [uc-08-infringement-handling.md](./uc-08-infringement-handling.md).
 
@@ -10,18 +10,18 @@ Tài liệu này **không** viết lại UC-08. Nguồn gốc: [uc-08-infringeme
 
 ## 1. Tóm tắt UC-08
 
-| Hạng mục | Nội dung |
+| Item | Content |
 |---|---|
-| Tình huống | Ticket giải trình đi muộn bị quản lý quên duyệt → kỳ công bị chốt → nhân viên bị trừ lương → phản ánh lên Thanh tra |
+| Scenario | A late-arrival explanation ticket the manager forgot to approve → the pay period is locked → the employee's salary is deducted → reported to Inspection |
 | Luồng | 11 bước: phản ánh → phân loại → thụ lý → khoá chứng cứ → đối soát → yêu cầu giải trình → kết luận → kiến nghị → quyết định → khắc phục → đóng |
-| Đối soát | Bảng D1…D12, dòng thời gian có link chứng cứ |
+| Reconciliation | Table D1…D12, timeline with evidence links |
 | User story | US-T01…US-T07 |
 | Business rule | BR-09…BR-13 |
 | Phân vai | AI và code tổng hợp, đối soát, soạn nháp · **Thanh tra viên kết luận** · **Người có thẩm quyền quyết định** |
 
 ## 2. Liên kết với các module khác
 
-| Từ module | Loại sai phạm có thể phát sinh | Chứng cứ hệ thống cung cấp cho Thanh tra |
+| From module | Types of violation that may arise | Evidence the system provides to Inspection |
 |---|---|---|
 | Ticket (M3) | Ticket treo quá hạn, duyệt sai thẩm quyền, chốt kỳ khi còn ticket chờ | Log SLA, log duyệt, log chốt kỳ (như UC-08) |
 | Onboarding (M1) | Nhân viên làm việc khi chưa ký hợp đồng · công ty giữ bản gốc giấy tờ · cấp quyền vượt vị trí · xem giấy tờ cá nhân không đúng quyền | Trạng thái ký, bản ghi "đã trả bản gốc", Sổ cấp phát, log truy cập giấy tờ |
@@ -29,7 +29,7 @@ Tài liệu này **không** viết lại UC-08. Nguồn gốc: [uc-08-infringeme
 
 ## 3. Cần bổ sung
 
-| # | Bổ sung | Mô tả |
+| # | Addition | Description |
 |---|---|---|
 | I-01 | Loại phản ánh mới | "Onboarding", "Offboarding / quyết toán", "Dữ liệu cá nhân" bên cạnh "Giải trình công" |
 | I-02 | Nút "Phản ánh" trên hồ sơ | Nhân viên phản ánh từ hồ sơ onboarding/offboarding của mình; tự gắn hồ sơ liên quan (tương tự US-T01) |

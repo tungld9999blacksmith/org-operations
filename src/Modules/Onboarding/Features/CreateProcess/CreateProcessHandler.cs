@@ -53,7 +53,7 @@ internal sealed class CreateProcessHandler(
         return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, now));
     }
 
-    /// <summary>Mã <c>PRC-yymm-nnn</c>; số thứ tự là số process cùng tháng cộng 1. Ràng buộc unique chặn trùng khi tranh chấp.</summary>
+    /// <summary>Code <c>PRC-yymm-nnn</c>; the sequence number is the number of processes in the same month plus 1. The unique constraint blocks duplicates under contention.</summary>
     private async Task<string> NextCodeAsync(DateOnly today, CancellationToken cancellationToken)
     {
         var prefix = $"PRC-{today:yyMM}-";

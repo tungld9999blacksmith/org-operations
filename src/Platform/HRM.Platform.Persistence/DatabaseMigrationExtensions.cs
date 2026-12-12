@@ -6,8 +6,8 @@ namespace HRM.Platform.Persistence;
 public static class DatabaseMigrationExtensions
 {
     /// <summary>
-    /// Áp migration EF Core khi khởi động (Database:MigrateOnStartup). Một tiến trình API duy nhất (ADR-015)
-    /// nên không cần công cụ migration riêng. Tắt ở môi trường có quy trình DBA riêng.
+    /// Applies EF Core migrations at startup (Database:MigrateOnStartup). A single API process (ADR-015)
+    /// so no separate migration tool is needed. Turn it off in environments that have their own DBA process.
     /// </summary>
     public static async Task ApplyHrmMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {

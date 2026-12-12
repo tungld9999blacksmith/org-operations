@@ -1,6 +1,6 @@
 namespace HRM.SharedKernel;
 
-/// <summary>Thực thể có định danh bigint (ADR-013).</summary>
+/// <summary>Entity with a bigint identifier (ADR-013).</summary>
 public abstract class Entity
 {
     private readonly List<IDomainEvent> _domainEvents = [];

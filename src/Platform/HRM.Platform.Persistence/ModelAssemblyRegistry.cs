@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace HRM.Platform.Persistence;
 
-/// <summary>Danh sách assembly module có cấu hình EF Core. Mỗi Add&lt;Module&gt;Module() đăng ký assembly của mình.</summary>
+/// <summary>List of module assemblies with EF Core configuration. Each Add&lt;Module&gt;Module() registers its own assembly.</summary>
 public sealed class ModelAssemblyRegistry
 {
     private readonly HashSet<Assembly> _assemblies = [];

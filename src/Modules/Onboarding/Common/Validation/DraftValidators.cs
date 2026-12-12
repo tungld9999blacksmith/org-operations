@@ -3,7 +3,7 @@ using HRM.Onboarding.Domain;
 
 namespace HRM.Onboarding.Common.Validation;
 
-/// <summary>Kiểm định dạng người mới khi tạo hoặc thêm (BR-DOC-02 chỉ áp dụng khi nhập từ giấy tờ).</summary>
+/// <summary>Validates the format of new hires on create or add (BR-DOC-02 applies only to imports from documents).</summary>
 internal sealed class PersonDraftValidator : AbstractValidator<PersonDraft>
 {
     public PersonDraftValidator()
@@ -32,7 +32,7 @@ internal sealed class PersonDraftValidator : AbstractValidator<PersonDraft>
     }
 }
 
-/// <summary>Kiểm định chặng khi tạo hoặc sửa. Khoảng ngày lệch D0 là đề xuất, có thể đổi (cấu hình sau).</summary>
+/// <summary>Validates a step on create or update. The allowed day offset from D0 is a proposal and may change (configurable later).</summary>
 internal sealed class StepDraftValidator : AbstractValidator<StepDraft>
 {
     public StepDraftValidator()
@@ -54,7 +54,7 @@ internal sealed class StepDraftValidator : AbstractValidator<StepDraft>
     }
 }
 
-/// <summary>Kiểm định việc chuẩn bị khi tạo.</summary>
+/// <summary>Validates a preparation task on create.</summary>
 internal sealed class PrepTaskDraftValidator : AbstractValidator<PrepTaskDraft>
 {
     public PrepTaskDraftValidator()

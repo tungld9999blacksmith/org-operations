@@ -27,3 +27,7 @@ teams-app/
 hrm-web/
 Host/HRM.AppHost/
 **/*.md
+
+# Script điều khiển compose và log build không cần trong image; tránh làm vô hiệu cache COPY.
+scripts/
+logs/

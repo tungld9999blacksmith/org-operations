@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\Modules\ComplianceInspection\HRM.ComplianceInspection.csproj" />
     <ProjectReference Include="..\..\Modules\TeamsIntegration\HRM.TeamsIntegration.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DependencyInjections\" />
+  </ItemGroup>
 </Project>

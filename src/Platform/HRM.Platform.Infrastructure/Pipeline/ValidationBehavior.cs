@@ -5,8 +5,8 @@ using MediatR;
 namespace HRM.Platform.Infrastructure.Pipeline;
 
 /// <summary>
-/// Chạy mọi FluentValidation của request trước handler (ADR-014). Lỗi ném <see cref="ValidationException"/>;
-/// host ánh xạ thành 400 VALIDATION_FAILED kèm <c>errors</c> theo tên trường.
+/// Runs all FluentValidation validators of the request before the handler (ADR-014). Errors throw <see cref="ValidationException"/>;
+/// the host maps it to 400 VALIDATION_FAILED with <c>errors</c> keyed by field name.
 /// </summary>
 internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>

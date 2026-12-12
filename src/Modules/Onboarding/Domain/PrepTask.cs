@@ -3,8 +3,8 @@ using HRM.SharedKernel;
 namespace HRM.Onboarding.Domain;
 
 /// <summary>
-/// Việc chuẩn bị (<c>onb_prep_task</c>). Hoàn thành hoặc "Không áp dụng" đều ghi <see cref="DoneAt"/>.
-/// "Không áp dụng" bắt buộc có lý do (BR-ONB-04).
+/// Preparation task (<c>onb_prep_task</c>). Both completing and "Not applicable" record <see cref="DoneAt"/>.
+/// "Not applicable" requires a reason (BR-ONB-04).
 /// </summary>
 internal sealed class PrepTask : Entity
 {
@@ -76,7 +76,7 @@ internal sealed class PrepTask : Entity
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-/// <summary>Dữ liệu việc chuẩn bị khi tạo.</summary>
+/// <summary>Preparation task data for create.</summary>
 internal sealed record PrepTaskDraft(
     string Text,
     PrepAssigneeType AssigneeType,
@@ -84,7 +84,7 @@ internal sealed record PrepTaskDraft(
     int? DayOffset,
     long? StepId);
 
-/// <summary>Cập nhật việc chuẩn bị: <c>null</c> nghĩa là giữ nguyên; <see cref="Done"/> = false để mở lại.</summary>
+/// <summary>Updates a preparation task: <c>null</c> means keep the current value; <see cref="Done"/> = false reopens it.</summary>
 internal sealed record PrepTaskPatch(
     bool? Done,
     PrepAssigneeType? AssigneeType,

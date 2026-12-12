@@ -34,6 +34,13 @@ Cấu trúc và quy tắc ranh giới: xem [README.md](README.md) (ADR-018, theo
 - UI: shadcn `base-nova` trên `@base-ui/react`, Tailwind v4 qua `@tailwindcss/vite` (không có `tailwind.config`). Đã dùng: `react-router-dom`, `lucide-react`, `@tanstack/react-query`. Đã khai báo nhưng chưa dùng: `@reduxjs/toolkit`/`react-redux`, `@microsoft/signalr`, `@xyflow/react`, `recharts`, `react-hook-form` + `zod`.
 - `node_modules` cài trên Windows: `vite build` không chạy được trong VM Linux (thiếu binding rolldown); kiểm tra bằng `npx tsc -b` và `npx eslint .`, build trên Windows.
 
+## API model và dữ liệu test
+
+- Không viết tay type TypeScript cho DTO của backend. Sinh bằng `tools/api_sync` theo `../../CLAUDE.md` mục 12.
+- Type sinh ra nằm ở `src/shared/api/generated/api-models.ts`. Không sửa tay file này và thư mục `.api-sync/` của nó.
+- Import type từ `@/shared/api/generated/api-models` trong `modules/<module>/api/*.api.ts`, không import trực tiếp trong component.
+- Dữ liệu test cho backend không ghi vào `src/shared/api/generated/mocks`; xem mục 12.2 trong `../../CLAUDE.md`.
+
 ## Thiết kế UI
 
 Quy tắc màu, token, trạng thái ticket và component nằm ở `../../../CLAUDE.md` và `../../../design/ui-ux/CLAUDE.md` (thư mục gốc `human-resource/`). Không sao chép lại vào đây. Hai file đó mâu thuẫn về bảng màu: file gốc nói màu đỏ VSF, còn `design/ui-ux/CLAUDE.md` nói ứng dụng HRM dùng violet/sapphire và thay thế bảng đỏ. `src/index.css` theo `design/ui-ux/CLAUDE.md` (violet/sapphire); biến shadcn được ánh xạ sang token HRM.

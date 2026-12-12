@@ -7,8 +7,8 @@ using Microsoft.Extensions.Hosting;
 namespace HRM.Platform.Infrastructure.Security;
 
 /// <summary>
-/// Xác thực JWT (OIDC, ADR-016). Endpoint khai báo <c>RequireAuthorization()</c>; vai trò kiểm trong handler.
-/// Không đặt fallback policy: SPA và /health không được yêu cầu đăng nhập.
+/// JWT authentication (OIDC, ADR-016). Endpoints declare <c>RequireAuthorization()</c>; roles are checked in the handler.
+/// Do not set a fallback policy: the SPA and /health must not require sign-in.
 /// </summary>
 public static class HrmAuthenticationExtensions
 {
@@ -31,7 +31,7 @@ public static class HrmAuthenticationExtensions
                 : JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
-                // Thiếu Authority thì mọi token bị từ chối (401); không có đường vòng.
+                // Without Authority every token is rejected (401); there is no bypass.
                 options.Authority = configuration[AuthorityKey];
                 options.Audience = configuration[AudienceKey];
                 options.RequireHttpsMetadata = !environment.IsDevelopment();

@@ -8,11 +8,11 @@ Tài liệu này là quy tắc cho developer. Pháp lý chi tiết do Pháp ch�
 
 | Loại | Ví dụ | Ghi chú |
 |---|---|---|
-| Định danh | họ tên, CCCD, số hộ chiếu | CCCD có số 12 chữ số |
+| Identity | full name, national ID (CCCD), passport number | National ID has 12 digits |
 | Liên lạc | email, số điện thoại | |
 | Tài chính | số tài khoản ngân hàng, mã số thuế | |
 | Sức khoẻ | kết luận khám sức khoẻ | Chỉ lưu kết luận đủ/không đủ (BR-DOC-09); không gửi bệnh lý cho AI |
-| Tài liệu | ảnh CCCD, bằng cấp, sơ yếu lý lịch | Không đưa nội dung vào log hay telemetry |
+| Documents | national ID images, diplomas, CVs | Do not put their content into logs or telemetry |
 
 ## 2. Các chỗ dữ liệu có thể rò rỉ
 
@@ -34,7 +34,7 @@ Tài liệu này là quy tắc cho developer. Pháp lý chi tiết do Pháp ch�
 | Mẫu | Kết quả |
 |---|---|
 | `nam.nguyen@example.vn` | `[EMAIL]` |
-| `079202771941` (dãy từ 9 chữ số trở lên) | `[SỐ]` |
+| `079202771941` (sequence of 9+ digits) | `[SỐ]` |
 | `+84 966 826 205`, `0966826205` | `[ĐIỆN_THOẠI]` |
 
 Hạn chế đã biết:

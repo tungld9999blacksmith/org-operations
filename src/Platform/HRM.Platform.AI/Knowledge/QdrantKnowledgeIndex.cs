@@ -9,8 +9,8 @@ using Microsoft.Extensions.Options;
 namespace HRM.Platform.AI.Knowledge;
 
 /// <summary>
-/// Adapter IKnowledgeIndex trên REST API của Qdrant (staging, production). Collection cosine, tạo khi chưa có.
-/// Qdrant chỉ nhận id số hoặc UUID nên id chuỗi được băm ổn định thành UUID; id gốc lưu trong payload "_id".
+/// IKnowledgeIndex adapter over the Qdrant REST API (staging, production). Cosine collection, created if it does not exist.
+/// Qdrant accepts only numeric ids or UUIDs, so string ids are hashed into a stable UUID; the original id is stored in the "_id" payload.
 /// </summary>
 internal sealed class QdrantKnowledgeIndex(
     HttpClient http,

@@ -1,13 +1,13 @@
 namespace HRM.Onboarding.Domain;
 
-/// <summary>Loại process: một người hoặc một đợt (nhiều người cùng D0). Khớp <c>ProcessType</c> trong openapi.yaml.</summary>
+/// <summary>Process type: one person or a batch (several people with the same D0). Matches <c>ProcessType</c> in openapi.yaml.</summary>
 internal enum ProcessType
 {
     Single,
     Batch,
 }
 
-/// <summary>Trạng thái process: <c>DRAFT → RUNNING → DONE</c> (ENT-ONB-001 mục 8). Không quay lại DRAFT.</summary>
+/// <summary>Process status: <c>DRAFT → RUNNING → DONE</c> (ENT-ONB-001 section 8). It never goes back to DRAFT.</summary>
 internal enum ProcessStatus
 {
     Draft,
@@ -21,7 +21,7 @@ internal enum PersonStatus
     Removed,
 }
 
-/// <summary>Nguồn nhập người mới. Khớp <c>PersonWrite.source</c> trong openapi.yaml.</summary>
+/// <summary>Source of a new hire record. Matches <c>PersonWrite.source</c> in openapi.yaml.</summary>
 internal enum PersonSource
 {
     Ehiring,
@@ -31,7 +31,7 @@ internal enum PersonSource
     Manual,
 }
 
-/// <summary>Giai đoạn của chặng (BEFORE, DAY1, WEEK1).</summary>
+/// <summary>Phase of the step (BEFORE, DAY1, WEEK1).</summary>
 internal enum StepPhase
 {
     Before,
@@ -39,7 +39,7 @@ internal enum StepPhase
     Week1,
 }
 
-/// <summary>Nhóm giá trị khác nhau theo người (BR-ONB-18).</summary>
+/// <summary>Group of values that differ per person (BR-ONB-18).</summary>
 internal enum VariantKind
 {
     Device,
@@ -48,7 +48,7 @@ internal enum VariantKind
     Department,
 }
 
-/// <summary>Bên thực hiện việc chuẩn bị.</summary>
+/// <summary>Party responsible for the preparation task.</summary>
 internal enum PrepAssigneeType
 {
     Hr,
@@ -57,7 +57,7 @@ internal enum PrepAssigneeType
     NewHire,
 }
 
-/// <summary>Trạng thái hồ sơ của một người mới. Chỉ có <c>PREPARING</c> ở bản này; đóng hồ sơ thuộc sprint sau.</summary>
+/// <summary>Case status of one new hire. Only <c>PREPARING</c> exists in this version; closing a case belongs to a later sprint.</summary>
 internal enum CaseStatus
 {
     Preparing,

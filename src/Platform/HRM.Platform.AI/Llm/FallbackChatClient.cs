@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 namespace HRM.Platform.AI.Llm;
 
 /// <summary>
-/// Thử model chính; nếu lỗi hoặc quá <c>Timeout</c> thì gọi model dự phòng (ADR-019, NFR-AI-05).
-/// Chỉ áp dụng cho lời gọi không streaming: khi streaming, nửa câu đã phát ra không thể thu hồi,
-/// nên streaming đi thẳng tới model chính. Hủy từ phía người gọi không kích hoạt dự phòng.
+/// Tries the primary model; if it fails or exceeds <c>Timeout</c>, calls the fallback model (ADR-019, NFR-AI-05).
+/// Applies only to non-streaming calls: when streaming, a partial answer already sent cannot be recalled,
+/// so streaming goes straight to the primary model. Cancellation by the caller does not trigger the fallback.
 /// </summary>
 internal sealed partial class FallbackChatClient(
     IChatClient primary,
@@ -28,7 +28,7 @@ internal sealed partial class FallbackChatClient(
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            // Chỉ ghi tên lớp lỗi: thông báo lỗi của model có thể lặp lại nội dung prompt.
+            // Log only the exception type name: a model error message may repeat the prompt content.
             LogFallback(logger, ex.GetType().Name);
             return await fallback.GetResponseAsync(conversation, options, cancellationToken);
         }

@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace HRM.TeamsIntegration;
 
 /// <summary>
-/// Kênh Teams. Sprint Teams thêm: AddAgentApplication (Microsoft 365 Agents SDK), xác thực Bot (Entra ID),
-/// MapPost("/api/messages") cho Bot Service, và handler cho message extension / adaptive card.
+/// Teams channel. The Teams sprint adds: AddAgentApplication (Microsoft 365 Agents SDK), Bot authentication (Entra ID),
+/// MapPost("/api/messages") for the Bot Service, and handlers for message extensions / adaptive cards.
 /// </summary>
 public static class TeamsIntegrationModule
 {

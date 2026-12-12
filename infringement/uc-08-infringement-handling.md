@@ -182,19 +182,19 @@ Hệ thống đưa ra bảng câu hỏi và chứng cứ tương ứng. **Thanh 
 
 | ID | User story | Acceptance criteria | INVEST |
 |---|---|---|---|
-| US-T01 | Là **nhân viên**, tôi muốn phản ánh lên Thanh tra khi bị trừ lương sai để được xem xét độc lập | Given phiếu lương có khoản trừ đi muộn, When bấm "Phản ánh" trên dòng lương, Then form tự gắn phiếu lương và ticket liên quan; phản ánh được gửi thẳng tới Thanh tra, quản lý không thấy | Đạt |
-| US-T02 | Là **thanh tra viên**, tôi muốn **AI-Agent tổng hợp bảng đối soát** để không phải tự lấy dữ liệu ở nhiều nơi | Given hồ sơ đã thụ lý, When bấm "Đối soát", Then có bảng D1–D12; mỗi dòng có link chứng cứ gốc; con số do code tính; có nhãn "AI gợi ý" | I: cần US-T01 |
-| US-T03 | Là **thanh tra viên**, tôi muốn xem **dòng thời gian** của vụ việc để nhìn nhanh ai đã làm gì, lúc nào | Given bộ chứng cứ đã khoá, Then dòng thời gian hiển thị theo thứ tự; tôi đánh dấu xác nhận được từng mốc; mốc chưa xác nhận không được đưa vào kết luận | Đạt |
-| US-T04 | Là **thanh tra viên**, tôi muốn có **bảng hỗ trợ ra quyết định** nhưng tự mình kết luận | Given bảng đối soát, Then hệ thống hiển thị các câu hỏi kèm chứng cứ; các ô đánh giá để trống; AI không điền và không gợi ý mức xử lý; không cho ký kết luận khi còn câu hỏi chưa trả lời | Đạt |
-| US-T05 | Là **quản lý**, tôi muốn nhận yêu cầu giải trình rõ ràng, có hạn trả lời | Given Thanh tra gửi yêu cầu, Then tôi thấy câu hỏi, hạn trả lời, ô đính kèm; tôi không thấy hồ sơ thanh tra hay nội dung phản ánh của nhân viên | Đạt |
-| US-T06 | Là **C&B**, tôi muốn nhận kiến nghị kèm số tiền đã tính sẵn để điều chỉnh đúng | Given kiến nghị K1 đã ký, Then hệ thống tạo phiếu điều chỉnh nháp vào kỳ sau với số tiền do code tính; tôi kiểm tra rồi xác nhận; nhân viên nhận thông báo | Đạt |
-| US-T07 | Là **trưởng Thanh tra**, tôi muốn bị nhắc khi kiến nghị quá hạn chưa thực hiện | Given K1 quá hạn, Then hệ thống nhắc C&B và báo Ban kiểm soát | Đạt |
+| US-T01 | As an **employee**, I want to report wrong salary deductions to Inspection for independent review | Given a payslip has a late-arrival deduction, When I click "Report" on the line, Then the form attaches the payslip and related ticket automatically; the report goes directly to Inspection and my manager does not see it | Pass |
+| US-T02 | As an **inspector**, I want an **AI agent to compile the reconciliation table** so I do not have to gather data from many places | Given the case is accepted, When I click "Reconcile", Then table D1–D12 appears; each row links to the original evidence; figures are computed by code; labelled "AI suggestion" | I: needs US-T01 |
+| US-T03 | As an **inspector**, I want to see the **timeline** of the case to quickly see who did what and when | Given the evidence set is locked, Then the timeline is shown in order; I can mark each milestone as confirmed; unconfirmed milestones cannot be used in the conclusion | Pass |
+| US-T04 | As an **inspector**, I want a **decision-support table** but to draw the conclusion myself | Given the reconciliation table, Then the system shows the questions with evidence; the assessment cells are empty; AI does not fill them or suggest a sanction level; the conclusion cannot be signed while questions are unanswered | Pass |
+| US-T05 | As a **manager**, I want a clear request for explanation with a reply deadline | Given Inspection sends a request, Then I see the question, the reply deadline and an attachment field; I do not see the inspection file or the employee's complaint | Pass |
+| US-T06 | As **C&B**, I want to receive a recommendation with the amount already calculated, so I can adjust correctly | Given recommendation K1 is signed, Then the system creates a draft adjustment for the next period with an amount computed by code; I check and confirm; the employee receives a notification | Pass |
+| US-T07 | As **head of Inspection**, I want to be reminded when a recommendation is overdue and not yet implemented | Given K1 is overdue, Then the system reminds C&B and notifies the Control Board | Pass |
 
 ---
 
 ## 10. Business rules đề xuất
 
-| ID | Quy tắc | Lý do |
+| ID | Rule | Reason |
 |---|---|---|
 | BR-09 | Không cho chốt kỳ công khi còn ticket giải trình hoặc OT đang chờ. C&B phải xử lý từng ticket (chuyển cấp trên hoặc ghi chú lý do) trước khi chốt | Ngăn tình huống trong UC này |
 | BR-10 | Điều chỉnh công kỳ đã chốt chỉ thực hiện qua **phiếu điều chỉnh** có căn cứ (kiến nghị Thanh tra hoặc quyết định của người có thẩm quyền). Phiếu ghi vào kỳ sau, không sửa kỳ cũ | Giữ BR-07, nhưng vẫn khắc phục được |
@@ -209,13 +209,13 @@ Hệ thống đưa ra bảng câu hỏi và chứng cứ tương ứng. **Thanh 
 | Chức năng | Nhân viên | Quản lý | C&B | Thanh tra viên | Trưởng TT | Người có thẩm quyền | AI-Agent |
 |---|---|---|---|---|---|---|---|
 | Gửi phản ánh | Own | Own | Own | — | — | — | Soạn nháp |
-| Xem hồ sơ thanh tra | Phần của mình | — | — | Vụ được giao | All | Kết luận + kiến nghị | Theo quyền thanh tra viên, đã che dữ liệu y tế |
-| Đối soát dữ liệu | — | — | — | Chỉ đọc | Chỉ đọc | — | Chỉ đọc |
+| View inspection records | Own part | — | — | Assigned cases | All | Conclusions + recommendations | According to inspector permissions, medical data masked |
+| Data reconciliation | — | — | — | Read only | Read only | — | Read only |
 | Trả lời giải trình | Own | Own | Own | — | — | — | — |
 | Ký kết luận | — | — | — | ✓ | ✓ | — | **Không** |
 | Ký kiến nghị | — | — | — | — | ✓ | — | **Không** |
 | Quyết định xử lý | — | — | — | — | — | ✓ | **Không** |
-| Tạo phiếu điều chỉnh | — | — | ✓ (có căn cứ) | — | — | — | Code tạo nháp |
+| Create adjustment voucher | — | — | ✓ (with basis) | — | — | — | Code creates a draft |
 
 ---
 

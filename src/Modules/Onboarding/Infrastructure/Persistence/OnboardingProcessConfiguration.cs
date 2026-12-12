@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HRM.Onboarding.Infrastructure.Persistence;
 
-/// <summary>Bảng <c>onb_process</c> (ENT-ONB-001). Các tập con là field riêng, EF đọc qua field để giữ đóng gói.</summary>
+/// <summary>Table <c>onb_process</c> (ENT-ONB-001). Collections are private fields; EF reads them through the fields to keep encapsulation.</summary>
 internal sealed class OnboardingProcessConfiguration : IEntityTypeConfiguration<OnboardingProcess>
 {
     public void Configure(EntityTypeBuilder<OnboardingProcess> builder)
@@ -33,7 +33,7 @@ internal sealed class OnboardingProcessConfiguration : IEntityTypeConfiguration<
         builder.Property(p => p.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.Property(p => p.UpdatedBy).HasColumnName("updated_by").IsRequired();
 
-        // Khoá lạc quan (ADR-013): mỗi lần lưu tăng version; lưu với version cũ bị từ chối (409).
+        // Optimistic lock (ADR-013): each save increments version; saving with an old version is rejected (409).
         builder.Property(p => p.Version).HasColumnName("version").IsConcurrencyToken().IsRequired();
 
         builder.HasIndex(p => new { p.Status, p.StartDate }).HasDatabaseName("ix_onb_process_status_start_date");

@@ -13,14 +13,14 @@ using OpenTelemetry.Trace;
 
 namespace Microsoft.Extensions.Hosting;
 
-// Dịch vụ chung của Aspire: service discovery, resilience, health check, OpenTelemetry.
-// Mọi log, metric, trace đi qua OpenTelemetry (ADR-020). Không dùng sink log riêng (Serilog file, Seq...).
+// Common Aspire services: service discovery, resilience, health checks, OpenTelemetry.
+// All logs, metrics and traces go through OpenTelemetry (ADR-020). No separate log sinks (Serilog file, Seq...).
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
-    /// <summary>ActivitySource / Meter được thu: mã HRM, M.E.AI (GenAI), Semantic Kernel, MCP.</summary>
+    /// <summary>ActivitySource / Meter collected: HRM code, M.E.AI (GenAI), Semantic Kernel, MCP.</summary>
     private static readonly string[] TelemetrySources =
     [
         "HRM.*",
@@ -51,7 +51,7 @@ public static class Extensions
 
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        // Semantic Kernel phát span/metric GenAI (không kèm nội dung prompt).
+        // Semantic Kernel emits GenAI spans/metrics (without prompt content).
         AppContext.SetSwitch("Microsoft.SemanticKernel.Experimental.GenAI.EnableOTelDiagnostics", true);
 
         builder.Logging.AddOpenTelemetry(logging =>
@@ -87,10 +87,10 @@ public static class Extensions
     }
 
     /// <summary>
-    /// Đích xuất telemetry (OTLP):
-    /// - OTEL_EXPORTER_OTLP_ENDPOINT: đích chính. Aspire AppHost tự đặt = Aspire dashboard; docker-compose đặt = otel-collector.
-    /// - OTEL_COLLECTOR_ENDPOINT: đích phụ (OTel Collector → Loki, Tempo, Prometheus) khi chạy bằng AppHost
-    ///   mà vẫn muốn xem trên Grafana. Có cả hai thì xuất song song.
+    /// Telemetry export destinations (OTLP):
+    /// - OTEL_EXPORTER_OTLP_ENDPOINT: primary destination. Aspire AppHost sets it to the Aspire dashboard; docker-compose sets it to otel-collector.
+    /// - OTEL_COLLECTOR_ENDPOINT: secondary destination (OTel Collector → Loki, Tempo, Prometheus) when running with AppHost
+    ///   but still want to view them in Grafana. With both, export in parallel.
     /// </summary>
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {

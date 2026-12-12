@@ -2,7 +2,7 @@ using HRM.SharedKernel;
 
 namespace HRM.Onboarding.Domain;
 
-/// <summary>Người mới trong process (<c>onb_process_person</c>). Gỡ bằng <see cref="Remove"/>, không xoá cứng.</summary>
+/// <summary>New hire in a process (<c>onb_process_person</c>). Removed with <see cref="Remove"/>, not hard-deleted.</summary>
 internal sealed class ProcessPerson : Entity
 {
     private ProcessPerson() { }
@@ -31,7 +31,7 @@ internal sealed class ProcessPerson : Entity
 
     public bool IsActive => Status == PersonStatus.Active;
 
-    /// <summary>Đủ thông tin tối thiểu để phát hành (BR-ONB-16): họ tên, chức danh, phòng ban.</summary>
+    /// <summary>Minimum information required to publish (BR-ONB-16): full name, job title, department.</summary>
     public bool IsComplete =>
         !string.IsNullOrWhiteSpace(FullName)
         && !string.IsNullOrWhiteSpace(JobTitle)
@@ -59,7 +59,7 @@ internal sealed class ProcessPerson : Entity
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-/// <summary>Dữ liệu một người mới khi thêm vào process (đã kiểm định dạng ở tầng Features).</summary>
+/// <summary>Data for one new hire when added to a process (format already validated in the Features layer).</summary>
 internal sealed record PersonDraft(
     string FullName,
     string? Email,
@@ -68,7 +68,7 @@ internal sealed record PersonDraft(
     long? ManagerId,
     PersonSource Source);
 
-/// <summary>Sửa một phần thông tin người mới: giá trị <c>null</c> nghĩa là giữ nguyên.</summary>
+/// <summary>Partially updates new hire information: a <c>null</c> value means keep the current value.</summary>
 internal sealed record PersonPatch(
     string? FullName,
     string? Email,

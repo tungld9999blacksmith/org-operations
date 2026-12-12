@@ -7,7 +7,7 @@ Tài liệu này chỉ ghi phần riêng của module Offboarding: thư mục n�
 
 ## 1. Nguyên tắc
 
-1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel.
+1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel. Quy tắc chi tiết: ADR-023…029 (onboarding arc42 mục 9).
 2. Mỗi `operationId` = một slice `Features/<OperationId>/` gồm Command/Query, Validator, Handler, Response, Endpoint (Minimal API). Không dùng controller.
 3. Handler không dùng EF Core hay HTTP; kiểm phạm vi dữ liệu trong handler. Endpoint không chứa nghiệp vụ.
 4. Offboarding không tham chiếu `Domain`/`Features` của module khác; chỉ dùng `Interfaces` hoặc integration event.

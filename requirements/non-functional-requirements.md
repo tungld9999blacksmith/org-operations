@@ -2,13 +2,13 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md)
+[← Back to README](../README.md)
 
 Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chốt.
 
 ## Bảo mật và phân quyền
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-SEC-01 | Ảnh giấy tờ và dữ liệu cá nhân được mã hoá khi lưu và khi truyền |
 | NFR-SEC-02 | Phân quyền theo vai trò và theo phạm vi dữ liệu (Own / Team / Dept / All / Step) như spec ticket. Admin hệ thống không xem nội dung giấy tờ |
@@ -18,7 +18,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## Dữ liệu cá nhân
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-PDP-01 | Lưu bản ghi đồng ý: nội dung đã đồng ý, phiên bản, thời điểm. Cho phép rút lại đồng ý và ghi nhận hệ quả |
 | NFR-PDP-02 | Có thời hạn lưu trữ cho từng loại dữ liệu; hết hạn thì xoá hoặc ẩn danh. Áp dụng riêng cho ứng viên không nhận việc và nhân viên đã nghỉ |
@@ -28,7 +28,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## AI
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-AI-01 | Mọi kết quả AI ghi log: model, phiên bản, thời điểm, người dùng, đầu vào đã che, đầu ra |
 | NFR-AI-02 | Dữ liệu nhạy cảm được che trước khi gửi AI. Không che được thì không gửi |
@@ -39,7 +39,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## Hiệu năng và sẵn sàng
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-PERF-01 | OCR một giấy tờ trả kết quả trong ≤ 15 giây; quá thời gian thì xử lý nền và báo khi xong |
 | NFR-PERF-02 | Màn hình danh sách, bảng theo dõi tải trong ≤ 2 giây với 500 hồ sơ đang mở |
@@ -49,7 +49,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## Audit và truy vết
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-AUD-01 | Audit log không sửa, không xoá được; lưu tối thiểu theo thời hạn HR / Pháp chế quy định |
 | NFR-AUD-02 | Từ một hồ sơ truy được: checklist, ticket con, giấy tờ, Sổ cấp phát, thư đã gửi, kết quả AI |
@@ -57,7 +57,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## Khả dụng và giao diện
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-UX-01 | Tuân thủ rule thiết kế VSF HRM tại [CLAUDE.md](../../CLAUDE.md) |
 | NFR-UX-02 | Cổng nhân viên mới dùng tốt trên điện thoại (chụp và tải giấy tờ) |
@@ -66,7 +66,7 @@ Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chố
 
 ## Tích hợp
 
-| ID | Yêu cầu |
+| ID | Requirement |
 |---|---|
 | NFR-INT-01 | V1 nhận dữ liệu offer và xuất đầu vào quyết toán bằng file; thiết kế sẵn điểm nối API cho giai đoạn sau |
 | NFR-INT-02 | Email và thông báo trong ứng dụng dùng chung dịch vụ với nền tảng ticket |

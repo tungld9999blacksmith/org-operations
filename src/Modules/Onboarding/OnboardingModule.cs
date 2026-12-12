@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HRM.Onboarding;
 
-/// <summary>Hai điểm vào duy nhất của module với host: đăng ký service và map route.</summary>
+/// <summary>The module's only two entry points to the host: service registration and route mapping.</summary>
 public static class OnboardingModule
 {
     public static IServiceCollection AddOnboardingModule(this IServiceCollection services, IConfiguration configuration)
@@ -23,14 +23,14 @@ public static class OnboardingModule
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        // Lịch làm việc dựng một lần từ cấu hình đã kiểm (múi giờ hợp lệ, giờ hạn HH:mm).
+        // The work schedule is built once from validated configuration (valid time zone, deadline time HH:mm).
         services.AddSingleton(sp => WorkSchedule.From(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OnboardingOptions>>().Value));
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         services.AddModelAssembly(assembly);
 
-        // Port của Domain → adapter Infrastructure (ADR-023, ADR-024).
+        // Domain port → Infrastructure adapter (ADR-023, ADR-024).
         services.AddScoped<IProcessRepository, Infrastructure.Persistence.ProcessRepository>();
         return services;
     }

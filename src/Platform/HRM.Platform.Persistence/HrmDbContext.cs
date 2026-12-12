@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRM.Platform.Persistence;
 
-/// <summary>DbContext duy nhất (ADR-013). Không khai báo DbSet: module dùng Set&lt;T&gt;() trong repository của mình.</summary>
+/// <summary>The single DbContext (ADR-013). It declares no DbSet: modules use Set&lt;T&gt;() in their own repositories.</summary>
 public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAssemblyRegistry registry)
     : DbContext(options), IUnitOfWork
 {
@@ -14,7 +14,7 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
     {
         modelBuilder.HasDefaultSchema(Schema);
 
-        // Hạ tầng dùng chung của platform (outbox, ADR-026) rồi đến cấu hình của từng module.
+        // Platform shared infrastructure (outbox, ADR-026) first, then each module's configuration.
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
 
         foreach (var assembly in registry.Assemblies)
@@ -23,7 +23,7 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
         }
     }
 
-    /// <summary>Đổi lỗi concurrency của EF thành lỗi của platform để tầng trên không phụ thuộc EF.</summary>
+    /// <summary>Converts EF concurrency errors into platform errors so upper layers do not depend on EF.</summary>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         try

@@ -36,9 +36,9 @@ internal sealed class StatusTransitionJob(IServiceScopeFactory scopes, IDistribu
 }
 ```
 
-Đăng ký trong `OnboardingModule.AddOnboardingModule` bằng `services.AddHostedService<StatusTransitionJob>()`.
+Register in `OnboardingModule.AddOnboardingModule` with `services.AddHostedService<StatusTransitionJob>()`.
 
-Quy tắc:
+Rules:
 
 - **Job không chứa nghiệp vụ.** Mọi quyết định nằm trong handler của một command. Job chỉ quyết định khi nào chạy.
 - **Mỗi lần chạy tạo scope mới.** `DbContext` và `ISender` là scoped; dùng chung scope giữa các vòng lặp là nguồn rò rỉ và lỗi kết nối.
@@ -57,7 +57,7 @@ Không dùng khoá để thay cho ràng buộc trong DB. Ví dụ: chống hai n
 | Job | Nhiệm vụ | Nguồn yêu cầu | Trạng thái |
 |---|---|---|---|
 | Outbox dispatcher | Đọc `shared_outbox_message` và gọi handler | ADR-026, [outbox.md](outbox.md) | Chưa viết |
-| Tính lại trạng thái thời gian | Đánh dấu quá hạn, sắp đến hạn (nếu lưu) | BR-ONB-07, BR-ONB-20 | Hiện trạng thái tính khi đọc (`TimeStatusCalculator`), không cần job |
+| Recalculate time status | Mark overdue, due soon (if stored) | BR-ONB-07, BR-ONB-20 | Status is calculated on read (`TimeStatusCalculator`); no job needed |
 | Nhắc việc | Nhắc người giữ sau 24 giờ, báo trưởng bộ phận sau 48 giờ; báo HR khi còn dưới 2 ngày làm việc trước D0 | BR-ONB-07 (cấu hình) | Chưa có yêu cầu chi tiết trong spec |
 | Chuyển trạng thái sau ngày làm việc cuối | Đóng hồ sơ offboarding | ADR-015 | Sprint sau |
 | Dọn dữ liệu hết thời hạn lưu | Ẩn danh hoá hồ sơ ứng viên không nhận việc | BR-DOC-12, Q-07 | Chờ quyết định |

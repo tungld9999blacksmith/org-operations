@@ -4,8 +4,8 @@ Trang React chạy trong Teams (static tab trong `hrm/src/teams-app/appPackage/m
 
 | Route | Màn | Gọi |
 |---|---|---|
-| `/teams/tickets` | Ticket của tôi (cần phản hồi, đang làm, đã xong) | `listMyTickets` |
-| `/teams/tickets/new` | Tạo ticket (form giống Adaptive Card của bot) | `createTicket` (module ticket) |
+| `/teams/tickets` | My tickets (needs response, in progress, completed) | `listMyTickets` |
+| `/teams/tickets/new` | Create ticket (form same as the bot's Adaptive Card) | `createTicket` (ticket module) |
 
 Việc khi bắt đầu:
 

@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HRM.Assets;
 
-/// <summary>Hai điểm vào duy nhất của module với host: đăng ký service và map route.</summary>
+/// <summary>The module's only two entry points to the host: service registration and route mapping.</summary>
 public static class AssetsModule
 {
     public static IServiceCollection AddAssetsModule(this IServiceCollection services)
@@ -15,7 +15,7 @@ public static class AssetsModule
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddModelAssembly(assembly);
 
-        // Đăng ký port → adapter của module tại đây, ví dụ:
+        // Register the module's port → adapter here, for example:
         // services.AddScoped<IProcessRepository, ProcessRepository>();
         return services;
     }

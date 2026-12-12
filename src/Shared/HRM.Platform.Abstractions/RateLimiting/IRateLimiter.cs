@@ -1,9 +1,9 @@
 namespace HRM.Platform.Abstractions.RateLimiting;
 
-/// <summary>Giới hạn tần suất theo định danh (người dùng, IP, tích hợp). Adapter: Redis (cửa sổ cố định, atomic bằng Lua).</summary>
+/// <summary>Rate limit per identity (user, IP, integration). Adapter: Redis (fixed window, atomic via Lua).</summary>
 public interface IRateLimiter
 {
-    /// <summary>Thử lấy <paramref name="permits"/> lượt trong cửa sổ <paramref name="window"/> cho <paramref name="identity"/>.</summary>
+    /// <summary>Tries to take <paramref name="permits"/> permits in <paramref name="window"/> for <paramref name="identity"/>.</summary>
     Task<RateLimitResult> TryAcquireAsync(
         string policy,
         string identity,
@@ -14,6 +14,6 @@ public interface IRateLimiter
 }
 
 /// <param name="Allowed">Còn quota thì true.</param>
-/// <param name="Remaining">Số lượt còn lại trong cửa sổ hiện tại (dùng cho header X-RateLimit-Remaining).</param>
-/// <param name="RetryAfter">Thời gian chờ đến khi cửa sổ reset (dùng cho header Retry-After khi bị chặn).</param>
+/// <param name="Remaining">Remaining quota in the current window (used for the X-RateLimit-Remaining header).</param>
+/// <param name="RetryAfter">Time to wait until the window resets (used for the Retry-After header when blocked).</param>
 public sealed record RateLimitResult(bool Allowed, int Remaining, TimeSpan RetryAfter);

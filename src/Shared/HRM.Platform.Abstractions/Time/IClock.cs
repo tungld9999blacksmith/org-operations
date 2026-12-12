@@ -1,6 +1,6 @@
 namespace HRM.Platform.Abstractions.Time;
 
-/// <summary>Đồng hồ máy chủ (NFR-TIME-01). Không dùng DateTime.Now trong Domain hay handler.</summary>
+/// <summary>Server clock (NFR-TIME-01). Do not use DateTime.Now in the Domain or in handlers.</summary>
 public interface IClock
 {
     DateTimeOffset UtcNow { get; }

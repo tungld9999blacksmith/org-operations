@@ -47,7 +47,7 @@ internal sealed class ChangeProcessStartDateHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Người được giao bận (BusyAssignees) cần lịch rảnh của Sprint 3; hiện trả danh sách rỗng.
+        // Busy assignees (BusyAssignees) need the availability calendar from Sprint 3; currently returns an empty list.
         return Result<StartDateChangeResponse>.Success(new StartDateChangeResponse(
             ProcessMapper.ToDetail(process, schedule, now),
             []));

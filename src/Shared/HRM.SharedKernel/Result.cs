@@ -1,6 +1,6 @@
 namespace HRM.SharedKernel;
 
-/// <summary>Kết quả của handler: thành công, hoặc một mã lỗi kèm danh sách vi phạm (422 violations[]).</summary>
+/// <summary>Handler result: success, or an error code with a list of violations (422 violations[]).</summary>
 public class Result
 {
     protected Result(bool isSuccess, string? errorCode, IReadOnlyList<Error> errors)

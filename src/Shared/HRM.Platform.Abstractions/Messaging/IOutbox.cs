@@ -1,11 +1,11 @@
 namespace HRM.Platform.Abstractions.Messaging;
 
 /// <summary>
-/// Ghi integration event vào bảng outbox trong transaction hiện tại (ADR-026). Chỉ thêm dòng, không commit:
-/// UnitOfWork của use case commit cùng dữ liệu nghiệp vụ.
+/// Writes the integration event to the outbox table in the current transaction (ADR-026). Only adds the row; does not commit:
+/// The use case's UnitOfWork commits together with the business data.
 /// </summary>
 public interface IOutbox
 {
-    /// <param name="dedupKey">Khoá nghiệp vụ tuỳ chọn; trùng khoá sẽ bị từ chối bởi chỉ mục duy nhất.</param>
+    /// <param name="dedupKey">Optional business key; a duplicate key is rejected by the unique index.</param>
     void Add(IIntegrationEvent integrationEvent, string? dedupKey = null);
 }

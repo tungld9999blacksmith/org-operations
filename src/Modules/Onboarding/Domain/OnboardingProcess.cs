@@ -3,17 +3,17 @@ using HRM.SharedKernel;
 namespace HRM.Onboarding.Domain;
 
 /// <summary>
-/// Aggregate gốc của process onboarding (ENT-ONB-001): người mới, chặng, việc chuẩn bị, hồ sơ.
-/// Mọi thay đổi đi qua đây; hạn (<c>due_at</c>) do aggregate tính (BR-ENT-001).
+/// Root aggregate of the onboarding process (ENT-ONB-001): new hires, steps, preparation tasks, cases.
+/// All changes go through here; the deadline (<c>due_at</c>) is calculated by the aggregate (BR-ENT-001).
 /// <para>
-/// Quy tắc phạm vi: sửa người mới, chặng, giá trị theo người và việc chuẩn bị chỉ khi process còn Nháp.
-/// Sau phát hành chỉ đổi tên, đổi D0 và cập nhật việc chuẩn bị. Các thao tác sau phát hành cần ticket và
-/// hồ sơ (BR-ONB-12) chưa có trong bản này.
+/// Scope rule: new hires, steps, per-person values and preparation tasks can be edited only while the process is Draft.
+/// After publishing, only the name, D0 and preparation tasks can change. Other post-publish operations need a ticket and
+/// cases (BR-ONB-12) are not in this version.
 /// </para>
 /// </summary>
 internal sealed class OnboardingProcess : AggregateRoot
 {
-    /// <summary>Mã rule nghiệp vụ dùng trong <c>violations[].rule</c> (BR-ONB-16).</summary>
+    /// <summary>Business rule codes used in <c>violations[].rule</c> (BR-ONB-16).</summary>
     public const string PublishRule = "BR-ONB-16";
 
     public const int MaxNameLength = 200;
@@ -90,7 +90,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         return Result.Success();
     }
 
-    /// <summary>Đổi D0 và tính lại mọi hạn chưa xong (BR-ONB-03). Không đổi sau khi process đã kết thúc.</summary>
+    /// <summary>Changes D0 and recalculates every unfinished deadline (BR-ONB-03). Cannot change after the process has finished.</summary>
     public Result ChangeStartDate(DateOnly startDate, DateOnly today, WorkSchedule schedule, long actorId, DateTimeOffset now)
     {
         if (Status == ProcessStatus.Done)
@@ -250,7 +250,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         return Result<ProcessStep>.Success(step);
     }
 
-    /// <summary>Xoá mềm chặng (ENT-ONB-001 mục 16). Việc chuẩn bị đang gắn chặng này được giữ nguyên.</summary>
+    /// <summary>Soft-deletes a step (ENT-ONB-001 section 16). Preparation tasks linked to this step are kept as they are.</summary>
     public Result DeleteStep(long stepId, long actorId, DateTimeOffset now)
     {
         if (!IsDraft)
@@ -324,7 +324,7 @@ internal sealed class OnboardingProcess : AggregateRoot
     }
 
     /// <summary>
-    /// Cập nhật việc chuẩn bị. Được phép sau phát hành. "Không áp dụng" phải kèm lý do (BR-ONB-04).
+    /// Updates a preparation task. Allowed after publishing. "Not applicable" requires a reason (BR-ONB-04).
     /// </summary>
     public Result<PrepTask> UpdatePrepTask(long prepTaskId, PrepTaskPatch patch, long actorId, DateTimeOffset now)
     {
@@ -365,7 +365,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         return Result<PrepTask>.Success(task);
     }
 
-    /// <summary>Các điều kiện phát hành (BR-ONB-16). Trả danh sách rỗng khi đủ điều kiện.</summary>
+    /// <summary>Publish conditions (BR-ONB-16). Returns an empty list when all conditions are met.</summary>
     public IReadOnlyList<Error> PublishViolations()
     {
         var violations = new List<Error>();
@@ -386,8 +386,8 @@ internal sealed class OnboardingProcess : AggregateRoot
     }
 
     /// <summary>
-    /// Phát hành: DRAFT → RUNNING, mở một hồ sơ cho mỗi người mới đang hoạt động (BR-ONB-01).
-    /// Người gọi phải kiểm BR-ONB-16 và BR-ONB-01 trước (<see cref="PublishViolations"/>).
+    /// Publish: DRAFT → RUNNING, opens one case for each active new hire (BR-ONB-01).
+    /// The caller must check BR-ONB-16 and BR-ONB-01 first (<see cref="PublishViolations"/>).
     /// </summary>
     public Result Publish(WorkSchedule schedule, long actorId, DateTimeOffset now)
     {
@@ -424,7 +424,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         return Result.Success();
     }
 
-    /// <summary>Email của người đang hoạt động, dùng cho kiểm BR-ONB-01 ở tầng ứng dụng.</summary>
+    /// <summary>Email of the active person, used for the BR-ONB-01 check in the application layer.</summary>
     public IReadOnlyList<string> ActiveEmails() =>
         ActivePeople.Select(p => p.Email).OfType<string>().ToList();
 

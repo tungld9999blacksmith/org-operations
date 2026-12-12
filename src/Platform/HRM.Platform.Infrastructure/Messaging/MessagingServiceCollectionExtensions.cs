@@ -8,7 +8,7 @@ namespace HRM.Platform.Infrastructure.Messaging;
 
 public static class MessagingServiceCollectionExtensions
 {
-    /// <summary>Transactional outbox (ADR-026): IOutbox ghi cùng transaction, OutboxDispatcher xử lý nền.</summary>
+    /// <summary>Transactional outbox (ADR-026): IOutbox writes in the same transaction, OutboxDispatcher processes in the background.</summary>
     public static IServiceCollection AddHrmOutbox(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<OutboxOptions>().Bind(configuration.GetSection(OutboxOptions.SectionName));
@@ -19,8 +19,8 @@ public static class MessagingServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Mã tương quan (ADR-020): middleware gắn X-Correlation-Id, outbox lưu mã vào event,
-    /// HttpClient ra ngoài tự chuyển mã đi. Dùng TraceId của framework làm mặc định.
+    /// Correlation id (ADR-020): middleware attaches X-Correlation-Id, the outbox stores the id in the event,
+    /// Outgoing HttpClient forwards the id automatically. Uses the framework's TraceId by default.
     /// </summary>
     public static IServiceCollection AddHrmCorrelation(this IServiceCollection services)
     {

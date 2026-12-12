@@ -4,7 +4,7 @@ using HRM.Platform.Abstractions.Messaging;
 
 namespace HRM.Onboarding.Features.CreateProcess;
 
-/// <summary>Tạo process Nháp (đơn hoặc đợt) kèm người mới tuỳ chọn. Operation <c>createProcess</c>.</summary>
+/// <summary>Creates a Draft process (single or batch) with optional new hires. Operation <c>createProcess</c>.</summary>
 internal sealed record CreateProcessCommand(
     ProcessType Type,
     string Name,

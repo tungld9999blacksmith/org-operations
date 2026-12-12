@@ -17,16 +17,16 @@ hrm/src/
 ├── HRM.slnx
 ├── Directory.Build.props               # net10.0, nullable, InternalsVisibleTo cho test
 ├── Host/
-│   ├── HRM.Api/                        # executable duy nhất: Program.cs, Dockerfile, appsettings
-│   ├── HRM.AppHost/                    # Aspire, chỉ dùng khi dev
+│   ├── HRM.Api/                        # the only executable: Program.cs, Dockerfile, appsettings
+│   ├── HRM.AppHost/                    # Aspire, development only
 │   └── HRM.ServiceDefaults/            # OpenTelemetry, health, resilience
 ├── Shared/
 │   ├── HRM.SharedKernel/               # Entity, AggregateRoot, Result, Error, ErrorCodes
 │   ├── HRM.ProcessKernel/              # engine process chung Onboarding/Offboarding (ADR-009), TimeStatus
 │   └── HRM.Platform.Abstractions/      # port: IClock, ICurrentUser, IUnitOfWork, IOutbox, IDistributedLock, IEndpoint...
 ├── Platform/
-│   ├── HRM.Platform.Persistence/       # HrmDbContext duy nhất, migrations, schema "hrm"
-│   ├── HRM.Platform.Infrastructure/    # adapter: xác thực, pipeline validation, Problem Details, Redis lock
+│   ├── HRM.Platform.Persistence/       # the single HrmDbContext, migrations, schema "hrm"
+│   ├── HRM.Platform.Infrastructure/    # adapters: authentication, validation pipeline, Problem Details, Redis lock
 │   └── HRM.Platform.AI/                # M.E.AI, Semantic Kernel, masking, vector store (xem ai-platform.md)
 └── Modules/
     ├── Onboarding/                     # đã có 15 operation (sprint 2)
@@ -40,11 +40,11 @@ Bố cục của một module (ví dụ `Modules/Onboarding`):
 
 ```text
 Modules/Onboarding/
-├── Domain/                    # aggregate, entity con, enum, rule thuần; Repositories/ (port, internal)
-├── Interfaces/                # PUBLIC duy nhất: API cho module khác, options cấu hình, integration event
-├── Common/                    # OnboardingAccess (quyền), ErrorMapping, Mappers/, Responses/, Bodies/, Validation/
+├── Domain/                    # aggregates, child entities, enums, pure rules; Repositories/ (ports, internal)
+├── Interfaces/                # the ONLY public part: API for other modules, configuration options, integration events
+├── Common/                    # OnboardingAccess (permissions), ErrorMapping, Mappers/, Responses/, Bodies/, Validation/
 ├── Infrastructure/
-│   └── Persistence/           # IEntityTypeConfiguration, ProcessRepository (cài đặt port)
+│   └── Persistence/           # IEntityTypeConfiguration, ProcessRepository (implements the port)
 ├── Features/<UseCase>/        # Command, Validator, Handler, Endpoint (+ Response khi riêng)
 └── OnboardingModule.cs        # AddOnboardingModule(), MapOnboardingEndpoints()
 ```
@@ -55,23 +55,23 @@ Ví dụ thực tế: [Modules/Onboarding](../../../src/Modules/Onboarding/) (15
 
 | Thư mục | Chứa gì | Không được chứa |
 |---|---|---|
-| `Domain` | Aggregate (`OnboardingProcess`), entity con, enum, rule nghiệp vụ, port repository (`IProcessRepository`) | EF Core, HTTP, DTO, cấu hình |
-| `Interfaces` | Interface cho module khác, record tích hợp, `OnboardingOptions` | Type `internal` của Domain |
-| `Common` | Mapper Domain → response, mapping `Result` → HTTP, helper quyền, validator dùng chung | Nghiệp vụ chỉ dùng một slice |
-| `Infrastructure` | `IEntityTypeConfiguration`, repository, adapter cài port | Dùng trực tiếp từ `Features` |
-| `Features/<UseCase>` | Một command/query, validator, handler, endpoint | Gọi slice khác |
+| `Domain` | Aggregate (`OnboardingProcess`), child entities, enums, business rules, repository port (`IProcessRepository`) | EF Core, HTTP, DTO, configuration |
+| `Interfaces` | Interfaces for other modules, integration records, `OnboardingOptions` | `internal` types of Domain |
+| `Common` | Domain → response mapper, `Result` → HTTP mapping, permission helpers, shared validators | Business logic used by only one slice |
+| `Infrastructure` | `IEntityTypeConfiguration`, repositories, adapters implementing ports | Used directly from `Features` |
+| `Features/<UseCase>` | One command/query, validator, handler, endpoint | Calls other slices |
 
 ## Quy tắc phụ thuộc
 
 | Thư mục | Được phụ thuộc |
 |---|---|
-| `Domain` | `HRM.SharedKernel`, `HRM.ProcessKernel` (chỉ Onboarding, Offboarding) |
+| `Domain` | `HRM.SharedKernel`, `HRM.ProcessKernel` (Onboarding, Offboarding only) |
 | `Interfaces` | `Domain`, `HRM.SharedKernel`, `HRM.Platform.Abstractions` |
 | `Common` | `Domain`, `Interfaces` |
 | `Infrastructure` | `Domain`, `Common`, `HRM.Platform.Persistence` |
 | `Features` | `Domain`, `Common`, `Interfaces`, `HRM.Platform.Abstractions` — **không** `Infrastructure` hay `HRM.Platform.Persistence` |
-| Module khác | Chỉ `Interfaces` của module này |
-| `HRM.Api` | Chỉ gọi `Add<Module>Module()` và `Map<Module>Endpoints()` |
+| Other modules | Only the `Interfaces` of this module |
+| `HRM.Api` | Only calls `Add<Module>Module()` and `Map<Module>Endpoints()` |
 
 Hiện chưa có công cụ kiểm tự động. Project `HRM.ArchitectureTests` đã có nhưng chưa có test và chưa thêm NetArchTest (xem [testing.md](testing.md)).
 
@@ -96,7 +96,7 @@ Ngoại lệ không bắt trong handler → HrmExceptionHandler (Platform/HRM.Pl
    ValidationException → 400 · ConcurrencyException → 409 · BadHttpRequest → 400 · khác → 500 (không lộ chi tiết)
 ```
 
-Quy tắc:
+Rules:
 
 - **Endpoint không chứa nghiệp vụ**: chỉ map HTTP → command và `Result` → HTTP.
 - **Handler không dùng EF Core, `DbContext` hay kiểu HTTP**. Handler chỉ nói chuyện với port trong `Domain/Repositories` và `IUnitOfWork`.
@@ -105,13 +105,13 @@ Quy tắc:
 
 ## Đặt tên
 
-| Loại | Quy ước | Ví dụ |
+| Type | Convention | Example |
 |---|---|---|
 | Slice | `Features/<OperationId PascalCase>/` | `Features/PublishProcess/` |
 | Request | `<OperationId>Command` hoặc `<OperationId>Query` | `PublishProcessCommand` |
 | Endpoint | `<OperationId>Endpoint : IEndpoint`, `.WithName("<operationId>")` | `PublishProcessEndpoint` |
 | Body HTTP | `<Schema>Body` trong `Common/Bodies` | `CreateProcessBody`, `PersonWriteBody` |
-| Bảng | tiền tố module, snake_case | `onb_process`, `ofb_leaver` |
+| Table | module prefix, snake_case | `onb_process`, `ofb_leaver` |
 | Route | `/api/v1` + path trong openapi | `/api/v1/onboarding/processes/{processId}` |
 
 `operationId` lấy từ [openapi.yaml](../../../onboarding/docs/api/openapi.yaml). Tên đó giữ ổn định vì frontend và tài liệu tham chiếu nó.
@@ -133,21 +133,21 @@ Mã lỗi chỉ lấy từ `ErrorCodes` (`Shared/HRM.SharedKernel/ErrorCodes.cs`
 
 | `errorCode` | HTTP | Khi nào |
 |---|---|---|
-| `VALIDATION_FAILED` | 400 | Dữ liệu sai định dạng hoặc vi phạm rule trường (`errors` theo tên trường) |
-| `AUTH_INVALID_CREDENTIALS` | 401 | Thiếu hoặc sai xác thực |
-| `ACCESS_DENIED` | 403 | Đã đăng nhập nhưng vai trò không đủ |
-| `RESOURCE_NOT_FOUND` | 404 | Không có hoặc ngoài phạm vi |
-| `BUSINESS_CONFLICT` | 409 | Sai trạng thái, hoặc `version` đã cũ |
-| `CASE_ALREADY_OPEN` | 409 | Người mới đã có hồ sơ mở ở process khác (BR-ONB-01) |
-| `PUBLISH_VALIDATION_FAILED` | 422 | Không đủ điều kiện phát hành (BR-ONB-16), kèm `violations[]` |
-| `INTERNAL_SERVER_ERROR` | 500 | Lỗi không dự kiến; log đầy đủ phía server |
+| `VALIDATION_FAILED` | 400 | Data in the wrong format or breaking a field rule (`errors` by field name) |
+| `AUTH_INVALID_CREDENTIALS` | 401 | Authentication missing or wrong |
+| `ACCESS_DENIED` | 403 | Signed in, but the role is not enough |
+| `RESOURCE_NOT_FOUND` | 404 | Does not exist or is out of scope |
+| `BUSINESS_CONFLICT` | 409 | Wrong status, or `version` is stale |
+| `CASE_ALREADY_OPEN` | 409 | The new hire already has an open case in another process (BR-ONB-01) |
+| `PUBLISH_VALIDATION_FAILED` | 422 | Not eligible for publishing (BR-ONB-16), with `violations[]` |
+| `INTERNAL_SERVER_ERROR` | 500 | Unexpected error; full log on the server |
 
 Ví dụ `422`:
 
 ```json
 {
   "type": "https://hrm.example/problems/business-rule",
-  "title": "Process chưa đủ điều kiện phát hành",
+  "title": "Process not eligible for publishing",
   "status": 422,
   "detail": "Chặng \"Nhận máy tính\" chưa có địa điểm.",
   "errorCode": "PUBLISH_VALIDATION_FAILED",

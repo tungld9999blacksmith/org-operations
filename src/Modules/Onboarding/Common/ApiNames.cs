@@ -3,8 +3,8 @@ using System.Text;
 namespace HRM.Onboarding.Common;
 
 /// <summary>
-/// Đổi qua lại giữa tên enum C# (PascalCase) và tên trong API (SNAKE_UPPER, ví dụ <c>NewHire</c> ↔ <c>NEW_HIRE</c>).
-/// Dùng cho tham số truy vấn dạng chuỗi; phần thân JSON do <c>JsonStringEnumConverter</c> xử lý.
+/// Converts between C# enum names (PascalCase) and API names (SNAKE_UPPER, for example <c>NewHire</c> ↔ <c>NEW_HIRE</c>).
+/// Used for string query parameters; the JSON body is handled by <c>JsonStringEnumConverter</c>.
 /// </summary>
 internal static class ApiNames
 {

@@ -35,7 +35,7 @@ Quy ước như Onboarding: `bigint id`, `timestamptz` UTC, tiền tố `ofb_`; 
 | `ofb_exit_interview` | `leaver_id`, `status` (PENDING, DONE, DECLINED), `answers` (mã hoá), `reason_codes`, `recorded_by` |
 | `ofb_track_message` | Tin nhắn: `process_id`, `channel` (COMMON, INTERNAL), `author_id`, `body`, `item_ref`, `privacy_tag` (NONE, DEBT, SETTLEMENT, EXIT) |
 | `ofb_library_item` | Tài liệu import / export như Onboarding |
-| *dùng chung* | `tkt_ticket`, `shared_asset_ledger`, `shared_work_calendar`, `shared_reminder_log`, `shared_ai_suggestion`, `shared_audit_log`, `shared_file_object` |
+| *dùng chung* | `tkt_ticket`, `shared_asset_ledger`, `shared_work_calendar`, `shared_reminder_log`, `shared_outbox_message`, `shared_ai_suggestion`, `shared_audit_log`, `shared_file_object` |
 
 ## Soft delete
 

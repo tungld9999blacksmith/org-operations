@@ -30,7 +30,7 @@ Log kỹ thuật (không chứa dữ liệu cá nhân) phục vụ vận hành. 
 
 ## 8.6 Database Transactions
 
-Phát hành process (hồ sơ + ticket + trạng thái), hoàn thành ticket cấp phát (ticket + Sổ cấp phát), đổi D0 (mọi `dueAt`) mỗi việc là một transaction. Thông báo gửi sau commit qua outbox.
+Một use case là một transaction (ADR-029). Phát hành process (hồ sơ + ticket + trạng thái), hoàn thành ticket cấp phát (ticket + Sổ cấp phát), đổi D0 (mọi `dueAt`) là các ví dụ; trường hợp xuyên module chạy trong cùng transaction. Thông báo và tệp gửi qua outbox ghi cùng transaction (ADR-026).
 
 ## 8.7 Soft Delete
 
@@ -59,3 +59,27 @@ Một hồ sơ mở cho mỗi người (ràng buộc duy nhất); optimistic con
 ## 8.13 AI
 
 Mọi gọi AI qua AI Gateway: che dữ liệu, ghi log model/phiên bản/đầu vào đã che/đầu ra; lưu gợi ý với trạng thái `PENDING → APPLIED | DISMISSED`; chỉ `applyAiSuggestion` mới ghi dữ liệu nghiệp vụ (BR-COM-02).
+
+## 8.14 Outbox
+
+Việc phụ gắn với một thay đổi nghiệp vụ (email, thông báo, tệp, đồng bộ sang hệ thống khác) đi qua `shared_outbox_message` ghi cùng transaction với dữ liệu (ADR-026). Dispatcher là `BackgroundService` claim bằng `SKIP LOCKED` kèm lease; handler idempotent (at-least-once); event `DEAD` giữ để điều tra và có thao tác requeue. Payload chỉ chứa id và dữ liệu tối thiểu; `last_error_type` chỉ lưu tên lớp lỗi, không lưu message. Tham khảo thiết kế dự án P-146 ([ev-care-p146](../technology-reference/ev-care-p146.md)).
+
+## 8.15 Background jobs
+
+Mọi job là `BackgroundService` trong `hrm-api` (ADR-027). Thân job chỉ gửi command qua `ISender`. Mỗi lần chạy có khoá Redis; job idempotent nhờ khoá nghiệp vụ. Lịch bên dưới là **đề xuất**, cấu hình được; giá trị lấy từ các spec và business rule.
+
+| Job | Lịch (đề xuất) | Module sở hữu | Khoá idempotent | Nguồn |
+|---|---|---|---|---|
+| Nhắc việc quá hạn 24 giờ, leo thang trưởng bộ phận sau 48 giờ | Mỗi 15 phút | Onboarding | `(item, mốc)` trong `shared_reminder_log` | BR-ONB-07, AC-UC-ONB-10 |
+| Cảnh báo HR khi còn dưới 2 ngày làm việc trước D0 | Mỗi 15 phút | Onboarding | `(item, HR_D1)` | BR-ONB-07 |
+| Leo thang ticket quá hạn chấp nhận | Mỗi 15 phút | TicketManagement | `(ticket, mốc)` | BR-ONB-17, BR-OFB-20 |
+| Cảnh báo tài khoản còn mở sau giờ khoá (LWD) | Mỗi 5 phút | Offboarding | `(revocation, mốc)` | BR-OFB-06, AC-UC-OFB-05 |
+| Chuyển hồ sơ sang `AWAITING_SETTLEMENT` sau LWD | Hằng ngày | Offboarding | `(case)` | ENT-OFB-001 mục 8 |
+| Cảnh báo hạn thanh toán còn 3 ngày làm việc | Hằng ngày | Offboarding | `(case, mốc)` | BR-OFB-10, AC-UC-OFB-14 |
+| Leo thang clearance `NO_RESPONSE` (24 giờ, 48 giờ) | Mỗi 15 phút | Offboarding | `(clearance, mốc)` | BR-OFB-08, AC-UC-OFB-14 |
+| `OutboxDispatcher` | Quét mỗi 10 giây và khi có tín hiệu sau commit | Platform | `SKIP LOCKED`, `dedup_key` | ADR-026 |
+| Dọn outbox `SUCCEEDED` quá hạn lưu | Hằng ngày 03:30 | Platform | — | ADR-026 |
+| Xoá dữ liệu ứng viên không nhận việc khi hết hạn lưu | Hằng ngày | Onboarding | theo bản ghi | NFR-PDP-02, BR-DOC-12 |
+| OCR nền cho ảnh giấy tờ | Theo sự kiện (outbox) | Onboarding | `ctx.event_id` | US-ONB-06, NFR-AI-05 |
+
+Không phải job định kỳ: xuất file quyết toán cho Payroll chạy khi C&B chốt (`sendSettlementInput`), không theo lịch (NFR-INT-01).

@@ -1,6 +1,6 @@
 namespace HRM.Platform.Infrastructure.Storage;
 
-/// <summary>Mục "Storage" trong cấu hình (ADR-008). Khoá truy cập S3 đặt ở secret store, không commit.</summary>
+/// <summary>The "Storage" section of the configuration (ADR-008). S3 access keys go in the secret store, never committed.</summary>
 public sealed class StorageOptions
 {
     public const string SectionName = "Storage";
@@ -14,10 +14,10 @@ public sealed class StorageOptions
 
 public enum StorageProvider
 {
-    /// <summary>Đĩa cục bộ, dùng khi dev chạy không có MinIO.</summary>
+    /// <summary>Local disk, used in development when MinIO is not running.</summary>
     Local,
 
-    /// <summary>S3 API: MinIO (dev, qua AppHost/docker) hoặc AWS S3 (production).</summary>
+    /// <summary>S3 API: MinIO (dev, via AppHost/docker) or AWS S3 (production).</summary>
     S3,
 }
 
@@ -28,10 +28,10 @@ public sealed class LocalStorageOptions
 
 public sealed class S3StorageOptions
 {
-    /// <summary>Endpoint S3. MinIO local: http://localhost:9000. AWS S3: để trống không được, đặt endpoint vùng.</summary>
+    /// <summary>S3 endpoint. Local MinIO: http://localhost:9000. AWS S3: must not be left empty; set the regional endpoint.</summary>
     public string ServiceUrl { get; init; } = "http://localhost:9000";
 
-    /// <summary>Bucket phải tồn tại trước khi chạy (tạo bằng script hạ tầng).</summary>
+    /// <summary>The bucket must exist before running (create it with the infrastructure script).</summary>
     public string Bucket { get; init; } = "hrm-files";
 
     public string AccessKey { get; init; } = "";
@@ -40,6 +40,6 @@ public sealed class S3StorageOptions
 
     public string Region { get; init; } = "us-east-1";
 
-    /// <summary>MinIO cần path-style (http://host/bucket/key).</summary>
+    /// <summary>MinIO needs path-style addressing (http://host/bucket/key).</summary>
     public bool ForcePathStyle { get; init; } = true;
 }

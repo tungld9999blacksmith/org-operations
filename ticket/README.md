@@ -2,13 +2,13 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md)
+[← Back to README](../README.md)
 
 Tài liệu này **không** viết lại spec ticket. Nguồn gốc: [02-spec-v2.md](../../Ai-Ticket-Agent/02-spec-v2.md) (bản chốt) và [01-brainstorm-v1.md](../../Ai-Ticket-Agent/01-brainstorm-v1.md).
 
 ## 1. Tóm tắt spec ticket v2.0
 
-| Hạng mục | Nội dung |
+| Item | Content |
 |---|---|
 | Phạm vi | 3 use case: ticket nghỉ · OT và chấm công · yêu cầu tuyển dụng |
 | Use case | UC-01…UC-07 |
@@ -24,7 +24,7 @@ Tài liệu này **không** viết lại spec ticket. Nguồn gốc: [02-spec-v2
 | Luồng duyệt cấu hình được | Duyệt đơn nghỉ việc (UC-OFB-01) |
 | Hộp việc chung, phân công theo bộ phận | Ticket thực hiện của back-office |
 | Nhắc 24 giờ, leo thang 48 giờ | Mọi đầu việc onboarding, offboarding (BR-ONB-07) |
-| Uỷ quyền | Quản lý vắng trong thời gian onboarding |
+| Delegation | Manager absent during onboarding |
 | Audit log | Mọi thao tác trên hồ sơ |
 | Nguyên tắc AI-1…AI-5 | Toàn cụm |
 
@@ -32,7 +32,7 @@ Tài liệu này **không** viết lại spec ticket. Nguồn gốc: [02-spec-v2
 
 Spec v2.0 chỉ có **ticket phê duyệt** (xin – duyệt). Onboarding/Offboarding cần thêm **ticket thực hiện** (giao – làm – xác nhận), tương ứng UC-34 "Nhận và hoàn thành việc sau duyệt" trong brainstorm v1 mục 13.3.
 
-| # | Bổ sung | Mô tả |
+| # | Addition | Description |
 |---|---|---|
 | T-01 | Loại "ticket thực hiện" | Không có bước duyệt. Trạng thái: Mới → Đã nhận → Đang làm → Hoàn thành / Trả về. Giao cho **hàng đợi bộ phận**, một người nhận |
 | T-02 | Ticket con thuộc một hồ sơ | Ticket gắn với hồ sơ onboarding/offboarding; hồ sơ huỷ thì ticket con đóng theo |
@@ -62,9 +62,9 @@ Danh mục ticket thực hiện: xem [Danh mục đầu việc onboarding](../on
 | Màn hình | Vai trò xem | Bám theo |
 |---|---|---|
 | Ticket của tôi | Mọi vai trò | Số dư phép, OT tháng/năm; lọc trạng thái; drawer chi tiết, huỷ ticket |
-| Tạo ticket | Mọi vai trò (tuyển dụng chỉ Quản lý) | UC-01…04, US-01…03, 06, 09, 11…13; BR-01…05, 07, 08; AI gợi ý trong form (L-01) |
+| Create ticket | Every role (recruitment: Manager only) | UC-01…04, US-01…03, 06, 09, 11…13; BR-01…05, 07, 08; AI suggestions in the form (L-01) |
 | Hộp duyệt | Quản lý | UC-05, US-05, 10; duyệt hàng loạt, AI gắn cờ, từ chối bắt buộc lý do |
-| Việc của bộ phận | IT | T-01…T-05: Nhận → Bắt đầu → Hoàn thành (bắt buộc kết quả) / Trả về |
+| Department task | IT | T-01…T-05: Accept → Start → Complete (result required) / Return |
 | Chốt kỳ công | C&B | UC-07, BR-09, BR-10 |
 
-Đổi vai trò bằng ô "Xem với vai trò" trên header; nút mặt trăng đổi chế độ sáng/tối. Dữ liệu là mẫu, không lưu khi tải lại trang.
+Change the role with the "View as role" box in the header; the moon button switches light/dark mode. Data is sample data and is not saved when the page reloads.

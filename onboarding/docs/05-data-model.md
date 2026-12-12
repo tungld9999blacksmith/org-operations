@@ -44,6 +44,7 @@ Quy ước: khoá `bigint id`, thời điểm `timestamptz` lưu UTC, tiền t�
 | `shared_ai_suggestion` | Gợi ý AI: `feature`, `target_ref`, `input_masked`, `output`, `model`, `status` (PENDING, APPLIED, DISMISSED), `requested_by` |
 | `shared_audit_log` | Audit chỉ thêm |
 | `shared_file_object` | Metadata tệp trên object storage |
+| `shared_outbox_message` | Outbox (ADR-026), chủ: Platform. `event_type`, `aggregate_type`, `aggregate_id`, `payload` (jsonb), `dedup_key` (unique), `status` (PENDING, SUCCEEDED, DEAD), `attempts`, `next_attempt_at`, `lease_until`, `last_error_type`, `created_at`, `processed_at`, `trace_id`. Ghi cùng transaction với dữ liệu nghiệp vụ |
 
 ## Soft delete
 
