@@ -29,7 +29,7 @@ export function PageHeader({
   )
 }
 
-/** Trang nội dung: giới hạn bề rộng, khoảng cách giữa các vùng 24. */
+/** Content page: limits the width, 24 spacing between regions. */
 export function Page({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn("mx-auto flex w-full max-w-[1320px] flex-col gap-6 p-6", className)}>{children}</div>
 }
@@ -80,11 +80,11 @@ export function MessageBar({ intent = "info", children, className }: { intent?: 
 
 /* ---------------- AI suggestion (BR-COM-02) ---------------- */
 export function AiSuggestion({
-  label = "Gợi ý của AI",
+  label = "AI suggestion",
   children,
   meta,
   onApply,
-  applyLabel = "Áp dụng",
+  applyLabel = "Apply",
   onDismiss,
   className,
 }: {
@@ -113,7 +113,7 @@ export function AiSuggestion({
           )}
           {onDismiss && (
             <Button variant="ghost" size="sm" onClick={onDismiss}>
-              Bỏ qua
+              Skip
             </Button>
           )}
         </div>
@@ -155,7 +155,7 @@ export function Segmented<T extends string>({
   )
 }
 
-/* ---------------- Tabs (gạch chân violet) ---------------- */
+/* ---------------- Tabs (violet underline) ---------------- */
 export function TabBar<T extends string>({
   value,
   onChange,

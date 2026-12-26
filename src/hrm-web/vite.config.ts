@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
-// Dev: /api chuyển tới hrm-api. Khi chạy qua Aspire, AppHost cấp biến services__hrm-api__http__0.
+// Dev: /api is proxied to hrm-api. Under Aspire, AppHost provides the variable services__hrm-api__http__0.
 const apiTarget =
   process.env['services__hrm-api__https__0'] ??
   process.env['services__hrm-api__http__0'] ??

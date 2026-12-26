@@ -13,7 +13,7 @@ import { patchStep, type Update } from "@/shared/process-engine/mutations"
 import type { Step } from "@/shared/process-engine/types"
 import { addWorkingDays, fmtDate, normalize } from "@/shared/lib/dates"
 
-/** Khối "Phụ trách" của chặng (F-ONB-18): ticket tới phòng ban hoặc chọn người theo lịch rảnh. */
+/** The "In charge" block of a step (F-ONB-18): ticket to a department, or choose a person by availability. */
 export function OwnerBlock({
   cfg,
   step: s,
@@ -34,7 +34,7 @@ export function OwnerBlock({
   const o = s.owner!
   const setOwner = (patch: Partial<typeof o>) => update(patchStep(s.id, (st) => ({ ...st, owner: { ...st.owner!, ...patch } })))
 
-  const inDept = cfg.members.filter((m) => !o.dept || o.dept === "Phòng ban của người mới" || m.dept === o.dept)
+  const inDept = cfg.members.filter((m) => !o.dept || o.dept === "The new hire’s department" || m.dept === o.dept)
   const list = (q ? cfg.members.filter((m) => normalize(m.name + m.dept + m.role).includes(normalize(q))) : inDept)
     .slice()
     .sort((a, b) => Number(availability(cfg, b.name).free) - Number(availability(cfg, a.name).free))
@@ -44,20 +44,20 @@ export function OwnerBlock({
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-stroke2 bg-bg2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex-1 font-semibold">Phụ trách</span>
+        <span className="flex-1 font-semibold">In charge</span>
         <Segmented
-          label="Cách chỉ định"
+          label="How to assign"
           value={o.mode}
           onChange={(v) => setOwner({ mode: v, state: "none", person: undefined })}
           options={[
-            { value: "dept", label: "Ticket tới phòng ban" },
-            { value: "person", label: "Chọn người cụ thể" },
+            { value: "dept", label: "Ticket to a department" },
+            { value: "person", label: "Choose a specific person" },
           ]}
         />
       </div>
-      <Field label="Phòng ban trách nhiệm" htmlFor={`od-${s.id}`}>
+      <Field label="Responsible department" htmlFor={`od-${s.id}`}>
         <NativeSelect id={`od-${s.id}`} value={o.dept} onChange={(e) => {
-            if (o.state !== "none") toast("Đổi phòng ban: ticket cũ sẽ bị huỷ, cần gửi lại.", "info")
+            if (o.state !== "none") toast("Changing the department cancels the old ticket; send it again.", "info")
             setOwner({ dept: e.target.value, state: "none", person: undefined })
           }}>
           {cfg.ownerDepts.map((d) => (
@@ -69,32 +69,32 @@ export function OwnerBlock({
       {o.mode === "dept" &&
         (o.state === "none" ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="hrm-caption flex-1">Phòng ban nhận ticket và tự sắp xếp người hỗ trợ.</span>
+            <span className="hrm-caption flex-1">The department receives the ticket and arranges the supporter.</span>
             <Button variant="outline" onClick={() => onCreateTicket(null)}>
               <Ticket />
-              Tạo ticket tới phòng ban
+              Create ticket for the department
             </Button>
           </div>
         ) : o.state === "sent" ? (
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge tone="processing" icon={RefreshCw}>
-              Đã gửi · chờ phòng ban phân công người
+              Sent · waiting for the department to assign someone
             </StatusBadge>
             <span className="flex-1" />
             <Button
               variant="ghost"
               onClick={() => {
                 const m = cfg.members.find((x) => x.dept === o.dept)
-                setOwner({ state: "deptAssigned", person: m?.name ?? "Quản lý từng phòng" })
-                toast(`Giả lập: phòng ${o.dept} phân công ${m?.name ?? "quản lý từng phòng"}.`, "info")
+                setOwner({ state: "deptAssigned", person: m?.name ?? "Manager of each department" })
+                toast(`Simulate: department ${o.dept} assigned ${m?.name ?? "manager of each department"}.`, "info")
               }}
             >
-              Giả lập: phòng ban phân công
+              Simulate: the department assigns someone
             </Button>
           </div>
         ) : (
           <StatusBadge tone="done" icon={Check}>
-            Phòng ban đã phân công: {o.person}
+            The department assigned: {o.person}
           </StatusBadge>
         ))}
 
@@ -102,31 +102,31 @@ export function OwnerBlock({
         <>
           {o.state === "declined" && (
             <MessageBar intent="error">
-              <b>{o.person}</b> từ chối: {o.reason}. Chọn người khác hoặc gửi ticket tới phòng ban.
+              <b>{o.person}</b> declined: {o.reason}. Choose someone else or send the ticket to a department.
             </MessageBar>
           )}
           {o.state === "pending" && !repick && (
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge tone="pending" icon={Clock}>
-                Chờ {o.person} chấp nhận · trước 17:00 {fmtDate(addWorkingDays(cfg.clock, 1))}
+                Waiting for {o.person} to accept · before 17:00 {fmtDate(addWorkingDays(cfg.clock, 1))}
               </StatusBadge>
               <span className="flex-1" />
               <Button variant="ghost" onClick={() => setOwner({ state: "accepted" })}>
-                Giả lập: chấp nhận
+                Simulate: accept
               </Button>
-              <Button variant="ghost" onClick={() => setOwner({ state: "declined", reason: "Bận lịch khác trong khung giờ này" })}>
-                Giả lập: từ chối
+              <Button variant="ghost" onClick={() => setOwner({ state: "declined", reason: "Busy with something else in this time slot" })}>
+                Simulate: decline
               </Button>
             </div>
           )}
           {o.state === "accepted" && !repick && (
             <div className="flex items-center gap-2">
               <StatusBadge tone="done" icon={Check}>
-                {o.person} đã nhận
+                {o.person} accepted
               </StatusBadge>
               <span className="flex-1" />
               <Button variant="ghost" onClick={() => setRepick(true)}>
-                Đổi người
+                Change person
               </Button>
             </div>
           )}
@@ -135,11 +135,11 @@ export function OwnerBlock({
               <div className="relative">
                 <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-fg3" aria-hidden />
                 <label className="sr-only" htmlFor={`q-${s.id}`}>
-                  Tìm người hỗ trợ
+                  Find a supporter
                 </label>
-                <Input id={`q-${s.id}`} className="pl-8" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên, phòng ban, vai trò" />
+                <Input id={`q-${s.id}`} className="pl-8" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, department, role" />
               </div>
-              {list.length === 0 && <span className="hrm-caption">Không tìm thấy người phù hợp.</span>}
+              {list.length === 0 && <span className="hrm-caption">No matching people found.</span>}
               {list.map((m) => {
                 const a = availability(cfg, m.name)
                 return (
@@ -166,7 +166,7 @@ export function OwnerBlock({
                         onCreateTicket(m.name)
                       }}
                     >
-                      Chọn, gửi ticket
+                      Select and send ticket
                     </Button>
                   </div>
                 )
@@ -178,27 +178,27 @@ export function OwnerBlock({
       {s.ticket && (
         <div className="hrm-caption flex flex-wrap items-center gap-1">
           <Ticket className="size-3.5" aria-hidden />
-          {s.ticket.id} · {s.ticket.withEmail ? "ticket kèm email" : "chỉ ticket"} · {s.ticket.by}
+          {s.ticket.id} · {s.ticket.withEmail ? "ticket with email" : "ticket only"} · {s.ticket.by}
           <button type="button" className="text-sapphire-fg hover:underline" onClick={onViewTicket}>
-            Xem nội dung
+            View content
           </button>
         </div>
       )}
       <span className="hrm-caption flex items-center gap-1">
         <XCircle className="size-3.5" aria-hidden />
-        Người nhận cần chấp nhận hoặc từ chối sớm để HR kịp phân bổ lại.
+        The recipient should accept or decline early so HR can reassign in time.
       </span>
       <Dialog open={!!busyPick} onOpenChange={(v) => !v && setBusyPick(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Người này đang bận</DialogTitle>
+            <DialogTitle>This person is busy</DialogTitle>
             <DialogDescription>
-              {busyPick}: {busyPick && availability(cfg, busyPick).text}. Vẫn gửi ticket? Người nhận có thể từ chối.
+              {busyPick}: {busyPick && availability(cfg, busyPick).text}. Send the ticket anyway? The recipient may decline.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setBusyPick(null)}>
-              Chọn người khác
+              Choose someone else
             </Button>
             <Button
               onClick={() => {
@@ -208,7 +208,7 @@ export function OwnerBlock({
                 onCreateTicket(name)
               }}
             >
-              Vẫn gửi ticket
+              Send ticket anyway
             </Button>
           </DialogFooter>
         </DialogContent>

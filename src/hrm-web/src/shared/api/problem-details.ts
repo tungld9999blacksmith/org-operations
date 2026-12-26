@@ -1,4 +1,4 @@
-/** Lỗi API theo RFC 7807 + mở rộng HRM (hrm/onboarding/docs/api/README.md). */
+/** API errors following RFC 7807 + HRM extensions (hrm/onboarding/docs/api/README.md). */
 export type Violation = { code: string; target?: string; message: string }
 
 export type ProblemDetails = {

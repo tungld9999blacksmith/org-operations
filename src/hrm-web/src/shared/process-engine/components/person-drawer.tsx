@@ -24,12 +24,12 @@ const Section = ({ title, hint, children }: { title: string; hint?: string; chil
   </section>
 )
 
-/** Drawer xem và sửa chi tiết một người trong process (D-ONB-02). Nothing is written to the process before "Lưu". */
+/** Drawer to view and edit one person in the process (D-ONB-02). Nothing is written to the process before "Save". */
 export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Props) {
   const toast = useToast()
   const isNew = personId === NEW_PERSON
   const [draft, setDraft] = React.useState<Person | null>(() =>
-    isNew ? { id: uid("p"), name: "", title: "", dept: "", manager: "", source: "Nhập tay" } : (p.people.find((x) => x.id === personId) ?? null),
+    isNew ? { id: uid("p"), name: "", title: "", dept: "", manager: "", source: "Manual entry" } : (p.people.find((x) => x.id === personId) ?? null),
   )
   const [vals, setVals] = React.useState<Record<string, Record<string, string>>>({})
   const [acks, setAcks] = React.useState<Record<string, boolean>>({})
@@ -43,7 +43,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
   // The department variant repeats the basic fields above, so it is left out.
   const variantSteps = sortedSteps(p).filter((s) => s.variant && s.variant !== "dept" && cfg.variants[s.variant])
   const confirmations = isNew ? [] : p.steps.flatMap((step) => step.outcomes.filter((o) => o.who === cfg.peopleLabel).map((outcome) => ({ step, outcome })))
-  const hrOnBehalf = `${cfg.hrName} (HR, đánh thay)`
+  const hrOnBehalf = `${cfg.hrName} (HR, on behalf)`
 
   const extraFields = (section: "basic" | "contact") =>
     cfg.personFields
@@ -64,10 +64,10 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
 
   const save = () => {
     const e: Record<string, string> = {}
-    if (!draft.name.trim()) e.name = "Nhập họ và tên."
-    if (!draft.title.trim()) e.title = "Nhập chức danh."
-    if (!draft.dept) e.dept = "Chọn phòng ban."
-    if (draft.email?.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email.trim())) e.email = "Nhập email đúng dạng ten@congty.vn."
+    if (!draft.name.trim()) e.name = "Enter the full name."
+    if (!draft.title.trim()) e.title = "Enter the job title."
+    if (!draft.dept) e.dept = "Select a department."
+    if (draft.email?.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email.trim())) e.email = "Enter an email in the form name@congty.vn."
     setErr(e)
     const first = Object.keys(e)[0]
     if (first) {
@@ -92,7 +92,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
         }),
       })),
     }))
-    toast(isNew ? `Đã thêm ${person.name}.` : `Đã lưu hồ sơ ${person.name}.`)
+    toast(isNew ? `Added ${person.name}.` : `Saved the profile of ${person.name}.`)
     onClose()
   }
 
@@ -102,56 +102,56 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
         open
         width={600}
         onOpenChange={(o) => !o && onClose()}
-        title={isNew ? `Thêm ${cfg.personNoun}` : draft.name || `${cfg.peopleLabel} chưa có tên`}
-        description={isNew ? p.name : [draft.title, draft.dept].filter(Boolean).join(" · ") || "Chưa có chức danh, phòng ban"}
+        title={isNew ? `Add ${cfg.personNoun}` : draft.name || `${cfg.peopleLabel} no name yet`}
+        description={isNew ? p.name : [draft.title, draft.dept].filter(Boolean).join(" · ") || "No job title or department yet"}
         footer={
           <>
             {!isNew && (
               <Button variant="destructive" onClick={() => setRemoving(true)}>
-                Xoá khỏi process
+                Remove from process
               </Button>
             )}
             <span className="flex-1" />
             <Button variant="ghost" onClick={onClose}>
-              Huỷ
+              Cancel
             </Button>
-            <Button onClick={save}>{isNew ? "Thêm người" : "Lưu"}</Button>
+            <Button onClick={save}>{isNew ? "Add person" : "Save"}</Button>
           </>
         }
       >
-        <Section title="Thông tin cơ bản">
+        <Section title="Basic information">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Họ và tên" htmlFor="pd-name" required error={err.name}>
+            <Field label="Full name" htmlFor="pd-name" required error={err.name}>
               <Input id="pd-name" value={draft.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!err.name} />
             </Field>
-            <Field label="Chức danh" htmlFor="pd-title" required error={err.title}>
+            <Field label="Job title" htmlFor="pd-title" required error={err.title}>
               <Input id="pd-title" value={draft.title} onChange={(e) => set("title", e.target.value)} aria-invalid={!!err.title} />
             </Field>
-            <Field label="Phòng ban" htmlFor="pd-dept" required error={err.dept}>
+            <Field label="Department" htmlFor="pd-dept" required error={err.dept}>
               <NativeSelect id="pd-dept" value={draft.dept} onChange={(e) => set("dept", e.target.value)} aria-invalid={!!err.dept}>
-                <option value="">Chọn phòng ban</option>
+                <option value="">Select department</option>
                 {depts.map((d) => (
                   <option key={d}>{d}</option>
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Quản lý trực tiếp" htmlFor="pd-mgr">
-              <Input id="pd-mgr" value={draft.manager} placeholder="Chưa có" onChange={(e) => set("manager", e.target.value)} />
+            <Field label="Direct manager" htmlFor="pd-mgr">
+              <Input id="pd-mgr" value={draft.manager} placeholder="Not available yet" onChange={(e) => set("manager", e.target.value)} />
             </Field>
             {cfg.module === "onboarding" && (
               <Field label="Buddy" htmlFor="pd-buddy">
-                <Input id="pd-buddy" value={draft.buddy ?? ""} placeholder="Chưa có" onChange={(e) => set("buddy", e.target.value)} />
+                <Input id="pd-buddy" value={draft.buddy ?? ""} placeholder="Not available yet" onChange={(e) => set("buddy", e.target.value)} />
               </Field>
             )}
             {extraFields("basic")}
           </div>
         </Section>
-        <Section title={cfg.module === "onboarding" ? "Liên hệ" : "Liên hệ và nghỉ việc"}>
+        <Section title={cfg.module === "onboarding" ? "Contact" : "Contact and leaving details"}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Email cá nhân" htmlFor="pd-email" error={err.email} hint={cfg.module === "onboarding" ? "Dùng để gửi thư chào mừng, mời vào cổng." : undefined}>
+            <Field label="Personal email" htmlFor="pd-email" error={err.email} hint={cfg.module === "onboarding" ? "Used to send the welcome letter and the portal invitation." : undefined}>
               <Input id="pd-email" type="email" value={draft.email ?? ""} placeholder="ten@gmail.com" onChange={(e) => set("email", e.target.value)} aria-invalid={!!err.email} />
             </Field>
-            <Field label="Điện thoại" htmlFor="pd-phone">
+            <Field label="Phone" htmlFor="pd-phone">
               <Input id="pd-phone" type="tel" value={draft.phone ?? ""} placeholder="09xx xxx xxx" onChange={(e) => set("phone", e.target.value)} />
             </Field>
             {extraFields("contact")}
@@ -159,7 +159,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
           {cfg.personSummary?.(draft, p) && <div className="rounded-xl bg-sapphire-tint p-3 text-fg1">{cfg.personSummary(draft, p)}</div>}
         </Section>
         {variantSteps.length > 0 && (
-          <Section title="Thông tin riêng theo chặng" hint='Các chặng đang bật "Khác nhau theo người". Sửa ở đây hoặc trong chặng đều như nhau.'>
+          <Section title="Step-specific information" hint='Steps that use "Different per person". Editing here or in the step has the same effect.'>
             {variantSteps.map((s) => {
               const def = cfg.variants[s.variant!]
               return (
@@ -191,7 +191,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
           </Section>
         )}
         {confirmations.length > 0 && (
-          <Section title="Việc người này cần xác nhận">
+          <Section title="Items this person must confirm">
             <div className="flex flex-col">
               {confirmations.map(({ step, outcome: o }) => {
                 const done = o.acks[draft.id]
@@ -211,29 +211,29 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
             </div>
           </Section>
         )}
-        <Section title="Nguồn và hồ sơ">
+        <Section title="Source and documents">
           <div className="hrm-caption flex items-center gap-1.5">
             <FileText className="size-3.5 shrink-0" aria-hidden />
-            Nguồn: {draft.source}
-            {draft.source === "OCR" && " · CV lưu trong hồ sơ cá nhân, không vào thư viện chung"}
-            {draft.source === "eHiring" && " · đồng bộ từ ứng viên đã nhận offer"}
+            Source: {draft.source}
+            {draft.source === "OCR" && " · the CV is stored in the personal case, not in the shared library"}
+            {draft.source === "eHiring" && " · synchronized from candidates who accepted an offer"}
           </div>
-          <Field label="Ghi chú của HR" htmlFor="pd-note">
-            <Input id="pd-note" value={draft.extra?.note ?? ""} onChange={(e) => setExtra("note", e.target.value)} placeholder="Ví dụ: cần bàn giao máy sớm vì làm việc từ xa tuần đầu" />
+          <Field label="HR note" htmlFor="pd-note">
+            <Input id="pd-note" value={draft.extra?.note ?? ""} onChange={(e) => setExtra("note", e.target.value)} placeholder="For example: hand over the laptop early because the first week is remote" />
           </Field>
         </Section>
       </Sheet>
       {removing && (
         <ReasonDialog
-          title="Xoá khỏi process"
-          description={`Xoá ${draft.name || "người này"} khỏi process này. Ticket và lịch đã gửi sẽ được cập nhật lại khi bạn phát hành.`}
-          requiredMessage="Nhập lý do xoá."
-          confirmLabel="Xoá"
+          title="Remove from process"
+          description={`Remove ${draft.name || "this person"} from this process. Tickets and schedules already sent are updated when you publish.`}
+          requiredMessage="Enter the reason for removal."
+          confirmLabel="Delete"
           destructive
           onClose={() => setRemoving(false)}
           onConfirm={() => {
             update((x) => ({ ...x, people: x.people.filter((y) => y.id !== draft.id) }))
-            toast(`Đã xoá ${draft.name || "người này"} khỏi process.`, "info")
+            toast(`Removed ${draft.name || "this person"} from the process.`, "info")
             onClose()
           }}
         />

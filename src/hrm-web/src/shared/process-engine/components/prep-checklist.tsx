@@ -14,7 +14,7 @@ import { WhoSelect, WhoTag } from "@/shared/process-engine/components/who-select
 import { fmtDate } from "@/shared/lib/dates"
 import { uid } from "@/shared/lib/store"
 
-/** Checklist chuẩn bị dạng dropdown (F-ONB-03): giao người thực hiện, hạn theo mốc, ghi chú, tài liệu, agent. */
+/** Preparation checklist as a dropdown (F-ONB-03): assignee, deadline relative to the anchor, notes, documents, agent. */
 export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig; process: Process; update: Update }) {
   const [open, setOpen] = React.useState(false)
   const [text, setText] = React.useState("")
@@ -33,12 +33,12 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
         onClick={() => setOpen(!open)}
         className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left"
       >
-        <span className="hrm-subtitle2">Checklist chuẩn bị</span>
+        <span className="hrm-subtitle2">Preparation checklist</span>
         <span className="hrm-caption min-w-0 flex-1 truncate">
-          {nLate > 0 && <span className="font-semibold text-err-fg">{nLate} việc quá hạn · </span>}
-          {next ? `Tiếp theo: ${next.text}` : "Đã xong mọi việc"}
+          {nLate > 0 && <span className="font-semibold text-err-fg">{nLate} tasks overdue · </span>}
+          {next ? `Next: ${next.text}` : "All tasks done"}
         </span>
-        <ProgressBar value={p.prep.length ? (done / p.prep.length) * 100 : 0} label={`${done} trên ${p.prep.length} việc`} className="w-36" />
+        <ProgressBar value={p.prep.length ? (done / p.prep.length) * 100 : 0} label={`${done} of ${p.prep.length} tasks`} className="w-36" />
         <span className="hrm-caption tabular-nums">
           {done}/{p.prep.length}
         </span>
@@ -54,7 +54,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
                   <Checkbox
                     className="mt-0.5"
                     checked={c.done}
-                    aria-label={`Đánh dấu xong: ${c.text}`}
+                    aria-label={`Mark as done: ${c.text}`}
                     onChange={(e) => update(patchPrep(c.id, (x) => ({ ...x, done: e.target.checked })))}
                   />
                   <div className="min-w-0 flex-1">
@@ -65,7 +65,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
                       <WhoTag who={c.who} cfg={cfg} />
                       <span className={cn("flex items-center gap-1", t.status === "OVERDUE" && "font-semibold text-err-fg", t.status === "DUE_SOON" && "font-semibold text-warn-fg")}>
                         {t.status === "OVERDUE" ? <AlertTriangle className="size-3" /> : <CalendarDays className="size-3" />}
-                        {t.status === "OVERDUE" ? "Quá hạn · " : t.status === "DUE_SOON" ? "Sắp đến hạn · " : ""}hạn {fmtDate(t.dueAt)}
+                        {t.status === "OVERDUE" ? "Overdue · " : t.status === "DUE_SOON" ? "Due soon · " : ""}due {fmtDate(t.dueAt)}
                       </span>
                       {c.notes.length > 0 && (
                         <span className="flex items-center gap-1">
@@ -95,12 +95,12 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
             }}
           >
             <label htmlFor="ck-new" className="sr-only">
-              Thêm việc chuẩn bị
+              Add prep task
             </label>
-            <Input id="ck-new" value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm việc cần chuẩn bị" className="min-w-[220px] flex-1" />
-            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Người thực hiện" value={who} onChange={setWho} />
+            <Input id="ck-new" value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Add a prep task" className="min-w-[220px] flex-1" />
+            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Assignee" value={who} onChange={setWho} />
             <Button type="submit" variant="outline">
-              Thêm
+              Add
             </Button>
           </form>
         </div>

@@ -1,6 +1,6 @@
 /**
- * Mô hình dữ liệu của engine process dùng chung cho Onboarding và Offboarding (ADR-009).
- * Mốc thời gian (anchor) là D0 với onboarding, LWD với offboarding; mọi hạn tính theo ngày làm việc so với mốc.
+ * Data model of the process engine shared by Onboarding and Offboarding (ADR-009).
+ * The time anchor is D0 for onboarding and LWD for offboarding; every deadline is in working days relative to the anchor.
  */
 
 export type ProcessStatus = "draft" | "running" | "done" | "issue"
@@ -16,7 +16,7 @@ export type Person = {
   source: string
   phone?: string
   email?: string
-  /** Thông tin riêng của module (ví dụ loại hợp đồng, ngày nộp đơn với offboarding). */
+  /** Module-specific information (for example contract type and request date in offboarding). */
   extra?: Record<string, string>
 }
 
@@ -35,10 +35,10 @@ export type DoneMark = { by: string; role: string; at: string; onBehalf?: boolea
 export type Outcome = {
   id: string
   text: string
-  /** Bên được giao: tên người, phòng ban, hoặc nhãn nhóm người (Người mới / Người nghỉ). */
+  /** Assigned party: a person name, a department, or the people group label (New hire / Leaver). */
   who: string
   done: DoneMark | null
-  /** Xác nhận theo từng người khi `who` là nhóm người của process. */
+  /** Confirmation per person when `who` is the process people group. */
   acks: Record<string, { by: string; at: string }>
 }
 
@@ -55,7 +55,7 @@ export type Step = {
   id: string
   kind?: "people"
   title: string
-  /** Số ngày làm việc so với mốc. */
+  /** Number of working days relative to the anchor. */
   offset: number
   start: string
   end: string
@@ -106,7 +106,7 @@ export type Process = {
   id: string
   name: string
   type: ProcessType
-  /** yyyy-mm-dd: D0 (onboarding) hoặc LWD (offboarding). */
+  /** yyyy-mm-dd: D0 (onboarding) or LWD (offboarding). */
   anchorDate: string
   status: ProcessStatus
   updatedAt: string
@@ -115,7 +115,7 @@ export type Process = {
   prep: PrepTask[]
   library: LibraryItem[]
   exported: ExportedItem[]
-  /** Lý do nghỉ (offboarding). */
+  /** Reason for leaving (offboarding). */
   reason?: string
   selectedStepId?: string
 }

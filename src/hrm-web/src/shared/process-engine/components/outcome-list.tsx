@@ -13,8 +13,8 @@ import { WhoSelect } from "@/shared/process-engine/components/who-select"
 import { uid } from "@/shared/lib/store"
 
 /**
- * Kết quả cần đạt của một chặng (F-ONB-20, BR-ONB-15).
- * HR đánh done mọi kết quả (ghi "đánh thay"); kết quả giao cho nhóm người theo dõi từng người.
+ * Expected results of a step (F-ONB-20, BR-ONB-15).
+ * HR can mark any result as done (recorded as "on behalf"); results assigned to the people group are tracked per person.
  */
 export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: ProcessConfig; process: Process; step: Step; update: Update }) {
   const toast = useToast()
@@ -26,13 +26,13 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-l-4 border-stroke2 border-l-brand bg-bg1 p-3">
       <div className="flex items-center gap-2">
-        <span className="flex-1 font-semibold">Kết quả cần đạt</span>
+        <span className="flex-1 font-semibold">Expected results</span>
         <span className="hrm-caption tabular-nums">
-          {done}/{s.outcomes.length} xong
+          {done}/{s.outcomes.length} done
         </span>
       </div>
       <p className="hrm-caption">
-        Mỗi kết quả giao cho một người hoặc phòng ban. Người được giao, HR hoặc {cfg.personNoun} đều có thể đánh done; hệ thống ghi ai đánh và lúc nào.
+        Each result is assigned to a person or department. The assignee, HR or the {cfg.personNoun} can mark it as done; the system records who did it and when.
       </p>
       <ul className="flex flex-col divide-y divide-stroke2">
         {s.outcomes.map((o) => {
@@ -48,7 +48,7 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                 <Checkbox
                   className="mt-0.5"
                   checked={d}
-                  aria-label={`HR đánh done: ${o.text}`}
+                  aria-label={`HR marked as done: ${o.text}`}
                   onChange={(e) =>
                     update(
                       patchOutcome(s.id, o.id, (x) => ({
@@ -71,13 +71,13 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                             key={x.id}
                             type="button"
                             aria-pressed={!!a}
-                            title={a ? `${a.by} · ${a.at}` : "Chưa xác nhận. Bấm để HR đánh done thay"}
+                            title={a ? `${a.by} · ${a.at}` : "Not confirmed. Select to mark as done on behalf as HR"}
                             onClick={() =>
                               update(
                                 patchOutcome(s.id, o.id, (y) => {
                                   const acks = { ...y.acks }
                                   if (acks[x.id]) delete acks[x.id]
-                                  else acks[x.id] = { by: `${cfg.hrName} (đánh thay)`, at: nowText(cfg) }
+                                  else acks[x.id] = { by: `${cfg.hrName} (on behalf)`, at: nowText(cfg) }
                                   return { ...y, acks }
                                 }),
                               )
@@ -93,20 +93,20 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                         )
                       })}
                     </div>
-                    <div className="hrm-caption mt-1">Từng {cfg.personNoun} tự xác nhận trên cổng; HR có thể bấm tên để đánh done thay.</div>
+                    <div className="hrm-caption mt-1">Each {cfg.personNoun} confirms in the portal; HR can select a name to mark it as done on their behalf.</div>
                   </>
                 ) : (
                   <div className="hrm-caption">
                     {o.done ? (
                       <>
                         <Check className="mr-1 inline size-3 text-ok-fg" aria-hidden />
-                        Xong · {o.done.by} ({o.done.role}) · {o.done.at}
-                        {o.done.onBehalf ? " · đánh thay" : ""}
+                        Done · {o.done.by} ({o.done.role}) · {o.done.at}
+                        {o.done.onBehalf ? " · on behalf" : ""}
                       </>
                     ) : (
                       <>
-                        Chờ {o.who} đánh done
-                        {late && <span className="font-semibold text-err-fg"> · quá hạn</span>}
+                        Waiting for {o.who} to mark as done
+                        {late && <span className="font-semibold text-err-fg"> · overdue</span>}
                       </>
                     )}
                   </div>
@@ -123,10 +123,10 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                             : { ...y, done: { by: o.who, role: o.who, at: nowText(cfg) } },
                         ),
                       )
-                      toast(`Giả lập: ${isGroup ? cfg.peopleLabel.toLowerCase() : o.who} đã đánh done "${o.text}".`, "info")
+                      toast(`Simulate: ${isGroup ? cfg.peopleLabel.toLowerCase() : o.who} marked as done "${o.text}".`, "info")
                     }}
                   >
-                    Giả lập: {isGroup ? `${cfg.personNoun} xác nhận` : `${o.who} đánh done`}
+                    Simulate: {isGroup ? `${cfg.personNoun} confirms` : `${o.who} to mark as done`}
                   </button>
                 )}
               </div>
@@ -135,14 +135,14 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                   cfg={cfg}
                   process={p}
                   id={`ow-${o.id}`}
-                  label={`Giao "${o.text}" cho`}
+                  label={`Assign "${o.text}" to`}
                   value={o.who}
                   onChange={(v) => update(patchOutcome(s.id, o.id, (y) => ({ ...y, who: v, done: (y.who === cfg.peopleLabel) !== (v === cfg.peopleLabel) ? null : y.done, acks: v === cfg.peopleLabel ? y.acks : {} })))}
                 />
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Xoá kết quả: ${o.text}`}
+                  aria-label={`Delete result: ${o.text}`}
                   onClick={() => update(patchStep(s.id, (st) => ({ ...st, outcomes: st.outcomes.filter((y) => y.id !== o.id) })))}
                 >
                   <X />
@@ -162,12 +162,12 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
         }}
       >
         <label className="sr-only" htmlFor={`oa-${s.id}`}>
-          Thêm kết quả cần đạt
+          Add expected result
         </label>
-        <Input id={`oa-${s.id}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm kết quả cần đạt" className="min-w-[220px] flex-1" />
-        <WhoSelect cfg={cfg} process={p} id={`oaw-${s.id}`} label="Giao cho" value={who} onChange={setWho} />
+        <Input id={`oa-${s.id}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Add expected result" className="min-w-[220px] flex-1" />
+        <WhoSelect cfg={cfg} process={p} id={`oaw-${s.id}`} label="Assign to" value={who} onChange={setWho} />
         <Button type="submit" variant="outline">
-          Thêm
+          Add
         </Button>
       </form>
     </div>

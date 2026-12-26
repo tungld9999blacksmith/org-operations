@@ -1,6 +1,6 @@
 import type * as React from "react"
 
-/** Trạng thái việc trên màn theo dõi chung. "ton" = ghi khoản tồn (chỉ offboarding, clearance). */
+/** Task status on the shared tracking screen. "ton" = record an outstanding item (offboarding clearance only). */
 export type TrackState = "chua" | "danglam" | "cho" | "xong" | "na" | "ton"
 export type Channel = "chung" | "noibo"
 
@@ -9,13 +9,13 @@ export type TrackTask = {
   ph: number
   name: string
   own: string
-  /** "dd/mm" (năm mặc định 2026) hoặc "dd/mm/yyyy"; hạn 17:30 ngày đó. */
+  /** "dd/mm" (default year 2026) or "dd/mm/yyyy"; due 17:30 that day. */
   due: string
   st: TrackState
   pct?: number
-  /** Nhãn hiển thị cho người được onboard/offboard; null = ẩn với họ. */
+  /** Label shown to the person being onboarded/offboarded; null = hidden from them. */
   nv: string | null
-  /** Việc nhạy cảm (công nợ, quyết toán, exit interview): chỉ vai trò priv và bên phụ trách. */
+  /** Sensitive task (debts, final settlement, exit interview): only priv roles and the party in charge. */
   priv?: boolean
   res?: string | null
   resPriv?: boolean
@@ -36,11 +36,11 @@ export type TrackerContext = { role: string; tasks: TrackTask[]; msgs: TrackMsg[
 
 export type TrackerConfig = {
   id: string
-  /** Khoá vai trò của người được onboard/offboard ("nv"). */
+  /** Role key of the person being onboarded/offboarded ("nv"). */
   subject: string
   hr: string
   clock: Date
-  /** Đồng hồ demo cho thời điểm ghi log: ngày và phút bắt đầu. */
+  /** Demo clock for log timestamps: date and starting minute. */
   logDay: string
   logStartMinutes: number
   P: Record<string, Participant>
@@ -59,7 +59,7 @@ export type TrackerConfig = {
   status: React.ReactNode
   tag: (pin: Pin) => string
   groupOf: (own: string) => string
-  /** Tiêu đề nhóm "việc của bên khác" khi người được onboard/offboard xem. */
+  /** Title of the group "tasks of other parties" when viewed by the person being onboarded/offboarded. */
   othersHeading: string
   othersWho: (p: Participant) => string
   subjectDoingLabel: string

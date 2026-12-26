@@ -12,8 +12,8 @@ import { DEMO_TODAY } from "@/config/demo-clock.config"
 import { navBadgeStore } from "@/config/nav-badges.config"
 
 /**
- * App shell HRM: header 48px, sidebar theo module và vai trò (mở 248px / thu gọn 64px), nội dung.
- * Dropdown "Xem với vai trò" chỉ có ở prototype để xem màn theo từng vai trò.
+ * HRM app shell: 48px header, sidebar by module and role (248px open / 64px collapsed), content.
+ * Dropdown "View as role" exists only in the prototype, to view screens as each role.
  */
 export function AppShell() {
   const loc = useLocation()
@@ -30,7 +30,7 @@ export function AppShell() {
     <div className="grid h-screen grid-cols-[minmax(0,1fr)] grid-rows-[48px_minmax(0,1fr)] bg-bg2 text-fg1">
       <header className="flex min-w-0 items-center gap-2 border-b border-stroke2 bg-bg1 px-2 md:gap-4 md:px-4">
         <span className="text-[16px] font-semibold">HRM</span>
-        <nav className="flex h-full gap-1" aria-label="Phân hệ">
+        <nav className="flex h-full gap-1" aria-label="Module">
           {(
             [
               ["onboarding", "Onboarding"],
@@ -49,14 +49,14 @@ export function AppShell() {
           ))}
         </nav>
         <span className="flex-1" />
-        <span className="hrm-caption hidden md:inline">Hôm nay: {fmtDate(DEMO_TODAY)}</span>
+        <span className="hrm-caption hidden md:inline">Today: {fmtDate(DEMO_TODAY)}</span>
         <label htmlFor="role" className="hrm-caption hidden whitespace-nowrap md:inline">
-          Xem với vai trò
+          View as role
         </label>
         <NativeSelect
           id="role"
           className="w-[260px] min-w-0 shrink"
-          aria-label="Xem với vai trò"
+          aria-label="View as role"
           value={role.key}
           onChange={(e) => {
             roleStore.set((r) => ({ ...r, [module]: e.target.value }))
@@ -75,7 +75,7 @@ export function AppShell() {
             </optgroup>
           ))}
         </NativeSelect>
-        <Button variant="ghost" size="icon" aria-label="Đổi chế độ sáng hoặc tối" onClick={() => document.documentElement.classList.toggle("dark")}>
+        <Button variant="ghost" size="icon" aria-label="Switch between light and dark mode" onClick={() => document.documentElement.classList.toggle("dark")}>
           <Moon />
         </Button>
         <span className="hidden sm:block">
@@ -84,16 +84,16 @@ export function AppShell() {
       </header>
 
       <div className="grid min-h-0" style={{ gridTemplateColumns: `${collapsed ? 64 : 248}px minmax(0,1fr)` }}>
-        <nav aria-label="Điều hướng" className="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-stroke2 bg-bg2 p-2">
+        <nav aria-label="Navigation" className="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-stroke2 bg-bg2 p-2">
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-expanded={!collapsed}
-            title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+            title={collapsed ? "Expand menu" : "Collapse menu"}
             className="flex h-[36px] items-center gap-3 rounded-lg px-3 text-fg2 hover:bg-bg3"
           >
             {collapsed ? <ChevronRight className="size-5 shrink-0" /> : <ChevronLeft className="size-5 shrink-0" />}
-            {!collapsed && <span>Thu gọn menu</span>}
+            {!collapsed && <span>Collapse menu</span>}
           </button>
           {!collapsed && <div className="hrm-caption mt-2 px-3 pb-1 font-semibold">{module === "onboarding" ? "Onboarding" : "Offboarding"}</div>}
           {role.nav.map((n) => (
@@ -114,7 +114,7 @@ export function AppShell() {
               {!collapsed && !!badges[n.to] && (
                 <span className="rounded-full bg-brand-bg2 px-2 text-[12px] leading-5 font-semibold text-brand-fg tabular-nums">
                   {badges[n.to]}
-                  <span className="sr-only"> hồ sơ chờ</span>
+                  <span className="sr-only"> documents waiting</span>
                 </span>
               )}
             </NavLink>
@@ -128,20 +128,20 @@ export function AppShell() {
                 {role.label} · {role.person}
               </span>
               <span>
-                <b className="text-fg2">Thấy và làm:</b> {role.see}
+                <b className="text-fg2">Can see and do:</b> {role.see}
               </span>
               <span>
-                <b className="text-fg2">Không:</b> {role.not}
+                <b className="text-fg2">Cannot:</b> {role.not}
               </span>
             </div>
           )}
           {allowed ? (
             <Outlet />
           ) : (
-            <EmptyState icon={ShieldAlert} title="Không có quyền">
-              Vai trò {role.label} không truy cập màn này.{" "}
+            <EmptyState icon={ShieldAlert} title="No permission">
+              The role {role.label} cannot access this screen.{" "}
               <button type="button" className="text-sapphire-fg underline" onClick={() => nav(role.nav[0].to)}>
-                Về {role.nav[0].label}
+                Go to {role.nav[0].label}
               </button>
             </EmptyState>
           )}

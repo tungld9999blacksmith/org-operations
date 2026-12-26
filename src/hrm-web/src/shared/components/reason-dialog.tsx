@@ -22,7 +22,7 @@ type ReasonDialogProps = {
 }
 
 /** Confirmation dialog with a text reason. Render it only while it is open, so the text starts empty. */
-export function ReasonDialog({ title, description, label = "Lý do", placeholder, requiredMessage, confirmLabel, destructive, children, validate, onConfirm, onClose }: ReasonDialogProps) {
+export function ReasonDialog({ title, description, label = "Reason", placeholder, requiredMessage, confirmLabel, destructive, children, validate, onConfirm, onClose }: ReasonDialogProps) {
   const id = React.useId()
   const [text, setText] = React.useState("")
   const [error, setError] = React.useState("")
@@ -45,7 +45,7 @@ export function ReasonDialog({ title, description, label = "Lý do", placeholder
         </Field>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
           <Button variant={destructive ? "destructive" : "default"} onClick={submit}>
             {confirmLabel}

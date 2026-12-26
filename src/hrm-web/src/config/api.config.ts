@@ -1,6 +1,6 @@
 /**
- * Cấu hình API. `VITE_API_MODE=mock` dùng dữ liệu mẫu trong `modules/<module>/mocks`;
- * `http` gọi backend `/api/v1` (dev: Vite proxy tới hrm-api, xem vite.config.ts).
+ * API configuration. `VITE_API_MODE=mock` uses the sample data in `modules/<module>/mocks`;
+ * `http` calls the backend `/api/v1` (dev: Vite proxy to hrm-api, see vite.config.ts).
  */
 export const API_CONFIG = {
   baseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",

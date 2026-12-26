@@ -17,27 +17,27 @@ import { dayLabel, fmtDate } from "@/shared/lib/dates"
 import { uid } from "@/shared/lib/store"
 
 const COMMANDS: [string, string][] = [
-  ["/soan", "Soạn nội dung cho việc này"],
-  ["/tomtat", "Tóm tắt tài liệu đã đính kèm"],
-  ["/viecnho", "Tách thành các việc nhỏ"],
-  ["/email", "Soạn email gửi người liên quan"],
+  ["/draft", "Draft the content for this task"],
+  ["/summarize", "Summarize the attached documents"],
+  ["/subtasks", "Split into smaller tasks"],
+  ["/email", "Draft an email to the people involved"],
 ]
 
 /** Draft used when the module has no draft of its own. */
 function commonDraft(cfg: ProcessConfig, p: Process, c: PrepTask, cmd: string, prompt: string): AgentDraft {
   const docs = c.docs.map((d) => p.library.find((l) => l.id === d)?.name).filter(Boolean)
   const due = fmtDate(prepTime(p, c.offset, false, cfg).dueAt)
-  if (cmd === "/viecnho") {
-    const subtasks = [`Kiểm tra nội dung hiện có của "${c.text}"`, `Gửi ${c.who} xác nhận phần cần cập nhật`, "Lưu bản mới vào thư viện tài liệu"]
-    return { text: `Tách "${c.text}" thành ${subtasks.length} việc:\n${subtasks.map((s) => `• ${s}`).join("\n")}`, subtasks }
+  if (cmd === "/subtasks") {
+    const subtasks = [`Check the existing content of "${c.text}"`, `Ask ${c.who} to confirm the parts to update`, "Save the new version to the document library"]
+    return { text: `Split "${c.text}" into ${subtasks.length} tasks left:\n${subtasks.map((s) => `• ${s}`).join("\n")}`, subtasks }
   }
-  if (cmd === "/tomtat")
-    return { text: docs.length ? `Tài liệu đính kèm: ${docs.join(", ")}.\nBản tóm tắt có khi nối dịch vụ AI.` : "Việc này chưa có tài liệu đính kèm. Đính kèm từ Tài liệu đã import rồi gọi lại /tomtat." }
-  if (cmd === "/email") return { text: `Chào ${c.who},\nPhòng Nhân sự nhờ anh/chị hoàn thành "${c.text}" trước ${due}.\nCảm ơn anh/chị.\n${cfg.hrName}` }
-  return { text: `${prompt ? `Theo yêu cầu "${prompt}":\n` : ""}Đề xuất cho "${c.text}":\n• Người thực hiện: ${c.who}\n• Hoàn thành trước ${due}\n• Báo kết quả trong checklist và gắn tài liệu liên quan` }
+  if (cmd === "/summarize")
+    return { text: docs.length ? `Attached documents: ${docs.join(", ")}.\nThe summary will be available once the AI service is connected.` : "This task has no attached documents. Attach one from Imported documents, then run /summarize again." }
+  if (cmd === "/email") return { text: `Hello ${c.who},\nHuman Resources asks you to complete "${c.text}" before ${due}.\nThank you.\n${cfg.hrName}` }
+  return { text: `${prompt ? `As requested "${prompt}":\n` : ""}Proposal for "${c.text}":\n• Assignee: ${c.who}\n• Complete before ${due}\n• Report the result in the checklist and attach related documents` }
 }
 
-/** Details of one preparation task: notes, documents and agent drafts. Drafts wait for Áp dụng or Bỏ qua. */
+/** Details of one preparation task: notes, documents and agent drafts. Drafts wait for Apply or Skip. */
 export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: ProcessConfig; process: Process; taskId: string; update: Update; onClose: () => void }) {
   const toast = useToast()
   const c = p.prep.find((x) => x.id === taskId)
@@ -64,7 +64,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
   const send = () => {
     const v = text.trim()
     if (!v) {
-      toast("Nhập ghi chú hoặc gõ / để gọi agent.", "info")
+      toast("Enter a note, or type / to call the agent.", "info")
       return
     }
     const m = /^(\/\w+)\s*([\s\S]*)$/.exec(v)
@@ -77,12 +77,12 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
       setPrompt("")
       return
     }
-    draft("/soan", prompt.trim(), "Nhờ agent")
+    draft("/draft", prompt.trim(), "Ask the agent")
     setPrompt(null)
   }
   const apply = (index: number, note: PrepNote) => {
     const sub = note.ai?.subtasks
-    const done = sub ? `Đã thêm ${sub.length} việc vào checklist.` : "Đã lưu làm nội dung của việc này. Xem ở Tài liệu đã export."
+    const done = sub ? `Added ${sub.length} tasks to the checklist.` : "Saved as the content of this task. View it in Exported documents."
     update((x) => {
       const at = x.prep.findIndex((t) => t.id === c.id)
       const prep = x.prep.map((t) => (t.id === c.id ? { ...t, notes: t.notes.map((n, i) => (i === index ? { ...n, ai: { ...n.ai!, done } } : n)) } : t))
@@ -92,7 +92,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
         prep,
         exported: sub
           ? x.exported
-          : [{ id: uid("e"), type: "AI" as const, name: `${c.text} · nội dung AI soạn`, by: `AI soạn · ${cfg.hrName} áp dụng`, ai: true, at: nowText(cfg), stepId: c.stepId, body: note.text }, ...x.exported],
+          : [{ id: uid("e"), type: "AI" as const, name: `${c.text} · drafted by AI`, by: `Drafted by AI · ${cfg.hrName} applied`, ai: true, at: nowText(cfg), stepId: c.stepId, body: note.text }, ...x.exported],
       }
     })
     toast(done)
@@ -104,11 +104,11 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
         open
         onOpenChange={(o) => !o && onClose()}
         title={c.text}
-        description={`Việc chuẩn bị · hạn ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
+        description={`Prep task · due ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
         footer={
           <div className="flex w-full flex-col gap-2">
             {prompt !== null && (
-              <Field label="Bạn muốn agent làm gì?" htmlFor="pt-prompt">
+              <Field label="What do you want the agent to do?" htmlFor="pt-prompt">
                 <Input
                   id="pt-prompt"
                   autoFocus
@@ -117,12 +117,12 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.nativeEvent.isComposing) askAgent()
                   }}
-                  placeholder="Ví dụ: soạn email nhắc quản lý xác nhận buddy trước thứ Sáu"
+                  placeholder="For example: draft an email reminding the manager to confirm the buddy before Friday"
                 />
               </Field>
             )}
             {options.length > 0 && (
-              <div id="pt-slash" role="listbox" aria-label="Lệnh cho agent" className="flex flex-col rounded-lg border border-stroke2 bg-bg1 p-1 shadow-sh8">
+              <div id="pt-slash" role="listbox" aria-label="Agent command" className="flex flex-col rounded-lg border border-stroke2 bg-bg1 p-1 shadow-sh8">
                 {options.map(([cmd, label], i) => (
                   <button
                     key={cmd}
@@ -140,7 +140,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
               </div>
             )}
             <label htmlFor="pt-note" className="sr-only">
-              Ghi chú
+              Note
             </label>
             <Textarea
               ref={inputRef}
@@ -169,20 +169,20 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
                   send()
                 }
               }}
-              placeholder="Thêm ghi chú. Gõ / để gọi agent: /soan, /tomtat, /viecnho, /email"
+              placeholder="Add a note. Type / to call the agent: /draft, /summarize, /subtasks, /email"
             />
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="destructive" onClick={() => setRemoving(true)}>
-                Xoá việc
+                Delete task
               </Button>
               <span className="flex-1" />
               <Button variant="outline" onClick={askAgent}>
                 <Sparkles className="text-sapphire-fg" />
-                Nhờ agent
+                Ask the agent
               </Button>
               <Button onClick={send}>
                 <Send />
-                Gửi
+                Send
               </Button>
             </div>
           </div>
@@ -190,29 +190,29 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
       >
         <label className="flex min-h-[36px] items-center gap-2 self-start">
           <Checkbox checked={c.done} onChange={(e) => patch((x) => ({ ...x, done: e.target.checked }))} />
-          Đã xong việc này
+          This task is done
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-[12px] leading-4 font-semibold text-fg2" aria-hidden>
-              Người thực hiện
+              Assignee
             </span>
             <WhoSelect
               cfg={cfg}
               process={p}
               id="pt-who"
-              label="Người thực hiện"
+              label="Assignee"
               value={c.who}
               onChange={(v) => {
                 patch((x) => ({ ...x, who: v }))
-                toast(`Đã giao "${c.text}" cho ${v}.`, "info")
+                toast(`Assigned "${c.text}" to ${v}.`, "info")
               }}
               className="w-full max-w-none"
             />
           </div>
-          <Field label="Gắn với chặng" htmlFor="pt-step">
+          <Field label="Link to step" htmlFor="pt-step">
             <NativeSelect id="pt-step" value={c.stepId ?? ""} onChange={(e) => patch((x) => ({ ...x, stepId: e.target.value || null }))}>
-              <option value="">Không gắn chặng</option>
+              <option value="">Not linked to a step</option>
               {sortedSteps(p)
                 .filter((s) => s.kind !== "people")
                 .map((s) => (
@@ -223,7 +223,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
             </NativeSelect>
           </Field>
         </div>
-        <Field label="Tài liệu" htmlFor="pt-doc">
+        <Field label="Documents" htmlFor="pt-doc">
           {c.docs.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {c.docs.map((d) => {
@@ -232,7 +232,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
                   <span key={d} className="inline-flex min-h-[36px] items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
                     <FileText className="size-3.5" aria-hidden />
                     {doc.name}
-                    <Button variant="ghost" size="icon-xs" aria-label={`Bỏ ${doc.name}`} onClick={() => patch((x) => ({ ...x, docs: x.docs.filter((y) => y !== d) }))}>
+                    <Button variant="ghost" size="icon-xs" aria-label={`Remove ${doc.name}`} onClick={() => patch((x) => ({ ...x, docs: x.docs.filter((y) => y !== d) }))}>
                       <X />
                     </Button>
                   </span>
@@ -241,7 +241,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
             </div>
           )}
           <NativeSelect id="pt-doc" value="" onChange={(e) => e.target.value && patch((x) => ({ ...x, docs: [...x.docs, e.target.value] }))}>
-            <option value="">+ Đính kèm từ Tài liệu đã import</option>
+            <option value="">+ Attach from Imported documents</option>
             {p.library
               .filter((l) => !c.docs.includes(l.id))
               .map((l) => (
@@ -252,13 +252,13 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
           </NativeSelect>
         </Field>
         <section className="flex flex-col gap-2" aria-live="polite">
-          <h3 className="text-[12px] font-semibold text-fg2">Ghi chú và trao đổi</h3>
-          {c.notes.length === 0 && <span className="hrm-caption">Chưa có ghi chú.</span>}
+          <h3 className="text-[12px] font-semibold text-fg2">Notes and discussion</h3>
+          {c.notes.length === 0 && <span className="hrm-caption">No notes yet.</span>}
           {c.notes.map((n, i) =>
             n.ai ? (
               <AiSuggestion
                 key={i}
-                label={`Gợi ý của AI · ${n.ai.cmd} · ${n.at}`}
+                label={`AI suggestion · ${n.ai.cmd} · ${n.at}`}
                 meta={
                   n.ai.done && (
                     <span className="flex items-center gap-1">
@@ -285,15 +285,15 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
       </Sheet>
       {removing && (
         <ReasonDialog
-          title="Xoá việc chuẩn bị"
-          description={`Xoá "${c.text}" cùng ghi chú của việc này khỏi checklist.`}
-          requiredMessage="Nhập lý do xoá."
-          confirmLabel="Xoá việc"
+          title="Delete prep task"
+          description={`Delete "${c.text}" and its notes from the checklist.`}
+          requiredMessage="Enter the reason for removal."
+          confirmLabel="Delete task"
           destructive
           onClose={() => setRemoving(false)}
           onConfirm={() => {
             update((x) => ({ ...x, prep: x.prep.filter((y) => y.id !== c.id) }))
-            toast("Đã xoá việc.", "info")
+            toast("Task deleted.", "info")
             onClose()
           }}
         />

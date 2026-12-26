@@ -24,17 +24,17 @@ type Props = {
   cfg: ProcessConfig
   process: Process
   update: Update
-  /** Thông tin thêm trên header (ví dụ hạn thanh toán với offboarding). */
+  /** Extra information in the header (for example the payment deadline in offboarding). */
   headerExtra?: React.ReactNode
-  /** Nút thêm trên header (ví dụ Đóng hồ sơ). */
+  /** Extra buttons in the header (for example Close case). */
   headerActions?: React.ReactNode
   /** Runs after the plan is published or updated, with the published process. */
   onPublished?: (p: Process) => void
 }
 
 /**
- * Màn soạn process (P-ONB-03 / P-OFB-02): checklist chuẩn bị ở trên, timeline chặng ở giữa,
- * cột phải gồm tài liệu import/export và trợ lý.
+ * Process editor (P-ONB-03 / P-OFB-02): preparation checklist at the top, step timeline in the middle,
+ * right column with imported/exported documents and the assistant.
  */
 export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActions, onPublished }: Props) {
   const toast = useToast()
@@ -46,7 +46,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
   const [errors, setErrors] = React.useState<string[] | null>(null)
   const [confirming, setConfirming] = React.useState(false)
   const assistant = React.useRef<ProcessAssistantHandle>(null)
-  const portal = cfg.module === "onboarding" ? "cổng nhân viên mới" : "cổng nghỉ việc"
+  const portal = cfg.module === "onboarding" ? "new hire portal" : "leaver portal"
   const toSend = p.steps.filter((s) => s.owner?.state === "none").length
   const viewer = p.people.find((x) => x.id === previewId) ?? p.people[0]
   const anchor = anchorOf(p)
@@ -69,10 +69,10 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
     onPublished?.(next)
     toast(
       p.status !== "draft"
-        ? `Đã cập nhật kế hoạch. Gửi ${toSend} ticket; người phụ trách được báo thay đổi.`
+        ? `Plan updated. Sent ${toSend} tickets; the people in charge are notified of the changes.`
         : cfg.module === "onboarding"
-          ? `Đã phát hành. Gửi ${toSend} ticket; hồ sơ của ${p.people.length} người đã có trên Tổng quan.`
-          : `Đã phát hành. Gửi ${toSend} ticket và mở ${portal} cho ${p.people.length} người.`,
+          ? `Published. Sent ${toSend} tickets; the cases of ${p.people.length} people are on the Overview.`
+          : `Published. Sent ${toSend} tickets and opened the ${portal} for ${p.people.length} people.`,
     )
   }
 
@@ -82,14 +82,14 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
         <div className="min-w-[280px] flex-1">
           <nav className="hrm-caption flex items-center gap-1" aria-label="Breadcrumb">
             <Link to={cfg.listPath} className="hover:underline">
-              {cfg.module === "onboarding" ? "Process onboarding" : "Hồ sơ offboarding"}
+              {cfg.module === "onboarding" ? "Process onboarding" : "Offboarding cases"}
             </Link>
             <span>›</span>
             <span>{p.name}</span>
           </nav>
           <div className="flex items-center gap-2">
             <label htmlFor="ed-name" className="sr-only">
-              Tên process
+              Process name
             </label>
             <Input
               id="ed-name"
@@ -104,7 +104,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
           <div className="hrm-caption mt-1 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1">
               {p.type === "single" ? <User className="size-3.5" /> : <Users className="size-3.5" />}
-              {cfg.module === "onboarding" ? "Onboarding" : "Offboarding"} {p.type === "single" ? "một người" : "nhiều người"}
+              {cfg.module === "onboarding" ? "Onboarding" : "Offboarding"} {p.type === "single" ? "one person" : "several people"}
             </span>
             <span>·</span>
             <label htmlFor="ed-anchor">{cfg.anchorLabel}</label>
@@ -116,39 +116,39 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
               onChange={(e) => {
                 if (!e.target.value) return
                 if (fromIso(e.target.value) <= cfg.clock) {
-                  toast(`${cfg.anchorLabel} phải sau hôm nay.`, "error")
+                  toast(`${cfg.anchorLabel} must be after today.`, "error")
                   return
                 }
                 touch((x) => ({ ...x, anchorDate: e.target.value }))
-                toast(`Đã đổi ${cfg.anchorLabel.toLowerCase()}. Hạn và lịch của mọi chặng tính lại theo ngày mới.`, "info")
+                toast(`Changed ${cfg.anchorLabel.toLowerCase()}. Deadlines and schedules of all steps were recalculated for the new date.`, "info")
               }}
             />
             <span>{WEEKDAY_SHORT[anchor.getDay()]}</span>
-            {anchor > cfg.clock && <span>· còn {workingDaysBetween(cfg.clock, anchor)} ngày làm việc</span>}
+            {anchor > cfg.clock && <span>· in {workingDaysBetween(cfg.clock, anchor)} working days</span>}
             <span>·</span>
             <span>
               {p.people.length} {cfg.personNoun}
             </span>
             {headerExtra}
             <span>·</span>
-            <span>Cập nhật {p.updatedAt}</span>
+            <span>Update {p.updatedAt}</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => (p.people.length ? setPreview(true) : toast(`Chưa có ${cfg.personNoun} để xem trước.`, "info"))}>
+          <Button variant="outline" onClick={() => (p.people.length ? setPreview(true) : toast(`There are no ${cfg.personNoun} to preview yet.`, "info"))}>
             <Eye />
-            Xem như {cfg.personNoun}
+            View as {cfg.personNoun}
           </Button>
           <Button variant="ghost" onClick={() => {
               touch((x) => x)
-              toast("Đã lưu nháp.", "info")
+              toast("Draft saved.", "info")
             }}>
-            Lưu nháp
+            Save draft
           </Button>
           {headerActions}
           <Button onClick={publish}>
             <Check />
-            {p.status === "draft" ? "Phát hành" : "Cập nhật kế hoạch"}
+            {p.status === "draft" ? "Publish" : "Update plan"}
           </Button>
         </div>
       </div>
@@ -166,7 +166,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
             onIntake={(kind) => assistant.current?.intake(kind)}
           />
         </div>
-        <aside className="flex min-h-[560px] flex-col gap-3" aria-label="Tài liệu và trợ lý">
+        <aside className="flex min-h-[560px] flex-col gap-3" aria-label="Documents and assistant">
           <LibraryPanel
             process={p}
             onImport={(name) => touch((x) => ({ ...x, library: [newLibraryItem(name), ...x.library] }))}
@@ -184,7 +184,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
           <DialogHeader>
             <DialogTitle>{viewTicket?.ticket?.id} · {viewTicket?.ticket?.title}</DialogTitle>
             <DialogDescription>
-              Gửi {viewTicket?.ticket?.to} · {viewTicket?.ticket?.by}
+              Send {viewTicket?.ticket?.to} · {viewTicket?.ticket?.by}
             </DialogDescription>
           </DialogHeader>
           <pre className="max-h-[60vh] overflow-y-auto rounded-lg bg-bg2 p-3 font-sans whitespace-pre-wrap">{viewTicket?.ticket?.description}</pre>
@@ -194,17 +194,17 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
       <Dialog open={preview} onOpenChange={setPreview}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Xem như {cfg.personNoun}</DialogTitle>
+            <DialogTitle>View as {cfg.personNoun}</DialogTitle>
             <DialogDescription>
-              Nội dung hiện trên {portal} và màn theo dõi chung. Các chặng giống nhau cho mọi người; dòng "Riêng cho bạn" khác nhau theo người.
+              Content shown in the {portal} and on the shared tracking screen. Steps are the same for everyone; the line "For you" differs per person.
             </DialogDescription>
           </DialogHeader>
           {p.people.length > 1 && (
-            <Field label="Xem với" htmlFor="pv-person">
+            <Field label="View as" htmlFor="pv-person">
               <NativeSelect id="pv-person" value={viewer?.id ?? ""} onChange={(e) => setPreviewId(e.target.value)}>
                 {p.people.map((x) => (
                   <option key={x.id} value={x.id}>
-                    {x.name || "Chưa có họ tên"}
+                    {x.name || "No full name yet"}
                   </option>
                 ))}
               </NativeSelect>
@@ -217,7 +217,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
               .map((s) => (
                 <li key={s.id} className="grid grid-cols-[120px_1fr] gap-3 rounded-lg border border-stroke2 p-2">
                   <div className="tabular-nums">
-                    <div className="font-semibold">{s.deadlineOnly ? `Hạn ${s.start}` : s.start}</div>
+                    <div className="font-semibold">{s.deadlineOnly ? `Due ${s.start}` : s.start}</div>
                     <div className="hrm-caption">{fmtDate(stepDate(p, s))}</div>
                   </div>
                   <div>
@@ -226,10 +226,10 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
                     {s.personAction && <div className="mt-0.5">{s.personAction}</div>}
                     {viewer && s.variant && cfg.variants[s.variant] && (
                       <div className="mt-0.5 text-[12px] text-brand-fg">
-                        Riêng cho bạn:{" "}
+                        For you:{" "}
                         {cfg.variants[s.variant].columns
                           .filter((c) => c.kind !== "readonly")
-                          .map((c) => `${c.label}: ${(s.values[viewer.id]?.[c.key] ?? cfg.variants[s.variant!].defaultValue(c.key, viewer)) || "chưa có"}`)
+                          .map((c) => `${c.label}: ${(s.values[viewer.id]?.[c.key] ?? cfg.variants[s.variant!].defaultValue(c.key, viewer)) || "not available"}`)
                           .join(" · ")}
                       </div>
                     )}
@@ -243,16 +243,16 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{p.status === "draft" ? `Phát hành kế hoạch ${cfg.module}` : "Cập nhật kế hoạch"}</DialogTitle>
+            <DialogTitle>{p.status === "draft" ? `Publish plan ${cfg.module}` : "Update plan"}</DialogTitle>
             <DialogDescription>
-              Gửi {toSend} ticket còn lại, mở {portal} cho {p.people.length} người, và tạo màn theo dõi chung theo đúng các chặng này. {cfg.peopleLabel} và người phụ trách nhận thông báo.
+              Send {toSend} remaining tickets, opens the {portal} for {p.people.length} people, and creates the shared tracking screen with exactly these steps. {cfg.peopleLabel} and the people in charge are notified.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirming(false)}>
-              Huỷ
+              Cancel
             </Button>
-            <Button onClick={confirmPublish}>{p.status === "draft" ? "Phát hành" : "Cập nhật"}</Button>
+            <Button onClick={confirmPublish}>{p.status === "draft" ? "Publish" : "Update"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -260,8 +260,8 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
       <Dialog open={!!errors} onOpenChange={(o) => !o && setErrors(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Chưa phát hành được</DialogTitle>
-            <DialogDescription>Sửa {errors?.length} lỗi dưới đây rồi phát hành lại.</DialogDescription>
+            <DialogTitle>Cannot publish yet</DialogTitle>
+            <DialogDescription>Edit {errors?.length} errors below, then publish again.</DialogDescription>
           </DialogHeader>
           <ul className="list-disc pl-5">
             {errors?.map((e) => (
@@ -269,7 +269,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
             ))}
           </ul>
           <DialogFooter>
-            <Button onClick={() => setErrors(null)}>Đã hiểu</Button>
+            <Button onClick={() => setErrors(null)}>Got it</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

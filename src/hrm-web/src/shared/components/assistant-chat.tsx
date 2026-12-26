@@ -14,9 +14,9 @@ export type AssistantAction = {
 
 export type AssistantReply = {
   text: string
-  /** Nguồn dữ liệu câu trả lời, hiện dưới câu trả lời. */
+  /** Data source of the answer, shown below it. */
   source?: string
-  /** Nút hành động gợi ý; chỉ thực hiện khi người dùng bấm (AI-1). */
+  /** Suggested action buttons; they run only when the user selects them (AI-1). */
   actions?: AssistantAction[]
   /** Rows the user ticks before adding them. `onAdd` gets the ticked indexes; a returned text closes the table. */
   pick?: { columns: string[]; rows: { cells: string[]; hint?: string; warn?: string }[]; addLabel: string; onAdd: (indexes: number[]) => string | void }
@@ -57,10 +57,10 @@ type Props = {
 const FILE_TYPES = ".pdf,image/*,.xlsx,.xls,.csv,.docx,.pptx"
 
 /**
- * Khung trợ lý: trả lời từ dữ liệu của process, có nhãn AI, nút hành động chờ người bấm.
- * Lưu ý Q-27: BR-COM-04 quy định không có assistant chat; khung này giữ lại để HR quyết định.
+ * Assistant panel: answers from process data, with an AI label and action buttons that wait for the user.
+ * Note Q-27: BR-COM-04 forbids an assistant chat; this panel is kept until HR decides.
  */
-export function AssistantChat({ title, subtitle, intro, suggestions, respond, onFile, onLink, linkSample = "", placeholder = "Nhập câu hỏi", bare, className, ref }: Props) {
+export function AssistantChat({ title, subtitle, intro, suggestions, respond, onFile, onLink, linkSample = "", placeholder = "Enter a question", bare, className, ref }: Props) {
   const id = React.useId()
   const [msgs, setMsgs] = React.useState<Msg[]>([{ id: 0, from: "ai", reply: { text: intro } }])
   const [q, setQ] = React.useState("")
@@ -87,7 +87,7 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, on
   const addLink = (url: string) => {
     if (!onLink) return
     if (!/^https?:\/\/[^/\s]+/.test(url)) {
-      setLinkError("Nhập đường dẫn bắt đầu bằng https://")
+      setLinkError("Enter a link starting with https://")
       return
     }
     say(url, onLink(url))
@@ -166,15 +166,15 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, on
           }}
         >
           <label htmlFor={`${id}-link`} className="text-[12px] font-semibold text-fg2">
-            Đường dẫn tài liệu
+            Document link
           </label>
           <div className="flex gap-2">
             <Input id={`${id}-link`} value={link} autoFocus onChange={(e) => setLink(e.target.value)} placeholder="https://" aria-invalid={!!linkError} className="min-w-0 flex-1" />
             <Button type="submit" variant="outline">
-              Liên kết
+              Link
             </Button>
             <Button variant="ghost" onClick={() => setLink(null)}>
-              Huỷ
+              Cancel
             </Button>
           </div>
           {linkError && (
@@ -198,20 +198,20 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, on
               type="file"
               accept={FILE_TYPES}
               className="hidden"
-              aria-label="Tải tệp"
+              aria-label="Upload file"
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 e.target.value = ""
-                if (f) say(`Tải lên ${f.name}`, onFile(f))
+                if (f) say(`Upload ${f.name}`, onFile(f))
               }}
             />
-            <Button variant="ghost" size="icon-lg" aria-label="Tải tệp" title="Tải tệp: PDF, ảnh, Excel, Word, PowerPoint" onClick={() => fileRef.current?.click()}>
+            <Button variant="ghost" size="icon-lg" aria-label="Upload file" title="Upload a file: PDF, image, Excel, Word, PowerPoint" onClick={() => fileRef.current?.click()}>
               <FileUp />
             </Button>
           </>
         )}
         {onLink && (
-          <Button variant="ghost" size="icon-lg" aria-label="Liên kết nguồn tài liệu" title="Liên kết nguồn tài liệu" aria-expanded={link !== null} onClick={openLink}>
+          <Button variant="ghost" size="icon-lg" aria-label="Link a document source" title="Link a document source" aria-expanded={link !== null} onClick={openLink}>
             <Link2 />
           </Button>
         )}
@@ -234,7 +234,7 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, on
           placeholder={placeholder}
           className="hrm-field-input min-h-0 min-w-0 flex-1 resize-none py-2"
         />
-        <Button type="submit" variant="outline" size="icon-lg" aria-label="Gửi" title="Gửi">
+        <Button type="submit" variant="outline" size="icon-lg" aria-label="Send" title="Send">
           <ArrowUp />
         </Button>
       </form>
@@ -250,7 +250,7 @@ function ReplyBubble({ reply: r, doneNote, onDone }: { reply: AssistantReply; do
     <div className="mr-4 rounded-xl border border-sapphire-stroke bg-sapphire-tint px-3 py-2">
       <div className="mb-0.5 flex items-center gap-1 text-[12px] leading-4 font-semibold text-sapphire-fg">
         <Sparkles className="size-3" aria-hidden />
-        Gợi ý của AI
+        AI suggestion
       </div>
       <div className="break-words whitespace-pre-line">{r.text}</div>
       {r.pick && (
@@ -273,7 +273,7 @@ function ReplyBubble({ reply: r, doneNote, onDone }: { reply: AssistantReply; do
                     <input
                       type="checkbox"
                       className="size-4 accent-[var(--brand)]"
-                      aria-label={`Chọn ${row.cells[0]}`}
+                      aria-label={`Select ${row.cells[0]}`}
                       disabled={!!doneNote}
                       checked={!off.includes(i)}
                       onChange={(e) => setOff((o) => (e.target.checked ? o.filter((x) => x !== i) : [...o, i]))}
@@ -291,7 +291,7 @@ function ReplyBubble({ reply: r, doneNote, onDone }: { reply: AssistantReply; do
           </table>
         </div>
       )}
-      {r.source && <div className="hrm-caption mt-1">Nguồn: {r.source}</div>}
+      {r.source && <div className="hrm-caption mt-1">Source: {r.source}</div>}
       {doneNote ? (
         <div className="hrm-caption mt-1.5 flex items-center gap-1">
           <Check className="size-3.5" aria-hidden />
