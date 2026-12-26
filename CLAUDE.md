@@ -12,7 +12,7 @@ The design system lives in `design-system/` (this folder's sibling):
 
 The full rule set this file summarizes is `../design/ui-ux/CLAUDE.md` (Vietnamese). If this file and that one conflict, stop and ask the user.
 
-Language: UI copy is Vietnamese with full diacritics. Rules, code, and comments are in English.
+Language: everything is in English — UI copy, API messages, documents, rules, code, and comments. People names keep their Vietnamese spelling, so fonts and search must still support diacritics.
 
 ## 1. Tokens and sources
 
@@ -61,11 +61,11 @@ Keep the status names from the ticket spec. Colors map as follows; always show i
 
 | Status | Background | Text and border | Suggested icon |
 |---|---|---|---|
-| Draft (Nháp) | `--bg4` | `--fg1`, border `--stroke1` | Pencil |
-| Pending approval (Chờ duyệt) | `--warn-bg` | `--warn-fg`, border `--warn-bd` | Clock |
-| In progress (Đang xử lý) | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` | Spinner |
-| Approved (Đã duyệt) | `--ok-bg` | `--ok-fg`, border `--ok-bd` | Check |
-| Rejected (Từ chối) | `--err-bg` | `--err-fg`, border `--err-bd` | X |
+| Draft | `--bg4` | `--fg1`, border `--stroke1` | Pencil |
+| Pending approval | `--warn-bg` | `--warn-fg`, border `--warn-bd` | Clock |
+| In progress | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` | Spinner |
+| Approved | `--ok-bg` | `--ok-fg`, border `--ok-bd` | Check |
+| Rejected | `--err-bg` | `--err-fg`, border `--err-bd` | X |
 | Violation (Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` | Warning triangle |
 
 Status, current holder, and due date sit in the same position on every ticket screen.
@@ -93,7 +93,7 @@ Status, current holder, and due date sit in the same position on every ticket sc
 
 Breakpoints (from `tokens.css` comment): sm 320–479 · md 480–639 · lg 640–1023 (compact sidebar) · xl 1024–1365 · xxl 1366–1919 · xxxl ≥1920.
 
-- Header 48px. Sidebar 248px (compact 64px), grouped by module: Tổng quan · Nghỉ và OT · Tuyển dụng · Onboarding · Offboarding · Thanh tra.
+- Header 48px. Sidebar 248px (compact 64px), grouped by module: Overview · Leave and OT · Recruitment · Onboarding · Offboarding · Inspection.
 - Content max width 1240px.
 - Wide tables scroll horizontally inside their own container. The page body never scrolls horizontally.
 - Status, holder, and due date appear in the same place on every ticket screen.
@@ -117,7 +117,7 @@ Use the classes in `design-system/components.css`. Do not rebuild a component th
 | Confirmation modal (`hrm-modal`) | Required for Reject and Delete, with a reason input. |
 | Toast (`hrm-toast`) | Top-right, auto-hides after 4 seconds. |
 | MessageBar (`hrm-msg--*`) | Inline messages. Info uses sapphire tint; warning and error use their palettes. |
-| AI panel (`hrm-ai`) | Sapphire tint background, `--hrm-sapphire-stroke` border. Label "Gợi ý của AI" plus icon. Apply (Secondary), Dismiss (Subtle). The AI never acts on the user's behalf. |
+| AI panel (`hrm-ai`) | Sapphire tint background, `--hrm-sapphire-stroke` border. Label "AI suggestion" plus icon. Apply (Secondary), Dismiss (Subtle). The AI never acts on the user's behalf. |
 | Progress (`hrm-progress`) | `--brand` fill on `--stroke2` track, with percentage. |
 | Attendance calendar (`hrm-cal`) | Missing hours: `--warn-bg`. Explained: `--brand-bg2`. Violation: `--err-bg` with `--err-bd`. Weekend: `--bg2`. Always show a legend (`hrm-legend`). |
 | Empty state (`hrm-empty`) | Icon, title, one sentence, and a create button (primary). Every list has one. |
@@ -130,8 +130,8 @@ Use the classes in `design-system/components.css`. Do not rebuild a component th
 
 ## 8. Content
 
-- UI copy in Vietnamese, short, starting with a verb: "Gửi duyệt", "Từ chối", "Yêu cầu bổ sung".
-- Error messages say what to do, e.g. "Chọn ngày kết thúc sau ngày bắt đầu."
+- UI copy in English, sentence case, short, starting with a verb: "Submit for approval", "Reject", "Request more information".
+- Error messages say what to do, e.g. "Select an end date after the start date."
 - Dates `dd/mm/yyyy`. Times 24-hour clock.
 - Sample data must reflect real HR workflows (leave, overtime, attendance, recruitment, Onboarding, Offboarding, Inspection, training). No lorem ipsum.
 
@@ -156,7 +156,7 @@ These rules apply to every feature specification (ff, entity, api, fe, agent) in
 ### 11.1 Language
 
 - Write specifications in English: headings, prose, tables, business rules, acceptance criteria, open questions.
-- UI labels, screen names, status values, and sample data stay in Vietnamese, because they are the product's own text (for example "Phát hành", "Đang chạy", "Quá hạn").
+- UI labels, screen names, status values, and sample data are also in English and must match the text in the product (for example "Publish", "Running", "Overdue").
 - Keep the legal references in their original Vietnamese names (Bộ luật Lao động 2019, Luật 91/2025/QH15, Nghị định 356/2025) and add an English gloss on first use.
 
 ### 11.2 Structure
@@ -175,7 +175,7 @@ These rules apply to every feature specification (ff, entity, api, fe, agent) in
 - Acceptance criteria use Given / When / Then and must be testable with a stated status code or observable result.
 - Do not invent numbers, thresholds, or legal rules. If a value is proposed but not confirmed, mark it "proposed" or "configurable" and add an open question with an ID (`FF-…-Qn`, `API-…-Qn`, `ENT-…-Qn`, `FE-…-Qn`).
 - Mark anything still waiting on a decision with its decision ID (D-OFB-nn, Q-nn, ADR-nnn).
-- Dates in documents use ISO format `YYYY-MM-DD`; examples may use `dd/mm/yyyy` only inside Vietnamese UI copy.
+- Dates in documents use ISO format `YYYY-MM-DD`; examples may use `dd/mm/yyyy` only inside UI copy.
 - Personal data in examples must be fictional. Do not use real names, IDs, or account numbers from client material.
 
 ### 11.4 Links and moves

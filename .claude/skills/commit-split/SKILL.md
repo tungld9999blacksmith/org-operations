@@ -1,6 +1,6 @@
 ---
 name: commit-split
-description: Split uncommitted work into small commits by function and layer, in dependency order (docs, shared/platform, backend module, frontend, infra/deploy, tests), with the HRM commit message format. Use when the user asks to commit, "commit giúp tôi", "tách commit", split changes into commits, or push a batch of work.
+description: Split uncommitted work into small commits by function and layer, in dependency order (docs, shared/platform, backend module, frontend, infra/deploy, tests), with the HRM commit message format. Use when the user asks to commit, split changes into commits, or push a batch of work.
 ---
 
 # commit-split
@@ -75,7 +75,7 @@ Name the decision, rule or spec it follows by ID instead of restating it
 - `area`: `backend`, `frontend`, `platform`, `shared`, `infra`, `deploy`, `docs`, `spec`, `arch`, `archive`, `design`, `test`, `chore`.
 - `module`: `onboarding`, `offboarding`, `ticket`, `infringement`; leave it out when the change is cross-module.
 - One to three tags, most general first: `[backend][onboarding]`, `[docs][onboarding][offboarding]`, `[infra][deploy]`.
-- English only; Vietnamese UI labels inside backticks are fine. No personal data, no secrets.
+- English only. No personal data, no secrets.
 - Never use vague subjects (`update`, `fix bug`, `wip`).
 - Use the Co-Authored-By line from the current system reminder, not one copied from an older commit.
 
