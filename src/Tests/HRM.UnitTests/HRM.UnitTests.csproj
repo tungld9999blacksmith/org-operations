@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Domain và handler, port giả lập (không DB). -->
+  <!-- Domain and handlers, simulated ports (no database). -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

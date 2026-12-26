@@ -64,7 +64,7 @@ public sealed class TemplateRepositoryTranslationTests
     public async Task DuplicateExistsAsync_compares_name_group_and_date_case_insensitively()
     {
         var sql = await CaptureAsync(() => CreateRepository().DuplicateExistsAsync(
-            "Khối Công nghệ · Hà Nội", "Kỹ thuật", new DateOnly(2026, 12, 1), 5, CancellationToken.None));
+            "Technology Division · Hanoi", "Engineering", new DateOnly(2026, 12, 1), 5, CancellationToken.None));
 
         Assert.Contains("FROM hrm.onb_template_version AS o", sql);
         Assert.Contains("o.template_id <> @", sql);

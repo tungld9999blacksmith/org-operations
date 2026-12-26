@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Endpoint + PostgreSQL thật (Sprint 1 thêm Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing). -->
+  <!-- Endpoints + a real PostgreSQL (Sprint 1 adds Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing). -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
