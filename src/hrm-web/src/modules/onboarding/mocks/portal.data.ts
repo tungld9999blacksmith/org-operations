@@ -73,3 +73,30 @@ export const JOURNEY: [string, string, string, "done" | "cur" | ""][] = [
 ]
 
 export const SUGGESTIONS = ["Việc tiếp theo của tôi là gì?", "Ngày mai mấy giờ có mặt?", "Gửi xe ở đâu?", "Cần mang giấy tờ gì?", "Có cần mang laptop không?", "Tôi còn phải làm gì?", "Liên hệ ai khi cần?", "Lương trả ngày nào?"]
+
+/** First week, 30-60-90 goals and personal details shown on the portal. */
+export const FIRST_WEEK: [string, string][] = [
+  ["T5 19", "Làm quen công cụ tuyển dụng (eHiring), đọc quy trình tuyển dụng"],
+  ["T6 20", "Đào tạo hội nhập: quy trình nội bộ, 13:30"],
+  ["T2 23", "Hướng dẫn policy của phòng · hạn xác nhận policy, nội quy"],
+  ["T3 24", "Theo buddy dự 2 buổi phỏng vấn"],
+  ["T4 25", "Check-in 1-1 với quản lý · hạn bài thu hoạch"],
+]
+export const GOALS: [string, string][] = [
+  ["30 ngày", "Nắm quy trình tuyển dụng, tự sàng lọc CV cho 2 vị trí"],
+  ["60 ngày", "Phụ trách trọn 1 vị trí từ đăng tin đến offer"],
+  ["90 ngày", "Đề xuất 1 cải tiến cho quy trình tuyển dụng"],
+]
+/** Shown on the schedule only; it is not a task, so the "next step" card skips it. */
+export const LUNCH = AG(12, 0, "13:00", "Căng tin tầng 2, Toà A", "Cùng team", "Ăn trưa cùng team", "—")
+
+export type PersonalInfo = { eName: string; eRel: string; ePhone: string; vehicle: string; plate: string; size: string; addr: string }
+export const PERSONAL_INFO: PersonalInfo = {
+  eName: "Phạm Văn Hùng",
+  eRel: "Bố",
+  ePhone: "0987 654 321",
+  vehicle: "Xe máy",
+  plate: "29X1-234.56",
+  size: "M",
+  addr: "Số 12 ngõ 45 Hào Nam, Ô Chợ Dừa, Đống Đa, Hà Nội",
+}
