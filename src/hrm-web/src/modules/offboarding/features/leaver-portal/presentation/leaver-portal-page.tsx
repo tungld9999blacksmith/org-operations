@@ -433,7 +433,7 @@ export function LeaverPortalPage() {
         />
       </div>
       <EditItemDialog
-        key={edit?.k ?? "none"}
+        key={`item-${edit?.k ?? "none"}`}
         item={edit}
         onClose={() => setEdit(null)}
         onSend={(x) => {
@@ -443,7 +443,7 @@ export function LeaverPortalPage() {
         }}
       />
       <SimpleDialog
-        key={modal ?? "none"}
+        key={`modal-${modal ?? "none"}`}
         kind={modal}
         email={email}
         onClose={() => setModal(null)}
