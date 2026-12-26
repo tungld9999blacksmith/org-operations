@@ -15,6 +15,8 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
       Accept: "application/json",
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      // Dev only: lets a local backend with Authentication:DevHeader:Enabled identify the caller.
+      ...(API_CONFIG.devUser ? { "X-Dev-User-Id": API_CONFIG.devUser.id, "X-Dev-Roles": API_CONFIG.devUser.roles } : {}),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
