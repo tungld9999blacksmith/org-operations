@@ -13,7 +13,8 @@ When a screen is wired, its types must come from `shared/api/generated/api-model
 | `mocks/process.data.ts` | `PROCESS_SEEDS`, `templateSteps()`, `prepTasks()`, `outcomesFor()`, `MEMBERS`, `BUSY`, `VARIANTS`, `LIBRARY()`, `OWNER_DEPTS` | P-ONB-02, P-ONB-03 |
 | `mocks/case.data.ts` | `CASES`, `caseTasks()`, `caseStats()`, `READY_CODES`, `DOC_TYPES`, `SIDES` | P-ONB-01, P-ONB-04 |
 | `mocks/review.data.ts` | `REVIEW`, `FLAGS`, `AUTO_FILL_THRESHOLD` (85) | P-ONB-05, P-ONB-06 |
-| `mocks/portal.data.ts` | `KEY_INFO`, `CONTACTS`, `DOCS`, `OCR`, `POLICIES`, `AGENDA`, `JOURNEY`, `SUGGESTIONS` | P-ONB-12…18 |
+| `mocks/portal.data.ts` | `KEY_INFO`, `CONTACTS`, `DOCS`, `OCR`, `POLICIES`, `AGENDA`, `LUNCH`, `FIRST_WEEK`, `GOALS`, `PERSONAL_INFO`, `JOURNEY`, `SUGGESTIONS` | P-ONB-12…18 |
+| `mocks/intake.data.ts` | `PEOPLE_DEPTS`, `INTAKE_SAMPLES` | M-ONB-01, P-ONB-03 |
 | `mocks/tracker.data.ts` | `ONB_PEOPLE`, `onbTrackTasks()`, `onbTrackMessages()` | P-ONB-11 |
 
 ## 2. Field mapping
