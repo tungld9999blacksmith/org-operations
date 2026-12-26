@@ -58,9 +58,9 @@ export const onbProcessStore = createStore<Process[]>(PROCESS_SEEDS.map(build))
 
 export const updateOnbProcess = (id: string, fn: (p: Process) => Process) => onbProcessStore.set((all) => all.map((p) => (p.id === id ? fn(p) : p)))
 
-export function createOnbProcess(type: Process["type"], name: string, anchorDate: string): string {
+export function createOnbProcess(type: Process["type"], name: string, anchorDate: string, people: { name: string; title: string; dept: string }[] = []): string {
   const id = `PRC-${anchorDate.slice(2, 4)}${anchorDate.slice(5, 7)}-${String(100 + Math.floor(Math.random() * 800))}`
-  const p = build({ id, name, type, anchorDate, status: "draft", updatedAt: `${fmtDate(onboardingConfig.clock)} ${fmtTime(new Date())}`, people: [] })
+  const p = build({ id, name, type, anchorDate, status: "draft", updatedAt: `${fmtDate(onboardingConfig.clock)} ${fmtTime(new Date())}`, people: people.map((x) => ({ ...x, id: uid("p"), manager: "", source: "Nhập tay" })) })
   onbProcessStore.set((all) => [p, ...all])
   return id
 }

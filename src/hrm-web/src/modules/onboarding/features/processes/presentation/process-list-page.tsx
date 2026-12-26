@@ -1,11 +1,12 @@
 import * as React from "react"
 import { useNavigate } from "react-router-dom"
-import { AlertTriangle, ChevronRight, User, Users } from "lucide-react"
+import { AlertTriangle, ChevronRight, Plus, User, Users, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
 import { Field, Input, NativeSelect } from "@/shared/components/ui/field"
 import { Avatar, EmptyState, MessageBar, Page, PageHeader, Segmented } from "@/shared/components/primitives"
+import { useToast } from "@/shared/components/toast"
 import { StatusBadge } from "@/shared/components/status-badge"
 import { lateSteps, ticketStats } from "@/shared/process-engine/engine"
 import { PROCESS_STATUS } from "@/shared/process-engine/status"
@@ -227,17 +228,27 @@ export function ProcessListPage() {
   )
 }
 
+type PersonRow = { key: number; name: string; title: string; dept: string }
+const emptyRow = (key: number): PersonRow => ({ key, name: "", title: "", dept: "" })
+const batchPrefix = (date: string) => `Đợt ${fmtDate(fromIso(date))} · `
+
 function CreateProcessDialog({ type, onClose, onCreated }: { type: Process["type"] | null; onClose: () => void; onCreated: (id: string) => void }) {
-  const [name, setName] = React.useState(type === "multi" ? "Đợt mới" : "")
-  const [date, setDate] = React.useState(toIso(addWorkingDays(onboardingConfig.clock, 10)))
+  const [date, setDate] = React.useState(() => toIso(addWorkingDays(onboardingConfig.clock, 20)))
+  const [name, setName] = React.useState(() => (type === "multi" ? batchPrefix(date) : ""))
+  // The API path creates an empty process; people are added in the editor.
+  const [rows, setRows] = React.useState<PersonRow[]>(() => (type === "multi" ? [emptyRow(0), emptyRow(1)] : [emptyRow(0)]))
+  const setRow = (key: number, patch: Partial<PersonRow>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)))
   const [templateId, setTemplateId] = React.useState("")
   const [err, setErr] = React.useState<Record<string, string>>({})
   const templates = useTemplatesQuery()
   const create = useCreateProcessMutation()
+  const toast = useToast()
 
   const submit = (name: string, date: string) => {
     if (!isHttpMode) {
-      onCreated(createOnbProcess(type!, name, date))
+      const people = rows.filter((r) => r.name.trim()).map((r) => ({ name: r.name.trim(), title: r.title.trim(), dept: r.dept }))
+      onCreated(createOnbProcess(type!, name, date, people))
+      toast("Đã tạo process. Hoàn thiện các chặng rồi bấm Phát hành.")
       return
     }
     create.mutate(
@@ -257,17 +268,58 @@ function CreateProcessDialog({ type, onClose, onCreated }: { type: Process["type
   }
   return (
     <Dialog open={!!type} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{type === "multi" ? "Onboarding nhiều người" : "Onboarding một người"}</DialogTitle>
-          <DialogDescription>Chặng sinh từ mẫu có hiệu lực hôm nay (BR-ONB-02). Bạn thêm người mới ở chặng đầu.</DialogDescription>
+          <DialogDescription>Chặng sinh từ mẫu có hiệu lực hôm nay (BR-ONB-02). Thêm người ngay ở đây hoặc sau, ở chặng đầu.</DialogDescription>
         </DialogHeader>
         <Field label={type === "multi" ? "Tên đợt" : "Tên process"} htmlFor="np-name" required error={err.name}>
           <Input id="np-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={type === "multi" ? "Đợt 08/12/2026 · Khối văn phòng" : "Onboarding Nguyễn Văn A"} aria-invalid={!!err.name} />
         </Field>
         <Field label="Ngày đi làm" htmlFor="np-d0" required error={err.date}>
-          <Input id="np-d0" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={!!err.date} />
+          <Input id="np-d0" type="date" value={date} onChange={(e) => {
+              // Keep the date inside the suggested batch name while the user has not rewritten it.
+              const next = e.target.value
+              if (next && date && name.startsWith(batchPrefix(date))) setName(batchPrefix(next) + name.slice(batchPrefix(date).length))
+              setDate(next)
+            }} aria-invalid={!!err.date} />
         </Field>
+        {!isHttpMode && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-[12px] font-semibold text-fg2">Người mới</legend>
+            <div className="flex max-h-[34vh] flex-col gap-2 overflow-y-auto">
+              {rows.map((r, i) => (
+                <div key={r.key} className="grid grid-cols-1 items-start gap-2 sm:grid-cols-[1fr_1fr_1fr_36px]">
+                  <Input aria-label={`Họ tên người ${i + 1}`} placeholder="Họ và tên" value={r.name} onChange={(e) => setRow(r.key, { name: e.target.value })} />
+                  <Input aria-label={`Chức danh người ${i + 1}`} placeholder="Chức danh" value={r.title} onChange={(e) => setRow(r.key, { title: e.target.value })} />
+                  <NativeSelect aria-label={`Phòng ban người ${i + 1}`} value={r.dept} onChange={(e) => setRow(r.key, { dept: e.target.value })}>
+                    <option value="">Phòng ban</option>
+                    {onboardingConfig.peopleDepts.map((d) => (
+                      <option key={d}>{d}</option>
+                    ))}
+                  </NativeSelect>
+                  {type === "multi" && rows.length > 1 && (
+                    <Button variant="ghost" size="icon-lg" aria-label={`Bỏ dòng ${i + 1}`} onClick={() => setRows((all) => all.filter((x) => x.key !== r.key))}>
+                      <X />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {err.people && (
+              <span role="alert" className="text-[12px] text-err-fg">
+                {err.people}
+              </span>
+            )}
+            {type === "multi" && (
+              <Button variant="ghost" className="self-start" onClick={() => setRows((all) => [...all, emptyRow(Math.max(...all.map((x) => x.key)) + 1)])}>
+                <Plus />
+                Thêm người
+              </Button>
+            )}
+            <span className="hrm-caption">Có thể để trống danh sách và import sau bằng eHiring, Excel hoặc quét PDF.</span>
+          </fieldset>
+        )}
         {isHttpMode && (
           <Field label="Mẫu onboarding" htmlFor="np-tpl" error={err.template} hint="Bỏ trống để tự thêm chặng.">
             <NativeSelect id="np-tpl" value={templateId} onChange={(e) => setTemplateId(e.target.value)} aria-invalid={!!err.template}>
@@ -292,13 +344,14 @@ function CreateProcessDialog({ type, onClose, onCreated }: { type: Process["type
             disabled={create.isPending}
             onClick={() => {
               const e: Record<string, string> = {}
-              if (!name.trim()) e.name = "Nhập tên."
+              if (!name.trim() || (type === "multi" && /·\s*$/.test(name))) e.name = type === "multi" ? "Nhập tên đợt, ví dụ: Đợt 15/12/2026 · Khối văn phòng." : "Nhập tên process."
+              if (!isHttpMode && rows.some((r) => (r.name.trim() ? !r.title.trim() || !r.dept : r.title.trim() || r.dept))) e.people = "Nhập đủ họ tên, chức danh và phòng ban cho mỗi người, hoặc để trống cả dòng."
               if (!date || fromIso(date) <= onboardingConfig.clock) e.date = "Chọn ngày sau hôm nay."
               setErr(e)
               if (!Object.keys(e).length) submit(name.trim(), date)
             }}
           >
-            Tạo và mở màn soạn
+            Tạo và mở kế hoạch
           </Button>
         </DialogFooter>
       </DialogContent>

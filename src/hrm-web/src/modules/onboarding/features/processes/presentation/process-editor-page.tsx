@@ -8,6 +8,7 @@ import type { Process } from "@/shared/process-engine/types"
 import { ProcessEditor } from "@/shared/process-engine/components/process-editor"
 import { onboardingConfig } from "@/modules/onboarding/config/process.config"
 import { isHttpMode, useProcessQuery } from "@/modules/onboarding/hooks/use-processes"
+import { openCasesFromProcess } from "@/modules/onboarding/services/case.store"
 import { toProcess } from "@/modules/onboarding/services/process.mapper"
 import { onbProcessStore, updateOnbProcess } from "@/modules/onboarding/services/process.store"
 
@@ -20,7 +21,7 @@ function MockEditor() {
   const { processId } = useParams()
   const p = onbProcessStore.useStore((all) => all.find((x) => x.id === processId))
   if (!p) return <EmptyState icon={FileX} title="Không tìm thấy process" />
-  return <ProcessEditor cfg={onboardingConfig} process={p} update={(fn) => updateOnbProcess(p.id, fn)} />
+  return <ProcessEditor cfg={onboardingConfig} process={p} update={(fn) => updateOnbProcess(p.id, fn)} onPublished={openCasesFromProcess} />
 }
 
 /**
