@@ -132,7 +132,7 @@ flowchart LR
 
 **Giấy tờ:** Chưa nộp → Đã nộp (bản mềm) → Cần bổ sung / Đã chấp nhận → Đã đối chiếu bản gốc. Nhánh phụ: Bổ sung sau (có hạn).
 
-Màu badge dùng bảng trạng thái ở [CLAUDE.md](../../CLAUDE.md) mục 3; trạng thái mới cần thống nhất trước khi dựng UI.
+Màu badge dùng bảng trạng thái ở [CLAUDE.md](../CLAUDE.md) mục 3; trạng thái mới cần thống nhất trước khi dựng UI.
 
 ## 8. Phân quyền
 

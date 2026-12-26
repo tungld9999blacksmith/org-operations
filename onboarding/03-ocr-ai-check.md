@@ -95,7 +95,7 @@ Ngưỡng là tham số cấu hình, giá trị cần chốt sau khi thử trên
 | Đối chiếu bản gốc | HR Admin | Danh sách giấy tờ cần đối chiếu D0, đánh dấu từng loại, ghi "đã trả bản gốc" |
 | Bảng hồ sơ thiếu | HR | Nhân viên còn nợ giấy tờ, hạn, số lần đã nhắc |
 
-AI panel theo rule [CLAUDE.md](../../CLAUDE.md) mục 6: viền `accent-blue`, ghi "Gợi ý của AI", có Áp dụng / Bỏ qua.
+AI panel theo rule [CLAUDE.md](../CLAUDE.md) mục 7: nền sapphire tint, viền `--hrm-sapphire-stroke`, ghi "Gợi ý của AI", có Áp dụng / Bỏ qua.
 
 ## 7. Dữ liệu và bảo mật
 
