@@ -1,4 +1,5 @@
 using HRM.Onboarding.Common;
+using HRM.Onboarding.Common.Responses;
 using HRM.Platform.Abstractions.Endpoints;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
@@ -18,6 +19,7 @@ internal sealed class ListProcessesEndpoint : IEndpoint
                     return result.ToHttpResult();
                 })
             .WithName("listProcesses")
+            .Produces<ProcessPageResponse>()
             .WithTags("Processes")
             .RequireAuthorization();
 }

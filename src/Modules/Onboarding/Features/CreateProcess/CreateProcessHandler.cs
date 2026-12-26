@@ -14,6 +14,7 @@ namespace HRM.Onboarding.Features.CreateProcess;
 
 internal sealed class CreateProcessHandler(
     IProcessRepository processes,
+    ITemplateRepository templates,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -38,6 +39,27 @@ internal sealed class CreateProcessHandler(
         }
 
         var process = created.Value;
+        if (request.TemplateId is { } templateId)
+        {
+            // BR-ONB-02: the version in force on the creation date (today), not on D0.
+            var template = await templates.FindAsync(templateId, cancellationToken);
+            var version = template?.EffectiveOn(today);
+            if (version is null)
+            {
+                var message = template is null
+                    ? $"Không tìm thấy mẫu {templateId}. Chọn mẫu khác."
+                    : $"Mẫu \"{template.Name}\" chưa có phiên bản hiệu lực hôm nay. Chọn mẫu khác.";
+                return Result<ProcessDetailResponse>.Failure(ErrorCodes.ValidationFailed,
+                    new Error(ErrorCodes.ValidationFailed, message, "templateId"));
+            }
+
+            var applied = process.ApplyTemplate(templateId, version, schedule, currentUser.UserId, now);
+            if (applied.IsFailure)
+            {
+                return OnboardingErrors.Forward<ProcessDetailResponse>(applied);
+            }
+        }
+
         if (request.People.Count > 0)
         {
             var added = process.AddPeople(request.People, currentUser.UserId, now);

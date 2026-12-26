@@ -1,4 +1,5 @@
 using HRM.Onboarding.Common;
+using HRM.Onboarding.Common.Responses;
 using HRM.Onboarding.Common.Bodies;
 using HRM.Platform.Abstractions.Endpoints;
 using MediatR;
@@ -15,11 +16,12 @@ internal sealed class CreateProcessEndpoint : IEndpoint
                 async (CreateProcessBody body, ISender sender, CancellationToken cancellationToken) =>
                 {
                     var people = (body.People ?? []).Select(p => p.ToDraft()).ToList();
-                    var command = new CreateProcessCommand(body.Type, body.Name, body.StartDate, people);
+                    var command = new CreateProcessCommand(body.Type, body.Name, body.StartDate, people, body.TemplateId);
                     var result = await sender.Send(command, cancellationToken);
                     return result.ToHttpResult(detail => Results.Created($"/api/v1/onboarding/processes/{detail.Id}", detail));
                 })
             .WithName("createProcess")
+            .Produces<ProcessDetailResponse>(StatusCodes.Status201Created)
             .WithTags("Processes")
             .RequireAuthorization();
 }

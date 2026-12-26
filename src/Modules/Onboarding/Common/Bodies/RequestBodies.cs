@@ -11,8 +11,8 @@ internal sealed record CreateProcessBody(
     [property: JsonRequired] ProcessType Type,
     [property: JsonRequired] string Name,
     [property: JsonRequired] DateOnly StartDate,
-    IReadOnlyList<PersonWriteBody>? People);
-// templateId (openapi): no template exists in this version, so the field is ignored.
+    IReadOnlyList<PersonWriteBody>? People,
+    long? TemplateId);
 
 internal sealed record ProcessUpdateBody(string? Name, int? Version);
 

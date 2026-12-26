@@ -1,0 +1,51 @@
+{
+  "version": "2026-12-26_201647",
+  "syncedAt": "2026-12-26T20:16:47+07:00",
+  "source": "http://localhost:5145/openapi/v1.json",
+  "apiVersion": "1.0.0",
+  "file": "api-models.ts",
+  "selection": {
+    "models": [],
+    "tags": [
+      "Templates",
+      "Processes"
+    ],
+    "kind": "all",
+    "style": "interface",
+    "file": "api-models.ts"
+  },
+  "models": [
+    "CreateProcessBody",
+    "PageMeta",
+    "PeopleAddBody",
+    "PersonSource",
+    "PersonStatus",
+    "PersonUpdateBody",
+    "PersonWriteBody",
+    "PrepAssigneeType",
+    "PrepTaskResponse",
+    "PrepTaskUpdateBody",
+    "PrepTaskWriteBody",
+    "ProcessDetailResponse",
+    "ProcessPageResponse",
+    "ProcessPersonResponse",
+    "ProcessStatus",
+    "ProcessSummaryResponse",
+    "ProcessType",
+    "ProcessUpdateBody",
+    "ReasonBody",
+    "StartDateChangeBody",
+    "StepPhase",
+    "StepResponse",
+    "StepVariantResponse",
+    "StepWriteBody",
+    "TemplatePageResponse",
+    "TemplateResponse",
+    "TemplateStepWriteBody",
+    "TemplateWriteBody",
+    "TimeStatus",
+    "VariantKind",
+    "VariantValueBody",
+    "VariantsWriteBody"
+  ]
+}
