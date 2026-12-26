@@ -15,11 +15,11 @@ public static class HrmTelemetry
 
     private static readonly Meter Meter = new(SourceName);
 
-    public static readonly Counter<long> OutboxDispatched = Meter.CreateCounter<long>("hrm.outbox.dispatched", description: "Số event outbox xử lý thành công");
+    public static readonly Counter<long> OutboxDispatched = Meter.CreateCounter<long>("hrm.outbox.dispatched", description: "Number of outbox events processed successfully");
 
-    public static readonly Counter<long> OutboxFailed = Meter.CreateCounter<long>("hrm.outbox.failed", description: "Số lần xử lý outbox lỗi (sẽ thử lại)");
+    public static readonly Counter<long> OutboxFailed = Meter.CreateCounter<long>("hrm.outbox.failed", description: "Number of failed outbox attempts (will be retried)");
 
-    public static readonly Counter<long> OutboxDead = Meter.CreateCounter<long>("hrm.outbox.dead", description: "Số event outbox chuyển sang DEAD");
+    public static readonly Counter<long> OutboxDead = Meter.CreateCounter<long>("hrm.outbox.dead", description: "Number of outbox events moved to DEAD");
 
-    public static readonly Counter<long> CacheErrors = Meter.CreateCounter<long>("hrm.redis.errors", description: "Lỗi Redis được coi như miss/bỏ qua");
+    public static readonly Counter<long> CacheErrors = Meter.CreateCounter<long>("hrm.redis.errors", description: "Redis errors treated as a miss/ignored");
 }

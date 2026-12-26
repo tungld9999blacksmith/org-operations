@@ -1,6 +1,6 @@
 namespace HRM.Platform.Abstractions.AI;
 
-/// <summary>Tên ActivitySource / Meter cho telemetry AI (GenAI semantic conventions qua OpenTelemetry).</summary>
+/// <summary>ActivitySource / Meter names for AI telemetry (GenAI semantic conventions through OpenTelemetry).</summary>
 public static class AiTelemetry
 {
     public const string SourceName = "HRM.AI";

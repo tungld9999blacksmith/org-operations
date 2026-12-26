@@ -101,6 +101,6 @@ internal sealed partial class RedisStreamQueue(IConnectionMultiplexer redis, Red
         _groupsReady.TryAdd(marker, 0);
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Hàng đợi {Queue}: message {MessageId} không đọc được JSON; đã ACK và bỏ qua")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Queue {Queue}: message {MessageId} cannot be read as JSON; ACKed and skipped")]
     private static partial void LogPoisonMessage(ILogger logger, string queue, string messageId);
 }

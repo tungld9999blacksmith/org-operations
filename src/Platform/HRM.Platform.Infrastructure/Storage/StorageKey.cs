@@ -20,7 +20,7 @@ internal static partial class StorageKey
     {
         if (!KeyPattern().IsMatch(fileKey))
         {
-            throw new ArgumentException("Khoá tệp không hợp lệ.", nameof(fileKey));
+            throw new ArgumentException("The file key is not valid.", nameof(fileKey));
         }
     }
 

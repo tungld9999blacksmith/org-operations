@@ -93,6 +93,6 @@ internal sealed partial class RedisCache(IConnectionMultiplexer redis, RedisKeys
         LogDegraded(logger, operation, ex.GetType().Name);
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Redis cache {Operation} lỗi ({ErrorType}); coi như bỏ qua cache")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Redis cache {Operation} failed ({ErrorType}); treated as a cache bypass")]
     private static partial void LogDegraded(ILogger logger, string operation, string errorType);
 }

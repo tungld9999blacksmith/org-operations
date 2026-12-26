@@ -25,7 +25,7 @@ builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();
 
-// Enum trong JSON theo tên API: NewHire ↔ NEW_HIRE, Batch ↔ BATCH (openapi.yaml).
+// Enums in JSON use the API names: NewHire ↔ NEW_HIRE, Batch ↔ BATCH (openapi.yaml).
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
 
@@ -116,5 +116,5 @@ if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
 
 app.Run();
 
-/// <summary>Cho WebApplicationFactory trong HRM.IntegrationTests.</summary>
+/// <summary>For WebApplicationFactory in HRM.IntegrationTests.</summary>
 public partial class Program;

@@ -46,7 +46,7 @@ internal sealed class ChromaKnowledgeIndex(
         response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync<QueryResponse>(cancellationToken)
-                     ?? throw new InvalidOperationException("Chroma trả kết quả rỗng.");
+                     ?? throw new InvalidOperationException("Chroma returned an empty result.");
 
         var ids = result.Ids.FirstOrDefault() ?? [];
         return ids.Select((id, i) => new KnowledgeHit(
@@ -63,7 +63,7 @@ internal sealed class ChromaKnowledgeIndex(
         var response = await http.PostAsJsonAsync(Base, body, cancellationToken);
         response.EnsureSuccessStatusCode();
         var collection = await response.Content.ReadFromJsonAsync<CollectionResponse>(cancellationToken);
-        return collection?.Id ?? throw new InvalidOperationException($"Không tạo được collection {name}.");
+        return collection?.Id ?? throw new InvalidOperationException($"Could not create collection {name}.");
     }
 
     private sealed record CreateCollectionRequest(

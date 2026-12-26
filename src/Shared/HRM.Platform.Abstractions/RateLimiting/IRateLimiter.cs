@@ -13,7 +13,7 @@ public interface IRateLimiter
         CancellationToken cancellationToken = default);
 }
 
-/// <param name="Allowed">Còn quota thì true.</param>
+/// <param name="Allowed">True while quota remains.</param>
 /// <param name="Remaining">Remaining quota in the current window (used for the X-RateLimit-Remaining header).</param>
 /// <param name="RetryAfter">Time to wait until the window resets (used for the Retry-After header when blocked).</param>
 public sealed record RateLimitResult(bool Allowed, int Remaining, TimeSpan RetryAfter);

@@ -32,7 +32,7 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            throw new ConcurrencyException("Dữ liệu đã được thay đổi bởi người khác. Tải lại và thử lại.", ex);
+            throw new ConcurrencyException("Someone else has changed the data. Reload and try again.", ex);
         }
     }
 }

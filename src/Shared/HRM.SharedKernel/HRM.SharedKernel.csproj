@@ -1,3 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- DDD shared kernel: khối xây dựng chung, không chứa nghiệp vụ, không phụ thuộc project nào. -->
+  <!-- DDD shared kernel: common building blocks, no business logic, no project dependencies. -->
 </Project>

@@ -21,13 +21,13 @@ internal sealed class IntegrationEventRegistration<TEvent> : IIntegrationEventRe
     public async Task InvokeAsync(string payload, IServiceProvider services, CancellationToken cancellationToken)
     {
         var integrationEvent = JsonSerializer.Deserialize<TEvent>(payload, IntegrationEventJson.Options)
-            ?? throw new InvalidOperationException($"Payload không đọc được thành {EventType}.");
+            ?? throw new InvalidOperationException($"The payload cannot be read as {EventType}.");
 
         // ADR-026: each event_type has exactly one handler. A missing or extra handler is a configuration error and must not be ignored silently.
         var handlers = services.GetServices<IIntegrationEventHandler<TEvent>>().ToList();
         if (handlers.Count != 1)
         {
-            throw new InvalidOperationException($"{EventType} cần đúng một handler, hiện có {handlers.Count}.");
+            throw new InvalidOperationException($"{EventType} needs exactly one handler, found {handlers.Count}.");
         }
 
         await handlers[0].HandleAsync(integrationEvent, cancellationToken);

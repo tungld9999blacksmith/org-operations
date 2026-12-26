@@ -29,7 +29,7 @@ public sealed class Result<T> : Result
 
     public T Value => IsSuccess
         ? _value!
-        : throw new InvalidOperationException("Không có giá trị khi kết quả thất bại.");
+        : throw new InvalidOperationException("A failed result has no value.");
 
     public static Result<T> Success(T value) => new(value, true, null, []);
     public static new Result<T> Failure(string errorCode, params Error[] errors) => new(default, false, errorCode, errors);

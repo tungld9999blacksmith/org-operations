@@ -1,5 +1,5 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.5">
-  <!-- Chỉ dùng khi dev: PostgreSQL, Redis, ChromaDB, hrm-api, Vite dev server của hrm-web. -->
+  <!-- Development only: PostgreSQL, Redis, ChromaDB, hrm-api, the hrm-web Vite dev server. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AspireUseCliBundle>true</AspireUseCliBundle>

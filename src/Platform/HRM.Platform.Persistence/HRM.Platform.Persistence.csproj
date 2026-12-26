@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Một HrmDbContext cho cả hệ thống (ADR-013), schema "hrm".
-    Module đăng ký IEntityTypeConfiguration của mình; context áp dụng từ assembly các module.
-    Chỉ thư mục Infrastructure của module được dùng project này.
+    One HrmDbContext for the whole system (ADR-013), schema "hrm".
+    Each module registers its own IEntityTypeConfiguration; the context applies them from the module assemblies.
+    Only a module's Infrastructure folder may use this project.
   -->
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />

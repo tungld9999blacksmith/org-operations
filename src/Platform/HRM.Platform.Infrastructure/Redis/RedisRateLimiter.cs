@@ -31,7 +31,7 @@ internal sealed partial class RedisRateLimiter(IConnectionMultiplexer redis, Red
     {
         if (limit <= 0 || permits <= 0 || window <= TimeSpan.Zero)
         {
-            throw new ArgumentOutOfRangeException(nameof(limit), "limit, permits và window phải lớn hơn 0.");
+            throw new ArgumentOutOfRangeException(nameof(limit), "limit, permits and window must be greater than 0.");
         }
 
         try
@@ -61,6 +61,6 @@ internal sealed partial class RedisRateLimiter(IConnectionMultiplexer redis, Red
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Giới hạn tần suất {Policy} lỗi Redis ({ErrorType}); cho qua")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Rate limit {Policy} Redis error ({ErrorType}); request allowed")]
     private static partial void LogFailOpen(ILogger logger, string policy, string errorType);
 }

@@ -23,7 +23,7 @@ public static class HrmAuthenticationExtensions
         if (devHeader && !environment.IsDevelopment())
         {
             throw new InvalidOperationException(
-                $"{DevHeaderEnabledKey} chỉ được bật ở môi trường Development. Môi trường hiện tại: {environment.EnvironmentName}.");
+                $"{DevHeaderEnabledKey} can only be enabled in the Development environment. Current environment: {environment.EnvironmentName}.");
         }
 
         var builder = services.AddAuthentication(devHeader

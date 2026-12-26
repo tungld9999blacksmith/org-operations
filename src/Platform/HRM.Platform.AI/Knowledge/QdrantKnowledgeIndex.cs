@@ -47,7 +47,7 @@ internal sealed class QdrantKnowledgeIndex(
         response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync<SearchResponse>(cancellationToken)
-                     ?? throw new InvalidOperationException("Qdrant trả kết quả rỗng.");
+                     ?? throw new InvalidOperationException("Qdrant returned an empty result.");
 
         return result.Result.Select(p =>
         {
