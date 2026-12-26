@@ -9,6 +9,7 @@ import { Avatar, EmptyState } from "@/shared/components/primitives"
 import { moduleOfPath, roleDef, roleStore, ROLES } from "@/config/roles.config"
 import { fmtDate } from "@/shared/lib/dates"
 import { DEMO_TODAY } from "@/config/demo-clock.config"
+import { navBadgeStore } from "@/config/nav-badges.config"
 
 /**
  * App shell HRM: header 48px, sidebar theo module và vai trò (mở 248px / thu gọn 64px), nội dung.
@@ -20,13 +21,14 @@ export function AppShell() {
   const module = moduleOfPath(loc.pathname)
   const roles = roleStore.useStore()
   const role = roleDef(module, roles[module])
-  const [collapsed, setCollapsed] = React.useState(false)
+  const badges = navBadgeStore.useStore()
+  const [collapsed, setCollapsed] = React.useState(() => window.innerWidth < 1024)
   const allowed = role.key === "hr" || role.nav.some((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to.replace(/\/[A-Z]{3}-\d{4}-\d{3}$/, ""))))
   const groups = [...new Set(ROLES[module].map((r) => r.group))]
 
   return (
-    <div className="grid h-screen grid-rows-[48px_minmax(0,1fr)] bg-bg2 text-fg1">
-      <header className="flex items-center gap-4 border-b border-stroke2 bg-bg1 px-4">
+    <div className="grid h-screen grid-cols-[minmax(0,1fr)] grid-rows-[48px_minmax(0,1fr)] bg-bg2 text-fg1">
+      <header className="flex min-w-0 items-center gap-2 border-b border-stroke2 bg-bg1 px-2 md:gap-4 md:px-4">
         <span className="text-[16px] font-semibold">HRM</span>
         <nav className="flex h-full gap-1" aria-label="Phân hệ">
           {(
@@ -48,12 +50,13 @@ export function AppShell() {
         </nav>
         <span className="flex-1" />
         <span className="hrm-caption hidden md:inline">Hôm nay: {fmtDate(DEMO_TODAY)}</span>
-        <label htmlFor="role" className="hrm-caption">
+        <label htmlFor="role" className="hrm-caption hidden whitespace-nowrap md:inline">
           Xem với vai trò
         </label>
         <NativeSelect
           id="role"
-          className="h-8 w-[260px]"
+          className="h-8 w-[260px] min-w-0 shrink"
+          aria-label="Xem với vai trò"
           value={role.key}
           onChange={(e) => {
             roleStore.set((r) => ({ ...r, [module]: e.target.value }))
@@ -75,7 +78,9 @@ export function AppShell() {
         <Button variant="ghost" size="icon" aria-label="Đổi chế độ sáng hoặc tối" onClick={() => document.documentElement.classList.toggle("dark")}>
           <Moon />
         </Button>
-        <Avatar name={role.person} />
+        <span className="hidden sm:block">
+          <Avatar name={role.person} />
+        </span>
       </header>
 
       <div className="grid min-h-0" style={{ gridTemplateColumns: `${collapsed ? 64 : 248}px minmax(0,1fr)` }}>
@@ -105,7 +110,13 @@ export function AppShell() {
               }
             >
               <n.icon className="size-5 shrink-0" aria-hidden />
-              {!collapsed && <span className="truncate">{n.label}</span>}
+              {!collapsed && <span className="min-w-0 flex-1 truncate">{n.label}</span>}
+              {!collapsed && !!badges[n.to] && (
+                <span className="rounded-full bg-brand-bg2 px-2 text-[12px] leading-5 font-semibold text-brand-fg tabular-nums">
+                  {badges[n.to]}
+                  <span className="sr-only"> hồ sơ chờ</span>
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
