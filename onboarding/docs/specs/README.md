@@ -15,6 +15,7 @@ Detailed specifications for the increments in [09-step-7-readiness](../09-step-7
 | Sprint | Feature | Folder | FF | Entity | API | FE |
 |---|---|---|---|---|---|---|
 | 2 | FEAT-ONB-001 Process setup and publish | [process-setup-and-publish](./process-setup-and-publish/) | [ff](./process-setup-and-publish/us-001.ff.md) | [entity](./process-setup-and-publish/us-001.entity.md) | [publishProcess](./process-setup-and-publish/us-001.api.md) | [P-ONB-03](./process-setup-and-publish/us-001.fe.md) |
+| 2 | FEAT-ONB-006 Onboarding templates | [onboarding-templates](./onboarding-templates/) | [ff](./onboarding-templates/us-006.ff.md) | [ENT-ONB-006](./onboarding-templates/us-006.entity.md) | [listTemplates, createTemplate, updateTemplate](./onboarding-templates/us-006.api.md) | [P-ONB-08](./onboarding-templates/us-006.fe.md) |
 | 3 | FEAT-ONB-002 Owner assignment and execution tickets | [assignment-and-execution-tickets](./assignment-and-execution-tickets/) | [ff](./assignment-and-execution-tickets/us-002.ff.md) | [ENT-TKT-001](./assignment-and-execution-tickets/us-002.entity.md) | [completeTicket](./assignment-and-execution-tickets/us-002.api.md) | [P-ONB-09/10](./assignment-and-execution-tickets/us-002.fe.md) |
 | 4 | FEAT-ONB-003 Readiness board, reminders, and onboarding mail | [readiness-tracking-reminders-mail](./readiness-tracking-reminders-mail/) | [ff](./readiness-tracking-reminders-mail/us-003.ff.md) | [ENT-ONB-003](./readiness-tracking-reminders-mail/us-003.entity.md) | [getReadinessBoard, sendMail](./readiness-tracking-reminders-mail/us-003.api.md) | [P-ONB-01/02/04](./readiness-tracking-reminders-mail/us-003.fe.md) |
 | 4 | AGT-ONB-001 Checklist AI agent | [checklist-ai-agent](./checklist-ai-agent/) | — | — | — | [agent](./checklist-ai-agent/us-005.agent.md) |
@@ -29,7 +30,7 @@ Each API operation has a specification only when the business rules are not full
 | Item | Convention |
 |---|---|
 | Folder | One folder per feature, named in English kebab-case after the feature (for example `readiness-tracking-reminders-mail/`). Sprint is in the index above |
-| File name | `us-NNN.{ff,entity,api,fe}.md` inside the folder; `us-NNN.agent.md` for the AI agent. `NNN` matches the feature number (FEAT-ONB-NNN; the agent is `005`) |
+| File name | `us-NNN.{ff,entity,api,fe}.md` inside the folder; `us-NNN.agent.md` for the AI agent. `NNN` matches the feature number (FEAT-ONB-NNN; the agent is `005`, so templates are `006`) |
 | Language | English for all prose and headings. UI labels, screen names, and status values stay in the language of the product (Vietnamese) |
 | IDs | `FEAT-ONB-NNN`, `ENT-ONB-NNN` / `ENT-TKT-NNN`, `AGT-ONB-NNN`, business rules `BR-ONB-NN`, acceptance criteria `AC-UC-ONB-NN` |
 | Error codes | Use only the codes listed in [api/README](../api/README.md) |
