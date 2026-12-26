@@ -16,7 +16,7 @@ internal sealed class ListTemplatesHandler(ITemplateRepository templates, ICurre
         // x-roles: [ONB_HR] for every template operation.
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<TemplatePageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xem mẫu onboarding"));
+            return Result<TemplatePageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("view onboarding templates"));
         }
 
         var page = await templates.ListAsync(request.Page, request.PageSize, cancellationToken);

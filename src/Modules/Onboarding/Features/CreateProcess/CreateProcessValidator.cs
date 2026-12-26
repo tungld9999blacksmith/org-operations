@@ -7,14 +7,14 @@ internal sealed class CreateProcessValidator : AbstractValidator<CreateProcessCo
 {
     public CreateProcessValidator()
     {
-        RuleFor(x => x.Type).IsInEnum().WithMessage("Chọn loại process: đơn hoặc đợt.");
+        RuleFor(x => x.Type).IsInEnum().WithMessage("Select the process type: single or batch.");
 
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Nhập tên process.")
-            .MaximumLength(200).WithMessage("Tên process tối đa 200 ký tự.");
+            .NotEmpty().WithMessage("Enter the process name.")
+            .MaximumLength(200).WithMessage("Process name can have at most 200 characters.");
 
         RuleFor(x => x.StartDate)
-            .NotEqual(default(DateOnly)).WithMessage("Chọn ngày đi làm (D0).");
+            .NotEqual(default(DateOnly)).WithMessage("Select the start date (D0).");
 
         RuleForEach(x => x.People).SetValidator(new PersonDraftValidator());
     }

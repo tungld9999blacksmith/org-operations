@@ -23,7 +23,7 @@ internal sealed class CreatePrepTaskHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<PrepTaskResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("thêm việc chuẩn bị"));
+            return Result<PrepTaskResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("add prep tasks"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

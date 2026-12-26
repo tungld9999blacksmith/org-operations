@@ -21,5 +21,5 @@ internal static class OnboardingAccess
         user.IsInRole(OnboardingRoles.OnbHr) || user.IsInRole(OnboardingRoles.OnbHrAdmin);
 
     public static Error Denied(string action) =>
-        new(ErrorCodes.AccessDenied, $"Chỉ HR Onboarding được {action}.", null);
+        new(ErrorCodes.AccessDenied, $"Only HR Onboarding can {action}.", null);
 }

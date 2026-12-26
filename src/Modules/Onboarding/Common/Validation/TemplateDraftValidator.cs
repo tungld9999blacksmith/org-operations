@@ -12,30 +12,30 @@ internal sealed class TemplateDraftValidator : AbstractValidator<TemplateDraft>
     public TemplateDraftValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Nhập tên mẫu.")
-            .MaximumLength(OnboardingTemplate.MaxNameLength).WithMessage($"Tên mẫu tối đa {OnboardingTemplate.MaxNameLength} ký tự.");
+            .NotEmpty().WithMessage("Enter the template name.")
+            .MaximumLength(OnboardingTemplate.MaxNameLength).WithMessage($"The template name can have at most {OnboardingTemplate.MaxNameLength} characters.");
 
         RuleFor(x => x.PositionGroup).MaximumLength(OnboardingTemplate.MaxScopeLength)
-            .WithMessage($"Nhóm vị trí tối đa {OnboardingTemplate.MaxScopeLength} ký tự.");
+            .WithMessage($"The position group can have at most {OnboardingTemplate.MaxScopeLength} characters.");
         RuleFor(x => x.Location).MaximumLength(OnboardingTemplate.MaxScopeLength)
-            .WithMessage($"Địa điểm tối đa {OnboardingTemplate.MaxScopeLength} ký tự.");
+            .WithMessage($"The location can have at most {OnboardingTemplate.MaxScopeLength} characters.");
         RuleFor(x => x.ContractType).MaximumLength(OnboardingTemplate.MaxScopeLength)
-            .WithMessage($"Loại hợp đồng tối đa {OnboardingTemplate.MaxScopeLength} ký tự.");
+            .WithMessage($"The contract type can have at most {OnboardingTemplate.MaxScopeLength} characters.");
 
-        RuleFor(x => x.EffectiveFrom).NotEqual(default(DateOnly)).WithMessage("Chọn ngày hiệu lực.");
+        RuleFor(x => x.EffectiveFrom).NotEqual(default(DateOnly)).WithMessage("Select the effective date.");
 
-        RuleFor(x => x.Steps).NotEmpty().WithMessage("Thêm ít nhất một chặng.");
+        RuleFor(x => x.Steps).NotEmpty().WithMessage("Add at least one step.");
 
         RuleForEach(x => x.Steps).ChildRules(step =>
         {
             step.RuleFor(s => s.Title)
-                .NotEmpty().WithMessage("Nhập tên chặng.")
-                .MaximumLength(200).WithMessage("Tên chặng tối đa 200 ký tự.");
-            step.RuleFor(s => s.Phase).IsInEnum().WithMessage("Chọn giai đoạn: BEFORE, DAY1 hoặc WEEK1.");
-            step.RuleFor(s => s.DefaultDepartmentId).NotNull().WithMessage("Chọn phòng ban phụ trách chặng.");
+                .NotEmpty().WithMessage("Enter the step name.")
+                .MaximumLength(200).WithMessage("Step name can have at most 200 characters.");
+            step.RuleFor(s => s.Phase).IsInEnum().WithMessage("Select a phase: BEFORE, DAY1 or WEEK1.");
+            step.RuleFor(s => s.DefaultDepartmentId).NotNull().WithMessage("Select the department responsible for the step.");
             step.RuleForEach(s => s.Outcomes)
-                .NotEmpty().WithMessage("Nhập nội dung kết quả cần đạt.")
-                .MaximumLength(500).WithMessage("Kết quả cần đạt tối đa 500 ký tự.");
+                .NotEmpty().WithMessage("Enter the expected result.")
+                .MaximumLength(500).WithMessage("The expected result can have at most 500 characters.");
         });
     }
 }

@@ -23,7 +23,7 @@ internal sealed class CreateStepHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("thêm chặng"));
+            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("add steps"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

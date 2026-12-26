@@ -23,7 +23,7 @@ internal sealed class ChangeProcessStartDateHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StartDateChangeResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("đổi ngày đi làm"));
+            return Result<StartDateChangeResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("change the start date"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

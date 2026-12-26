@@ -21,7 +21,7 @@ internal sealed class GetProcessHandler(
     {
         if (!OnboardingAccess.CanView(currentUser))
         {
-            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xem process"));
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("view a process"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

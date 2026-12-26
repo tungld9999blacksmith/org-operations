@@ -7,8 +7,8 @@ internal sealed class AddProcessPeopleValidator : AbstractValidator<AddProcessPe
 {
     public AddProcessPeopleValidator()
     {
-        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("Mã process không hợp lệ.");
-        RuleFor(x => x.People).NotEmpty().WithMessage("Thêm ít nhất một người mới.");
+        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("The process ID is not valid.");
+        RuleFor(x => x.People).NotEmpty().WithMessage("Add at least one new hire.");
         RuleForEach(x => x.People).SetValidator(new PersonDraftValidator());
     }
 }

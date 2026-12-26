@@ -23,7 +23,7 @@ internal sealed class CreateTemplateHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<TemplateResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("tạo mẫu onboarding"));
+            return Result<TemplateResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("create onboarding templates"));
         }
 
         var draft = request.Draft;

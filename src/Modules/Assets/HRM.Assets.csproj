@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module Assets: Sổ cấp phát tài sản và tài khoản (IAssetLedger) — Onboarding ghi, Offboarding thu hồi. -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- Assets module: ledger of issued assets and accounts (IAssetLedger) — Onboarding writes, Offboarding recovers. -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

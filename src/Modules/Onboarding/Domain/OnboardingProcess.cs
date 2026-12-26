@@ -99,7 +99,7 @@ internal sealed class OnboardingProcess : AggregateRoot
     {
         if (Status == ProcessStatus.Done)
         {
-            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Process đã kết thúc, không đổi ngày đi làm."));
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("The process has ended; the start date cannot be changed."));
         }
 
         if (startDate <= today)
@@ -130,7 +130,7 @@ internal sealed class OnboardingProcess : AggregateRoot
     {
         if (!IsDraft || TemplateId is not null || _steps.Count > 0)
         {
-            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Chỉ áp dụng mẫu khi tạo process."));
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("A template can only be applied when the process is created."));
         }
 
         foreach (var templateStep in version.Steps)
@@ -167,14 +167,14 @@ internal sealed class OnboardingProcess : AggregateRoot
             if (string.IsNullOrWhiteSpace(draft.FullName))
             {
                 return Result<IReadOnlyList<ProcessPerson>>.Failure(ErrorCodes.ValidationFailed,
-                    new Error(ErrorCodes.ValidationFailed, "Nhập họ tên người mới.", $"people[{i}].fullName"));
+                    new Error(ErrorCodes.ValidationFailed, "Enter the new hire’s full name.", $"people[{i}].fullName"));
             }
 
             var email = ProcessPerson.NormalizeEmail(draft.Email);
             if (email is not null && !emails.Add(email))
             {
                 return Result<IReadOnlyList<ProcessPerson>>.Failure(ErrorCodes.ValidationFailed,
-                    new Error(ErrorCodes.ValidationFailed, $"Email {email} đã có trong process.", $"people[{i}].email"));
+                    new Error(ErrorCodes.ValidationFailed, $"Email {email} is already in the process.", $"people[{i}].email"));
             }
 
             var person = new ProcessPerson(Id, draft);
@@ -196,14 +196,14 @@ internal sealed class OnboardingProcess : AggregateRoot
         var person = FindActivePerson(personId);
         if (person is null)
         {
-            return Result<ProcessPerson>.Failure(ErrorCodes.ResourceNotFound, NotFound("người mới", personId));
+            return Result<ProcessPerson>.Failure(ErrorCodes.ResourceNotFound, NotFound("new hire", personId));
         }
 
         var email = ProcessPerson.NormalizeEmail(patch.Email);
         if (email is not null && ActivePeople.Any(p => p.Id != personId && string.Equals(p.Email, email, StringComparison.Ordinal)))
         {
             return Result<ProcessPerson>.Failure(ErrorCodes.ValidationFailed,
-                new Error(ErrorCodes.ValidationFailed, $"Email {email} đã có trong process.", "email"));
+                new Error(ErrorCodes.ValidationFailed, $"Email {email} is already in the process.", "email"));
         }
 
         person.Apply(patch);
@@ -216,19 +216,19 @@ internal sealed class OnboardingProcess : AggregateRoot
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 3)
         {
             return Result<ProcessPerson>.Failure(ErrorCodes.ValidationFailed,
-                new Error(ErrorCodes.ValidationFailed, "Nhập lý do gỡ người mới (tối thiểu 3 ký tự).", "reason"));
+                new Error(ErrorCodes.ValidationFailed, "Enter the reason for removing the new hire (at least 3 characters).", "reason"));
         }
 
         if (Status != ProcessStatus.Draft)
         {
             return Result<ProcessPerson>.Failure(ErrorCodes.BusinessConflict,
-                Conflict("Gỡ người mới sau phát hành cần đóng ticket và thu hồi tài sản (BR-ONB-12), chưa hỗ trợ ở bản này."));
+                Conflict("Removing a new hire after publishing requires closing tickets and recovering assets (BR-ONB-12), which this version does not support yet."));
         }
 
         var person = FindActivePerson(personId);
         if (person is null)
         {
-            return Result<ProcessPerson>.Failure(ErrorCodes.ResourceNotFound, NotFound("người mới", personId));
+            return Result<ProcessPerson>.Failure(ErrorCodes.ResourceNotFound, NotFound("new hire", personId));
         }
 
         person.Remove(reason);
@@ -266,7 +266,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         var step = FindActiveStep(stepId);
         if (step is null)
         {
-            return Result<ProcessStep>.Failure(ErrorCodes.ResourceNotFound, NotFound("chặng", stepId));
+            return Result<ProcessStep>.Failure(ErrorCodes.ResourceNotFound, NotFound("step", stepId));
         }
 
         var timeError = ValidateStepTimes(draft);
@@ -291,7 +291,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         var step = FindActiveStep(stepId);
         if (step is null)
         {
-            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("chặng", stepId));
+            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("step", stepId));
         }
 
         step.SoftDelete(now);
@@ -310,7 +310,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         var step = FindActiveStep(stepId);
         if (step is null)
         {
-            return Result<ProcessStep>.Failure(ErrorCodes.ResourceNotFound, NotFound("chặng", stepId));
+            return Result<ProcessStep>.Failure(ErrorCodes.ResourceNotFound, NotFound("step", stepId));
         }
 
         var seen = new HashSet<long>();
@@ -319,13 +319,13 @@ internal sealed class OnboardingProcess : AggregateRoot
             if (!seen.Add(personId))
             {
                 return Result<ProcessStep>.Failure(ErrorCodes.ValidationFailed,
-                    new Error(ErrorCodes.ValidationFailed, "Mỗi người chỉ có một giá trị trong một nhóm.", $"person:{personId}"));
+                    new Error(ErrorCodes.ValidationFailed, "Each person can only have one value in a group.", $"person:{personId}"));
             }
 
             if (FindActivePerson(personId) is null)
             {
                 return Result<ProcessStep>.Failure(ErrorCodes.ValidationFailed,
-                    new Error(ErrorCodes.ValidationFailed, "Người mới không thuộc process hoặc đã bị gỡ.", $"person:{personId}"));
+                    new Error(ErrorCodes.ValidationFailed, "The new hire is not in the process or has been removed.", $"person:{personId}"));
             }
         }
 
@@ -344,7 +344,7 @@ internal sealed class OnboardingProcess : AggregateRoot
         if (draft.StepId is { } stepId && FindActiveStep(stepId) is null)
         {
             return Result<PrepTask>.Failure(ErrorCodes.ValidationFailed,
-                new Error(ErrorCodes.ValidationFailed, "Chặng được chọn không tồn tại trong process.", "stepId"));
+                new Error(ErrorCodes.ValidationFailed, "The selected step does not exist in the process.", "stepId"));
         }
 
         var task = new PrepTask(Id, draft, schedule, StartDate);
@@ -361,14 +361,14 @@ internal sealed class OnboardingProcess : AggregateRoot
         var task = _prepTasks.FirstOrDefault(t => t.Id == prepTaskId);
         if (task is null)
         {
-            return Result<PrepTask>.Failure(ErrorCodes.ResourceNotFound, NotFound("việc chuẩn bị", prepTaskId));
+            return Result<PrepTask>.Failure(ErrorCodes.ResourceNotFound, NotFound("prep task", prepTaskId));
         }
 
         var stepId = patch.StepIdProvided ? patch.StepId : task.StepId;
         if (patch.StepIdProvided && stepId is { } newStep && FindActiveStep(newStep) is null)
         {
             return Result<PrepTask>.Failure(ErrorCodes.ValidationFailed,
-                new Error(ErrorCodes.ValidationFailed, "Chặng được chọn không tồn tại trong process.", "stepId"));
+                new Error(ErrorCodes.ValidationFailed, "The selected step does not exist in the process.", "stepId"));
         }
 
         if (patch.NotApplicableReason is not null)
@@ -376,7 +376,7 @@ internal sealed class OnboardingProcess : AggregateRoot
             if (string.IsNullOrWhiteSpace(patch.NotApplicableReason))
             {
                 return Result<PrepTask>.Failure(ErrorCodes.ValidationFailed,
-                    new Error(ErrorCodes.ValidationFailed, "Ghi lý do khi chọn Không áp dụng.", "notApplicableReason"));
+                    new Error(ErrorCodes.ValidationFailed, "Enter a reason when you select Not applicable.", "notApplicableReason"));
             }
 
             task.MarkNotApplicable(patch.NotApplicableReason, actorId, now);
@@ -403,13 +403,13 @@ internal sealed class OnboardingProcess : AggregateRoot
         if (!ActivePeople.Any(p => p.IsComplete))
         {
             violations.Add(new Error(PublishRule,
-                "Cần ít nhất một người mới đủ họ tên, chức danh và phòng ban.", $"process:{Id}"));
+                "At least one new hire with a full name, job title and department is required.", $"process:{Id}"));
         }
 
         foreach (var step in ActiveSteps.Where(s => string.IsNullOrWhiteSpace(s.Location)))
         {
             violations.Add(new Error(PublishRule,
-                $"Chặng \"{step.Title}\" chưa có địa điểm.", $"step:{step.Id}"));
+                $"Step \"{step.Title}\" has no location.", $"step:{step.Id}"));
         }
 
         return violations;
@@ -423,7 +423,7 @@ internal sealed class OnboardingProcess : AggregateRoot
     {
         if (!IsDraft)
         {
-            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Process đã được phát hành."));
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("The process has already been published."));
         }
 
         var violations = PublishViolations();
@@ -475,11 +475,11 @@ internal sealed class OnboardingProcess : AggregateRoot
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return new Error(ErrorCodes.ValidationFailed, "Nhập tên process.", "name");
+            return new Error(ErrorCodes.ValidationFailed, "Enter the process name.", "name");
         }
 
         return name.Trim().Length > MaxNameLength
-            ? new Error(ErrorCodes.ValidationFailed, $"Tên process tối đa {MaxNameLength} ký tự.", "name")
+            ? new Error(ErrorCodes.ValidationFailed, $"The process name can have at most {MaxNameLength} characters.", "name")
             : null;
     }
 
@@ -487,21 +487,21 @@ internal sealed class OnboardingProcess : AggregateRoot
     {
         if (draft.StartTime is { } start && draft.EndTime is { } end && end <= start)
         {
-            return new Error(ErrorCodes.ValidationFailed, "Giờ kết thúc phải sau giờ bắt đầu.", "endTime");
+            return new Error(ErrorCodes.ValidationFailed, "The end time must be after the start time.", "endTime");
         }
 
         return null;
     }
 
     private static Error StartDateMustBeFuture() =>
-        new(ErrorCodes.ValidationFailed, "Ngày đi làm (D0) phải sau hôm nay.", "startDate");
+        new(ErrorCodes.ValidationFailed, "The start date (D0) must be after today.", "startDate");
 
     private Error DraftOnly() =>
-        Conflict("Chỉ sửa khi process còn Nháp.");
+        Conflict("Editing is only possible while the process is a Draft.");
 
     private Error Conflict(string message) =>
         new(ErrorCodes.BusinessConflict, message, $"process:{Id}");
 
     private static Error NotFound(string what, long id) =>
-        new(ErrorCodes.ResourceNotFound, $"Không tìm thấy {what} {id}.", null);
+        new(ErrorCodes.ResourceNotFound, $"Not found {what} {id}.", null);
 }

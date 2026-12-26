@@ -23,7 +23,7 @@ internal sealed class PublishProcessHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("phát hành process"));
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("publish a process"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);
@@ -35,7 +35,7 @@ internal sealed class PublishProcessHandler(
         if (!process.IsDraft)
         {
             return Result<ProcessDetailResponse>.Failure(ErrorCodes.BusinessConflict,
-                new Error(ErrorCodes.BusinessConflict, "Process đã được phát hành.", $"process:{process.Id}"));
+                new Error(ErrorCodes.BusinessConflict, "The process has already been published.", $"process:{process.Id}"));
         }
 
         // BR-ONB-16: list every violation in one response (422 + violations[]).
@@ -52,7 +52,7 @@ internal sealed class PublishProcessHandler(
             var first = conflicts[0];
             return Result<ProcessDetailResponse>.Failure(ErrorCodes.CaseAlreadyOpen,
                 new Error(ErrorCodes.CaseAlreadyOpen,
-                    $"{first.Email} đã có hồ sơ mở trong {first.ProcessCode}.",
+                    $"{first.Email} already has an open case in {first.ProcessCode}.",
                     "email"));
         }
 

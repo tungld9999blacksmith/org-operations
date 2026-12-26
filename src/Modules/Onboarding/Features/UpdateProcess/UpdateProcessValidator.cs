@@ -7,11 +7,11 @@ internal sealed class UpdateProcessValidator : AbstractValidator<UpdateProcessCo
 {
     public UpdateProcessValidator()
     {
-        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("Mã process không hợp lệ.");
+        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("The process ID is not valid.");
 
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Nhập tên process.")
-            .MaximumLength(OnboardingProcess.MaxNameLength).WithMessage("Tên process tối đa 200 ký tự.")
+            .NotEmpty().WithMessage("Enter the process name.")
+            .MaximumLength(OnboardingProcess.MaxNameLength).WithMessage("Process name can have at most 200 characters.")
             .When(x => x.Name is not null);
 
         RuleFor(x => x.Version).GreaterThanOrEqualTo(0).When(x => x.Version is not null);

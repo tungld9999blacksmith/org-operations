@@ -20,7 +20,7 @@ internal sealed class ListProcessesHandler(
     {
         if (!OnboardingAccess.CanView(currentUser))
         {
-            return Result<ProcessPageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xem danh sách process"));
+            return Result<ProcessPageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("view the process list"));
         }
 
         ProcessStatus? status = null;

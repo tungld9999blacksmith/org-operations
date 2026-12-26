@@ -23,7 +23,7 @@ internal sealed class UpdateProcessHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("sửa process"));
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit a process"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

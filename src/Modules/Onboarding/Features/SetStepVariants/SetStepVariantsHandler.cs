@@ -23,7 +23,7 @@ internal sealed class SetStepVariantsHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("sửa giá trị theo người"));
+            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit per-person values"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

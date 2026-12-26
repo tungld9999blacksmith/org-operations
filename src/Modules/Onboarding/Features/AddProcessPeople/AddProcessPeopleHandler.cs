@@ -22,7 +22,7 @@ internal sealed class AddProcessPeopleHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<PeopleImportResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("thêm người mới"));
+            return Result<PeopleImportResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("add new hires"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

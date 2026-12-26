@@ -119,6 +119,6 @@ internal static class TimeParser
             return time;
         }
 
-        throw new Microsoft.AspNetCore.Http.BadHttpRequestException($"{field} phải có dạng HH:mm, ví dụ 11:30.");
+        throw new Microsoft.AspNetCore.Http.BadHttpRequestException($"{field} must use the HH:mm format, for example 11:30.");
     }
 }

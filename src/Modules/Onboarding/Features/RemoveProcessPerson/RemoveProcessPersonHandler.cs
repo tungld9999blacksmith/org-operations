@@ -21,7 +21,7 @@ internal sealed class RemoveProcessPersonHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<ProcessPersonResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("gỡ người mới"));
+            return Result<ProcessPersonResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("remove new hires"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

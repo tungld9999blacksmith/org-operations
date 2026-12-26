@@ -23,7 +23,7 @@ internal sealed class UpdateStepHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("sửa chặng"));
+            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit steps"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

@@ -7,7 +7,7 @@ internal sealed class UpdateTemplateValidator : AbstractValidator<UpdateTemplate
 {
     public UpdateTemplateValidator()
     {
-        RuleFor(x => x.TemplateId).GreaterThan(0).WithMessage("templateId không hợp lệ.");
+        RuleFor(x => x.TemplateId).GreaterThan(0).WithMessage("templateId is not valid.");
         RuleFor(x => x.Draft).SetValidator(new TemplateDraftValidator());
     }
 }

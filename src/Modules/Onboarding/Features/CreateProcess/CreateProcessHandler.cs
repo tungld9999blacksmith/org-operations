@@ -25,7 +25,7 @@ internal sealed class CreateProcessHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("tạo process"));
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("create a process"));
         }
 
         var now = clock.UtcNow;
@@ -47,8 +47,8 @@ internal sealed class CreateProcessHandler(
             if (version is null)
             {
                 var message = template is null
-                    ? $"Không tìm thấy mẫu {templateId}. Chọn mẫu khác."
-                    : $"Mẫu \"{template.Name}\" chưa có phiên bản hiệu lực hôm nay. Chọn mẫu khác.";
+                    ? $"Template not found: {templateId}. Select another template."
+                    : $"Template \"{template.Name}\" has no version effective today. Select another template.";
                 return Result<ProcessDetailResponse>.Failure(ErrorCodes.ValidationFailed,
                     new Error(ErrorCodes.ValidationFailed, message, "templateId"));
             }

@@ -22,7 +22,7 @@ internal sealed class UpdateTemplateHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<TemplateResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("sửa mẫu onboarding"));
+            return Result<TemplateResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit onboarding templates"));
         }
 
         var template = await templates.FindAsync(request.TemplateId, cancellationToken);

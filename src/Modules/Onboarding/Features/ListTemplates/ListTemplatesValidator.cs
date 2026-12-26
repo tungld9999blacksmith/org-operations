@@ -6,8 +6,8 @@ internal sealed class ListTemplatesValidator : AbstractValidator<ListTemplatesQu
 {
     public ListTemplatesValidator()
     {
-        RuleFor(x => x.Page).GreaterThanOrEqualTo(1).WithMessage("page phải từ 1 trở lên.");
+        RuleFor(x => x.Page).GreaterThanOrEqualTo(1).WithMessage("page must be 1 or greater.");
 
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithMessage("pageSize phải từ 1 đến 100.");
+        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithMessage("pageSize must be from 1 to 100.");
     }
 }

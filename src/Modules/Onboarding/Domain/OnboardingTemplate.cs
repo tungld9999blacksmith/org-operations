@@ -68,7 +68,7 @@ internal sealed class OnboardingTemplate : AggregateRoot
         {
             return Result<TemplateVersion>.Failure(ErrorCodes.BusinessConflict,
                 new Error(ErrorCodes.BusinessConflict,
-                    $"Mẫu đã có phiên bản hiệu lực từ {draft.EffectiveFrom:dd/MM/yyyy}. Chọn ngày hiệu lực khác.",
+                    $"The template already has a version effective from {draft.EffectiveFrom:dd/MM/yyyy}. Select a different effective date.",
                     "effectiveFrom"));
         }
 
@@ -106,21 +106,21 @@ internal sealed class OnboardingTemplate : AggregateRoot
 
         if (string.IsNullOrWhiteSpace(draft.Name))
         {
-            errors.Add(new Error(ErrorCodes.ValidationFailed, "Nhập tên mẫu.", "name"));
+            errors.Add(new Error(ErrorCodes.ValidationFailed, "Enter the template name.", "name"));
         }
         else if (draft.Name.Trim().Length > MaxNameLength)
         {
-            errors.Add(new Error(ErrorCodes.ValidationFailed, $"Tên mẫu tối đa {MaxNameLength} ký tự.", "name"));
+            errors.Add(new Error(ErrorCodes.ValidationFailed, $"The template name can have at most {MaxNameLength} characters.", "name"));
         }
 
         if (draft.EffectiveFrom == default)
         {
-            errors.Add(new Error(ErrorCodes.ValidationFailed, "Chọn ngày hiệu lực.", "effectiveFrom"));
+            errors.Add(new Error(ErrorCodes.ValidationFailed, "Select the effective date.", "effectiveFrom"));
         }
 
         if (draft.Steps.Count == 0)
         {
-            errors.Add(new Error(ErrorCodes.ValidationFailed, "Thêm ít nhất một chặng.", "steps"));
+            errors.Add(new Error(ErrorCodes.ValidationFailed, "Add at least one step.", "steps"));
         }
 
         for (var i = 0; i < draft.Steps.Count; i++)
@@ -128,25 +128,25 @@ internal sealed class OnboardingTemplate : AggregateRoot
             var step = draft.Steps[i];
             if (string.IsNullOrWhiteSpace(step.Title))
             {
-                errors.Add(new Error(ErrorCodes.ValidationFailed, "Nhập tên chặng.", $"steps[{i}].title"));
+                errors.Add(new Error(ErrorCodes.ValidationFailed, "Enter the step name.", $"steps[{i}].title"));
             }
 
             // AC-UC-ONB-01: a step without a responsible party is rejected with a field error.
             if (step.DefaultDepartmentId is null)
             {
-                errors.Add(new Error(ErrorCodes.ValidationFailed, "Chọn phòng ban phụ trách chặng.", $"steps[{i}].defaultDepartmentId"));
+                errors.Add(new Error(ErrorCodes.ValidationFailed, "Select the department responsible for the step.", $"steps[{i}].defaultDepartmentId"));
             }
 
             if (step.StartTime is { } start && step.EndTime is { } end && end <= start)
             {
-                errors.Add(new Error(ErrorCodes.ValidationFailed, "Giờ kết thúc phải sau giờ bắt đầu.", $"steps[{i}].endTime"));
+                errors.Add(new Error(ErrorCodes.ValidationFailed, "The end time must be after the start time.", $"steps[{i}].endTime"));
             }
 
             for (var j = 0; j < step.Outcomes.Count; j++)
             {
                 if (string.IsNullOrWhiteSpace(step.Outcomes[j]))
                 {
-                    errors.Add(new Error(ErrorCodes.ValidationFailed, "Nhập nội dung kết quả cần đạt.", $"steps[{i}].outcomes[{j}]"));
+                    errors.Add(new Error(ErrorCodes.ValidationFailed, "Enter the expected result.", $"steps[{i}].outcomes[{j}]"));
                 }
             }
         }
