@@ -18,7 +18,7 @@ import { addWorkingDays, fmtDate, fromIso, WEEKDAY_SHORT, workingDaysBetween } f
 
 type Filter = "all" | "draft" | "running" | "done"
 
-/** P-OFB-01 Danh sách hồ sơ offboarding + tạo hồ sơ (UC-OFB-01). Hạn thanh toán = LWD + 14 ngày làm việc (BR-OFB-10). */
+/** P-OFB-01 Offboarding case list + case creation (UC-OFB-01). Payment due = LWD + 14 working days (BR-OFB-10). */
 export function OfbCaseListPage() {
   const nav = useNavigate()
   const procs = ofbProcessStore.useStore()
@@ -27,26 +27,26 @@ export function OfbCaseListPage() {
   const rows = procs.filter((p) => f === "all" || p.status === f || (f === "done" && p.status === "issue"))
   const soon = procs.filter((p) => !["done", "issue"].includes(p.status) && fromIso(p.anchorDate) >= DEMO_TODAY && workingDaysBetween(DEMO_TODAY, fromIso(p.anchorDate)) <= 3)
   const noLock = soon.filter((p) => {
-    const k = p.steps.find((s) => /^Khoá tài khoản/.test(s.title))
+    const k = p.steps.find((s) => /^Lock accounts/.test(s.title))
     return k?.owner && !["accepted", "deptAssigned"].includes(k.owner.state)
   })
   return (
     <Page>
-      <PageHeader breadcrumb="Offboarding" title="Hồ sơ offboarding" description="Mỗi hồ sơ là kế hoạch theo ngày làm việc cuối (LWD) cho một người hoặc một đợt nhiều người. Chặng sinh theo lý do nghỉ." />
+      <PageHeader breadcrumb="Offboarding" title="Offboarding cases" description="Each case is a plan based on the last working day (LWD) for one person or a batch of people. Steps are generated from the reason for leaving." />
       <MessageBar intent="info">
-        <b>Quy tắc:</b> khoá tài khoản chậm nhất cuối ngày LWD; tự ý bỏ việc thì khoá ngay (BR-OFB-06). Clearance quá hạn được leo thang, không mặc định là không tồn.
+        <b>Rule:</b> lock accounts no later than the end of the LWD; for job abandonment, lock immediately (BR-OFB-06). Overdue clearance is escalated; it is not treated as clear by default.
       </MessageBar>
       {soon.length > 0 && (
-        <AiSuggestion label="Gợi ý của AI · LWD trong 3 ngày làm việc tới">
-          {`${soon.length} hồ sơ có LWD trong 3 ngày làm việc tới: ${soon.map((p) => `${p.people.map((x) => x.name).join(", ")} (${fmtDate(fromIso(p.anchorDate))})`).join("; ")}.`}
-          {noLock.length > 0 && ` ${noLock.length} hồ sơ chưa có người nhận ticket khoá tài khoản; nên nhắc IT trước 15:00 hôm nay.`}
+        <AiSuggestion label="AI suggestion · LWD within the next 3 working days">
+          {`${soon.length} cases with an LWD within the next 3 working days: ${soon.map((p) => `${p.people.map((x) => x.name).join(", ")} (${fmtDate(fromIso(p.anchorDate))})`).join("; ")}.`}
+          {noLock.length > 0 && ` ${noLock.length} cases have nobody assigned to the account lock ticket; remind IT before 15:00 today.`}
         </AiSuggestion>
       )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {(
           [
-            ["single", User, "Offboarding một người", "Thường tạo từ đơn nghỉ việc đã duyệt."],
-            ["multi", Users, "Offboarding nhiều người", "Một đợt cùng LWD: hết hạn hợp đồng, cắt giảm. Bàn giao, tài sản, tài khoản khác nhau theo người."],
+            ["single", User, "Offboard one person", "Usually created from an approved resignation request."],
+            ["multi", Users, "Offboard several people", "One batch with the same LWD: contract expiry, downsizing. Handover, assets and accounts differ per person."],
           ] as const
         ).map(([type, Icon, title, desc]) => (
           <button key={type} type="button" onClick={() => setCreating(type)} className="flex items-center gap-4 rounded-xl border border-stroke2 bg-bg1 p-4 text-left hover:shadow-sh2">
@@ -61,12 +61,12 @@ export function OfbCaseListPage() {
           </button>
         ))}
       </div>
-      <Segmented label="Lọc hồ sơ" value={f} onChange={setF} options={[{ value: "all", label: "Tất cả" }, { value: "draft", label: "Nháp" }, { value: "running", label: "Đang chạy" }, { value: "done", label: "Đã đóng" }]} />
+      <Segmented label="Filter cases" value={f} onChange={setF} options={[{ value: "all", label: "All" }, { value: "draft", label: "Draft" }, { value: "running", label: "Running" }, { value: "done", label: "Closed" }]} />
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
         <table className="w-full min-w-[1100px] text-left">
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
-              {["Hồ sơ", "Lý do", "LWD", "Người nghỉ", "Kết quả", "Ticket đã nhận", "Quá hạn", "Hạn thanh toán", "Trạng thái"].map((h) => (
+              {["Case", "Reason", "LWD", "Leaver", "Results", "Tickets accepted", "Overdue", "Payment due", "Status"].map((h) => (
                 <th key={h} className="h-10 px-3 font-semibold">{h}</th>
               ))}
             </tr>
@@ -83,26 +83,26 @@ export function OfbCaseListPage() {
                 <tr key={p.id} tabIndex={0} className="cursor-pointer border-b border-stroke2 last:border-0 hover:bg-bg3" onClick={open} onKeyDown={(e) => e.key === "Enter" && open()}>
                   <td className="px-3 py-2">
                     <div className="font-semibold">{p.name}</div>
-                    <div className="hrm-caption">{p.id} · {p.type === "single" ? "Một người" : "Nhiều người"}</div>
+                    <div className="hrm-caption">{p.id} · {p.type === "single" ? "One person" : "Several people"}</div>
                   </td>
                   <td className="px-3 py-2">{p.reason}</td>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">
                     {WEEKDAY_SHORT[d.getDay()]}, {fmtDate(d)}
-                    <div className="hrm-caption">{d < DEMO_TODAY ? "Đã qua" : `Còn ${workingDaysBetween(DEMO_TODAY, d)} ngày làm việc`}</div>
+                    <div className="hrm-caption">{d < DEMO_TODAY ? "Passed" : `There are ${workingDaysBetween(DEMO_TODAY, d)} working days`}</div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1">
                       {p.people.slice(0, 3).map((x) => <Avatar key={x.id} name={x.name} size={28} />)}
-                      <span className="hrm-caption">{p.people.length} người</span>
+                      <span className="hrm-caption">{p.people.length} people</span>
                     </div>
-                    <div className="hrm-caption">{[...new Set(p.people.map((x) => x.dept.replace("Phòng ", "")))].join(", ")}</div>
+                    <div className="hrm-caption">{[...new Set(p.people.map((x) => x.dept.replace("Department ", "")))].join(", ")}</div>
                   </td>
                   <td className="px-3 py-2 tabular-nums">{all.filter((o) => outcomeDone(p, o, cfg)).length}/{all.length}</td>
                   <td className="px-3 py-2 tabular-nums">{t.ok}/{t.total}</td>
-                  <td className="px-3 py-2">{late ? <StatusBadge tone="overdue" icon={AlertTriangle}>{late} chặng</StatusBadge> : <span className="hrm-caption">Không</span>}</td>
+                  <td className="px-3 py-2">{late ? <StatusBadge tone="overdue" icon={AlertTriangle}>{late} step</StatusBadge> : <span className="hrm-caption">No</span>}</td>
                   <td className="px-3 py-2 tabular-nums">
                     {fmtDate(addWorkingDays(d, 14))}
-                    <div className="hrm-caption">LWD + 14 ngày làm việc</div>
+                    <div className="hrm-caption">LWD + 14 working days</div>
                   </td>
                   <td className="px-3 py-2"><StatusBadge tone={st.tone} icon={st.icon}>{st.label}</StatusBadge></td>
                 </tr>
@@ -110,7 +110,7 @@ export function OfbCaseListPage() {
             })}
           </tbody>
         </table>
-        {rows.length === 0 && <EmptyState icon={Users} title="Chưa có hồ sơ">Chọn một kiểu ở trên để tạo.</EmptyState>}
+        {rows.length === 0 && <EmptyState icon={Users} title="No cases yet">Choose a type above to create one.</EmptyState>}
       </div>
       <CreateDialog
         key={creating ?? "none"}
@@ -127,7 +127,7 @@ export function OfbCaseListPage() {
 }
 
 function CreateDialog({ type, onClose, onCreate }: { type: Process["type"] | null; onClose: () => void; onCreate: (name: string, date: string, reason: string) => void }) {
-  const [name, setName] = React.useState(type === "multi" ? "Hết hạn HĐ 31/12/2026 · " : "Nghỉ việc · ")
+  const [name, setName] = React.useState(type === "multi" ? "Contract expiry 31/12/2026 · " : "Resignation · ")
   const [reason, setReason] = React.useState(type === "multi" ? REASONS[1] : REASONS[0])
   const [date, setDate] = React.useState("2026-12-31")
   const [err, setErr] = React.useState<Record<string, string>>({})
@@ -135,32 +135,32 @@ function CreateDialog({ type, onClose, onCreate }: { type: Process["type"] | nul
     <Dialog open={!!type} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{type === "multi" ? "Offboarding nhiều người" : "Offboarding một người"}</DialogTitle>
-          <DialogDescription>Chặng sinh theo lý do nghỉ. Bạn bổ sung người nghỉ, loại hợp đồng, ngày gửi đơn ở chặng Hồ sơ người nghỉ.</DialogDescription>
+          <DialogTitle>{type === "multi" ? "Offboard several people" : "Offboard one person"}</DialogTitle>
+          <DialogDescription>Steps are generated from the reason for leaving. Add the leavers, contract type and request date in the Leaver profiles step.</DialogDescription>
         </DialogHeader>
-        <Field label="Tên hồ sơ" htmlFor="nc-name" required error={err.name}>
+        <Field label="Case name" htmlFor="nc-name" required error={err.name}>
           <Input id="nc-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!err.name} />
         </Field>
-        <Field label="Lý do nghỉ" htmlFor="nc-reason" required>
+        <Field label="Reason for leaving" htmlFor="nc-reason" required>
           <NativeSelect id="nc-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
             {REASONS.map((r) => <option key={r}>{r}</option>)}
           </NativeSelect>
         </Field>
-        <Field label="Ngày làm việc cuối (LWD)" htmlFor="nc-lwd" required error={err.date}>
+        <Field label="Last working day (LWD)" htmlFor="nc-lwd" required error={err.date}>
           <Input id="nc-lwd" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={!!err.date} />
         </Field>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Huỷ</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button
             onClick={() => {
               const e: Record<string, string> = {}
-              if (!name.trim() || /·\s*$/.test(name.trim())) e.name = "Nhập tên hồ sơ đầy đủ."
-              if (!date || (reason !== "Tự ý bỏ việc" && fromIso(date) <= cfg.clock)) e.date = "Chọn LWD sau hôm nay."
+              if (!name.trim() || /·\s*$/.test(name.trim())) e.name = "Enter the full case name."
+              if (!date || (reason !== "Job abandonment" && fromIso(date) <= cfg.clock)) e.date = "Select an LWD after today."
               setErr(e)
               if (!Object.keys(e).length) onCreate(name.trim(), date, reason)
             }}
           >
-            Tạo và mở màn soạn
+            Create and open the editor
           </Button>
         </DialogFooter>
       </DialogContent>

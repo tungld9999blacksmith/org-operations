@@ -16,57 +16,57 @@ type Msg = { who: string; t: string; txt: string }
 type Item = { k: string; type: string; name: string; desc: string; links: string[]; right: string | null; sess?: string; st: ItemState; at?: string; reason?: string; th: Msg[] }
 
 const ST: Record<ItemState, [BadgeTone, LucideIcon, string]> = {
-  sent: ["pending", Clock, "Chờ bạn xác nhận"],
-  ask: ["new", Info, "Đang hỏi lại"],
-  accepted: ["approved", Check, "Đã nhận"],
-  returned: ["returned", RotateCcw, "Bạn đã trả lại"],
+  sent: ["pending", Clock, "Waiting for your confirmation"],
+  ask: ["new", Info, "Question sent"],
+  accepted: ["approved", Check, "Accepted"],
+  returned: ["returned", RotateCcw, "Returned by you"],
 }
 const ITEMS: Item[] = [
-  { k: "h1", type: "Dự án", name: "Cổng thanh toán v2 (payment-api)", desc: "Sprint 14, release 20/12 (sau ngày cuối của Đức). Còn 3 ticket mở: PAY-412, PAY-418, PAY-421. PAY-421 (hoàn tiền một phần) đã xong API, còn kiểm thử tích hợp với VNPay.", links: ["Jira PAY", 'Confluence "Payment v2 – kiến trúc"'], right: null, sess: "s1", st: "sent", th: [] },
-  { k: "h2", type: "Dự án", name: "Đồng bộ dữ liệu khách hàng (CRM sync)", desc: "Bảo trì. Job chạy 02:00 hằng ngày; lỗi thường gặp và cách xử lý ở runbook.", links: ["Runbook CRM-sync"], right: null, sess: "s2", st: "accepted", at: "17/11/2026 16:20", th: [] },
-  { k: "h4", type: "Kho mã", name: "Kho mã payment-api", desc: "Quyền maintainer chuyển cho bạn. Đức giữ quyền đến 17:30 ngày 15/12.", links: ["gitlab/payment/payment-api"], right: "r1", st: "sent", th: [] },
-  { k: "h5", type: "Kho mã", name: "Kho mã crm-sync", desc: "Kho mã job đồng bộ CRM. Nhánh chính main; triển khai qua pipeline CI khi merge. Cấu hình kết nối CRM ở Vault team-dev/crm.", links: ["gitlab/data/crm-sync"], right: "r2", st: "ask", th: [{ who: "Lê Minh Châu", t: "17/11/2026 17:05", txt: "Anh Đức ơi, pipeline CI của crm-sync dùng runner riêng hay runner chung của team ạ?" }] },
-  { k: "h6", type: "Tài khoản dùng chung", name: "Tài khoản dịch vụ CI (ci-bot)", desc: "Giao qua kho mật khẩu. Sau 15/12 bạn đổi mật khẩu và cập nhật các pipeline đang dùng.", links: ["Vault team-dev/ci-bot"], right: "r3", st: "sent", th: [] },
-  { k: "h7", type: "Đầu mối", name: "Đầu mối với đối tác VNPay", desc: "Anh Hoàng (VNPay). Họp hai tuần một lần, chiều thứ Năm.", links: ["Outlook · VNPay sync"], right: null, st: "sent", th: [] },
+  { k: "h1", type: "Project", name: "Payment gateway v2 (payment-api)", desc: "Sprint 14, release 20/12 (after Đức’s last day). 3 open tickets: PAY-412, PAY-418, PAY-421. The API for PAY-421 (partial refund) is done; integration testing with VNPay remains.", links: ["Jira PAY", 'Confluence "Payment v2 – architecture"'], right: null, sess: "s1", st: "sent", th: [] },
+  { k: "h2", type: "Project", name: "Customer data synchronization (CRM sync)", desc: "In maintenance. The job runs at 02:00 daily; common errors and fixes are in the runbook.", links: ["Runbook CRM-sync"], right: null, sess: "s2", st: "accepted", at: "17/11/2026 16:20", th: [] },
+  { k: "h4", type: "Repository", name: "Repository payment-api", desc: "Maintainer access is transferred to you. Đức keeps access until 17:30 on 15/12.", links: ["gitlab/payment/payment-api"], right: "r1", st: "sent", th: [] },
+  { k: "h5", type: "Repository", name: "Repository crm-sync", desc: "Repository of the CRM sync job. Main branch: main; deployed through the CI pipeline on merge. CRM connection settings are in Vault team-dev/crm.", links: ["gitlab/data/crm-sync"], right: "r2", st: "ask", th: [{ who: "Lê Minh Châu", t: "17/11/2026 17:05", txt: "Hi Đức, does the crm-sync CI pipeline use its own runner or the team’s shared runner?" }] },
+  { k: "h6", type: "Shared account", name: "CI service account (ci-bot)", desc: "Handed over through the password vault. After 15/12, change the password and update the pipelines that use it.", links: ["Vault team-dev/ci-bot"], right: "r3", st: "sent", th: [] },
+  { k: "h7", type: "Contact point", name: "Contact point with the partner VNPay", desc: "Mr. Hoàng (VNPay). Meets every two weeks, Thursday afternoon.", links: ["Outlook · VNPay sync"], right: null, st: "sent", th: [] },
 ]
 const OTHERS = [
-  { n: "Báo cáo nội bộ Q4", to: "Nguyễn Tuấn Anh" },
-  { n: "Thư mục làm việc trên OneDrive", to: "Trần Thị Bình" },
+  { n: "Internal Q4 report", to: "Nguyễn Tuấn Anh" },
+  { n: "OneDrive working folder", to: "Trần Thị Bình" },
 ]
 const RIGHTS: Record<string, { n: string; when: string; st: string }> = {
-  r1: { n: "GitLab · maintainer payment-api", when: "15/12/2026 17:30", st: "Chờ đến ngày cuối" },
-  r2: { n: "GitLab · maintainer crm-sync", when: "15/12/2026 17:30", st: "Chờ đến ngày cuối" },
-  r3: { n: "Vault · team-dev/ci-bot", when: "14/12/2026", st: "IT đang xử lý" },
+  r1: { n: "GitLab · maintainer payment-api", when: "15/12/2026 17:30", st: "Waiting for the last day" },
+  r2: { n: "GitLab · maintainer crm-sync", when: "15/12/2026 17:30", st: "Waiting for the last day" },
+  r3: { n: "Vault · team-dev/ci-bot", when: "14/12/2026", st: "IT is working on it" },
 }
 const SESS0 = [
-  { k: "s1", t: "24/11 14:00", n: "Walkthrough Payment v2 và PAY-421", where: "Teams · 60 phút", st: "Đã đặt" },
-  { k: "s2", t: "17/11 15:00", n: "Runbook CRM sync", where: "Phòng Mai, tầng 5 · 45 phút", st: "Đã diễn ra" },
+  { k: "s1", t: "24/11 14:00", n: "Walkthrough of Payment v2 and PAY-421", where: "Teams · 60 minutes", st: "Scheduled" },
+  { k: "s2", t: "17/11 15:00", n: "Runbook CRM sync", where: "Mai Room, floor 5 · 45 minutes", st: "Completed" },
 ]
 const CT = [
-  ["Lê Văn Đức", "Người bàn giao · đến 15/12", "0912 004 118"],
-  ["Trần Thị Bình", "Quản lý trực tiếp", "0903 118 552"],
-  ["Vũ Thị Hằng", "IT · chuyển quyền", "Máy lẻ 1900"],
+  ["Lê Văn Đức", "Handover giver · until 15/12", "0912 004 118"],
+  ["Trần Thị Bình", "Direct manager", "0903 118 552"],
+  ["Vũ Thị Hằng", "IT · access transfer", "Extension 1900"],
 ]
 const AIQ: Record<string, string[]> = {
-  h1: ["PAY-421 còn kiểm thử tích hợp gì, môi trường sandbox VNPay ai cấp?", "Release 20/12 cần ai duyệt, checklist release ở đâu?", "PAY-412 và PAY-418 có rủi ro gì nếu trễ?"],
-  h4: ["Nhánh nào đang được bảo vệ, ai được merge?", "Biến môi trường bí mật lưu ở đâu?"],
-  h5: ["Runner CI dùng chung hay riêng?", "Cảnh báo lỗi job gửi tới kênh nào?"],
-  h6: ["ci-bot đang dùng ở những pipeline nào?", "Sau khi đổi mật khẩu cần cập nhật ở đâu?"],
-  h7: ["Anh Hoàng có biết việc đổi đầu mối chưa?", "Hợp đồng với VNPay, phụ lục mới nhất ở đâu?"],
-  h2: ["Có cảnh báo nào đang mở không?"],
+  h1: ["Which integration tests remain for PAY-421, and who grants the VNPay sandbox environment?", "Who must approve the 20/12 release, and where is the release checklist?", "What are the risks if PAY-412 and PAY-418 are late?"],
+  h4: ["Which branches are protected, and who can merge?", "Where are the secret environment variables stored?"],
+  h5: ["Is the CI runner shared or dedicated?", "Which channel receives job failure alerts?"],
+  h6: ["Which pipelines use ci-bot?", "What needs updating after the password change?"],
+  h7: ["Does Mr. Hoàng know about the change of contact point?", "Where are the VNPay contract and the latest appendix?"],
+  h2: ["Are there any open alerts?"],
 }
 const SUMMARY: Record<string, string> = {
-  h1: "Dự án đang chạy, 3 ticket mở; release 20/12 sau ngày cuối của Đức. Rủi ro chính: PAY-421 chưa kiểm thử tích hợp.",
-  h4: "Kho mã chính của Payment v2. Quyền maintainer chỉ có sau 17:30 ngày 15/12; trước đó bạn cần Đức merge hộ.",
-  h5: "Kho mã job CRM sync, triển khai tự động khi merge. Câu hỏi về runner CI đang chờ trả lời.",
-  h6: "Tài khoản dịch vụ dùng cho pipeline. Sau 15/12 bạn đổi mật khẩu và cập nhật nơi dùng.",
-  h7: "Đầu mối đối tác, họp định kỳ. Lịch họp do Đức tổ chức sẽ mất người tổ chức khi tài khoản bị khoá.",
-  h2: "Đã nhận. Job ổn định, runbook đầy đủ.",
+  h1: "Active project with 3 open tickets; the 20/12 release is after Đức’s last day. Main risk: PAY-421 has not been integration tested.",
+  h4: "Main repository of Payment v2. Maintainer access is only available after 17:30 on 15/12; until then, Đức has to merge for you.",
+  h5: "Repository of the CRM sync job, deployed automatically on merge. The question about the CI runner is waiting for an answer.",
+  h6: "Service account used by pipelines. After 15/12, change the password and update every place that uses it.",
+  h7: "Partner contact point with regular meetings. Meetings organized by Đức lose their organizer when the account is locked.",
+  h2: "Accepted. The job is stable and the runbook is complete.",
 }
 type Filter = "all" | "wait" | "ask" | "acc"
 type Modal = { kind: "acc" | "ask" | "ret"; k: string } | { kind: "sess" } | null
 
-/** P-OFB-07 Nhận bàn giao (UC-OFB-04): xác nhận, hỏi lại, trả lại từng hạng mục; buổi chuyển giao; quyền sẽ chuyển (BR-OFB-04). */
+/** P-OFB-07 Receive handover (UC-OFB-04): confirm, ask back or return each item; transfer sessions; access to be transferred (BR-OFB-04). */
 export function HandoverPage() {
   const toast = useToast()
   const [items, setItems] = React.useState(ITEMS)
@@ -83,37 +83,37 @@ export function HandoverPage() {
   const patch = (k: string, p: Partial<Item> | ((x: Item) => Partial<Item>)) => setItems((all) => all.map((x) => (x.k === k ? { ...x, ...(typeof p === "function" ? p(x) : p) } : x)))
   const sendQ = (k: string, q: string) => {
     patch(k, (x) => ({ st: "ask", th: [...x.th, { who: "Lê Minh Châu", t: now(), txt: q }] }))
-    toast("Đã gửi câu hỏi cho Đức.", "info")
+    toast("Question sent to Đức.", "info")
   }
   const s = { n: items.length, a: items.filter((x) => x.st === "accepted").length, q: items.filter((x) => x.st === "ask").length, r: items.filter((x) => x.st === "returned").length }
   const L = items.filter((x) => filt === "all" || (filt === "wait" && x.st === "sent") || (filt === "ask" && x.st === "ask") || (filt === "acc" && x.st === "accepted"))
 
   const respond = (q: string): AssistantReply => {
     const n = normalize(q)
-    const askActs = (pairs: [string, string][]) => pairs.filter(([k, qq]) => !items.find((x) => x.k === k)!.th.some((t) => t.txt === qq)).map(([k, qq]) => ({ label: `Hỏi Đức: ${qq}`, onClick: () => sendQ(k, qq) }))
+    const askActs = (pairs: [string, string][]) => pairs.filter(([k, qq]) => !items.find((x) => x.k === k)!.th.some((t) => t.txt === qq)).map(([k, qq]) => ({ label: `Ask Đức: ${qq}`, onClick: () => sendQ(k, qq) }))
     const intents: { k: string[]; a: () => AssistantReply }[] = [
-      { k: ["tom tat", "tong quan", "tinh hinh"], a: () => ({ text: `Đức bàn giao cho bạn ${s.n} hạng mục: ${s.a} đã nhận, ${s.n - s.a - s.q - s.r} chờ bạn xác nhận, ${s.q} đang hỏi lại.\n${items.map((x) => `• ${x.name}: ${ST[x.st][2].toLowerCase()}`).join("\n")}`, source: "Danh mục bàn giao OFB-2612-001" }) },
+      { k: ["summar", "overview", "status"], a: () => ({ text: `Đức is handing over to you ${s.n} items: ${s.a} accepted, ${s.n - s.a - s.q - s.r} waiting for your confirmation, ${s.q} with a question sent.\n${items.map((x) => `• ${x.name}: ${ST[x.st][2].toLowerCase()}`).join("\n")}`, source: "Handover list OFB-2612-001" }) },
       {
-        k: ["rui ro", "con thieu", "nguy co", "truoc khi duc nghi", "can lam gi"],
+        k: ["risk", "missing", "before duc leaves", "what should i do"],
         a: () => ({
-          text: 'Rủi ro trước khi Đức nghỉ 15/12:\n• PAY-421 và release 20/12 rơi vào sau ngày cuối; chưa kiểm thử tích hợp VNPay.\n• Quyền maintainer GitLab chỉ có sau 17:30 ngày 15/12; trước đó merge phải nhờ Đức.\n• ci-bot cần đổi mật khẩu sau 15/12; chưa rõ đang dùng ở những pipeline nào.\n• Lịch họp "VNPay sync" do Đức tổ chức sẽ mất người tổ chức khi tài khoản bị khoá.',
-          source: "Mô tả hạng mục, lịch chuyển quyền",
+          text: 'Risks before Đức leaves on 15/12:\n• PAY-421 and the 20/12 release fall after the last day; VNPay integration has not been tested.\n• GitLab maintainer access is only available after 17:30 on 15/12; until then, Đức has to merge.\n• The ci-bot password must be changed after 15/12; it is unclear which pipelines use it.\n• The meeting "VNPay sync" organized by Đức loses its organizer when the account is locked.',
+          source: "Item descriptions, access transfer schedule",
           actions: askActs([["h1", AIQ.h1[0]], ["h6", AIQ.h6[0]], ["h7", AIQ.h7[0]]]),
         }),
       },
-      { k: ["cau hoi", "nen hoi", "hoi gi"], a: () => ({ text: "Câu hỏi nên hỏi Đức trước 15/12, theo hạng mục chưa nhận:", source: "Gợi ý từ mô tả hạng mục", actions: askActs(items.filter((x) => x.st !== "accepted").flatMap((x) => (AIQ[x.k] ?? []).slice(0, 1).map((qq): [string, string] => [x.k, qq]))) }) },
+      { k: ["question", "ask duc", "what to ask"], a: () => ({ text: "Questions to ask Đức before 15/12, for items not accepted yet:", source: "Suggested from item descriptions", actions: askActs(items.filter((x) => x.st !== "accepted").flatMap((x) => (AIQ[x.k] ?? []).slice(0, 1).map((qq): [string, string] => [x.k, qq]))) }) },
       {
-        k: ["ke hoach", "30 ngay", "tiep nhan"],
+        k: ["plan", "30-day", "30 day", "takeover"],
         a: () => ({
-          text: 'Nháp kế hoạch tiếp nhận 30 ngày (bạn sửa rồi gửi quản lý):\n\nTuần 1 (đến 24/11): đọc tài liệu Payment v2, dự walkthrough 24/11; chốt câu hỏi về PAY-421.\nTuần 2–3 (đến 11/12): cùng Đức kiểm thử tích hợp PAY-421; nắm runner CI crm-sync; danh sách nơi dùng ci-bot.\nTuần 4 (14–15/12): thử quyền GitLab, Vault cùng IT ngay khi chuyển; chuyển người tổ chức lịch "VNPay sync".\nSau 15/12: đổi mật khẩu ci-bot; chủ trì release 20/12; báo cáo quản lý tuần đầu.',
-          source: "Danh mục bàn giao, lịch chuyển quyền, buổi chuyển giao",
-          actions: [{ label: "Gửi cho quản lý · Trần Thị Bình", onClick: () => toast("Đã gửi kế hoạch cho Trần Thị Bình.") }],
+          text: 'Draft 30-day takeover plan (edit it, then send it to your manager):\n\nWeek 1 (until 24/11): read the Payment v2 documents, attend the 24/11 walkthrough; settle the questions about PAY-421.\nWeeks 2–3 (until 11/12): integration test PAY-421 with Đức; learn the crm-sync CI runner; list where ci-bot is used.\nWeek 4 (14–15/12): test GitLab and Vault access with IT right after the transfer; change the organizer of the meeting "VNPay sync".\nAfter 15/12: change the ci-bot password; lead the 20/12 release; report to your manager for the first week.',
+          source: "Handover list, access transfer schedule, transfer sessions",
+          actions: [{ label: "Send to manager · Trần Thị Bình", onClick: () => toast("Plan sent to Trần Thị Bình.") }],
         }),
       },
-      { k: ["lich", "buoi chuyen giao", "walkthrough", "hop"], a: () => ({ text: `Buổi chuyển giao:\n${sess.map((x) => `• ${x.t} · ${x.n} · ${x.st}`).join("\n")}\nBạn đặt thêm buổi ở khung bên phải; hệ thống kiểm tra lịch của Đức.`, source: "Lịch chuyển giao" }) },
-      { k: ["quyen", "gitlab", "vault", "maintainer", "ci-bot", "ci bot"], a: () => ({ text: `Quyền sẽ chuyển cho bạn:\n${Object.values(RIGHTS).map((r) => `• ${r.n} · ${r.when} · ${r.st}`).join("\n")}\nIT thực hiện theo ticket thu hồi gắn với ngày cuối của Đức.`, source: "Ticket thu hồi quyền · IT" }) },
-      { k: ["payment", "pay-421", "pay 421", "vnpay", "hoan tien"], a: () => ({ text: "Cổng thanh toán v2: sprint 14, release 20/12. Còn PAY-412, PAY-418, PAY-421. PAY-421 (hoàn tiền một phần) đã xong API, còn kiểm thử tích hợp với VNPay; cấu hình sandbox ở Vault team-dev/vnpay.", source: 'Hạng mục "Cổng thanh toán v2" · Jira PAY' }) },
-      { k: ["crm", "runner"], a: () => ({ text: "crm-sync: job đồng bộ chạy 02:00 hằng ngày, triển khai khi merge vào main. Bạn đã hỏi Đức về runner CI lúc 17:05 ngày 17/11, chưa có trả lời.", source: 'Hạng mục "Kho mã crm-sync"' }) },
+      { k: ["schedule", "session", "walkthrough", "meeting"], a: () => ({ text: `Transfer sessions:\n${sess.map((x) => `• ${x.t} · ${x.n} · ${x.st}`).join("\n")}\nSchedule more sessions in the panel on the right; the system checks Đức’s calendar.`, source: "Transfer schedule" }) },
+      { k: ["access", "permission", "gitlab", "vault", "maintainer", "ci-bot", "ci bot"], a: () => ({ text: `Access to be transferred to you:\n${Object.values(RIGHTS).map((r) => `• ${r.n} · ${r.when} · ${r.st}`).join("\n")}\nIT does this through the recovery ticket linked to Đức’s last day.`, source: "Access recovery ticket · IT" }) },
+      { k: ["payment", "pay-421", "pay 421", "vnpay", "refund"], a: () => ({ text: "Payment gateway v2: sprint 14, release 20/12. PAY-412, PAY-418 and PAY-421 remain. The API for PAY-421 (partial refund) is done; integration testing with VNPay remains; the sandbox configuration is in Vault team-dev/vnpay.", source: 'Item "Payment gateway v2" · Jira PAY' }) },
+      { k: ["crm", "runner"], a: () => ({ text: "crm-sync: the sync job runs at 02:00 daily and is deployed on merge to main. You asked Đức about the CI runner at 17:05 on 17/11; there is no answer yet.", source: 'Item "Repository crm-sync"' }) },
     ]
     let best = 0
     let hit: (typeof intents)[number] | undefined
@@ -124,26 +124,26 @@ export function HandoverPage() {
         hit = x
       }
     })
-    return hit ? hit.a() : { text: "Mình chưa có thông tin cho câu hỏi này trong các hạng mục Đức đã bàn giao. Bạn có thể hỏi trực tiếp Đức ở hạng mục liên quan." }
+    return hit ? hit.a() : { text: "I do not have information for this question in the items Đức has handed over. You can ask Đức directly on the related item." }
   }
 
   return (
     <Page className="max-w-[1440px]">
-      <PageHeader breadcrumb="Offboarding › Nhận bàn giao · OFB-2612-001" title="Nhận bàn giao từ Lê Văn Đức" description="Kỹ sư phần mềm · LWD Thứ Ba 15/12/2026. Hạn xác nhận từng hạng mục 11/12/2026. Bạn chỉ thấy hạng mục giao cho bạn." />
+      <PageHeader breadcrumb="Offboarding › Receive handover · OFB-2612-001" title="Handover from Lê Văn Đức" description="Software Engineer · LWD Tuesday 15/12/2026. Each item must be confirmed by 11/12/2026. You only see items assigned to you." />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center gap-3">
-            <ProgressBar className="flex-1" value={(s.a / s.n) * 100} label={`${s.a} trên ${s.n} hạng mục đã nhận`} />
+            <ProgressBar className="flex-1" value={(s.a / s.n) * 100} label={`${s.a} of ${s.n} items accepted`} />
             <span className="hrm-caption">
-              {s.a}/{s.n} hạng mục đã nhận · {s.q} đang hỏi lại
+              {s.a}/{s.n} items accepted · {s.q} with a question sent
             </span>
           </div>
-          <AiSuggestion label="Gợi ý của AI · cần làm trước khi Đức nghỉ">
-            PAY-421 và release 20/12 rơi vào sau ngày cuối của Đức: nên hỏi rõ trong buổi walkthrough 24/11. Quyền GitLab chỉ chuyển lúc 17:30 ngày 15/12, nên thử quyền cùng IT ngay trong ngày. Câu hỏi về runner CI của crm-sync chưa có trả lời.
+          <AiSuggestion label="AI suggestion · do before Đức leaves">
+            PAY-421 and the 20/12 release fall after Đức’s last day: clarify them in the 24/11 walkthrough. GitLab access is only transferred at 17:30 on 15/12, so test it with IT the same day. The question about the crm-sync CI runner has no answer yet.
           </AiSuggestion>
           <div className="flex flex-wrap items-center gap-3">
-            <Segmented label="Lọc hạng mục" value={filt} onChange={setFilt} options={[{ value: "all", label: "Tất cả" }, { value: "wait", label: "Chờ xác nhận" }, { value: "ask", label: "Đang hỏi lại" }, { value: "acc", label: "Đã nhận" }]} />
-            <span className="hrm-caption">{OTHERS.length} hạng mục khác giao cho người khác</span>
+            <Segmented label="Filter items" value={filt} onChange={setFilt} options={[{ value: "all", label: "All" }, { value: "wait", label: "Waiting for confirmation" }, { value: "ask", label: "Question sent" }, { value: "acc", label: "Accepted" }]} />
+            <span className="hrm-caption">{OTHERS.length} other items are assigned to other people</span>
           </div>
           {L.map((x) => {
             const st = ST[x.st]
@@ -161,12 +161,12 @@ export function HandoverPage() {
                 <div>{x.desc}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {x.links.map((l) => <Tag key={l} icon={FileText}>{l}</Tag>)}
-                  {ss && <Tag icon={Clock}>Buổi chuyển giao {ss.t}</Tag>}
+                  {ss && <Tag icon={Clock}>Transfer sessions {ss.t}</Tag>}
                 </div>
                 {r && (
                   <div className="hrm-caption flex items-center gap-1">
                     <Lock className="size-3" />
-                    {r.n} · chuyển {r.when}
+                    {r.n} · transferred {r.when}
                   </div>
                 )}
                 {x.th.length > 0 && (
@@ -182,36 +182,36 @@ export function HandoverPage() {
                         type="button"
                         className="self-start text-[12px] text-sapphire-fg underline"
                         onClick={() => {
-                          patch(x.k, (y) => ({ st: "sent", th: [...y.th, { who: "Lê Văn Đức", t: now(), txt: x.k === "h5" ? 'Runner riêng "crm-runner" trên máy build-02. Cấu hình ở .gitlab-ci.yml, mục tags.' : "Anh đã bổ sung tài liệu vào liên kết của hạng mục." }] }))
-                          toast("Đức đã trả lời. Hạng mục quay lại chờ bạn xác nhận.", "info")
+                          patch(x.k, (y) => ({ st: "sent", th: [...y.th, { who: "Lê Văn Đức", t: now(), txt: x.k === "h5" ? 'A dedicated runner "crm-runner" on machine build-02. It is configured in .gitlab-ci.yml, under tags.' : "I have added the documents to the item’s link." }] }))
+                          toast("Đức has replied. The item is waiting for your confirmation again.", "info")
                         }}
                       >
-                        Giả lập: Đức trả lời
+                        Simulate: Đức replies
                       </button>
                     )}
                   </div>
                 )}
-                {x.st === "returned" && <div className="hrm-caption">Lý do trả lại: {x.reason}</div>}
-                {x.at && <div className="hrm-caption">✓ Bạn đã nhận lúc {x.at}</div>}
+                {x.st === "returned" && <div className="hrm-caption">Reason for return: {x.reason}</div>}
+                {x.at && <div className="hrm-caption">✓ You accepted at {x.at}</div>}
                 {aiOpen.has(x.k) && (
                   <div className="rounded-lg border border-sapphire-stroke bg-sapphire-tint p-3">
                     <div className="mb-1 flex items-center gap-1 text-[12px] font-semibold text-sapphire-fg">
                       <Sparkles className="size-3.5" />
-                      Gợi ý của AI
+                      AI suggestion
                     </div>
                     <div>{SUMMARY[x.k] ?? x.desc}</div>
                     {(AIQ[x.k] ?? []).length > 0 && (
                       <>
-                        <div className="hrm-caption mt-2">Câu hỏi nên hỏi Đức trước 15/12:</div>
+                        <div className="hrm-caption mt-2">Questions to ask Đức before 15/12:</div>
                         <ul className="list-disc pl-5">
                           {AIQ[x.k].map((q) => (
                             <li key={q}>
                               {q}{" "}
                               {x.th.some((m) => m.txt === q) ? (
-                                <span className="hrm-caption">· đã hỏi</span>
+                                <span className="hrm-caption">· asked</span>
                               ) : (
                                 <button type="button" className="text-[12px] text-sapphire-fg underline" onClick={() => sendQ(x.k, q)}>
-                                  Gửi câu hỏi
+                                  Send question
                                 </button>
                               )}
                             </li>
@@ -219,44 +219,44 @@ export function HandoverPage() {
                         </ul>
                       </>
                     )}
-                    <div className="hrm-caption mt-1">AI tóm tắt từ mô tả, liên kết Đức gửi. Bạn tự quyết xác nhận.</div>
+                    <div className="hrm-caption mt-1">Summarized by AI from the description and links Đức sent. You decide whether to confirm.</div>
                   </div>
                 )}
                 {x.st !== "accepted" && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button onClick={() => setModal({ kind: "acc", k: x.k })}><Check />Xác nhận đã nhận</Button>
-                    <Button variant="outline" onClick={() => setModal({ kind: "ask", k: x.k })}><Info />Hỏi lại</Button>
-                    <Button variant="ghost" onClick={() => setModal({ kind: "ret", k: x.k })}><RotateCcw />Trả lại</Button>
+                    <Button onClick={() => setModal({ kind: "acc", k: x.k })}><Check />Confirm receipt</Button>
+                    <Button variant="outline" onClick={() => setModal({ kind: "ask", k: x.k })}><Info />Ask back</Button>
+                    <Button variant="ghost" onClick={() => setModal({ kind: "ret", k: x.k })}><RotateCcw />Return</Button>
                     <span className="flex-1" />
                     <Button variant="ghost" aria-expanded={aiOpen.has(x.k)} onClick={() => setAiOpen((o) => { const n = new Set(o); if (n.has(x.k)) n.delete(x.k); else n.add(x.k); return n })}>
                       <Sparkles />
-                      Tóm tắt, câu hỏi nên hỏi
+                      Summary, suggested questions
                     </Button>
                   </div>
                 )}
               </article>
             )
           })}
-          {L.length === 0 && <EmptyState icon={Check} title="Không có hạng mục">Không có hạng mục nào ở trạng thái này.</EmptyState>}
+          {L.length === 0 && <EmptyState icon={Check} title="No items">No items have this status.</EmptyState>}
           <Panel>
             {finished ? (
-              <MessageBar intent="success">Bạn đã báo nhận đủ bàn giao lúc {finished}. Quản lý Trần Thị Bình xác nhận hoàn tất.</MessageBar>
+              <MessageBar intent="success">You reported the handover as fully received at {finished}. Manager Trần Thị Bình confirms completion.</MessageBar>
             ) : (
               <div className="flex items-center gap-3">
                 <div className="flex-1">
-                  <b>Báo nhận đủ bàn giao cho quản lý</b>
-                  <div className="hrm-caption">{s.a === s.n ? "Bạn đã nhận đủ các hạng mục." : `Còn ${s.n - s.a} hạng mục chưa nhận. Nút mở khi bạn đã nhận đủ.`}</div>
+                  <b>Report the full handover to the manager</b>
+                  <div className="hrm-caption">{s.a === s.n ? "You have accepted every item." : `There are ${s.n - s.a} items not accepted yet. The button is enabled once you accept all of them.`}</div>
                 </div>
-                <Button disabled={s.a !== s.n} onClick={() => { setFinished(now()); toast("Đã báo quản lý. Trần Thị Bình xác nhận bàn giao hoàn tất trên Tiến độ chung.") }}>
+                <Button disabled={s.a !== s.n} onClick={() => { setFinished(now()); toast("The manager has been notified. Trần Thị Bình confirms the completed handover on Shared progress.") }}>
                   <Check />
-                  Báo nhận đủ
+                  Report all received
                 </Button>
               </div>
             )}
           </Panel>
         </div>
         <aside className="flex flex-col gap-4">
-          <Panel title="Buổi chuyển giao" actions={<Button variant="ghost" size="sm" onClick={() => setModal({ kind: "sess" })}><Plus />Đặt buổi</Button>}>
+          <Panel title="Transfer sessions" actions={<Button variant="ghost" size="sm" onClick={() => setModal({ kind: "sess" })}><Plus />Schedule session</Button>}>
             <ul className="flex flex-col gap-2">
               {sess.map((x) => (
                 <li key={x.k} className="grid grid-cols-[80px_1fr] gap-2">
@@ -266,14 +266,14 @@ export function HandoverPage() {
               ))}
             </ul>
           </Panel>
-          <Panel title="Quyền sẽ chuyển cho bạn">
+          <Panel title="Access to be transferred to you">
             <ul className="flex flex-col gap-2">
               {Object.values(RIGHTS).map((r) => (
                 <li key={r.n}><b>{r.n}</b><span className="hrm-caption block">{r.when} · {r.st}</span></li>
               ))}
             </ul>
           </Panel>
-          <Panel title="Liên hệ">
+          <Panel title="Contact">
             <ul className="flex flex-col gap-2">
               {CT.map(([n, role, ph]) => (
                 <li key={n} className="flex items-center gap-2">
@@ -285,9 +285,9 @@ export function HandoverPage() {
           </Panel>
           <AssistantChat
             className="h-[520px]"
-            title="Trợ lý bàn giao"
-            intro={`Chào Châu. Bạn đang nhận ${items.length} hạng mục từ Đức, hạn xác nhận 11/12. Mình tóm tắt, chỉ ra rủi ro, gợi ý câu hỏi và soạn kế hoạch tiếp nhận. Việc xác nhận là của bạn.`}
-            suggestions={["Tóm tắt các hạng mục", "Còn rủi ro gì trước khi Đức nghỉ?", "Câu hỏi nên hỏi Đức", "Soạn kế hoạch tiếp nhận 30 ngày", "Khi nào tôi có quyền GitLab?"]}
+            title="Handover assistant"
+            intro={`Hello Châu. You are receiving ${items.length} items from Đức, to be confirmed by 11/12. I can summarize them, point out risks, suggest questions and draft a takeover plan. Confirming is up to you.`}
+            suggestions={["Summarize the items", "What risks remain before Đức leaves?", "Questions to ask Đức", "Draft a 30-day takeover plan", "When do I get GitLab access?"]}
             respond={respond}
           />
         </aside>
@@ -297,15 +297,15 @@ export function HandoverPage() {
         modal={modal}
         items={items}
         onClose={() => setModal(null)}
-        onAccept={(k) => { patch(k, { st: "accepted", at: now() }); toast(`Đã nhận "${items.find((x) => x.k === k)!.name}". Đức và quản lý thấy cập nhật.`) }}
+        onAccept={(k) => { patch(k, { st: "accepted", at: now() }); toast(`Accepted "${items.find((x) => x.k === k)!.name}". Đức and the manager can see the update.`) }}
         onAsk={sendQ}
-        onReturn={(k, v) => { patch(k, { st: "returned", reason: v }); toast("Đã trả lại. Đức và quản lý nhận thông báo.", "info") }}
+        onReturn={(k, v) => { patch(k, { st: "returned", reason: v }); toast("Returned. Đức and the manager have been notified.", "info") }}
         onSess={(k, d, t) => {
           const name = items.find((x) => x.k === k)!.name
           const sk = `s${sess.length + 1}`
-          setSess((x) => [...x, { k: sk, t: `${d.slice(8, 10)}/${d.slice(5, 7)} ${t}`, n: name, where: "Teams · 45 phút", st: "Đã gửi lời mời" }])
+          setSess((x) => [...x, { k: sk, t: `${d.slice(8, 10)}/${d.slice(5, 7)} ${t}`, n: name, where: "Teams · 45 minutes", st: "Invitation sent" }])
           patch(k, (x) => ({ sess: x.sess ?? sk }))
-          toast("Đã gửi lời mời cho Đức.")
+          toast("Invitation sent to Đức.")
         }}
       />
     </Page>
@@ -347,22 +347,22 @@ function HandoverModal({
       <Dialog open onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Đặt buổi chuyển giao</DialogTitle>
-            <DialogDescription>Hệ thống kiểm tra lịch của Đức trước khi gửi lời mời.</DialogDescription>
+            <DialogTitle>Schedule a transfer session</DialogTitle>
+            <DialogDescription>The system checks Đức’s calendar before sending the invitation.</DialogDescription>
           </DialogHeader>
-          <Field label="Hạng mục" htmlFor="sI">
+          <Field label="Item" htmlFor="sI">
             <NativeSelect id="sI" value={si} onChange={(e) => setSi(e.target.value)}>
               {items.filter((x) => x.st !== "accepted").map((x) => <option key={x.k} value={x.k}>{x.name}</option>)}
             </NativeSelect>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Ngày" htmlFor="sD"><Input id="sD" type="date" value={d} onChange={(e) => setD(e.target.value)} /></Field>
-            <Field label="Giờ" htmlFor="sT"><Input id="sT" type="time" value={t} onChange={(e) => setT(e.target.value)} /></Field>
+            <Field label="Date" htmlFor="sD"><Input id="sD" type="date" value={d} onChange={(e) => setD(e.target.value)} /></Field>
+            <Field label="Time" htmlFor="sT"><Input id="sT" type="time" value={t} onChange={(e) => setT(e.target.value)} /></Field>
           </div>
-          <MessageBar intent={late || busy ? "warning" : "info"}>{late ? "Sau ngày làm việc cuối của Đức (15/12). Chọn ngày sớm hơn." : busy ? "Đức bận: exit interview 14:00–14:45." : "Lịch của Đức: rảnh trong khung giờ này."}</MessageBar>
+          <MessageBar intent={late || busy ? "warning" : "info"}>{late ? "After Đức’s last working day (15/12). Select an earlier date." : busy ? "Đức is busy: exit interview 14:00–14:45." : "Đức’s calendar: available in this time slot."}</MessageBar>
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>Huỷ</Button>
-            <Button disabled={late || !si} onClick={() => done(() => onSess(si, d, t))}>Gửi lời mời</Button>
+            <Button variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button disabled={late || !si} onClick={() => done(() => onSess(si, d, t))}>Send invitation</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -374,38 +374,38 @@ function HandoverModal({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{modal.kind === "acc" ? "Xác nhận đã nhận" : modal.kind === "ask" ? "Hỏi lại người bàn giao" : "Trả lại hạng mục"}</DialogTitle>
+          <DialogTitle>{modal.kind === "acc" ? "Confirm receipt" : modal.kind === "ask" ? "Ask the handover giver" : "Return item"}</DialogTitle>
           <DialogDescription>
-            {modal.kind === "acc" ? x.name : modal.kind === "ask" ? `Câu hỏi về "${x.name}" gửi cho Lê Văn Đức. Hạng mục chuyển "Đang hỏi lại" tới khi Đức trả lời.` : `Trả lại "${x.name}" cho Đức. Hạng mục quay về phía Đức xử lý; quản lý được báo.`}
+            {modal.kind === "acc" ? x.name : modal.kind === "ask" ? `The question about "${x.name}" is sent to Lê Văn Đức. The item moves to "Question sent" until Đức replies.` : `Return "${x.name}" to Đức. The item goes back to Đức; the manager is notified.`}
           </DialogDescription>
         </DialogHeader>
         {modal.kind === "acc" ? (
           <>
-            {r && <MessageBar intent="info">Quyền "{r.n}" chuyển cho bạn lúc {r.when}. Bạn vẫn xác nhận được nhận phần hiểu biết, tài liệu từ bây giờ.</MessageBar>}
+            {r && <MessageBar intent="info">Access "{r.n}" is transferred to you at {r.when}. You can already confirm receipt of the knowledge and documents.</MessageBar>}
             <label className="flex items-center gap-2">
               <Checkbox checked={ok} onChange={(e) => setOk(e.target.checked)} />
-              Tôi đã có đủ tài liệu, thông tin để tiếp nhận hạng mục này
+              I have the documents and information I need to take over this item
             </label>
-            <Field label="Ghi chú (không bắt buộc)" htmlFor="cfN"><Textarea id="cfN" value={v} onChange={(e) => setV(e.target.value)} /></Field>
+            <Field label="Note (optional)" htmlFor="cfN"><Textarea id="cfN" value={v} onChange={(e) => setV(e.target.value)} /></Field>
           </>
         ) : (
-          <Field label={modal.kind === "ask" ? "Câu hỏi" : "Lý do"} htmlFor="hm-v" required error={err}>
-            <Textarea id="hm-v" value={v} placeholder={modal.kind === "ret" ? "Ví dụ: thiếu tài liệu kiến trúc, chưa có quyền truy cập" : ""} onChange={(e) => setV(e.target.value)} aria-invalid={!!err} />
+          <Field label={modal.kind === "ask" ? "Question" : "Reason"} htmlFor="hm-v" required error={err}>
+            <Textarea id="hm-v" value={v} placeholder={modal.kind === "ret" ? "For example: architecture document missing, no access yet" : ""} onChange={(e) => setV(e.target.value)} aria-invalid={!!err} />
           </Field>
         )}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Huỷ</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           {modal.kind === "acc" ? (
-            <Button disabled={!ok} onClick={() => done(() => onAccept(x.k))}><Check />Xác nhận</Button>
+            <Button disabled={!ok} onClick={() => done(() => onAccept(x.k))}><Check />Confirm</Button>
           ) : (
             <Button
               variant={modal.kind === "ret" ? "destructive" : "default"}
               onClick={() => {
-                if (!v.trim()) return setErr(modal.kind === "ask" ? "Nhập câu hỏi." : "Nhập lý do trả lại.")
+                if (!v.trim()) return setErr(modal.kind === "ask" ? "Enter a question." : "Enter the reason for the return.")
                 done(() => (modal.kind === "ask" ? onAsk(x.k, v.trim()) : onReturn(x.k, v.trim())))
               }}
             >
-              {modal.kind === "ask" ? "Gửi" : "Trả lại"}
+              {modal.kind === "ask" ? "Send" : "Return"}
             </Button>
           )}
         </DialogFooter>

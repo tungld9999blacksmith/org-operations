@@ -5,7 +5,7 @@ import { offboardingConfig } from "@/modules/offboarding/config/process.config"
 import { fmtDate, fmtTime } from "@/shared/lib/dates"
 import { createStore } from "@/shared/lib/store"
 
-/** Dựng hồ sơ offboarding từ dữ liệu mẫu; hồ sơ đang chạy đánh done kết quả đã qua hạn. */
+/** Builds offboarding cases from the sample data; running cases have results past their deadline marked as done. */
 function build(seed: OfbProcessSeed): Process {
   const { demo, ...rest } = seed
   let steps = templateSteps(!!demo, seed.reason ?? "")
@@ -19,11 +19,11 @@ function build(seed: OfbProcessSeed): Process {
       return {
         ...st,
         outcomes: st.outcomes.map((o) =>
-          o.who === LEAVER ? { ...o, acks: Object.fromEntries(p.people.map((x) => [x.id, { by: `${x.name} (người nghỉ)`, at }])) } : { ...o, done: { by: st.owner?.person || HR_NAME, role: o.who, at } },
+          o.who === LEAVER ? { ...o, acks: Object.fromEntries(p.people.map((x) => [x.id, { by: `${x.name} (leaver)`, at }])) } : { ...o, done: { by: st.owner?.person || HR_NAME, role: o.who, at } },
         ),
       }
     })
-  if (demo) p.selectedStepId = p.steps.find((s) => s.title.startsWith("Ký biên bản"))?.id
+  if (demo) p.selectedStepId = p.steps.find((s) => s.title.startsWith("Sign the minutes"))?.id
   return p
 }
 
