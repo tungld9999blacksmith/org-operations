@@ -52,15 +52,17 @@ const T: [string, Side, string, number, boolean, boolean][] = [
 /** Điều kiện sẵn sàng ngày đầu (BR-ONB-06). */
 export const READY_CODES = ["HR-02", "HR-03", "AD-01", "AD-03", "CB-01", "IT-01", "IT-02", "HC-01", "HC-02", "AN-01", "QL-01", "QL-03", "NV-02"]
 
-export const DOC_TYPES: [string, string][] = [
-  ["DOC-01", "CCCD / Căn cước"],
-  ["DOC-02", "Sơ yếu lý lịch"],
-  ["DOC-03", "Bằng cấp cao nhất"],
-  ["DOC-05", "Giấy khai sinh"],
-  ["DOC-06", "Giấy khám sức khoẻ"],
-  ["DOC-07", "Ảnh thẻ"],
-  ["DOC-10", "Tài khoản ngân hàng"],
-  ["DOC-09", "Mã số thuế cá nhân"],
+/** `required`: must be present before the case closes; `deferrable`: the new hire may submit it later. */
+export type DocType = { code: string; name: string; required: boolean; deferrable: boolean }
+export const DOC_TYPES: DocType[] = [
+  { code: "DOC-01", name: "CCCD / Căn cước", required: true, deferrable: false },
+  { code: "DOC-02", name: "Sơ yếu lý lịch", required: true, deferrable: true },
+  { code: "DOC-03", name: "Bằng cấp cao nhất", required: true, deferrable: true },
+  { code: "DOC-05", name: "Giấy khai sinh", required: true, deferrable: true },
+  { code: "DOC-06", name: "Giấy khám sức khoẻ", required: true, deferrable: true },
+  { code: "DOC-07", name: "Ảnh thẻ", required: true, deferrable: false },
+  { code: "DOC-10", name: "Tài khoản ngân hàng", required: true, deferrable: true },
+  { code: "DOC-09", name: "Mã số thuế cá nhân", required: false, deferrable: true },
 ]
 export type DocState = "chua" | "nop" | "bs" | "no" | "ok" | "goc"
 export type CaseState = "nhap" | "chuanbi" | "sansang" | "hoinhap" | "dong" | "huy"
@@ -81,16 +83,28 @@ export type OnbCase = {
   st: Record<string, TaskState>
   docs: Record<string, DocState>
   deferredDue?: Record<string, string>
-  flags?: number
-  mail: { welcome?: string; firstday?: string }
+  /** System flags on submitted documents, keyed by document code. */
+  docFlags?: Record<string, string>
+  mail: Partial<Record<LetterKey, string>>
   cancel?: string
+  /** Newest first. */
+  history?: HistoryEntry[]
 }
+export type LetterKey = "welcome" | "firstday" | "policy"
+export type HistoryEntry = { who: string; what: string; at: string }
 
 const D = (d: number, m: number) => new Date(2026, m - 1, d)
 export const CASES: OnbCase[] = [
-  { id: "ONB-2611-014", processId: "PRC-2611-014", name: "Phạm Thu Trang", position: "Chuyên viên tuyển dụng", dept: "Phòng Nhân sự", location: "Hà Nội · Toà A", manager: "Lê Hồng Nhung", buddy: "Đỗ Thanh Hà", contract: "Thử việc 60 ngày", d0: D(18, 11), state: "chuanbi", template: "Khối văn phòng · Hà Nội · v2", st: { "AD-01": "cho", "IT-01": "danglam", "IT-02": "danglam", "QL-03": "xong", "HC-02": "xong", "AN-01": "xong", "HR-05": "xong", "HC-04": "na", "IT-03": "na" }, docs: { "DOC-01": "nop", "DOC-02": "nop", "DOC-03": "nop", "DOC-05": "no", "DOC-06": "ok", "DOC-07": "ok", "DOC-10": "nop", "DOC-09": "nop" }, deferredDue: { "DOC-05": "18/12/2026" }, flags: 2, mail: { welcome: "09/11/2026 09:02" } },
+  { id: "ONB-2611-014", processId: "PRC-2611-014", name: "Phạm Thu Trang", position: "Chuyên viên tuyển dụng", dept: "Phòng Nhân sự", location: "Hà Nội · Toà A", manager: "Lê Hồng Nhung", buddy: "Đỗ Thanh Hà", contract: "Thử việc 60 ngày", d0: D(18, 11), state: "chuanbi", template: "Khối văn phòng · Hà Nội · v2", st: { "AD-01": "cho", "IT-01": "danglam", "IT-02": "danglam", "QL-03": "xong", "HC-02": "xong", "AN-01": "xong", "HR-05": "xong", "HC-04": "na", "IT-03": "na" }, docs: { "DOC-01": "nop", "DOC-02": "nop", "DOC-03": "nop", "DOC-05": "no", "DOC-06": "ok", "DOC-07": "ok", "DOC-10": "nop", "DOC-09": "nop" }, deferredDue: { "DOC-05": "18/12/2026" }, docFlags: { "DOC-01": "1 trường dưới ngưỡng tin cậy", "DOC-03": "Bất nhất ngày sinh với CCCD" }, mail: { welcome: "09/11/2026 09:02" }, history: [
+    { who: "Hệ thống", what: "nhắc IT · Phạm Minh Khoa: IT-01 trễ hạn 1 ngày", at: "17/11/2026 08:00" },
+    { who: "Lễ tân Toà A", what: "hoàn thành AN-01 đăng ký ra vào", at: "16/11/2026 16:20" },
+    { who: "Phạm Thu Trang", what: "nộp 6 giấy tờ trên cổng nhân viên mới; AI gắn 2 cờ", at: "13/11/2026 21:14" },
+    { who: "Lê Hồng Nhung", what: "chỉ định buddy Đỗ Thanh Hà (QL-01)", at: "11/11/2026 10:05" },
+    { who: "Mai Phương", what: "gửi thư chào mừng (HR-02)", at: "09/11/2026 09:02" },
+    { who: "Mai Phương", what: "chốt hồ sơ từ mẫu Khối văn phòng · Hà Nội · v2; phát 12 ticket", at: "06/11/2026 15:30" },
+  ] },
   { id: "ONB-2611-015", processId: "PRC-2611-015", name: "Đặng Quốc Huy", position: "Kế toán thuế", dept: "Phòng Kế toán", location: "TP.HCM · Toà Sài Gòn", manager: "Võ Thị Hạnh", buddy: "Phan Minh Tâm", contract: "Thử việc 60 ngày", d0: D(18, 11), state: "sansang", template: "Khối văn phòng · TP.HCM · v2", st: {}, docs: { "DOC-01": "ok", "DOC-02": "ok", "DOC-03": "ok", "DOC-05": "ok", "DOC-06": "ok", "DOC-07": "ok", "DOC-10": "ok", "DOC-09": "ok" }, mail: { welcome: "09/11/2026 08:55", firstday: "17/11/2026 08:30" } },
-  { id: "ONB-2611-011", processId: "PRC-2612-001", name: "Nguyễn Hoàng Nam", position: "Kỹ sư phần mềm", dept: "Phòng Phát triển phần mềm", location: "Hà Nội · Toà A", manager: "Trần Thị Bình", buddy: "Lê Minh Châu", contract: "Thử việc 60 ngày", d0: D(1, 12), state: "chuanbi", template: "Khối Công nghệ · Hà Nội · v3", st: { "QL-01": "xong", "QL-02": "xong", "NV-01": "xong", "NV-02": "xong", "NV-03": "xong", "AD-01": "cho", "IT-01": "chua", "IT-02": "danglam", "CB-01": "danglam" }, docs: { "DOC-01": "ok", "DOC-02": "ok", "DOC-03": "nop", "DOC-05": "chua", "DOC-06": "no", "DOC-07": "ok", "DOC-10": "ok", "DOC-09": "chua" }, deferredDue: { "DOC-06": "31/12/2026" }, flags: 0, mail: {} },
+  { id: "ONB-2611-011", processId: "PRC-2612-001", name: "Nguyễn Hoàng Nam", position: "Kỹ sư phần mềm", dept: "Phòng Phát triển phần mềm", location: "Hà Nội · Toà A", manager: "Trần Thị Bình", buddy: "Lê Minh Châu", contract: "Thử việc 60 ngày", d0: D(1, 12), state: "chuanbi", template: "Khối Công nghệ · Hà Nội · v3", st: { "QL-01": "xong", "QL-02": "xong", "NV-01": "xong", "NV-02": "xong", "NV-03": "xong", "AD-01": "cho", "IT-01": "chua", "IT-02": "danglam", "CB-01": "danglam" }, docs: { "DOC-01": "ok", "DOC-02": "ok", "DOC-03": "nop", "DOC-05": "chua", "DOC-06": "no", "DOC-07": "ok", "DOC-10": "ok", "DOC-09": "chua" }, deferredDue: { "DOC-06": "31/12/2026" }, mail: {} },
   { id: "ONB-2611-009", processId: "PRC-2611-009", name: "Trương Gia Bảo", position: "Thiết kế UI", dept: "Phòng Phát triển phần mềm", location: "Hà Nội · Toà A", manager: "Trần Thị Bình", buddy: "Hoàng Thu Hà", contract: "Thử việc 60 ngày", d0: D(17, 11), state: "hoinhap", template: "Khối Công nghệ · Hà Nội · v3", st: {}, docs: { "DOC-01": "goc", "DOC-02": "goc", "DOC-03": "goc", "DOC-05": "ok", "DOC-06": "ok", "DOC-07": "ok", "DOC-10": "ok", "DOC-09": "ok" }, mail: { welcome: "06/11/2026 09:10", firstday: "16/11/2026 08:30" } },
   { id: "ONB-2610-031", processId: "PRC-2610-031", name: "Lý Minh Khang", position: "Nhân viên vận hành", dept: "Phòng Hạ tầng", location: "Hải Phòng · Nhà máy", manager: "Ngô Đức Hùng", buddy: "Đinh Quang Vinh", contract: "Thử việc 30 ngày", d0: D(3, 11), state: "hoinhap", template: "Vận hành · Hải Phòng · v1", st: { "HR-11": "danglam" }, docs: { "DOC-01": "goc", "DOC-02": "goc", "DOC-03": "no", "DOC-05": "goc", "DOC-06": "ok", "DOC-07": "ok", "DOC-10": "ok", "DOC-09": "ok" }, deferredDue: { "DOC-03": "03/12/2026" }, mail: { welcome: "27/10/2026 09:00", firstday: "02/11/2026 08:30" } },
   { id: "ONB-2611-017", processId: "PRC-2612-001", name: "Hồ Ngọc Ánh", position: "Kỹ sư kiểm thử", dept: "Phòng Kiểm thử", location: "Hà Nội · Toà A", manager: "Trần Thị Bình", buddy: "", contract: "Thử việc 60 ngày", d0: D(8, 12), state: "nhap", template: "Khối Công nghệ · Hà Nội · v3", st: {}, docs: {}, mail: {} },
@@ -109,7 +123,7 @@ const OWNER: Record<string, (c: OnbCase) => string> = {
   LD: () => "L&D · Trần Quốc Việt",
 }
 
-export type CaseTask = { code: string; side: Side; name: string; required: boolean; ticket: boolean; due: Date; state: TaskState; owner: string; late: boolean }
+export type CaseTask = { code: string; side: Side; name: string; required: boolean; ticket: boolean; ticketId: string; offset: number; due: Date; state: TaskState; owner: string; late: boolean }
 
 function defaultState(c: OnbCase, offset: number, due: Date): TaskState {
   if (c.state === "nhap" || c.state === "huy") return "chua"
@@ -122,7 +136,7 @@ export function caseTasks(c: OnbCase): CaseTask[] {
   return T.map(([code, side, name, offset, required, ticket]) => {
     const due = addWorkingDays(c.d0, offset)
     const state = c.st[code] ?? defaultState(c, offset, due)
-    return { code, side, name, required, ticket, due, state, owner: OWNER[code.split("-")[0]](c), late: !["xong", "na"].includes(state) && due < DEMO_TODAY && c.state !== "huy" }
+    return { code, side, name, required, ticket, ticketId: ticket ? `TH-${c.id.slice(4, 8)}-${code}` : "", offset, due, state, owner: OWNER[code.split("-")[0]](c), late: !["xong", "na"].includes(state) && due < DEMO_TODAY && c.state !== "huy" }
   })
 }
 
@@ -131,5 +145,6 @@ export function caseStats(c: OnbCase) {
   const req = ts.filter((t) => t.required && t.state !== "na")
   const done = req.filter((t) => t.state === "xong").length
   const missing = ts.filter((t) => READY_CODES.includes(t.code) && t.state !== "xong" && t.state !== "na")
-  return { tasks: ts, pct: req.length ? Math.round((done / req.length) * 100) : 0, done, total: req.length, late: ts.filter((t) => t.late).length, missing, ready: missing.length === 0 }
+  const readiness = READY_CODES.flatMap((code) => ts.filter((t) => t.code === code))
+  return { tasks: ts, readiness, pct: req.length ? Math.round((done / req.length) * 100) : 0, done, total: req.length, late: ts.filter((t) => t.late).length, missing, ready: missing.length === 0 }
 }

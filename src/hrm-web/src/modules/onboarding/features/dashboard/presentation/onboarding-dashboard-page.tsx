@@ -1,40 +1,80 @@
 import * as React from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { AlertTriangle, Check, Plus, Search } from "lucide-react"
+import { AlertTriangle, CalendarDays, Check, Clock, FileText, Plus, Search, Users, X, type LucideIcon } from "lucide-react"
+import { cn } from "cn"
 
-import { Button } from "@/shared/components/ui/button"
+import { Button, buttonVariants } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/field"
-import { AiSuggestion, Avatar, EmptyState, Page, PageHeader, ProgressBar, Segmented } from "@/shared/components/primitives"
+import { AiSuggestion, Avatar, EmptyState, MessageBar, Page, PageHeader, ProgressBar, Segmented } from "@/shared/components/primitives"
 import { StatusBadge } from "@/shared/components/status-badge"
 import { useToast } from "@/shared/components/toast"
-import { CASES, caseStats } from "@/modules/onboarding/mocks/case.data"
+import { caseStats, READY_CODES, type OnbCase } from "@/modules/onboarding/mocks/case.data"
 import { CASE_STATE } from "@/modules/onboarding/config/status.config"
+import { caseStore, hasPendingDocs, isOpenCase } from "@/modules/onboarding/services/case.store"
+import { relativeStart } from "@/modules/onboarding/services/case.format"
 import { DEMO_TODAY } from "@/config/demo-clock.config"
-import { fmtDate, normalize, WEEKDAY_SHORT, workingDaysBetween } from "@/shared/lib/dates"
+import { addWorkingDays, fmtDate, normalize, WEEKDAY_SHORT } from "@/shared/lib/dates"
 
 type Filter = "open" | "soon" | "notready" | "late" | "all"
+type Row = { c: OnbCase; s: ReturnType<typeof caseStats> }
+
+const NEXT_WORKDAY = addWorkingDays(DEMO_TODAY, 1)
+/** Starts today or within the next 7 calendar days. */
+const startsSoon = (c: OnbCase) => c.d0 >= DEMO_TODAY && (c.d0.getTime() - DEMO_TODAY.getTime()) / 864e5 <= 7
+
+function ReadyCell({ c, s }: Row) {
+  if (c.state === "huy") return <span className="hrm-caption">—</span>
+  if (c.state === "hoinhap" || c.state === "dong") return <span className="hrm-caption">Đã vào làm</span>
+  if (s.ready)
+    return (
+      <StatusBadge tone="approved" icon={Check}>
+        Sẵn sàng
+      </StatusBadge>
+    )
+  /* Readiness is only judged on D-1; before that, show the count without a warning colour. */
+  if (c.d0 > NEXT_WORKDAY)
+    return (
+      <span className="hrm-caption tabular-nums">
+        {READY_CODES.length - s.missing.length}/{READY_CODES.length} điều kiện · xét lúc D-1
+      </span>
+    )
+  return (
+    <StatusBadge tone="rejected" icon={X}>
+      Thiếu {s.missing.length} việc
+    </StatusBadge>
+  )
+}
 
 /** P-ONB-01 Tổng quan onboarding (UC-ONB-10): sẵn sàng ngày đầu, việc trễ theo bên. */
 export function OnboardingDashboardPage() {
   const nav = useNavigate()
   const toast = useToast()
+  const cases = caseStore.useStore()
   const [f, setF] = React.useState<Filter>("open")
   const [q, setQ] = React.useState("")
   const [showAi, setShowAi] = React.useState(true)
-  const rows = CASES.map((c) => ({ c, s: caseStats(c) }))
-  const open = rows.filter((r) => !["dong", "huy"].includes(r.c.state))
-  const soon = open.filter((r) => r.c.d0 >= DEMO_TODAY && workingDaysBetween(DEMO_TODAY, r.c.d0) <= 5)
-  const kpis: [string, number, string][] = [
-    ["Hồ sơ đang mở", open.length, "Không tính hồ sơ đã đóng, đã huỷ"],
-    ["Vào làm trong 7 ngày", soon.length, "Theo ngày đi làm"],
-    ["Chưa sẵn sàng ngày đầu", soon.filter((r) => !r.s.ready).length, "Còn điều kiện D-1 chưa xong"],
-    ["Việc trễ hạn", open.reduce((n, r) => n + r.s.late, 0), "Do hệ thống tính theo hạn"],
+  const rows: Row[] = cases.map((c) => ({ c, s: caseStats(c) }))
+  const open = rows.filter((r) => isOpenCase(r.c))
+  const atRisk = open.filter((r) => r.c.d0.getTime() === NEXT_WORKDAY.getTime() && r.c.state !== "hoinhap" && !r.s.ready)
+  const late = open.reduce((n, r) => n + r.s.late, 0)
+  const kpis: [string, number, LucideIcon, string?][] = [
+    ["Hồ sơ đang mở", open.length, Users],
+    ["Vào làm trong 7 ngày", open.filter((r) => startsSoon(r.c)).length, CalendarDays],
+    ["Chưa sẵn sàng tại D-1", atRisk.length, AlertTriangle, "text-err-fg"],
+    ["Việc trễ hạn", late, Clock, "text-warn-fg"],
+    ["Hồ sơ chờ kiểm tra giấy tờ", cases.filter(hasPendingDocs).length, FileText],
   ]
+  const match: Record<Filter, (r: Row) => boolean> = {
+    all: () => true,
+    open: (r) => isOpenCase(r.c),
+    soon: (r) => isOpenCase(r.c) && startsSoon(r.c),
+    notready: (r) => isOpenCase(r.c) && r.c.state !== "hoinhap" && !r.s.ready,
+    late: (r) => r.s.late > 0,
+  }
   const shown = rows
-    .filter((r) =>
-      f === "all" ? true : f === "open" ? open.includes(r) : f === "soon" ? soon.includes(r) : f === "notready" ? open.includes(r) && !r.s.ready && r.c.state === "chuanbi" : r.s.late > 0,
-    )
+    .filter(match[f])
     .filter((r) => !q || normalize(`${r.c.name} ${r.c.position} ${r.c.dept}`).includes(normalize(q)))
+    .sort((a, b) => a.c.d0.getTime() - b.c.d0.getTime())
 
   return (
     <Page>
@@ -45,16 +85,31 @@ export function OnboardingDashboardPage() {
         actions={
           <Button onClick={() => nav("/onboarding/processes")}>
             <Plus />
-            Tạo process
+            Tạo hồ sơ
           </Button>
         }
       />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map(([label, n, hint]) => (
+      {atRisk.map(({ c, s }) => (
+        <MessageBar key={c.id} intent="error">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="min-w-[240px] flex-1">
+              <b>{c.name}</b> đi làm ngày mai ({WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}) nhưng <b>chưa sẵn sàng</b>: còn {s.missing.length} việc bắt buộc chưa xong (
+              {s.missing.map((t) => t.code).join(", ")}).
+            </span>
+            <Link to={`/onboarding/cases/${c.id}`} className={buttonVariants({ variant: "outline" })}>
+              Mở hồ sơ
+            </Link>
+          </div>
+        </MessageBar>
+      ))}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {kpis.map(([label, n, Icon, tone]) => (
           <div key={label} className="rounded-xl border border-stroke2 bg-bg1 p-4">
-            <div className="hrm-caption">{label}</div>
-            <div className="hrm-title2 tabular-nums">{n}</div>
-            <div className="hrm-caption">{hint}</div>
+            <div className="hrm-caption flex items-center gap-1.5">
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {label}
+            </div>
+            <div className={cn("hrm-title2 mt-1 tabular-nums", n > 0 && tone)}>{n}</div>
           </div>
         ))}
       </div>
@@ -64,7 +119,7 @@ export function OnboardingDashboardPage() {
           meta="Số liệu do hệ thống tính từ ticket thực hiện. AI chỉ gợi ý, không tự nhắc thay bạn."
           applyLabel="Nhắc trưởng bộ phận IT"
           onApply={() => {
-            toast("Đã gửi nhắc tới trưởng bộ phận IT.")
+            toast("Đã gửi nhắc tới trưởng bộ phận IT kèm 4 ticket sắp đến hạn.")
             setShowAi(false)
           }}
           onDismiss={() => setShowAi(false)}
@@ -95,7 +150,7 @@ export function OnboardingDashboardPage() {
         </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
-        <table className="w-full min-w-[1040px] text-left">
+        <table className="w-full min-w-[1120px] text-left" aria-label="Hồ sơ onboarding">
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
               {["Nhân viên mới", "Phòng ban · địa điểm", "Ngày đi làm", "Trạng thái hồ sơ", "Tiến độ", "Sẵn sàng ngày đầu", "Việc trễ"].map((h) => (
@@ -114,6 +169,7 @@ export function OnboardingDashboardPage() {
                     <div className="flex items-center gap-2">
                       <Avatar name={c.name} />
                       <div>
+                        {/* The link gives keyboard users the same action as clicking the row. */}
                         <Link to={`/onboarding/cases/${c.id}`} className="font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
                           {c.name}
                         </Link>
@@ -125,13 +181,13 @@ export function OnboardingDashboardPage() {
                   </td>
                   <td className="px-3 py-2">
                     {c.dept}
-                    <div className="hrm-caption">{c.location}</div>
-                  </td>
-                  <td className="px-3 py-2">
-                    {WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}
                     <div className="hrm-caption">
-                      {c.d0 < DEMO_TODAY ? "Đã qua" : c.d0.getTime() === DEMO_TODAY.getTime() ? "Hôm nay" : `Còn ${workingDaysBetween(DEMO_TODAY, c.d0)} ngày làm việc`}
+                      {c.location} · QL {c.manager}
                     </div>
+                  </td>
+                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">
+                    {WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}
+                    <div className="hrm-caption">{relativeStart(c)}</div>
                   </td>
                   <td className="px-3 py-2">
                     <StatusBadge tone={st.tone} icon={st.icon}>
@@ -139,21 +195,17 @@ export function OnboardingDashboardPage() {
                     </StatusBadge>
                   </td>
                   <td className="px-3 py-2">
-                    <ProgressBar value={s.pct} label={`Tiến độ ${s.pct}%`} />
-                    <div className="hrm-caption mt-1 tabular-nums">
-                      {s.done}/{s.total} việc bắt buộc
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
                     {c.state === "huy" ? (
                       <span className="hrm-caption">—</span>
-                    ) : s.ready ? (
-                      <StatusBadge tone="done" icon={Check}>
-                        Sẵn sàng
-                      </StatusBadge>
                     ) : (
-                      <span className="hrm-caption">Còn {s.missing.length} điều kiện</span>
+                      <div className="flex min-w-[110px] items-center gap-2">
+                        <ProgressBar value={s.pct} label={`Tiến độ việc bắt buộc của ${c.name}`} />
+                        <span className="hrm-caption tabular-nums">{s.pct}%</span>
+                      </div>
                     )}
+                  </td>
+                  <td className="px-3 py-2">
+                    <ReadyCell c={c} s={s} />
                   </td>
                   <td className="px-3 py-2">
                     {s.late ? (
@@ -161,7 +213,7 @@ export function OnboardingDashboardPage() {
                         {s.late} việc
                       </StatusBadge>
                     ) : (
-                      <span className="hrm-caption">Không</span>
+                      <span className="hrm-caption">0</span>
                     )}
                   </td>
                 </tr>
@@ -169,7 +221,15 @@ export function OnboardingDashboardPage() {
             })}
           </tbody>
         </table>
-        {shown.length === 0 && <EmptyState icon={Search} title="Không có hồ sơ">Đổi bộ lọc hoặc từ khoá.</EmptyState>}
+        {shown.length === 0 && (
+          <EmptyState icon={Users} title="Không có hồ sơ nào">
+            <p>Không có hồ sơ khớp bộ lọc.</p>
+            <Button variant="outline" className="mt-3" onClick={() => nav("/onboarding/processes")}>
+              <Plus />
+              Tạo hồ sơ
+            </Button>
+          </EmptyState>
+        )}
       </div>
     </Page>
   )

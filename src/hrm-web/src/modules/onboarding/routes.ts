@@ -1,5 +1,8 @@
 import type { RouteObject } from "react-router-dom"
 
+/* Loaded up front so the sidebar badge for document review is right on every page. */
+import "@/modules/onboarding/services/case.store"
+
 /** Route module Onboarding. Mỗi trang được tải lười (code splitting theo màn). */
 export const onboardingRoutes: RouteObject[] = [
   { path: "onboarding", lazy: async () => ({ Component: (await import("./features/dashboard/presentation/onboarding-dashboard-page")).OnboardingDashboardPage }) },

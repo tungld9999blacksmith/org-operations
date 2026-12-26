@@ -1,19 +1,25 @@
 import * as React from "react"
+import { useSearchParams } from "react-router-dom"
 import { AlertTriangle, Check, Search, Sparkles, User } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
-import { Checkbox, Field, Input, NativeSelect, Textarea } from "@/shared/components/ui/field"
+import { Field, Input, NativeSelect, Textarea } from "@/shared/components/ui/field"
 import { EmptyState, Page, PageHeader, Panel, Segmented, TabBar } from "@/shared/components/primitives"
+import { ReasonDialog } from "@/shared/components/reason-dialog"
 import { StatusBadge, Tag } from "@/shared/components/status-badge"
 import { useToast } from "@/shared/components/toast"
 import { roleStore } from "@/config/roles.config"
-import { CASES } from "@/modules/onboarding/mocks/case.data"
+import { DOC_STATE } from "@/modules/onboarding/config/status.config"
+import { OriginalCheckPanel } from "@/modules/onboarding/features/document-review/presentation/original-check-panel"
 import { AUTO_FILL_THRESHOLD as TH, FLAGS, REVIEW } from "@/modules/onboarding/mocks/review.data"
+import { caseStore, updateCase } from "@/modules/onboarding/services/case.store"
+import { initialReview, reviewKey, reviewStore, type DocReview } from "@/modules/onboarding/services/review.store"
 import { fmtDate } from "@/shared/lib/dates"
 
-type DocState = { vals: Record<string, string>; conf: Record<string, boolean>; accepted: boolean; originalOk?: boolean }
+/** Only HR Admin reviews documents (BR-DOC-05), so history entries carry this name. */
+const REVIEWER = "Đoàn Thu Hương"
 
 /**
  * P-ONB-05/06 Kiểm tra giấy tờ (HR Admin): trường tin cậy ≥ ngưỡng được điền sẵn, dưới ngưỡng để trống kèm gợi ý,
@@ -23,30 +29,55 @@ export function DocumentReviewPage() {
   const toast = useToast()
   const role = roleStore.useStore((r) => r.onboarding)
   const readOnly = role !== "ad"
-  const caseIds = Object.keys(REVIEW)
-  const [caseId, setCaseId] = React.useState(caseIds[0])
+  const cases = caseStore.useStore()
+  const { docs: state, flags: resolved } = reviewStore.useStore()
+  const [params, setParams] = useSearchParams()
+  const options = Object.keys(REVIEW).flatMap((id) => cases.filter((x) => x.id === id && x.state !== "huy"))
+  const c = options.find((x) => x.id === params.get("case")) ?? options[0]
   const [mode, setMode] = React.useState<"soft" | "hard">("soft")
   const [docIdx, setDocIdx] = React.useState(0)
   const [active, setActive] = React.useState<string | null>(null)
-  const [state, setState] = React.useState<Record<string, DocState>>({})
-  const [resolved, setResolved] = React.useState<Record<string, { value: string; note: string }>>({})
   const [flagOpen, setFlagOpen] = React.useState<string | null>(null)
   const [supp, setSupp] = React.useState(false)
 
+  if (!c)
+    return (
+      <EmptyState icon={Check} title="Không có giấy tờ chờ kiểm tra">
+        Hồ sơ mới xuất hiện ở đây khi người mới nộp bản mềm.
+      </EmptyState>
+    )
+
+  const caseId = c.id
   const docs = REVIEW[caseId]
   const d = docs[Math.min(docIdx, docs.length - 1)]
-  const c = CASES.find((x) => x.id === caseId)!
-  const key = (code: string) => `${caseId}|${code}`
-  const S: DocState = state[key(d.code)] ?? { vals: Object.fromEntries(d.fields.map((f) => [f.key, f.confidence >= TH ? f.value : ""])), conf: {}, accepted: false }
-  const setS = (patch: Partial<DocState>) => setState((x) => ({ ...x, [key(d.code)]: { ...S, ...patch } }))
+  const key = (code: string) => reviewKey(caseId, code)
+  const S = state[key(d.code)] ?? initialReview(caseId, d.code)
+  const setS = (patch: Partial<DocReview>) => reviewStore.set((x) => ({ ...x, docs: { ...x.docs, [key(d.code)]: { ...S, ...patch } } }))
+  const flagKey = (id: string) => reviewKey(caseId, id)
+  const docState = DOC_STATE[c.docs[d.code] ?? "chua"]
   const flags = (FLAGS[caseId] ?? []).filter((f) => f.docs.includes(d.code))
   const ids = d.fields.filter((f) => f.kind === 1)
   const low = d.fields.filter((f) => f.kind !== 2 && f.confidence < TH)
   const okId = ids.every((f) => S.conf[f.key])
   const okLow = low.every((f) => S.vals[f.key]?.trim())
-  const okFlag = flags.every((f) => resolved[f.id])
+  const okFlag = flags.every((f) => resolved[flagKey(f.id)])
   const canAccept = okId && okLow && okFlag && !S.accepted && !readOnly
   const box = d.fields.find((f) => f.key === active)?.box
+
+  const accept = () => {
+    const next = docs.findIndex((x) => x.code !== d.code && !state[key(x.code)]?.accepted)
+    const all = next < 0
+    setS({ accepted: true })
+    updateCase(
+      caseId,
+      (x) => ({ ...x, docs: { ...x.docs, [d.code]: "ok" }, st: all ? { ...x.st, "AD-01": "xong" } : x.st }),
+      `chấp nhận ${d.name}${all ? "; hồ sơ bản mềm đã đủ (AD-01)" : ""}`,
+      REVIEWER,
+    )
+    toast(all ? `Đã chấp nhận ${d.name}. Hồ sơ bản mềm của ${c.name} đã đủ: AD-01 hoàn thành.` : `Đã chấp nhận ${d.name}.`)
+    if (!all) setDocIdx(next)
+    setActive(null)
+  }
 
   return (
     <Page>
@@ -60,16 +91,15 @@ export function DocumentReviewPage() {
               id="rv-case"
               value={caseId}
               onChange={(e) => {
-                setCaseId(e.target.value)
+                setParams({ case: e.target.value }, { replace: true })
                 setDocIdx(0)
                 setActive(null)
               }}
             >
-              {caseIds.map((id) => {
-                const cc = CASES.find((x) => x.id === id)!
-                const n = REVIEW[id].filter((x) => !state[`${id}|${x.code}`]?.accepted).length
+              {options.map((cc) => {
+                const n = REVIEW[cc.id].filter((x) => !state[reviewKey(cc.id, x.code)]?.accepted).length
                 return (
-                  <option key={id} value={id}>
+                  <option key={cc.id} value={cc.id}>
                     {cc.name} · {n} giấy tờ chờ · D0 {fmtDate(cc.d0)}
                   </option>
                 )
@@ -88,18 +118,17 @@ export function DocumentReviewPage() {
           { value: "hard", label: "Đối chiếu bản gốc ngày đầu" },
         ]}
       />
-      <TabBar
-        label="Giấy tờ"
-        value={String(docIdx)}
-        onChange={(v) => {
-          setDocIdx(Number(v))
-          setActive(null)
-        }}
-        tabs={docs.map((x, i) => ({ value: String(i), label: `${x.name}${state[key(x.code)]?.accepted ? " ✓" : ""}` }))}
-      />
-
       {mode === "soft" ? (
         <>
+          <TabBar
+            label="Giấy tờ"
+            value={String(docIdx)}
+            onChange={(v) => {
+              setDocIdx(Number(v))
+              setActive(null)
+            }}
+            tabs={docs.map((x, i) => ({ value: String(i), label: `${x.name}${state[key(x.code)]?.accepted ? " ✓" : ""}` }))}
+          />
           {flags.length > 0 && (
             <Panel title="Cờ cần xử lý">
               {flags.map((f) => (
@@ -112,13 +141,13 @@ export function DocumentReviewPage() {
                       <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                       Gợi ý của AI: {f.ai}
                     </div>
-                    {resolved[f.id] && (
+                    {resolved[flagKey(f.id)] && (
                       <div className="hrm-caption mt-1">
-                        Đã xử lý: dùng {resolved[f.id].value}. Ghi chú: {resolved[f.id].note}
+                        Đã xử lý: dùng {resolved[flagKey(f.id)].value}. Ghi chú: {resolved[flagKey(f.id)].note}
                       </div>
                     )}
                   </div>
-                  {resolved[f.id] ? (
+                  {resolved[flagKey(f.id)] ? (
                     <StatusBadge tone="done" icon={Check}>
                       Đã xử lý
                     </StatusBadge>
@@ -159,7 +188,17 @@ export function DocumentReviewPage() {
                 <span className="hrm-caption">Bấm vào một trường để thấy vùng tương ứng trên ảnh.</span>
               </div>
             </div>
-            <Panel title={d.name} actions={<span className="hrm-caption">Ngưỡng tự điền {TH}%</span>}>
+            <Panel
+              title={d.name}
+              actions={
+                <>
+                  <span className="hrm-caption">Ngưỡng tự điền {TH}%</span>
+                  <StatusBadge tone={docState.tone} icon={docState.icon}>
+                    {docState.label}
+                  </StatusBadge>
+                </>
+              }
+            >
               <div className="flex flex-col divide-y divide-stroke2">
                 {d.fields.map((f) => {
                   if (f.kind === 2)
@@ -255,10 +294,7 @@ export function DocumentReviewPage() {
                 </Button>
                 <Button
                   disabled={!canAccept}
-                  onClick={() => {
-                    setS({ accepted: true })
-                    toast(`Đã chấp nhận ${d.name} của ${c.name}.`)
-                  }}
+                  onClick={accept}
                 >
                   <Check />
                   Chấp nhận giấy tờ
@@ -268,64 +304,33 @@ export function DocumentReviewPage() {
           </div>
         </>
       ) : (
-        <Panel title={`Đối chiếu bản gốc · ${c.name} · ngày ${fmtDate(c.d0)}`}>
-          <ul className="divide-y divide-stroke2">
-            {docs.map((x) => {
-              const st = state[key(x.code)]
-              return (
-                <li key={x.code} className="flex flex-wrap items-center gap-3 py-2">
-                  <span className="flex-1 font-semibold">{x.name}</span>
-                  {st?.originalOk ? (
-                    <StatusBadge tone="done" icon={Check}>
-                      Đã đối chiếu, đã trả bản gốc
-                    </StatusBadge>
-                  ) : (
-                    <>
-                      <label className="flex items-center gap-2">
-                        <Checkbox id={`ret-${x.code}`} disabled={!st?.accepted || readOnly} />
-                        Đã trả bản gốc (BR-DOC-06)
-                      </label>
-                      <Button
-                        variant="outline"
-                        disabled={!st?.accepted || readOnly}
-                        title={!st?.accepted ? "Chấp nhận bản mềm trước" : undefined}
-                        onClick={() => {
-                          const cb = document.getElementById(`ret-${x.code}`) as HTMLInputElement | null
-                          if (!cb?.checked) return toast("Đánh dấu đã trả bản gốc trước khi xác nhận.", "error")
-                          setState((all) => ({ ...all, [key(x.code)]: { ...all[key(x.code)], originalOk: true } }))
-                          toast(`Đã đối chiếu bản gốc ${x.name}.`)
-                        }}
-                      >
-                        Đã đối chiếu bản gốc
-                      </Button>
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          {docs.every((x) => !state[key(x.code)]?.accepted) && <EmptyState icon={Check} title="Chưa có giấy tờ được chấp nhận">Chấp nhận bản mềm trước khi đối chiếu bản gốc.</EmptyState>}
-        </Panel>
+        <OriginalCheckPanel c={c} readOnly={readOnly} reviewer={REVIEWER} />
       )}
 
       <FlagDialog
         flag={flagOpen ? (FLAGS[caseId] ?? []).find((f) => f.id === flagOpen) ?? null : null}
         onClose={() => setFlagOpen(null)}
         onSave={(id, value, note) => {
-          setResolved((r) => ({ ...r, [id]: { value, note } }))
+          reviewStore.set((x) => ({ ...x, flags: { ...x.flags, [flagKey(id)]: { value, note } } }))
           setFlagOpen(null)
           toast("Đã xử lý cờ, lưu cách giải quyết vào hồ sơ.")
         }}
       />
-      <SupplementDialog
-        open={supp}
-        title={`${d.name} của ${c.name}`}
-        onClose={() => setSupp(false)}
-        onSend={() => {
-          setSupp(false)
-          toast(`Đã yêu cầu ${c.name} bổ sung ${d.name}.`, "info")
-        }}
-      />
+      {supp && (
+        <ReasonDialog
+          title="Yêu cầu bổ sung"
+          description={`${d.name} của ${c.name} trả về nhân viên. Nhân viên nhận thông báo trên cổng và email.`}
+          label="Cần bổ sung gì?"
+          requiredMessage="Nêu rõ cần chụp lại hoặc bổ sung gì."
+          confirmLabel="Gửi yêu cầu"
+          onClose={() => setSupp(false)}
+          onConfirm={(note) => {
+            updateCase(caseId, (x) => ({ ...x, docs: { ...x.docs, [d.code]: "bs" } }), `yêu cầu bổ sung ${d.name}: ${note}`, REVIEWER)
+            setSupp(false)
+            toast(`Đã yêu cầu ${c.name} bổ sung ${d.name}.`, "info")
+          }}
+        />
+      )}
     </Page>
   )
 }
@@ -366,39 +371,6 @@ function FlagDialog({ flag, onClose, onSave }: { flag: { id: string; title: stri
             }}
           >
             Lưu cách xử lý
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function SupplementDialog({ open, title, onClose, onSend }: { open: boolean; title: string; onClose: () => void; onSend: () => void }) {
-  const [n, setN] = React.useState("")
-  const [err, setErr] = React.useState("")
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Yêu cầu bổ sung</DialogTitle>
-          <DialogDescription>{title} trả về người mới. Người mới nhận thông báo trên cổng và email.</DialogDescription>
-        </DialogHeader>
-        <Field label="Cần bổ sung gì?" htmlFor="sp-n" required error={err}>
-          <Textarea id="sp-n" value={n} onChange={(e) => setN(e.target.value)} aria-invalid={!!err} />
-        </Field>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            Huỷ
-          </Button>
-          <Button
-            onClick={() => {
-              if (!n.trim()) return setErr("Nêu rõ cần chụp lại hoặc bổ sung gì.")
-              setN("")
-              setErr("")
-              onSend()
-            }}
-          >
-            Gửi yêu cầu
           </Button>
         </DialogFooter>
       </DialogContent>
