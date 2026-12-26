@@ -14,6 +14,7 @@ internal sealed class OnboardingProcessConfiguration : IEntityTypeConfiguration<
             t.HasCheckConstraint("ck_onb_process_type", "type IN ('Single','Batch')");
             t.HasCheckConstraint("ck_onb_process_status", "status IN ('Draft','Running','Done')");
             t.HasCheckConstraint("ck_onb_process_published", "status = 'Draft' OR published_at IS NOT NULL");
+            t.HasCheckConstraint("ck_onb_process_template", "(template_id IS NULL) = (template_version_no IS NULL)");
         });
 
         builder.HasKey(p => p.Id);
@@ -27,6 +28,9 @@ internal sealed class OnboardingProcessConfiguration : IEntityTypeConfiguration<
         builder.Property(p => p.StartDate).HasColumnName("start_date").IsRequired();
         builder.Property(p => p.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(p => p.PublishedAt).HasColumnName("published_at");
+        builder.Property(p => p.TemplateId).HasColumnName("template_id");
+        builder.Property(p => p.TemplateVersionNo).HasColumnName("template_version_no");
+        builder.HasOne<OnboardingTemplate>().WithMany().HasForeignKey(p => p.TemplateId).OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(p => p.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(p => p.CreatedBy).HasColumnName("created_by").IsRequired();

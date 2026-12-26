@@ -32,6 +32,7 @@ public static class OnboardingModule
 
         // Domain port → Infrastructure adapter (ADR-023, ADR-024).
         services.AddScoped<IProcessRepository, Infrastructure.Persistence.ProcessRepository>();
+        services.AddScoped<ITemplateRepository, Infrastructure.Persistence.TemplateRepository>();
         return services;
     }
 

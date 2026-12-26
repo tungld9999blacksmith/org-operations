@@ -44,6 +44,10 @@ internal sealed class OnboardingProcess : AggregateRoot
     public DateOnly StartDate { get; private set; }
     public ProcessStatus Status { get; private set; }
     public DateTimeOffset? PublishedAt { get; private set; }
+
+    /// <summary>Template the steps were generated from, and its version (BR-ONB-02). Both null for a process built by hand.</summary>
+    public long? TemplateId { get; private set; }
+    public int? TemplateVersionNo { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public long CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -114,6 +118,32 @@ internal sealed class OnboardingProcess : AggregateRoot
             task.Reschedule(schedule, startDate);
         }
 
+        Touch(actorId, now);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Copies the steps of a template version into a new Draft process and records which version was used (BR-ONB-02).
+    /// Only once, before any step exists: the template is applied at creation, not later.
+    /// </summary>
+    public Result ApplyTemplate(long templateId, TemplateVersion version, WorkSchedule schedule, long actorId, DateTimeOffset now)
+    {
+        if (!IsDraft || TemplateId is not null || _steps.Count > 0)
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Chỉ áp dụng mẫu khi tạo process."));
+        }
+
+        foreach (var templateStep in version.Steps)
+        {
+            var added = AddStep(templateStep.ToStepDraft(), schedule, actorId, now);
+            if (added.IsFailure)
+            {
+                return Result.Failure(added.ErrorCode ?? ErrorCodes.ValidationFailed, added.Errors.ToArray());
+            }
+        }
+
+        TemplateId = templateId;
+        TemplateVersionNo = version.VersionNo;
         Touch(actorId, now);
         return Result.Success();
     }

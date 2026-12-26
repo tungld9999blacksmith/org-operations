@@ -108,6 +108,14 @@ namespace HRM.Platform.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("status");
 
+                    b.Property<long?>("TemplateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_id");
+
+                    b.Property<int?>("TemplateVersionNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("template_version_no");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -133,6 +141,8 @@ namespace HRM.Platform.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_onb_process_code");
 
+                    b.HasIndex("TemplateId");
+
                     b.HasIndex("Status", "StartDate")
                         .HasDatabaseName("ix_onb_process_status_start_date");
 
@@ -142,7 +152,83 @@ namespace HRM.Platform.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_onb_process_status", "status IN ('Draft','Running','Done')");
 
+                            t.HasCheckConstraint("ck_onb_process_template", "(template_id IS NULL) = (template_version_no IS NULL)");
+
                             t.HasCheckConstraint("ck_onb_process_type", "type IN ('Single','Batch')");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.OnboardingTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContractType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PositionGroup")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("position_group");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_no");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("ix_onb_template_name");
+
+                    b.ToTable("onb_template", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_onb_template_version_no", "version_no >= 1");
                         });
                 });
 
@@ -405,6 +491,167 @@ namespace HRM.Platform.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateOutcome", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<long>("TemplateStepId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_step_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateStepId");
+
+                    b.ToTable("onb_template_outcome", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateStep", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("CreatesTicket")
+                        .HasColumnType("boolean")
+                        .HasColumnName("creates_ticket");
+
+                    b.Property<int>("DayOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_offset");
+
+                    b.Property<long?>("DefaultDepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("default_department_id");
+
+                    b.Property<TimeOnly?>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phase");
+
+                    b.Property<bool>("Required")
+                        .HasColumnType("boolean")
+                        .HasColumnName("required");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.Property<long>("TemplateVersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_version_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateVersionId", "SortOrder")
+                        .HasDatabaseName("ix_onb_template_step_version_sort");
+
+                    b.ToTable("onb_template_step", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_onb_template_step_phase", "phase IN ('Before','Day1','Week1')");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateVersion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContractType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PositionGroup")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("position_group");
+
+                    b.Property<long>("TemplateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_id");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_no");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId", "EffectiveFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ux_onb_template_version_effective");
+
+                    b.HasIndex("TemplateId", "VersionNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_onb_template_version_no");
+
+                    b.ToTable("onb_template_version", "hrm");
+                });
+
             modelBuilder.Entity("HRM.Platform.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<long>("Id")
@@ -503,6 +750,14 @@ namespace HRM.Platform.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HRM.Onboarding.Domain.OnboardingProcess", b =>
+                {
+                    b.HasOne("HRM.Onboarding.Domain.OnboardingTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("HRM.Onboarding.Domain.PrepTask", b =>
                 {
                     b.HasOne("HRM.Onboarding.Domain.OnboardingProcess", null)
@@ -550,6 +805,33 @@ namespace HRM.Platform.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateOutcome", b =>
+                {
+                    b.HasOne("HRM.Onboarding.Domain.TemplateStep", null)
+                        .WithMany("_outcomes")
+                        .HasForeignKey("TemplateStepId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateStep", b =>
+                {
+                    b.HasOne("HRM.Onboarding.Domain.TemplateVersion", null)
+                        .WithMany("_steps")
+                        .HasForeignKey("TemplateVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateVersion", b =>
+                {
+                    b.HasOne("HRM.Onboarding.Domain.OnboardingTemplate", null)
+                        .WithMany("_versions")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HRM.Onboarding.Domain.OnboardingProcess", b =>
                 {
                     b.Navigation("_cases");
@@ -561,9 +843,24 @@ namespace HRM.Platform.Persistence.Migrations
                     b.Navigation("_steps");
                 });
 
+            modelBuilder.Entity("HRM.Onboarding.Domain.OnboardingTemplate", b =>
+                {
+                    b.Navigation("_versions");
+                });
+
             modelBuilder.Entity("HRM.Onboarding.Domain.ProcessStep", b =>
                 {
                     b.Navigation("_variants");
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateStep", b =>
+                {
+                    b.Navigation("_outcomes");
+                });
+
+            modelBuilder.Entity("HRM.Onboarding.Domain.TemplateVersion", b =>
+                {
+                    b.Navigation("_steps");
                 });
 #pragma warning restore 612, 618
         }
