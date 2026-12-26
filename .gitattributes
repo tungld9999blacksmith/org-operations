@@ -1,0 +1,5 @@
+# Files executed on Linux servers or in containers must keep LF line endings, also when checked out on Windows.
+*.sh text eol=lf
+deployments/compose/Caddyfile text eol=lf
+deployments/compose/*.yml text eol=lf
+deployments/compose/.env.example text eol=lf
