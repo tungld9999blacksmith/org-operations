@@ -1,4 +1,4 @@
-# OpenTelemetry Collector: điểm thu duy nhất cho log, metric, trace (ADR-020).
+# OpenTelemetry Collector: the single collection point for logs, metrics and traces (ADR-020).
 receivers:
   otlp:
     protocols:
@@ -9,9 +9,9 @@ receivers:
         cors:
           allowed_origins:
             - http://localhost:5173   # Vite dev
-            - http://localhost:5145   # hrm-api phục vụ SPA
-  # Metric hạ tầng thu bằng receiver của OTel (không cần exporter Prometheus riêng).
-  # Khi chạy stack này riêng (dev bằng AppHost), postgres/redis không cùng mạng: receiver báo lỗi kết nối, bỏ qua được.
+            - http://localhost:5145   # hrm-api serves the SPA
+  # Infrastructure metrics collected by OTel receivers (no separate Prometheus exporters needed).
+  # When this stack runs alone (development with AppHost), postgres/redis are not on the same network: the receiver reports connection errors, which can be ignored.
   postgresql:
     endpoint: postgres:5432
     username: hrm
@@ -23,7 +23,7 @@ receivers:
   redis:
     endpoint: redis:6379
     collection_interval: 30s
-  # Qdrant (staging, production) chỉ có endpoint /metrics dạng Prometheus: thu bằng receiver của collector.
+  # Qdrant (staging, production) only has a Prometheus-style /metrics endpoint: collected by the collector's receiver.
   prometheus:
     config:
       scrape_configs:

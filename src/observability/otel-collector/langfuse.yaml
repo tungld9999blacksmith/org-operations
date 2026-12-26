@@ -1,11 +1,11 @@
-# Bổ sung cho config.yaml: chỉ chuyển span AI (GenAI) sang Langfuse để theo dõi agent, prompt, token, chi phí.
-# Bật: OTELCOL_EXTRA_CONFIG=/etc/otelcol/langfuse.yaml và chạy profile "langfuse".
+# Addition to config.yaml: only forwards AI (GenAI) spans to Langfuse to track agents, prompts, tokens and cost.
+# Enable: OTELCOL_EXTRA_CONFIG=/etc/otelcol/langfuse.yaml and run the profile "langfuse".
 processors:
   filter/genai:
     error_mode: ignore
     traces:
       span:
-        # Bỏ span không thuộc AI: chỉ giữ nguồn M.E.AI, Semantic Kernel, MCP, A2A và agent HRM.
+        # Drop non-AI spans: keep only the M.E.AI, Semantic Kernel, MCP, A2A and HRM agent sources.
         - 'not IsMatch(instrumentation_scope.name, "^(Experimental\\.Microsoft\\.Extensions\\.AI|Microsoft\\.SemanticKernel.*|Experimental\\.ModelContextProtocol|HRM\\.AI.*|HRM\\.Agents.*)$")'
 
 exporters:

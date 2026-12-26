@@ -1,2 +1,2 @@
-# Cấu hình bổ sung rỗng (mặc định). Không xoá: docker-compose luôn truyền file thứ hai cho collector.
+# Empty extra configuration (default). Do not delete: docker-compose always passes a second file to the collector.
 extensions: {}

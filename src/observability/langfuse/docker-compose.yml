@@ -1,7 +1,7 @@
-# Langfuse v3 tự host — quan sát AI agent (trace LLM, prompt, token, chi phí, đánh giá) (ADR-020).
-# Nhận trace qua OTLP: otel-collector → http://langfuse-web:3000/api/public/otel (chỉ span GenAI).
-# Chỉ chạy khi bật profile "langfuse". Có Postgres, Redis, ClickHouse, MinIO riêng — tách khỏi dữ liệu HRM.
-# UI: http://localhost:3001 — tài khoản dev tạo sẵn: admin@hrm.local / hrm-dev-password (đổi khi chạy thật).
+# Self-hosted Langfuse v3 — AI agent observability (LLM traces, prompts, tokens, cost, evaluation) (ADR-020).
+# Receives traces over OTLP: otel-collector → http://langfuse-web:3000/api/public/otel (GenAI spans only).
+# Runs only with the profile "langfuse". Has its own Postgres, Redis, ClickHouse, MinIO — separate from HRM data.
+# UI: http://localhost:3001 — preset dev account: admin@hrm.local / hrm-dev-password (change it for real use).
 
 x-langfuse-env: &langfuse-env
   DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD:-langfuse}@langfuse-postgres:5432/langfuse
@@ -39,7 +39,7 @@ services:
       <<: *langfuse-env
       NEXTAUTH_URL: http://localhost:3001
       NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-hrm-dev-nextauth-secret}
-      # Khởi tạo sẵn tổ chức, project, khoá API (khớp LANGFUSE_OTLP_AUTH của collector).
+      # Presets the organization, project and API keys (matching LANGFUSE_OTLP_AUTH of the collector).
       LANGFUSE_INIT_ORG_ID: hrm
       LANGFUSE_INIT_ORG_NAME: HRM
       LANGFUSE_INIT_PROJECT_ID: hrm-ai
@@ -97,7 +97,7 @@ services:
 
   langfuse-minio:
     profiles: [langfuse]
-    # Kho S3 cho sự kiện và media của Langfuse.
+    # S3 storage for Langfuse events and media.
     image: cgr.dev/chainguard/minio
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
