@@ -2,7 +2,9 @@
 
 > Design status: TARGET V1 with CURRENT PROTOTYPE status recorded separately
 
-The status column describes the current prototype. Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
+The status column describes the current implementation as of 2026-12-26: the React prototype (`src/hrm-web`, mock data, not wired to the API) and the backend (`src/Modules/Onboarding`). Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
+
+Status values: **Implemented Mock** = screen works on sample data only · **Partial** = part of the behavior exists · **Backend implemented** = API slices built and unit-tested, UI still on mock data · **Backend partial** = some API slices built · **Not Started**.
 
 UI product: **HRM · Onboarding**.
 
@@ -11,9 +13,9 @@ Mã feature giữ theo hệ mã của dự án (`F-ONB-xx`) để khớp với t
 | ID | Name | V1 | Phase | Status |
 |---|---|---|---|---|
 | F-ONB-01 | Mẫu onboarding | Yes | P1 | Implemented Mock |
-| F-ONB-02 | Khởi tạo hồ sơ onboarding (qua process) | Yes | P1 | Partial (process tạo hồ sơ khi phát hành, mock) |
-| F-ONB-03 | Checklist chuẩn bị đa bên | Yes | P1 | Implemented Mock |
-| F-ONB-04 | Ticket back-office tự sinh | Yes | P1 | Partial (sinh khi phát hành, mock) |
+| F-ONB-02 | Khởi tạo hồ sơ onboarding (qua process) | Yes | P1 | Backend partial (`publishProcess` mở một hồ sơ `PREPARING` cho mỗi người, chặn trùng theo BR-ONB-01; các trạng thái sau chưa có) · UI mock |
+| F-ONB-03 | Checklist chuẩn bị đa bên | Yes | P1 | Backend implemented (`createPrepTask`, `updatePrepTask`) · UI mock |
+| F-ONB-04 | Ticket back-office tự sinh | Yes | P1 | Partial (sinh khi phát hành, chỉ trên mock; backend `publishProcess` chưa sinh ticket — FEAT-ONB-002) |
 | F-ONB-05 | Cổng người mới | Yes | P2 | Implemented Mock |
 | F-ONB-06 | OCR và AI kiểm tra hồ sơ | Yes | P2 | Implemented Mock (kết quả giả lập) |
 | F-ONB-07 | Đối chiếu bản cứng – bản mềm | Yes | P2 | Implemented Mock |
@@ -23,12 +25,12 @@ Mã feature giữ theo hệ mã của dự án (`F-ONB-xx`) để khớp với t
 | F-ONB-11 | Kế hoạch hội nhập phòng ban | Yes | P3 | Not Started |
 | F-ONB-12 | Theo dõi ký giấy tờ | Yes | P3 | Partial (danh sách trên cổng) |
 | F-ONB-13 | Bảng theo dõi của HR | Yes | P1 | Implemented Mock |
-| F-ONB-14 | Đổi ngày đi làm, no-show | Yes | P1 (đổi D0) · P3 (no-show) | Partial (đổi D0) |
+| F-ONB-14 | Đổi ngày đi làm, no-show | Yes | P1 (đổi D0) · P3 (no-show) | Backend partial (`changeProcessStartDate` dời hạn theo ngày làm việc; `removeProcessPerson` chỉ khi process còn Nháp — gỡ sau phát hành theo BR-ONB-12 chưa hỗ trợ) · UI mock |
 | F-ONB-15 | Đóng hồ sơ, chuyển thử việc | Yes | P3 | Not Started |
-| F-ONB-16 | Process onboarding một / nhiều người | Yes | P1 | Implemented Mock |
-| F-ONB-17 | Timeline chặng (stepper) | Yes | P1 | Implemented Mock |
+| F-ONB-16 | Process onboarding một / nhiều người | Yes | P1 | Backend implemented (FEAT-ONB-001: `createProcess`, `updateProcess`, `getProcess`, `listProcesses`, `publishProcess`, thêm/sửa người mới) · UI mock |
+| F-ONB-17 | Timeline chặng (stepper) | Yes | P1 | Backend partial (`createStep`, `updateStep`, `deleteStep`; trạng thái phụ trách trên chặng chưa có) · UI mock |
 | F-ONB-18 | Chỉ định phụ trách, chấp nhận/từ chối | Yes | P1 | Implemented Mock (lịch rảnh mẫu) |
-| F-ONB-19 | Khác nhau theo người | Yes | P1 | Implemented Mock |
+| F-ONB-19 | Khác nhau theo người | Yes | P1 | Backend implemented (`setStepVariants`) · UI mock |
 | F-ONB-20 | Kết quả cần đạt | Yes | P1 | Implemented Mock |
 | F-ONB-21 | Tạo ticket tuỳ chỉnh | Yes | P1 | Implemented Mock |
 | F-ONB-22 | Tài liệu import / export | Yes | P2 | Implemented Mock |
@@ -36,7 +38,7 @@ Mã feature giữ theo hệ mã của dự án (`F-ONB-xx`) để khớp với t
 | F-ONB-24 | Màn theo dõi chung | Yes | P2 | Implemented Mock |
 | F-ONB-25 | Hỏi đáp trên cổng người mới | No (Q-27) | — | Implemented Mock (sẽ gỡ nếu Q-27 giữ BR-COM-04) |
 | F-ONB-26 | Agent trong việc checklist | Yes | P1 | Implemented Mock |
-| F-ONB-27 | Trạng thái thời gian, quá hạn | Yes | P1 | Implemented Mock |
+| F-ONB-27 | Trạng thái thời gian, quá hạn | Yes | P1 | Backend partial (`DueDateCalculator`, `TimeStatusCalculator`; trả trong `listProcesses`, `getProcess`; chưa có cho ticket, kết quả cần đạt) · UI mock |
 | F-ONB-28 | Hộp ticket thực hiện (back-office, người hỗ trợ) | Yes | P1 | Implemented Mock |
 | F-ONB-29 | Việc tiếp theo trên cổng người mới | OPEN | P2 | Implemented Mock |
 
