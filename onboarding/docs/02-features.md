@@ -12,7 +12,7 @@ Mã feature giữ theo hệ mã của dự án (`F-ONB-xx`) để khớp với t
 
 | ID | Name | V1 | Phase | Status |
 |---|---|---|---|---|
-| F-ONB-01 | Mẫu onboarding | Yes | P1 | Implemented Mock |
+| F-ONB-01 | Mẫu onboarding | Yes | P1 | Backend implemented (`listTemplates`, `createTemplate`, `updateTemplate`; `createProcess` sinh chặng từ phiên bản hiệu lực — FEAT-ONB-006) · UI nối API ở `VITE_API_MODE=http` |
 | F-ONB-02 | Khởi tạo hồ sơ onboarding (qua process) | Yes | P1 | Backend partial (`publishProcess` mở một hồ sơ `PREPARING` cho mỗi người, chặn trùng theo BR-ONB-01; các trạng thái sau chưa có) · UI mock |
 | F-ONB-03 | Checklist chuẩn bị đa bên | Yes | P1 | Backend implemented (`createPrepTask`, `updatePrepTask`) · UI mock |
 | F-ONB-04 | Ticket back-office tự sinh | Yes | P1 | Partial (sinh khi phát hành, chỉ trên mock; backend `publishProcess` chưa sinh ticket — FEAT-ONB-002) |
