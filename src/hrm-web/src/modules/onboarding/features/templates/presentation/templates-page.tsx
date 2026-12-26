@@ -27,9 +27,9 @@ export function TemplatesPage() {
 }
 
 const HEADER = {
-  breadcrumb: "Onboarding › Mẫu",
+  breadcrumb: "Onboarding › Mẫu onboarding",
   title: "Mẫu onboarding",
-  description: "Mẫu sinh chặng và việc cho process mới. Sửa mẫu tạo phiên bản mới; hồ sơ đang chạy giữ phiên bản cũ.",
+  description: "Bộ đầu việc chuẩn theo khối, địa điểm, loại hợp đồng. Sửa mẫu không ảnh hưởng hồ sơ đang chạy (UC-ONB-01, BR-ONB-02).",
 }
 
 function MockTemplatesPage() {

@@ -17,7 +17,7 @@ const RES0 = [
   { name: "Nguyễn Văn Phúc", score: 7, tries: 1, ok: false },
   { name: "Hoàng Thị Yến", score: 6, tries: 2, ok: false },
 ]
-const SESSIONS = [
+const SESSIONS: [string, string][] = [
   ["Định hướng hội nhập", "18/11/2026 09:00 · 3 người"],
   ["Đào tạo hội nhập: quy trình nội bộ", "20/11/2026 13:30 · 5 người"],
   ["Định hướng hội nhập (bù)", "25/11/2026 09:00 · chưa có người"],
@@ -31,27 +31,29 @@ export function SessionsPage() {
   const [saved, setSaved] = React.useState(false)
   const [res, setRes] = React.useState(RES0)
   const [ai, setAi] = React.useState(true)
+  const [sessions, setSessions] = React.useState(SESSIONS)
   const n = att.filter((a) => a.on).length
 
   return (
     <Page>
-      <PageHeader breadcrumb="Onboarding › Định hướng, đào tạo" title="Định hướng, đào tạo hội nhập" description="Điểm danh buổi định hướng; người có mặt nhận bài thu hoạch, người vắng được xếp buổi bù. Chưa đạt sau 2 lần thì báo HR và quản lý (BR-ONB-13)." />
-      {ai && (
-        <AiSuggestion
-          applyLabel="Tạo buổi 01/12/2026 09:00"
-          onApply={() => {
-            toast("Đã tạo buổi định hướng 01/12/2026 09:00 và mời 3 người.")
-            setAi(false)
-          }}
-          onDismiss={() => setAi(false)}
-        >
-          Đợt 01/12/2026 có 3 người mới chưa được xếp buổi định hướng. Phòng họp A3 còn trống sáng 01/12.
-        </AiSuggestion>
-      )}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <PageHeader breadcrumb="Onboarding › Định hướng, đào tạo" title="Định hướng và đào tạo hội nhập" description="Điểm danh, gán bài thu hoạch và theo dõi kết quả (UC-ONB-08). Ngưỡng đạt 80%, tối đa 2 lần làm lại (BR-ONB-13)." />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
-          <Panel title="Điểm danh · Định hướng hội nhập · 18/11/2026 09:00" bodyClassName="p-0">
-            <table className="w-full text-left">
+          <Panel
+            title={
+              <>
+                Định hướng hội nhập · 18/11/2026 09:00 – 11:30
+                <span className="hrm-caption block font-normal">Phòng Sen, tầng 3 Toà A · trực tuyến cho TP.HCM · chủ trì: Mai Phương</span>
+              </>
+            }
+            actions={
+              <StatusBadge tone="processing" icon={Clock}>
+                Ngày mai
+              </StatusBadge>
+            }
+            bodyClassName="relative overflow-x-auto p-0"
+          >
+            <table className="w-full min-w-[680px] text-left" aria-label="Danh sách tham dự">
               <thead>
                 <tr className="border-b border-stroke2 text-[12px] text-fg3">
                   <th className={th}>Có mặt</th>
@@ -89,7 +91,7 @@ export function SessionsPage() {
                 ))}
               </tbody>
             </table>
-            <div className="flex items-center gap-2 border-t border-stroke2 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-stroke2 px-4 py-3">
               <span className="hrm-caption flex-1">{saved ? "Đã lưu điểm danh." : `${n} có mặt · ${att.length - n} vắng`}</span>
               <Button
                 disabled={saved}
@@ -99,12 +101,13 @@ export function SessionsPage() {
                   toast(`Đã lưu. ${n} người nhận bài thu hoạch hạn 21/11/2026${off.length ? `; ${off.map((a) => a.name).join(", ")} được xếp buổi 25/11/2026` : ""}.`)
                 }}
               >
-                Lưu điểm danh
+                <Check />
+                Lưu điểm danh và gán bài thu hoạch
               </Button>
             </div>
           </Panel>
-          <Panel title="Kết quả bài thu hoạch · đạt từ 80%, tối đa 3 lần" bodyClassName="p-0">
-            <table className="w-full text-left">
+          <Panel title="Kết quả bài thu hoạch · buổi 03/11/2026" bodyClassName="relative overflow-x-auto p-0">
+            <table className="w-full min-w-[640px] text-left" aria-label="Kết quả bài thu hoạch">
               <thead>
                 <tr className="border-b border-stroke2 text-[12px] text-fg3">
                   <th className={th}>Người mới</th>
@@ -161,16 +164,31 @@ export function SessionsPage() {
             </table>
           </Panel>
         </div>
-        <Panel title="Buổi sắp tới">
-          <ul className="flex flex-col gap-3">
-            {SESSIONS.map(([t, m]) => (
-              <li key={t + m}>
-                <div className="font-semibold">{t}</div>
-                <div className="hrm-caption">{m}</div>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        <aside className="flex flex-col gap-4">
+          {ai && (
+            <AiSuggestion
+              applyLabel="Tạo buổi 01/12/2026"
+              onApply={() => {
+                toast("Đã tạo buổi định hướng 01/12/2026 09:00 và mời 3 người.")
+                setSessions((x) => [...x, ["Định hướng hội nhập", "01/12/2026 09:00 · 3 người"]])
+                setAi(false)
+              }}
+              onDismiss={() => setAi(false)}
+            >
+              Tuần 30/11 có 3 người vào làm ở Hà Nội (Nguyễn Hoàng Nam, Hồ Ngọc Ánh và hồ sơ mới). Nên mở một buổi định hướng ngày 01/12/2026 lúc 09:00 thay vì tổ chức riêng từng người.
+            </AiSuggestion>
+          )}
+          <Panel title="Buổi sắp tới">
+            <ul className="flex flex-col gap-3">
+              {sessions.map(([t, m]) => (
+                <li key={t + m}>
+                  <div className="font-semibold">{t}</div>
+                  <div className="hrm-caption">{m}</div>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </aside>
       </div>
     </Page>
   )
