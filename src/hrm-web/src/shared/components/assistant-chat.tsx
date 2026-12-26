@@ -150,7 +150,7 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, on
               key={label}
               type="button"
               onClick={() => (typeof s === "string" ? ask(s) : s.onClick())}
-              className="h-7 shrink-0 rounded-full border border-sapphire-stroke px-3 text-[12px] whitespace-nowrap text-sapphire-fg hover:bg-sapphire-tint"
+              className="h-[36px] shrink-0 rounded-full border border-sapphire-stroke px-3 text-[12px] whitespace-nowrap text-sapphire-fg hover:bg-sapphire-tint"
             >
               {label}
             </button>

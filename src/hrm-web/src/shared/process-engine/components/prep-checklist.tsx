@@ -98,7 +98,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
               Thêm việc chuẩn bị
             </label>
             <Input id="ck-new" value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm việc cần chuẩn bị" className="min-w-[220px] flex-1" />
-            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Người thực hiện" value={who} onChange={setWho} className="h-9" />
+            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Người thực hiện" value={who} onChange={setWho} />
             <Button type="submit" variant="outline">
               Thêm
             </Button>

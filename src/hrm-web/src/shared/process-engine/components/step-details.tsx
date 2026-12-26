@@ -73,7 +73,7 @@ function ActivityStep(props: Props) {
           <Input id={`en-${s.id}`} type="time" value={s.end} disabled={s.deadlineOnly} onChange={(e) => set({ end: e.target.value })} />
         </Field>
         <Field label="Loại">
-          <label className="flex h-9 items-center gap-2">
+          <label className="flex min-h-[36px] items-center gap-2">
             <Checkbox checked={s.deadlineOnly} onChange={(e) => set({ deadlineOnly: e.target.checked, end: e.target.checked ? "" : s.end })} />
             Việc có hạn
           </label>
@@ -95,7 +95,7 @@ function ActivityStep(props: Props) {
           {s.docs.map((d) => {
             const L = p.library.find((x) => x.id === d)
             return L ? (
-              <span key={d} className="inline-flex h-7 items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
+              <span key={d} className="inline-flex min-h-[36px] items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
                 <FileText className="size-3.5" aria-hidden />
                 {L.name}
                 <Button variant="ghost" size="icon-xs" aria-label={`Bỏ ${L.name}`} onClick={() => set({ docs: s.docs.filter((x) => x !== d) })}>
@@ -110,7 +110,7 @@ function ActivityStep(props: Props) {
           <NativeSelect
             id={`ad-${s.id}`}
             value=""
-            className="h-8 w-auto text-[13px]"
+            className="w-auto text-[13px]"
             onChange={(e) => e.target.value && set({ docs: [...s.docs, e.target.value] })}
           >
             <option value="">+ Gắn tài liệu từ thư viện</option>
@@ -167,13 +167,13 @@ function ActivityStep(props: Props) {
                           {c.kind === "readonly" ? (
                             v
                           ) : c.kind === "select" ? (
-                            <NativeSelect aria-label={lab} value={v} onChange={(e) => setV(e.target.value)} className="h-8">
+                            <NativeSelect aria-label={lab} value={v} onChange={(e) => setV(e.target.value)}>
                               {c.options!.map((o) => (
                                 <option key={o}>{o}</option>
                               ))}
                             </NativeSelect>
                           ) : (
-                            <Input aria-label={lab} value={v} onChange={(e) => setV(e.target.value)} className="h-8" />
+                            <Input aria-label={lab} value={v} onChange={(e) => setV(e.target.value)} />
                           )}
                         </td>
                       )

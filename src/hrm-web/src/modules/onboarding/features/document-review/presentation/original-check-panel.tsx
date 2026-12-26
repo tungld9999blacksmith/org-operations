@@ -78,13 +78,13 @@ export function OriginalCheckPanel({ c, readOnly, reviewer }: { c: OnbCase; read
                     </StatusBadge>
                   </td>
                   <td className="px-3 py-2">
-                    <label className="flex min-h-9 items-center gap-2">
+                    <label className="flex min-h-[36px] items-center gap-2">
                       <Checkbox checked={matched} disabled={disabled || done} onChange={(e) => patch(item, { matched: e.target.checked, returned: e.target.checked && h.returned })} />
                       Khớp bản mềm
                     </label>
                   </td>
                   <td className="px-3 py-2">
-                    <label className="flex min-h-9 items-center gap-2">
+                    <label className="flex min-h-[36px] items-center gap-2">
                       <Checkbox checked={done || !!h.returned} disabled={disabled || done || !matched} onChange={(e) => patch(item, { returned: e.target.checked })} />
                       Đã trả
                     </label>

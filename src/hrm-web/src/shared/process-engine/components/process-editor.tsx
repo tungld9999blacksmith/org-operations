@@ -95,7 +95,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
               id="ed-name"
               value={p.name}
               onChange={(e) => touch((x) => ({ ...x, name: e.target.value }))}
-              className="h-10 max-w-[520px] border-transparent bg-transparent px-1 text-[24px] font-semibold hover:border-stroke1"
+              className="h-[36px] max-w-[520px] border-transparent bg-transparent px-1 text-[24px] font-semibold hover:border-stroke1"
             />
             <StatusBadge tone={st.tone} icon={st.icon}>
               {st.label}
@@ -112,7 +112,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
               id="ed-anchor"
               type="date"
               value={p.anchorDate}
-              className="h-8 w-auto"
+              className="w-auto"
               onChange={(e) => {
                 if (!e.target.value) return
                 if (fromIso(e.target.value) <= cfg.clock) {

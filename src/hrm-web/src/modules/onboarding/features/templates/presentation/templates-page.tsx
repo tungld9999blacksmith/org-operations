@@ -291,7 +291,7 @@ function TemplateDialog({ target, onClose }: { target: Exclude<Editing, null>; o
                 <Field label="Mã phòng ban phụ trách" htmlFor={`st-dept-${s.key}`} required error={errors[`steps[${i}].defaultDepartmentId`]}>
                   <Input id={`st-dept-${s.key}`} inputMode="numeric" value={s.departmentId} onChange={(e) => setStep(s.key, { departmentId: e.target.value })} placeholder="31" />
                 </Field>
-                <label className="flex min-h-9 items-center gap-2 self-end text-[14px]">
+                <label className="flex min-h-[36px] items-center gap-2 self-end text-[14px]">
                   <Checkbox checked={s.createsTicket} onChange={(e) => setStep(s.key, { createsTicket: e.target.checked })} />
                   Tạo ticket
                 </label>

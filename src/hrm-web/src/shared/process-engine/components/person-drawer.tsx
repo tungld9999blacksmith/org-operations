@@ -196,7 +196,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: Pro
               {confirmations.map(({ step, outcome: o }) => {
                 const done = o.acks[draft.id]
                 return (
-                  <label key={o.id} className="flex min-h-9 items-start gap-2 py-1.5">
+                  <label key={o.id} className="flex min-h-[36px] items-start gap-2 py-1.5">
                     <Checkbox className="mt-0.5" checked={acks[o.id] ?? !!done} onChange={(e) => setAcks((a) => ({ ...a, [o.id]: e.target.checked }))} />
                     <span>
                       {o.text}{" "}

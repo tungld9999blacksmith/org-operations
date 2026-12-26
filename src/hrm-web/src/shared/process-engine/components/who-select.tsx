@@ -30,7 +30,7 @@ export function WhoSelect({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn("h-8 w-auto max-w-[200px] text-[13px]", className)}>
+      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn("w-auto max-w-[200px] text-[13px]", className)}>
         {!all.includes(value) && <option>{value}</option>}
         <optgroup label={cfg.peopleLabel}>
           <option>{cfg.peopleLabel}</option>

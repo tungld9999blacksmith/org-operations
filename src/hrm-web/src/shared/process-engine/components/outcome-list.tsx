@@ -83,7 +83,7 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
                               )
                             }
                             className={cn(
-                              "inline-flex h-6 items-center gap-1 rounded-full border px-2 text-[12px]",
+                              "inline-flex h-[36px] items-center gap-1 rounded-full border px-2 text-[12px]",
                               a ? "border-ok-bd bg-ok-bg text-ok-fg" : "border-stroke1 bg-bg1 text-fg2 hover:bg-bg3",
                             )}
                           >
@@ -165,7 +165,7 @@ export function OutcomeList({ cfg, process: p, step: s, update }: { cfg: Process
           Thêm kết quả cần đạt
         </label>
         <Input id={`oa-${s.id}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm kết quả cần đạt" className="min-w-[220px] flex-1" />
-        <WhoSelect cfg={cfg} process={p} id={`oaw-${s.id}`} label="Giao cho" value={who} onChange={setWho} className="h-9" />
+        <WhoSelect cfg={cfg} process={p} id={`oaw-${s.id}`} label="Giao cho" value={who} onChange={setWho} />
         <Button type="submit" variant="outline">
           Thêm
         </Button>

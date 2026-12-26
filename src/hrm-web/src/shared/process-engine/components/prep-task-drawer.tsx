@@ -131,7 +131,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
                     role="option"
                     aria-selected={i === active}
                     onClick={() => choose(cmd)}
-                    className={cn("flex min-h-9 items-center gap-3 rounded px-2 text-left hover:bg-bg3", i === active && "bg-brand-bg2")}
+                    className={cn("flex min-h-[36px] items-center gap-3 rounded px-2 text-left hover:bg-bg3", i === active && "bg-brand-bg2")}
                   >
                     <code className="w-20 text-[13px] font-semibold">{cmd}</code>
                     <span>{label}</span>
@@ -188,7 +188,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
           </div>
         }
       >
-        <label className="flex min-h-9 items-center gap-2 self-start">
+        <label className="flex min-h-[36px] items-center gap-2 self-start">
           <Checkbox checked={c.done} onChange={(e) => patch((x) => ({ ...x, done: e.target.checked }))} />
           Đã xong việc này
         </label>
@@ -207,7 +207,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
                 patch((x) => ({ ...x, who: v }))
                 toast(`Đã giao "${c.text}" cho ${v}.`, "info")
               }}
-              className="h-9 w-full max-w-none"
+              className="w-full max-w-none"
             />
           </div>
           <Field label="Gắn với chặng" htmlFor="pt-step">
@@ -229,7 +229,7 @@ export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { c
               {c.docs.map((d) => {
                 const doc = p.library.find((l) => l.id === d)
                 return doc ? (
-                  <span key={d} className="inline-flex h-7 items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
+                  <span key={d} className="inline-flex min-h-[36px] items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
                     <FileText className="size-3.5" aria-hidden />
                     {doc.name}
                     <Button variant="ghost" size="icon-xs" aria-label={`Bỏ ${doc.name}`} onClick={() => patch((x) => ({ ...x, docs: x.docs.filter((y) => y !== d) }))}>

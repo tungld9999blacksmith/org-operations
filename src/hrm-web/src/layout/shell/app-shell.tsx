@@ -55,7 +55,7 @@ export function AppShell() {
         </label>
         <NativeSelect
           id="role"
-          className="h-8 w-[260px] min-w-0 shrink"
+          className="w-[260px] min-w-0 shrink"
           aria-label="Xem với vai trò"
           value={role.key}
           onChange={(e) => {
@@ -90,7 +90,7 @@ export function AppShell() {
             onClick={() => setCollapsed(!collapsed)}
             aria-expanded={!collapsed}
             title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
-            className="flex h-10 items-center gap-3 rounded-lg px-3 text-fg2 hover:bg-bg3"
+            className="flex h-[36px] items-center gap-3 rounded-lg px-3 text-fg2 hover:bg-bg3"
           >
             {collapsed ? <ChevronRight className="size-5 shrink-0" /> : <ChevronLeft className="size-5 shrink-0" />}
             {!collapsed && <span>Thu gọn menu</span>}
@@ -104,7 +104,7 @@ export function AppShell() {
               title={n.label}
               className={({ isActive }) =>
                 cn(
-                  "relative flex h-10 items-center gap-3 rounded-lg px-3 text-fg1 hover:bg-bg3",
+                  "relative flex h-[36px] items-center gap-3 rounded-lg px-3 text-fg1 hover:bg-bg3",
                   isActive && "bg-brand-bg2 font-semibold text-brand-fg before:absolute before:top-2 before:bottom-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand hover:bg-brand-bg2",
                 )
               }

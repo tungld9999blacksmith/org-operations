@@ -36,7 +36,7 @@ export function LibraryPanel({ process: p, onImport, onAttach }: { process: Proc
                 setTab(k)
                 setOpen(true)
               }}
-              className={cn("-mb-px flex h-10 items-center gap-1.5 border-b-2 border-transparent px-2", tab === k && "border-brand font-semibold")}
+              className={cn("-mb-px flex h-[36px] items-center gap-1.5 border-b-2 border-transparent px-2", tab === k && "border-brand font-semibold")}
             >
               {label}
               <span className="rounded-full bg-bg4 px-1.5 text-[12px] tabular-nums">{n}</span>

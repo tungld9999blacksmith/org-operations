@@ -669,7 +669,7 @@ function DocsView({ docs, setDocs, now, back }: { docs: PortalDoc[]; setDocs: Re
                     {s[2]}
                   </StatusBadge>
                   {d.st !== "ok" && (
-                    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded border border-stroke1 bg-bg1 px-3 font-semibold hover:bg-bg3 focus-within:ring-2 focus-within:ring-ring">
+                    <label className="inline-flex h-[36px] cursor-pointer items-center gap-1.5 rounded border border-stroke1 bg-bg1 px-3 font-semibold hover:bg-bg3 focus-within:ring-2 focus-within:ring-ring">
                       {d.st === "no" || d.st === "chua" ? <Upload className="size-4" /> : <RotateCcw className="size-4" />}
                       {d.st === "no" || d.st === "chua" ? "Tải lên" : "Tải lại"}
                       <input
