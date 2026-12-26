@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, Bell, Check, Circle, Clock, Inbox, Info, Lock, Pencil, RefreshCw, Ticket, Users, X, type LucideIcon } from "lucide-react"
+import { AlertTriangle, Bell, Check, Circle, Clock, FileUp, Inbox, Info, Lock, Pencil, RefreshCw, Ticket, Users, X, type LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button, buttonVariants } from "@/shared/components/ui/button"
@@ -25,6 +25,14 @@ const dueOf = (t: TrackTask) => {
   return new Date(y || 2026, m - 1, d, 17, 30)
 }
 const fullDue = (t: TrackTask) => (t.due.length === 5 ? `${t.due}/2026` : t.due)
+
+/** Shows "@name" in bold when the name belongs to someone on this tracker. */
+function MessageText({ text, names }: { text: string; names: string[] }) {
+  // Longest name first, so a short name never cuts a longer one.
+  const known = [...names].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  if (!known.length) return text
+  return text.split(new RegExp(`(@(?:${known.join("|")}))`)).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
+}
 
 type Modal = { kind: "done"; t: TrackTask; r: ResultInput } | { kind: "update"; t: TrackTask } | { kind: "pin" } | null
 
@@ -294,7 +302,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                 {mineTs.length > 0 && (
                   <>
                     <div className="hrm-subtitle2 mt-2">Việc của bạn</div>
-                    <div className="rounded-xl border border-brand-stroke bg-brand-bg1 px-4">{mineTs.map((t) => taskRow(t))}</div>
+                    <div className="rounded-xl border border-brand-stroke2 bg-brand-bg2 px-4">{mineTs.map((t) => taskRow(t))}</div>
                   </>
                 )}
                 {others.length > 0 && (
@@ -374,8 +382,9 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   </Button>
                 )
               ) : (
-                <div className="hrm-caption">
-                  {pin.ack ? `✓ ${cfg.P[cfg.subject].name} đã xác nhận đã đọc lúc ${pin.ack}` : `${cfg.P[cfg.subject].name} chưa xác nhận đã đọc phiên bản này.`}
+                <div className="hrm-caption flex items-center gap-1">
+                  {pin.ack ? <Check className="size-3.5 shrink-0 text-ok-fg" aria-hidden /> : <Clock className="size-3.5 shrink-0 text-warn-fg" aria-hidden />}
+                  {pin.ack ? `${cfg.P[cfg.subject].name} đã xác nhận đã đọc lúc ${pin.ack}` : `${cfg.P[cfg.subject].name} chưa xác nhận đã đọc phiên bản này.`}
                 </div>
               )}
             </div>
@@ -392,7 +401,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   label: (
                     <span className="flex items-center gap-1">
                       {k === "chung" ? "Chung" : "Nội bộ"}
-                      {n > 0 && k !== ch && <span className="rounded-full bg-err-fg px-1.5 text-[11px] text-white">{n}</span>}
+                      {n > 0 && k !== ch && <span className="rounded-full bg-err-fg px-1.5 text-[12px] text-white">{n}</span>}
                     </span>
                   ),
                 }
@@ -423,7 +432,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   return (
                     <div key={i} className={cn("flex gap-2", me && "flex-row-reverse")}>
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-bg2 text-[12px] font-semibold text-brand-fg">{p.ini}</span>
-                      <div className={cn("max-w-[85%] rounded-xl border border-stroke2 p-2", me ? "bg-brand-bg1" : "bg-bg2")}>
+                      <div className={cn("max-w-[85%] rounded-xl border border-stroke2 p-2", me ? "bg-brand-bg2" : "bg-bg2")}>
                         <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
                           <b>{me ? "Bạn" : p.name}</b>
                           <span className="text-fg3">
@@ -436,7 +445,9 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                             </span>
                           )}
                         </div>
-                        <div>{m.txt}</div>
+                        <div>
+                          <MessageText text={m.txt} names={Object.values(cfg.P).map((x) => x.name)} />
+                        </div>
                         {t && canSee(t) && (
                           <button
                             type="button"
@@ -525,9 +536,12 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   }}
                 />
               </Field>
-              <Button type="submit" className="self-end">
-                Gửi
-              </Button>
+              <div className="flex items-center justify-end gap-2">
+                <Button variant="ghost" size="icon-lg" aria-label="Đính kèm tệp" title="Đính kèm tệp" onClick={() => toast("Bản dùng thử chưa hỗ trợ đính kèm tệp.", "info")}>
+                  <FileUp />
+                </Button>
+                <Button type="submit">Gửi</Button>
+              </div>
             </form>
           </Panel>
         </div>
