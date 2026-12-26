@@ -68,4 +68,4 @@ Mỗi user story một dòng: requirement → use case → acceptance criteria �
 
 ## Conformance
 
-Cả 61 operation trong [openapi.yaml](../api/openapi.yaml) xuất hiện ít nhất một lần ở cột API qua user story sở hữu; bảng đầy đủ operation → owner nằm ở [03-api-traceability](../architecture/uml/03-api-traceability.md) và [07-folder-structure mục 6](../07-folder-structure.md#6-api-to-folder-ownership). Khi thêm hoặc đổi operation: cập nhật hợp đồng, bảng này và test tích hợp cùng lúc.
+Cả 61 operation trong [openapi.yaml](../api/openapi.yaml) xuất hiện ít nhất một lần ở cột API qua user story sở hữu; bảng đầy đủ operation → owner nằm ở [03-api-traceability](../architecture/uml/03-api-traceability.md) và [07-folder-structure mục 6](../07-folder-structure.md#6-api--thư-mục-sở-hữu). Khi thêm hoặc đổi operation: cập nhật hợp đồng, bảng này và test tích hợp cùng lúc.

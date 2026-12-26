@@ -110,7 +110,7 @@ classDiagram
     OffboardingProcessRepository ..|> IOffboardingProcessRepository
 ```
 
-`ProcessBase`, `ProcessStep`, `Outcome`, `PrepTask`, `DueDateCalculator`, `PublishChecker`: xem [engine Onboarding](../../../../onboarding/docs/architecture/uml/01-class-diagrams.md#1-engine-process-dùng-chung-hrmdomainprocessengine-adr-009). `OffboardingProcess.Anchor()` trả `LastWorkingDay`; `dayOffset` hiểu là `lwd_offset`.
+`ProcessBase`, `ProcessStep`, `Outcome`, `PrepTask`, `DueDateCalculator`, `PublishChecker`: xem [engine Onboarding](../../../../onboarding/docs/architecture/uml/01-class-diagrams.md#1-engine-process-dùng-chung-sharedhrmprocesskernel-adr-009). `OffboardingProcess.Anchor()` trả `LastWorkingDay`; `dayOffset` hiểu là `lwd_offset`.
 
 ## 2. Handover
 
