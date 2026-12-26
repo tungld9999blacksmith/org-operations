@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom"
 
-/** Route module Tickets (khớp HRM.TicketManagement): hộp ticket back-office dùng chung Onboarding/Offboarding. */
+/** Tickets module routes (matching HRM.TicketManagement): back-office ticket inbox shared by Onboarding/Offboarding. */
 export const ticketRoutes: RouteObject[] = [
   { path: "tickets", lazy: async () => ({ Component: (await import("./features/inbox/presentation/ticket-inbox-page")).TicketInboxPage }) },
 ]

@@ -14,12 +14,12 @@ import { BO_ROLES, BO_TICKETS, NEW_HIRE_WHO, type BoState, type BoTicket } from 
 import { durationText } from "@/shared/lib/time-status"
 
 const ST: Record<BoState, [BadgeTone, LucideIcon, string]> = {
-  sent: ["pending", Clock, "Chờ phân công"],
-  pending: ["pending", Clock, "Chờ bạn chấp nhận"],
-  accepted: ["processing", RefreshCw, "Đã nhận"],
-  deptAssigned: ["processing", RefreshCw, "Đã phân công"],
-  declined: ["rejected", X, "Đã từ chối"],
-  done: ["done", Check, "Hoàn thành"],
+  sent: ["pending", Clock, "Waiting for assignment"],
+  pending: ["pending", Clock, "Waiting for you to accept"],
+  accepted: ["processing", RefreshCw, "Accepted"],
+  deptAssigned: ["processing", RefreshCw, "Assigned"],
+  declined: ["rejected", X, "Declined"],
+  done: ["done", Check, "Complete"],
 }
 type TK = "late" | "soon" | "ok" | "done" | "closed"
 const ORDER: Record<TK, number> = { late: 0, soon: 1, ok: 2, done: 3, closed: 4 }
@@ -27,18 +27,18 @@ const p2 = (n: number) => String(n).padStart(2, "0")
 const fmtDT = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}`
 const waiting = (t: BoTicket) => t.st === "sent" || t.st === "pending"
 
-/** Trạng thái thời gian (ADR-006): việc có giờ cụ thể "sắp đến hạn" khi còn ≤ 2 giờ; việc theo ngày khi còn ≤ 30 giờ. */
+/** Time status (ADR-006): timed tasks are "due soon" when ≤ 2 hours remain; day-based tasks when ≤ 30 hours remain. */
 function tStat(t: BoTicket): { k: TK; txt: string } {
   if (t.st === "declined") return { k: "closed", txt: "" }
   if (t.st === "done") return { k: "done", txt: "" }
   const w = waiting(t)
   const due = w ? t.acceptDue : t.due
   const ms = due.getTime() - ONB_CLOCK.getTime()
-  const lab = w ? " chấp nhận" : ""
-  if (ms < 0) return { k: "late", txt: `Quá hạn${lab} · trễ ${durationText(ms)}` }
-  const timed = !/^Hạn/.test(t.when) && !w
+  const lab = w ? " to accept" : ""
+  if (ms < 0) return { k: "late", txt: `Overdue${lab} · late by ${durationText(ms)}` }
+  const timed = !/^Due/.test(t.when) && !w
   const soon = timed ? ms <= 2 * 36e5 : ms <= 30 * 36e5
-  return { k: soon ? "soon" : "ok", txt: `${soon ? "Sắp đến hạn" : "Đúng hạn"}${lab} · còn ${durationText(ms)}` }
+  return { k: soon ? "soon" : "ok", txt: `${soon ? "Due soon" : "On time"}${lab} · ${durationText(ms)}` }
 }
 function TBadge({ s }: { s: { k: TK; txt: string } }) {
   if (s.k === "late") return <StatusBadge tone="overdue" icon={AlertTriangle}>{s.txt}</StatusBadge>
@@ -51,7 +51,7 @@ type Bucket = ReturnType<typeof bucket>
 
 type Modal = { kind: "decline" | "update" | "asset"; t: BoTicket; oc?: number } | null
 
-/** P-ONB-09 Hộp ticket onboarding cho back-office (IT, Hành chính, C&B, L&D): nhận/từ chối, phân công, đánh done kết quả. */
+/** P-ONB-09 Onboarding ticket inbox for the back office (IT, Administration, C&B, L&D): accept/decline, assign, mark results as done. */
 export function TicketInboxPage() {
   const roleKey = roleStore.useStore((r) => r.onboarding)
   return <TicketInbox key={roleKey} roleKey={roleKey} />
@@ -93,19 +93,19 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
     setSel(id)
   }
   const doneOc = (tk: BoTicket, i: number, res?: string) => {
-    patch(tk.id, (x) => log({ ...x, oc: x.oc.map((o, j) => (j === i ? { ...o, done: { by: R.name, t: now(), res } } : o)) }, `đánh done: ${tk.oc[i].txt}${res ? " · " + res : ""}`))
-    toast("Đã đánh done. HR thấy kết quả cập nhật.")
+    patch(tk.id, (x) => log({ ...x, oc: x.oc.map((o, j) => (j === i ? { ...o, done: { by: R.name, t: now(), res } } : o)) }, `marked as done: ${tk.oc[i].txt}${res ? " · " + res : ""}`))
+    toast("Marked as done. HR sees the updated result.")
   }
 
   return (
     <Page>
       <PageHeader
-        breadcrumb="Back-office › Hộp ticket"
-        title="Hộp ticket onboarding"
-        description={`${R.name} · ${R.title}. Ticket thực hiện từ các process onboarding: nhận hoặc từ chối, phân công trong phòng, đánh done kết quả cần đạt. Hạn và trạng thái do hệ thống tính.`}
+        breadcrumb="Back office › Ticket inbox"
+        title="Onboarding ticket inbox"
+        description={`${R.name} · ${R.title}. Work tickets from onboarding processes: accept or decline, assign within the department, mark expected results as done. Deadlines and status are calculated by the system.`}
         actions={
           roleKey === "hr" && (
-            <Field label="Xem hộp của" htmlFor="bo-role" className="w-[220px]">
+            <Field label="View inbox of" htmlFor="bo-role" className="w-[220px]">
               <NativeSelect id="bo-role" value={picked} onChange={(e) => setPicked(e.target.value)}>
                 {Object.entries(BO_ROLES).map(([k, r]) => (
                   <option key={k} value={k}>
@@ -118,24 +118,24 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
         }
       />
       {(late.length > 0 || soon.length > 0) && (
-        <AiSuggestion label="Gợi ý của AI · cần xử lý trước" meta="Hạn do hệ thống tính từ kế hoạch onboarding. AI chỉ tóm tắt.">
-          {late.length > 0 && `${late.length} ticket quá hạn: ${late.map((x) => `${x.step} (${x.proc.replace("Onboarding ", "")})`).join("; ")}. `}
-          {soon.length > 0 && `${soon.length} ticket sắp đến hạn: ${soon.map((x) => x.step).join("; ")}.`}
+        <AiSuggestion label="AI suggestion · handle first" meta="Deadlines are calculated by the system from the onboarding plan. AI only summarizes.">
+          {late.length > 0 && `${late.length} overdue tickets: ${late.map((x) => `${x.step} (${x.proc.replace("Onboarding ", "")})`).join("; ")}. `}
+          {soon.length > 0 && `${soon.length} tickets due soon: ${soon.map((x) => x.step).join("; ")}.`}
         </AiSuggestion>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <TabBar
-          label="Hộp ticket"
+          label="Ticket inbox"
           value={box}
           onChange={(v) => {
             setBox(v)
             setSel(null)
           }}
-          tabs={[{ value: "mine" as const, label: "Của tôi" }, ...(R.lead ? [{ value: "dept" as const, label: `Của phòng ${R.dept}` }] : [])]}
+          tabs={[{ value: "mine" as const, label: "Mine" }, ...(R.lead ? [{ value: "dept" as const, label: `Department ${R.dept}` }] : [])]}
         />
         <span className="flex-1" />
         <Segmented
-          label="Lọc theo tình trạng"
+          label="Filter by status"
           value={filt}
           onChange={(v) => {
             setFilt(v)
@@ -143,15 +143,15 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
           }}
           options={(
             [
-              ["need", "Cần phản hồi"],
-              ["doing", "Đang làm"],
-              ["done", "Đã xong"],
+              ["need", "Needs response"],
+              ["doing", "In progress"],
+              ["done", "Done"],
             ] as const
           ).map(([k, l]) => ({ value: k, label: `${l} · ${L.filter((x) => bucket(x) === k).length}` }))}
         />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
-        <div className="flex flex-col gap-2" role="list" aria-label="Danh sách ticket">
+        <div className="flex flex-col gap-2" role="list" aria-label="Ticket list">
           {S.map((x) => {
             const s = ST[x.st]
             return (
@@ -182,14 +182,14 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
             )
           })}
           {S.length === 0 && (
-            <EmptyState icon={Inbox} title="Không có ticket">
-              Không có ticket ở mục này.
+            <EmptyState icon={Inbox} title="No tickets">
+              There are no tickets in this section.
             </EmptyState>
           )}
         </div>
-        <section className="rounded-xl border border-stroke2 bg-bg1 p-4" aria-label="Chi tiết ticket">
+        <section className="rounded-xl border border-stroke2 bg-bg1 p-4" aria-label="Ticket details">
           {!t ? (
-            <EmptyState icon={Ticket} title="Chọn một ticket để xem chi tiết" />
+            <EmptyState icon={Ticket} title="Select a ticket to view its details" />
           ) : (
             <TicketDetail
               t={t}
@@ -197,22 +197,22 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
               asg={asg}
               setAsg={setAsg}
               onAccept={() => {
-                patch(t.id, (x) => log({ ...x, st: "accepted", assignee: R.name }, "chấp nhận"))
+                patch(t.id, (x) => log({ ...x, st: "accepted", assignee: R.name }, "to accept"))
                 go("doing", t.id)
-                toast('Đã chấp nhận. HR thấy chặng chuyển "Đã có người nhận".')
+                toast('Accepted. HR sees the step change to "Accepted by recipient".')
               }}
               onDecline={() => setModal({ kind: "decline", t })}
               onAssign={() => {
-                patch(t.id, (x) => log({ ...x, st: "deptAssigned", assignee: asg }, `phân công ${asg}`))
+                patch(t.id, (x) => log({ ...x, st: "deptAssigned", assignee: asg }, `assigned ${asg}`))
                 setBox(asg === R.name ? "mine" : "dept")
                 go("doing", t.id)
-                toast(`Đã phân công ${asg}. HR thấy "Đã phân công · ${asg}".`)
+                toast(`Assigned to ${asg}. HR sees "Assigned · ${asg}".`)
               }}
               onUpdate={() => setModal({ kind: "update", t })}
               onFinish={() => {
-                patch(t.id, (x) => log({ ...x, st: "done" }, "hoàn thành ticket"))
+                patch(t.id, (x) => log({ ...x, st: "done" }, "completed the ticket"))
                 go("done", t.id)
-                toast(`Đã hoàn thành ${t.id}.`)
+                toast(`Completed ${t.id}.`)
               }}
               onDoneOc={(i) => (t.oc[i].asset ? setModal({ kind: "asset", t, oc: i }) : doneOc(t, i))}
             />
@@ -227,12 +227,12 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
           if (!modal) return
           const tk = modal.t
           if (modal.kind === "decline") {
-            patch(tk.id, (x) => log({ ...x, st: "declined", assignee: R.name, reason: vals[0] }, `từ chối: ${vals[0]}`))
+            patch(tk.id, (x) => log({ ...x, st: "declined", assignee: R.name, reason: vals[0] }, `declined: ${vals[0]}`))
             go("done", tk.id)
-            toast("Đã từ chối. HR được báo.", "info")
+            toast("Declined. HR has been notified.", "info")
           } else if (modal.kind === "update") {
-            patch(tk.id, (x) => log(x, `cập nhật: ${vals[0]}`))
-            toast("Đã đăng cập nhật.", "info")
+            patch(tk.id, (x) => log(x, `updated: ${vals[0]}`))
+            toast("Update posted.", "info")
           } else {
             doneOc(tk, modal.oc!, tk.people.map((p, j) => `${p.name.split(" ").pop()} ${vals[j]}`).join(", "))
           }
@@ -288,21 +288,21 @@ function TicketDetail({
           <TBadge s={ts} />
         </div>
       </div>
-      {t.st === "declined" && <MessageBar intent="warning">Bạn đã từ chối: {t.reason}. HR đang chỉ định người khác.</MessageBar>}
+      {t.st === "declined" && <MessageBar intent="warning">You declined: {t.reason}. HR is assigning someone else.</MessageBar>}
       <KeyValue
         items={[
-          ["Thời gian", t.when],
-          ["Địa điểm", t.place],
-          ["Gửi bởi", `${t.from} · ${t.created}`],
+          ["Time", t.when],
+          ["Location", t.place],
+          ["Sent by", `${t.from} · ${t.created}`],
           [
-            waiting(t) ? "Hạn chấp nhận" : "Hạn hoàn thành",
+            waiting(t) ? "Accept by" : "Complete by",
             <span key="d">
               {fmtDT(waiting(t) ? t.acceptDue : t.due)}
-              {ts.k === "late" && <b className="text-err-fg"> · quá hạn</b>}
-              {ts.k === "soon" && <b className="text-warn-fg"> · sắp đến hạn</b>}
+              {ts.k === "late" && <b className="text-err-fg"> · overdue</b>}
+              {ts.k === "soon" && <b className="text-warn-fg"> · due soon</b>}
             </span>,
           ],
-          ["Người mới", `${t.people.length} người`],
+          ["New hire", `${t.people.length} people`],
         ]}
       />
       <div className="flex flex-wrap items-end gap-2">
@@ -310,17 +310,17 @@ function TicketDetail({
           <>
             <Button onClick={onAccept}>
               <Check />
-              Chấp nhận
+              Accept
             </Button>
             <Button variant="outline" onClick={onDecline}>
               <X />
-              Từ chối
+              Decline
             </Button>
           </>
         )}
         {t.st === "sent" && R.lead && (
           <>
-            <Field label="Phân công cho" htmlFor="asg" className="w-[220px]">
+            <Field label="Assign to" htmlFor="asg" className="w-[220px]">
               <NativeSelect id="asg" value={asg} onChange={(e) => setAsg(e.target.value)}>
                 {R.members.map((m) => (
                   <option key={m}>{m}</option>
@@ -329,7 +329,7 @@ function TicketDetail({
             </Field>
             <Button onClick={onAssign}>
               <Users />
-              Phân công
+              Assign
             </Button>
           </>
         )}
@@ -337,25 +337,25 @@ function TicketDetail({
           <>
             <Button variant="outline" onClick={onUpdate}>
               <RefreshCw />
-              Cập nhật tiến độ
+              Update progress
             </Button>
-            <Button onClick={onFinish} disabled={myOpen.length > 0} title={myOpen.length ? "Đánh done các kết quả của bạn trước" : undefined}>
+            <Button onClick={onFinish} disabled={myOpen.length > 0} title={myOpen.length ? "Mark your results as done first" : undefined}>
               <Check />
-              Hoàn thành ticket
+              Complete ticket
             </Button>
           </>
         )}
       </div>
       {t.varLabel && (
-        <AiSuggestion label="Gợi ý của AI · tóm tắt yêu cầu theo người">
+        <AiSuggestion label="AI suggestion · summary of requests per person">
           {Object.entries(groups)
-            .map(([v, n]) => `${n} người: ${v}`)
+            .map(([v, n]) => `${n} people: ${v}`)
             .join("; ")}
-          . Hạn {fmtDT(t.due)}.
+          . Due {fmtDT(t.due)}.
         </AiSuggestion>
       )}
       <div className="flex flex-col gap-1">
-        <SectionLabel>Mô tả từ HR</SectionLabel>
+        <SectionLabel>Description from HR</SectionLabel>
         <div className="rounded-lg bg-bg2 p-3 whitespace-pre-line">{t.desc}</div>
       </div>
       {t.varLabel && (
@@ -365,9 +365,9 @@ function TicketDetail({
             <table className="w-full text-left" aria-label={t.varLabel}>
               <thead>
                 <tr className="border-b border-stroke2 text-[12px] text-fg3">
-                  <th className="h-9 px-3 font-semibold">Người mới</th>
-                  <th className="h-9 px-3 font-semibold">Chức danh · phòng</th>
-                  <th className="h-9 px-3 font-semibold">Yêu cầu</th>
+                  <th className="h-9 px-3 font-semibold">New hire</th>
+                  <th className="h-9 px-3 font-semibold">Job title · department</th>
+                  <th className="h-9 px-3 font-semibold">Request</th>
                 </tr>
               </thead>
               <tbody>
@@ -388,10 +388,10 @@ function TicketDetail({
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <SectionLabel>
-            Kết quả cần đạt · {t.oc.filter((o) => o.done).length}/{t.oc.length}
+            Expected results · {t.oc.filter((o) => o.done).length}/{t.oc.length}
           </SectionLabel>
           <span className="flex-1" />
-          <span className="hrm-caption">Bên được giao, HR hoặc người mới đánh done; hệ thống ghi ai, lúc nào</span>
+          <span className="hrm-caption">The assigned party, HR or the new hire marks results as done; the system records who and when</span>
         </div>
         <ul className="divide-y divide-stroke2 rounded-lg border border-stroke2">
           {t.oc.map((o, i) => {
@@ -404,13 +404,13 @@ function TicketDetail({
                   <div className={o.done ? "text-fg3 line-through" : ""}>{o.txt}</div>
                   <div className="hrm-caption">
                     {o.done ? (
-                      `Xong · ${o.done.by} · ${o.done.t}${o.done.res ? " · " + o.done.res : ""}`
+                      `Done · ${o.done.by} · ${o.done.t}${o.done.res ? " · " + o.done.res : ""}`
                     ) : nh ? (
-                      "Người mới tự xác nhận trên cổng"
+                      "New hires confirm in the portal themselves"
                     ) : ts.k === "late" ? (
-                      <b className="text-err-fg">Chưa xong · quá hạn</b>
+                      <b className="text-err-fg">Not done · overdue</b>
                     ) : (
-                      "Chưa xong"
+                      "Not done"
                     )}
                   </div>
                 </div>
@@ -430,7 +430,7 @@ function TicketDetail({
         </ul>
       </div>
       <div className="flex flex-col gap-1">
-        <SectionLabel>Lịch sử</SectionLabel>
+        <SectionLabel>History</SectionLabel>
         <ol className="flex flex-col gap-1">
           {t.log.map((l, i) => (
             <li key={i}>
@@ -445,15 +445,15 @@ function TicketDetail({
 
 function TicketModal({ modal, onClose, onSubmit }: { modal: Modal; onClose: () => void; onSubmit: (vals: string[]) => void }) {
   const [vals, setVals] = React.useState<string[]>(() =>
-    !modal ? [] : modal.kind === "asset" ? modal.t.people.map(() => "") : [modal.kind === "update" && modal.t.id === "TK-3988" ? "Đã nhận laptop từ kho lúc 11:50, đang cài phần mềm. Dự kiến bàn giao 08:30 sáng 18/11." : "", ""],
+    !modal ? [] : modal.kind === "asset" ? modal.t.people.map(() => "") : [modal.kind === "update" && modal.t.id === "TK-3988" ? "Laptop received from the warehouse at 11:50; software is being installed. Expected handover at 08:30 on 18/11." : "", ""],
   )
   const [err, setErr] = React.useState<string[]>([])
   if (!modal) return null
   const t = modal.t
   const cfg = {
-    decline: { title: "Từ chối ticket", desc: `${t.id} · ${t.step}. HR nhận thông báo ngay để chỉ định người khác.`, ok: "Từ chối", msg: "Nhập lý do từ chối." },
-    update: { title: "Cập nhật tiến độ", desc: `${t.id} · ${t.step}. Cập nhật hiện cho HR và trên màn theo dõi chung.`, ok: "Đăng cập nhật", msg: "Nhập nội dung cập nhật." },
-    asset: { title: "Ghi mã tài sản", desc: "Ticket cấp phát chỉ hoàn thành khi có đủ mã tài sản; kết quả ghi vào Sổ cấp phát của từng người.", ok: "Lưu và đánh done", msg: "Nhập mã tài sản." },
+    decline: { title: "Decline ticket", desc: `${t.id} · ${t.step}. HR is notified immediately so someone else can be assigned.`, ok: "Decline", msg: "Enter the reason for declining." },
+    update: { title: "Update progress", desc: `${t.id} · ${t.step}. The update is shown to HR and on the shared tracking screen.`, ok: "Post update", msg: "Enter the update." },
+    asset: { title: "Record asset codes", desc: "A provisioning ticket can only be completed when all asset codes are entered; the result is written to each person’s asset ledger.", ok: "Save and mark as done", msg: "Enter the asset code." },
   }[modal.kind]
   const set = (i: number, v: string) => setVals((x) => x.map((y, j) => (j === i ? v : y)))
   const required = modal.kind === "asset" ? vals.map((_, i) => i) : [0]
@@ -466,17 +466,17 @@ function TicketModal({ modal, onClose, onSubmit }: { modal: Modal; onClose: () =
         </DialogHeader>
         {modal.kind === "asset" ? (
           t.people.map((p, j) => (
-            <Field key={p.name} label={`${p.name} · mã tài sản`} htmlFor={`as${j}`} required error={err[j]}>
+            <Field key={p.name} label={`${p.name} · asset code`} htmlFor={`as${j}`} required error={err[j]}>
               <Input id={`as${j}`} placeholder="TS-xxxx" value={vals[j] ?? ""} onChange={(e) => set(j, e.target.value)} aria-invalid={!!err[j]} />
             </Field>
           ))
         ) : (
           <>
-            <Field label={modal.kind === "decline" ? "Lý do" : "Nội dung"} htmlFor="tm-0" required error={err[0]}>
-              <Textarea id="tm-0" value={vals[0] ?? ""} placeholder={modal.kind === "decline" ? "Ví dụ: nghỉ phép ngày 18/11" : ""} onChange={(e) => set(0, e.target.value)} aria-invalid={!!err[0]} />
+            <Field label={modal.kind === "decline" ? "Reason" : "Content"} htmlFor="tm-0" required error={err[0]}>
+              <Textarea id="tm-0" value={vals[0] ?? ""} placeholder={modal.kind === "decline" ? "For example: on leave on 18/11" : ""} onChange={(e) => set(0, e.target.value)} aria-invalid={!!err[0]} />
             </Field>
             {modal.kind === "decline" && (
-              <Field label="Gợi ý người thay (không bắt buộc)" htmlFor="tm-1">
+              <Field label="Suggest a replacement (optional)" htmlFor="tm-1">
                 <Input id="tm-1" value={vals[1] ?? ""} onChange={(e) => set(1, e.target.value)} />
               </Field>
             )}
@@ -484,7 +484,7 @@ function TicketModal({ modal, onClose, onSubmit }: { modal: Modal; onClose: () =
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             variant={modal.kind === "decline" ? "destructive" : "default"}
