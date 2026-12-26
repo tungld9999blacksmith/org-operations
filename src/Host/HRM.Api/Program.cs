@@ -67,6 +67,15 @@ if (app.Environment.IsDevelopment())
 // Errors → Problem Details (errorCode, traceId).
 app.UseHrmErrorHandling();
 
+// One-off migration run used by deployments/scripts/deploy.sh: apply EF Core migrations, then exit
+// without serving requests (arc42 §7.4: production migrates before starting the new version).
+if (args.Contains("--migrate-only"))
+{
+    await app.Services.ApplyHrmMigrationsAsync();
+    app.Logger.LogInformation("Migrations applied (--migrate-only); exiting.");
+    return;
+}
+
 // Creates/updates the schema from EF Core migrations before accepting requests (Database:MigrateOnStartup).
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {

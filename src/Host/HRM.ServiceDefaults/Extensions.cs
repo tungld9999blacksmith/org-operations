@@ -149,7 +149,10 @@ public static class Extensions
     {
         // Adding health checks endpoints to applications in non-development environments has security implications.
         // See https://aka.ms/aspire/healthchecks for details before enabling these endpoints in non-development environments.
-        if (app.Environment.IsDevelopment())
+        // Staging/Production turn them on with HealthChecks:Enabled=true (deployments/compose). The default writer returns
+        // only "Healthy"/"Unhealthy" without check details, and the reverse proxy does not route /health or /alive from
+        // the Internet; Docker healthchecks and deployments/scripts/smoke-test.sh call them inside the host.
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("HealthChecks:Enabled"))
         {
             // All health checks must pass for app to be considered ready to accept traffic after starting
             app.MapHealthChecks(HealthEndpointPath);
