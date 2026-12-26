@@ -10,7 +10,7 @@ export const STATUS_TO_API: Record<Exclude<ProcessStatus, "issue">, ApiProcessSt
 export const TYPE_FROM_API: Record<ApiProcessType, ProcessType> = { SINGLE: "single", BATCH: "multi" }
 export const TYPE_TO_API: Record<ProcessType, ApiProcessType> = { single: "SINGLE", multi: "BATCH" }
 
-const ASSIGNEE_LABEL: Record<PrepAssigneeType, string> = { HR: "Phòng Nhân sự", USER: "Người được giao", DEPT: "Phòng ban", NEW_HIRE: "Người mới" }
+const ASSIGNEE_LABEL: Record<PrepAssigneeType, string> = { HR: "Human Resources", USER: "Assignee", DEPT: "Department", NEW_HIRE: "New hire" }
 
 /** "dd/mm/yyyy HH:mm" in local time, as the prototype shows it. */
 export const fmtDateTime = (iso: string) => {
@@ -32,14 +32,14 @@ export function toProcess(detail: ProcessDetailResponse): Process {
         id: String(p.id),
         name: p.fullName,
         title: p.jobTitle ?? "",
-        dept: p.departmentId != null ? `Phòng ban #${p.departmentId}` : "",
+        dept: p.departmentId != null ? `Department #${p.departmentId}` : "",
         manager: "",
         source: p.source,
         email: p.email ?? undefined,
       })),
     steps: [
       // The editor expects the new-hire list as the first pseudo-step, as in the mock data.
-      { id: "s-people", kind: "people", title: "Hồ sơ người mới", offset: -10, start: "", end: "", deadlineOnly: false, place: "", personAction: "", owner: null, docs: [], variant: null, values: {}, outcomes: [] },
+      { id: "s-people", kind: "people", title: "New hire profiles", offset: -10, start: "", end: "", deadlineOnly: false, place: "", personAction: "", owner: null, docs: [], variant: null, values: {}, outcomes: [] },
       ...detail.steps.map((s) => ({
         id: String(s.id),
         title: s.title,

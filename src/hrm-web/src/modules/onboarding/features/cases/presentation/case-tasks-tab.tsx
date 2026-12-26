@@ -27,18 +27,18 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
-          label="Lọc việc"
+          label="Filter tasks"
           value={f}
           onChange={setF}
           options={[
-            { value: "all", label: "Tất cả" },
-            { value: "open", label: "Chưa xong" },
-            { value: "late", label: "Trễ hạn" },
-            { value: "ticket", label: "Có ticket" },
+            { value: "all", label: "All" },
+            { value: "open", label: "Not done" },
+            { value: "late", label: "Overdue" },
+            { value: "ticket", label: "Has ticket" },
           ]}
         />
         <span className="flex-1" />
-        <span className="hrm-caption">{tasks.length} việc · hạn tính theo ngày làm việc so với D0</span>
+        <span className="hrm-caption">{tasks.length} tasks · deadlines are in working days relative to D0</span>
       </div>
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
         {groups.length ? (
@@ -52,7 +52,7 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
             </colgroup>
             <thead className="sr-only">
               <tr>
-                {["Việc", "Người giữ", "Hạn", "Trạng thái", "Thao tác"].map((h) => (
+                {["Task", "Owner", "Due", "Status", "Actions"].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
@@ -63,7 +63,7 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
                   <th colSpan={5} scope="rowgroup" className="px-3 py-2 font-semibold">
                     {SIDES[side]}
                     <span className="hrm-caption ml-2 font-normal">
-                      {ts.filter((t) => t.state === "xong").length}/{ts.length} xong
+                      {ts.filter((t) => t.state === "xong").length}/{ts.length} done
                     </span>
                   </th>
                 </tr>
@@ -74,11 +74,11 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
                       <td className="px-3 py-2">
                         <div className="hrm-caption">
                           {t.code}
-                          {!t.required && " · tuỳ chọn"}
+                          {!t.required && " · optional"}
                         </div>
                         <div>{t.name}</div>
                         {t.ticket && (
-                          <button type="button" className="text-[12px] text-sapphire-fg hover:underline" onClick={() => toast(`Mở ticket ${t.ticketId} (prototype).`, "info")}>
+                          <button type="button" className="text-[12px] text-sapphire-fg hover:underline" onClick={() => toast(`Open ticket ${t.ticketId} (prototype).`, "info")}>
                             {t.ticketId}
                           </button>
                         )}
@@ -95,7 +95,7 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
                           </StatusBadge>
                           {t.late && (
                             <StatusBadge tone="overdue" icon={AlertTriangle}>
-                              Trễ hạn
+                              Overdue
                             </StatusBadge>
                           )}
                         </div>
@@ -106,22 +106,22 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
                             {canFinish(t) ? (
                               <Button
                                 variant="ghost"
-                                aria-label={`Đánh dấu xong ${t.code}`}
+                                aria-label={`Mark as done ${t.code}`}
                                 onClick={() => {
-                                  setCaseTask(c.id, t.code, "xong", `hoàn thành ${t.code} · ${t.name}`)
-                                  toast(`Đã hoàn thành ${t.code}.`)
+                                  setCaseTask(c.id, t.code, "xong", `completed ${t.code} · ${t.name}`)
+                                  toast(`Completed ${t.code}.`)
                                 }}
                               >
                                 <Check />
                                 Xong
                               </Button>
                             ) : (
-                              <Button variant="ghost" aria-label={`Nhắc ${t.owner} về ${t.code}`} onClick={() => toast(`Đã nhắc ${t.owner} về ${t.code}.`, "info")}>
+                              <Button variant="ghost" aria-label={`reminded ${t.owner} about ${t.code}`} onClick={() => toast(`Reminder sent to ${t.owner} about ${t.code}.`, "info")}>
                                 <Bell />
-                                Nhắc
+                                Remind
                               </Button>
                             )}
-                            <Button variant="ghost" size="icon-lg" title="Không áp dụng" aria-label={`Không áp dụng ${t.code}`} onClick={() => setSkip(t)}>
+                            <Button variant="ghost" size="icon-lg" title="Not applicable" aria-label={`Not applicable ${t.code}`} onClick={() => setSkip(t)}>
                               <X />
                             </Button>
                           </div>
@@ -134,21 +134,21 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
             ))}
           </table>
         ) : (
-          <EmptyState icon={Check} title="Không có việc nào">
-            Không có việc khớp bộ lọc.
+          <EmptyState icon={Check} title="No tasks">
+            No tasks match the filter.
           </EmptyState>
         )}
       </div>
       {skip && (
         <ReasonDialog
-          title="Đánh dấu không áp dụng"
-          description={`${skip.code} · ${skip.name}.${skip.required ? " Đây là việc bắt buộc nên cần ghi lý do (BR-ONB-04)." : ""}${skip.ticket ? " Ticket liên quan sẽ được đóng." : ""}`}
-          requiredMessage="Nhập lý do để lưu vào lịch sử hồ sơ."
-          confirmLabel="Không áp dụng"
+          title="Mark as not applicable"
+          description={`${skip.code} · ${skip.name}.${skip.required ? " This is a required task, so a reason is needed (BR-ONB-04)." : ""}${skip.ticket ? " The related ticket will be closed." : ""}`}
+          requiredMessage="Enter a reason to save in the case history."
+          confirmLabel="Not applicable"
           onClose={() => setSkip(null)}
           onConfirm={(reason) => {
-            setCaseTask(c.id, skip.code, "na", `đánh dấu ${skip.code} không áp dụng: ${reason}`)
-            toast(`${skip.code} chuyển sang Không áp dụng.`, "info")
+            setCaseTask(c.id, skip.code, "na", `marked ${skip.code} as not applicable: ${reason}`)
+            toast(`${skip.code} changed to Not applicable.`, "info")
             setSkip(null)
           }}
         />

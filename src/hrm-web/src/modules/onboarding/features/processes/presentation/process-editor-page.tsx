@@ -12,7 +12,7 @@ import { openCasesFromProcess } from "@/modules/onboarding/services/case.store"
 import { toProcess } from "@/modules/onboarding/services/process.mapper"
 import { onbProcessStore, updateOnbProcess } from "@/modules/onboarding/services/process.store"
 
-/** P-ONB-03 Soạn process onboarding. */
+/** P-ONB-03 Onboarding process editor. */
 export function OnbProcessEditorPage() {
   return isHttpMode ? <HttpEditor /> : <MockEditor />
 }
@@ -20,7 +20,7 @@ export function OnbProcessEditorPage() {
 function MockEditor() {
   const { processId } = useParams()
   const p = onbProcessStore.useStore((all) => all.find((x) => x.id === processId))
-  if (!p) return <EmptyState icon={FileX} title="Không tìm thấy process" />
+  if (!p) return <EmptyState icon={FileX} title="Process not found:" />
   return <ProcessEditor cfg={onboardingConfig} process={p} update={(fn) => updateOnbProcess(p.id, fn)} onPublished={openCasesFromProcess} />
 }
 
@@ -32,10 +32,10 @@ function HttpEditor() {
   const { processId } = useParams()
   const query = useProcessQuery(processId)
 
-  if (query.isPending) return <EmptyState icon={FileX} title="Đang tải process…" />
+  if (query.isPending) return <EmptyState icon={FileX} title="Loading process…" />
   if (query.isError) {
     const notFound = query.error instanceof ApiError && query.error.status === 404
-    return <EmptyState icon={FileX} title={notFound ? "Không tìm thấy process" : "Không tải được process. Tải lại trang để thử lại."} />
+    return <EmptyState icon={FileX} title={notFound ? "Process not found:" : "Could not load the process. Reload the page to try again."} />
   }
   // Keyed by the server version so a refetch replaces the local copy.
   return <LocalEditor key={`${query.data.id}-${query.data.version}`} initial={toProcess(query.data)} />
@@ -46,7 +46,7 @@ function LocalEditor({ initial }: { initial: Process }) {
   return (
     <>
       <MessageBar intent="warning" className="mx-6 mt-4">
-        Dữ liệu tải từ máy chủ. Thay đổi trên màn này chưa được lưu về máy chủ.
+        Data loaded from the server. Changes on this screen are not saved to the server yet.
       </MessageBar>
       <ProcessEditor cfg={onboardingConfig} process={local} update={(fn) => setLocal(fn)} />
     </>

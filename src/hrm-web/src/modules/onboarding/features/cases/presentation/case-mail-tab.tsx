@@ -12,9 +12,9 @@ import { addWorkingDays, fmtDate, WEEKDAY_LONG } from "@/shared/lib/dates"
 
 /** `task`: checklist task that closes when the letter is sent. */
 const LETTERS: { key: LetterKey; name: string; when: string; task?: string }[] = [
-  { key: "welcome", name: "Thư chào mừng và thông tin onboarding", when: "D-7", task: "HR-02" },
-  { key: "firstday", name: "Thư nhắc ngày đầu", when: "D-1", task: "HR-04" },
-  { key: "policy", name: "Bộ policy, nội quy cần đọc", when: "D0" },
+  { key: "welcome", name: "Welcome letter and onboarding information", when: "D-7", task: "HR-02" },
+  { key: "firstday", name: "Day-one reminder letter", when: "D-1", task: "HR-04" },
+  { key: "policy", name: "Policies and regulations to read", when: "D0" },
 ]
 
 export function CaseMailTab({ c }: { c: OnbCase }) {
@@ -27,7 +27,7 @@ export function CaseMailTab({ c }: { c: OnbCase }) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <div className="flex flex-col gap-1 rounded-xl border border-stroke2 bg-bg1 p-2" role="group" aria-label="Chọn thư">
+      <div className="flex flex-col gap-1 rounded-xl border border-stroke2 bg-bg1 p-2" role="group" aria-label="Select letter">
         {LETTERS.map((l) => (
           <button
             key={l.key}
@@ -38,22 +38,22 @@ export function CaseMailTab({ c }: { c: OnbCase }) {
           >
             <span className="font-semibold">{l.name}</span>
             <span className="hrm-caption">
-              Gửi lúc {l.when} · {c.mail[l.key] ? `Đã gửi ${c.mail[l.key]}` : "Chưa gửi"}
+              Sent at {l.when} · {c.mail[l.key] ? `Sent ${c.mail[l.key]}` : "Not sent"}
             </span>
           </button>
         ))}
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-[12px] leading-4 font-semibold text-fg2">Gửi tới</span>
+          <span className="text-[12px] leading-4 font-semibold text-fg2">Send to</span>
           <div className="flex flex-wrap gap-2">
-            <Tag>{c.name} · email cá nhân</Tag>
+            <Tag>{c.name} · personal email</Tag>
             <Tag>CC: {c.manager}</Tag>
           </div>
         </div>
         <div className="flex flex-col gap-1">
           <span id="letter-label" className="text-[12px] leading-4 font-semibold text-fg2">
-            Nội dung
+            Content
           </span>
           <div
             key={key}
@@ -68,10 +68,10 @@ export function CaseMailTab({ c }: { c: OnbCase }) {
           >
             <LetterBody c={c} letter={key} extraLine={key === "firstday" && tip === "applied"} />
           </div>
-          <span className="hrm-caption">Phần tô xanh do hệ thống điền từ hồ sơ. Sửa trên hồ sơ nếu sai, không sửa trong thư.</span>
+          <span className="hrm-caption">Text highlighted in blue is filled in by the system from the case. If it is wrong, correct the case, not the letter.</span>
         </div>
         {sent ? (
-          <MessageBar intent="success">Đã gửi lúc {sent} bởi Mai Phương.</MessageBar>
+          <MessageBar intent="success">Sent at {sent} by Mai Phương.</MessageBar>
         ) : (
           !locked && (
             <>
@@ -79,26 +79,26 @@ export function CaseMailTab({ c }: { c: OnbCase }) {
                 <AiSuggestion
                   onApply={() => {
                     setTip("applied")
-                    toast("Đã chèn gợi ý. Kiểm tra lại trước khi gửi.", "info")
+                    toast("Suggestion inserted. Check it before sending.", "info")
                   }}
                   onDismiss={() => setTip("dismissed")}
                 >
-                  Thêm một câu về việc mang theo laptop cá nhân là không cần thiết, vì IT đã chuẩn bị máy. Nhân viên mới thường hỏi điều này trong ngày đầu.
+                  Add a sentence saying that bringing a personal laptop is not necessary because IT has prepared one. New employees often ask this on day one.
                 </AiSuggestion>
               )}
               <div className="flex justify-end gap-2">
-                <Button variant="ghost" onClick={() => toast("Đã lưu nháp thư.")}>
-                  Lưu nháp
+                <Button variant="ghost" onClick={() => toast("Letter draft saved.")}>
+                  Save draft
                 </Button>
                 <Button
                   onClick={() => {
                     const { task, name } = letter
-                    updateCase(c.id, (x) => ({ ...x, mail: { ...x.mail, [key]: demoStamp() }, st: task ? { ...x.st, [task]: "xong" } : x.st }), `gửi "${name}"${task ? ` (${task})` : ""}`)
-                    toast(`Đã gửi "${name}" cho ${c.name}.${task ? ` ${task} hoàn thành.` : ""}`)
+                    updateCase(c.id, (x) => ({ ...x, mail: { ...x.mail, [key]: demoStamp() }, st: task ? { ...x.st, [task]: "xong" } : x.st }), `sent "${name}"${task ? ` (${task})` : ""}`)
+                    toast(`Sent "${name}" to ${c.name}.${task ? ` ${task} completed.` : ""}`)
                   }}
                 >
                   <Send />
-                  Gửi thư
+                  Send letter
                 </Button>
               </div>
             </>
@@ -119,56 +119,56 @@ const LetterBody = React.memo(function LetterBody({ c, letter, extraLine }: { c:
     return (
       <>
         <p>
-          Chào <V>{c.name}</V>,
+          Hello <V>{c.name}</V>,
         </p>
         <p>
-          Chúc mừng bạn gia nhập <V>{c.dept}</V> ở vị trí <V>{c.position}</V>. Ngày đi làm chính thức: <V>{d0}</V>.
+          Congratulations on joining <V>{c.dept}</V> as <V>{c.position}</V>. Your official start date is <V>{d0}</V>.
         </p>
         <p>
-          Trước ngày đi làm, bạn vui lòng vào cổng nhân viên mới để đồng ý xử lý dữ liệu cá nhân và nộp bản mềm hồ sơ trước <V>{fmtDate(addWorkingDays(c.d0, -3))}</V>.
+          Before your start date, please open the new hire portal to consent to personal data processing and submit digital copies of your documents before <V>{fmtDate(addWorkingDays(c.d0, -3))}</V>.
         </p>
-        <p>Phòng Nhân sự</p>
+        <p>Human Resources</p>
       </>
     )
   if (letter === "policy")
     return (
       <>
         <p>
-          Chào <V>{c.name}</V>,
+          Hello <V>{c.name}</V>,
         </p>
         <p>
-          Bạn cần đọc và xác nhận 6 văn bản trên cổng nhân viên trước <V>{fmtDate(addWorkingDays(c.d0, 3))}</V>: Nội quy lao động, Quy chế bảo mật thông tin, Quy chế chấm công, Chính sách nghỉ phép, Quy tắc ứng xử,
-          Hướng dẫn an toàn toà nhà.
+          Please read and confirm 6 documents in the employee portal before <V>{fmtDate(addWorkingDays(c.d0, 3))}</V>: Labor regulations, Information security policy, Attendance policy, Leave policy, Code of conduct,
+          Building safety guide.
         </p>
-        <p>Phòng Nhân sự</p>
+        <p>Human Resources</p>
       </>
     )
   return (
     <>
       <p>
-        Chào <V>{c.name}</V>,
+        Hello <V>{c.name}</V>,
       </p>
       <p>
-        <V>{d0}</V> là ngày đầu tiên của bạn ở vị trí <V>{c.position}</V>, <V>{c.dept}</V>. Phòng Nhân sự gửi bạn thông tin để bắt đầu thuận lợi:
+        <V>{d0}</V> is your first day as <V>{c.position}</V>, <V>{c.dept}</V>. Human Resources is sending you this information for a smooth start:
       </p>
       <p>
-        • Giờ có mặt: <V>08:30</V> tại <V>sảnh tầng 1, {c.location}</V>. Người đón: <V>Mai Phương (HR)</V>, điện thoại <V>0912 345 678</V>.<br />• Gửi xe: <V>hầm B1, khu xe máy, cổng phía Đông</V>. Đưa email
-        này cho bảo vệ để nhận vé tạm.
-        <br />• Trang phục: lịch sự, công sở.
-        <br />• Mang theo bản gốc <V>CCCD, bằng đại học, giấy khai sinh</V> để đối chiếu; HR trả lại ngay sau khi đối chiếu.
+        • Arrival time: <V>08:30</V> at <V>the lobby, floor 1, {c.location}</V>. Welcomed by: <V>Mai Phương (HR)</V>, phone <V>0912 345 678</V>.<br />• Parking: <V>basement B1, motorbike area, east gate</V>. Show this
+        email to the security guard to get a temporary pass.
+        <br />• Dress code: smart, business attire.
+        <br />• Bring the originals of your <V>citizen ID card, university degree, birth certificate</V> for verification; HR returns them right after checking.
         {extraLine && (
           <span>
-            <br />• Bạn không cần mang laptop cá nhân; IT đã chuẩn bị máy làm việc.
+            <br />• You do not need to bring your own laptop; IT has prepared a work laptop.
           </span>
         )}
       </p>
       <p>
-        Lịch ngày đầu: 08:30 nhận thẻ và thiết bị · 09:00 định hướng hội nhập · 13:30 gặp quản lý <V>{c.manager}</V> và buddy <V>{c.buddy || "(quản lý sẽ giới thiệu)"}</V>.
+        Day-one schedule: 08:30 receive badge and devices · 09:00 orientation · 13:30 meet your manager <V>{c.manager}</V> and buddy <V>{c.buddy || "(your manager will introduce them)"}</V>.
       </p>
       <p>
-        Hẹn gặp bạn.
+        See you soon.
         <br />
-        Phòng Nhân sự
+        Human Resources
       </p>
     </>
   )

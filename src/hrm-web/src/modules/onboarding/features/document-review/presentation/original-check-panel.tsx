@@ -14,9 +14,9 @@ import { reviewKey, reviewStore, type OriginalCheck } from "@/modules/onboarding
 import { fmtDate } from "@/shared/lib/dates"
 
 const ORIGINALS = [
-  { code: "DOC-01", name: "CCCD / Căn cước" },
-  { code: "DOC-03", name: "Bằng đại học" },
-  { code: "DOC-05", name: "Giấy khai sinh" },
+  { code: "DOC-01", name: "Citizen ID card" },
+  { code: "DOC-03", name: "University degree" },
+  { code: "DOC-05", name: "Birth certificate" },
 ]
 
 /** P-ONB-06: compare originals on the first day and record that they were returned (BR-DOC-06). */
@@ -32,27 +32,27 @@ export function OriginalCheckPanel({ c, readOnly, reviewer }: { c: OnbCase; read
     const next = { ...originals[key], ...change }
     reviewStore.set((s) => ({ ...s, originals: { ...s.originals, [key]: next } }))
     if (next.matched && next.returned && c.docs[item.code] !== "goc") {
-      updateCase(c.id, (x) => ({ ...x, docs: { ...x.docs, [item.code]: "goc" } }), `đối chiếu và trả bản gốc ${item.name}`, reviewer)
-      toast(`Đã đối chiếu và trả bản gốc ${item.name}.`)
+      updateCase(c.id, (x) => ({ ...x, docs: { ...x.docs, [item.code]: "goc" } }), `verified and returned the original ${item.name}`, reviewer)
+      toast(`Verified and returned the original ${item.name}.`)
     }
   }
 
   return (
     <>
       <MessageBar intent="info">
-        Đối chiếu bản gốc vào ngày đi làm ({fmtDate(c.d0)}). Công ty không giữ bản chính giấy tờ tuỳ thân, văn bằng; ghi "Đã trả bản gốc" ngay sau khi đối chiếu (BR-DOC-06).
+        Verify originals on the start date ({fmtDate(c.d0)}). The company does not keep originals of identity documents or degrees; record "Original returned" right after verification (BR-DOC-06).
         {!started && (
           <>
             {" "}
-            <b>Chưa tới ngày đi làm</b>: màn hình chỉ để xem trước.
+            <b>The start date has not arrived</b>: this screen is a preview only.
           </>
         )}
       </MessageBar>
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
-        <table className="w-full min-w-[760px] text-left" aria-label={`Đối chiếu bản gốc của ${c.name}`}>
+        <table className="w-full min-w-[760px] text-left" aria-label={`Verify the originals of ${c.name}`}>
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
-              {["Giấy tờ", "Bản mềm", "Đã đối chiếu", "Đã trả bản gốc", "Chênh lệch"].map((h) => (
+              {["Documents", "Digital copy", "Verified", "Original returned", "Difference"].map((h) => (
                 <th key={h} className="h-10 px-3 font-semibold">
                   {h}
                 </th>
@@ -80,13 +80,13 @@ export function OriginalCheckPanel({ c, readOnly, reviewer }: { c: OnbCase; read
                   <td className="px-3 py-2">
                     <label className="flex min-h-[36px] items-center gap-2">
                       <Checkbox checked={matched} disabled={disabled || done} onChange={(e) => patch(item, { matched: e.target.checked, returned: e.target.checked && h.returned })} />
-                      Khớp bản mềm
+                      Matches the digital copy
                     </label>
                   </td>
                   <td className="px-3 py-2">
                     <label className="flex min-h-[36px] items-center gap-2">
                       <Checkbox checked={done || !!h.returned} disabled={disabled || done || !matched} onChange={(e) => patch(item, { returned: e.target.checked })} />
-                      Đã trả
+                      Returned
                     </label>
                   </td>
                   <td className="px-3 py-2">
@@ -94,7 +94,7 @@ export function OriginalCheckPanel({ c, readOnly, reviewer }: { c: OnbCase; read
                       <span className="hrm-caption">{h.diff}</span>
                     ) : (
                       <Button variant="ghost" disabled={disabled || done} onClick={() => setDiffFor(item)}>
-                        Ghi chênh lệch
+                        Record difference
                       </Button>
                     )}
                   </td>
@@ -106,16 +106,16 @@ export function OriginalCheckPanel({ c, readOnly, reviewer }: { c: OnbCase; read
       </div>
       {diffFor && (
         <ReasonDialog
-          title="Ghi chênh lệch bản gốc"
-          description={`${diffFor.name}: quét lại bản gốc và chạy lại OCR; HR quyết định giá trị cuối.`}
-          label="Chênh lệch"
-          requiredMessage="Mô tả chênh lệch."
-          confirmLabel="Lưu"
+          title="Record difference in the original"
+          description={`${diffFor.name}: rescan the original and run OCR again; HR decides the final value.`}
+          label="Difference"
+          requiredMessage="Describe the difference."
+          confirmLabel="Save"
           onClose={() => setDiffFor(null)}
           onConfirm={(diff) => {
             patch(diffFor, { diff })
             setDiffFor(null)
-            toast("Đã lưu chênh lệch.")
+            toast("Difference saved.")
           }}
         />
       )}

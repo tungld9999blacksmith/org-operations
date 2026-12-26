@@ -18,15 +18,15 @@ import { fmtDate, WEEKDAY_SHORT } from "@/shared/lib/dates"
 
 type Tab = "tasks" | "docs" | "mail" | "hist"
 
-/** P-ONB-04 Hồ sơ một người mới: checklist theo bên, giấy tờ, thư, lịch sử; thẻ sẵn sàng D-1. */
+/** P-ONB-04 Case of one new hire: checklist by party, documents, letters, history; D-1 readiness card. */
 export function CaseDetailPage() {
   const { caseId } = useParams()
   const c = caseStore.useStore((all) => all.find((x) => x.id === caseId))
   if (!c)
     return (
-      <EmptyState icon={FileText} title="Không tìm thấy hồ sơ">
+      <EmptyState icon={FileText} title="Case not found">
         <Link to="/onboarding" className="text-sapphire-fg underline">
-          Về Tổng quan onboarding
+          Go to the onboarding overview
         </Link>
       </EmptyState>
     )
@@ -53,32 +53,32 @@ function CaseDetail({ c }: { c: OnbCase }) {
           </>
         }
         title={c.name}
-        description={`${c.id} · ${c.position} · ${c.dept} · ${c.location} · mẫu ${c.template}`}
+        description={`${c.id} · ${c.position} · ${c.dept} · ${c.location} · template ${c.template}`}
         actions={
           <>
             {c.processId && (
               <Link className={buttonVariants({ variant: "ghost" })} to={`/onboarding/processes/${c.processId}`}>
-                Mở process
+                Open process
               </Link>
             )}
             <Link className={buttonVariants({ variant: "ghost" })} to={`/onboarding/track/${c.id}`}>
-              Theo dõi chung
+              Shared tracking
             </Link>
             {isOpenCase(c) && (
               <>
                 <Button variant="outline" onClick={() => setDialog("date")}>
                   <CalendarDays />
-                  Đổi ngày đi làm
+                  Change start date
                 </Button>
                 {c.state === "hoinhap" && (
                   <Button variant="outline" onClick={() => setDialog("close")}>
                     <Lock />
-                    Đóng hồ sơ
+                    Close case
                   </Button>
                 )}
                 <Button variant="destructive" onClick={() => setDialog("cancel")}>
                   <X />
-                  Huỷ onboarding
+                  Cancel onboarding
                 </Button>
               </>
             )}
@@ -87,22 +87,22 @@ function CaseDetail({ c }: { c: OnbCase }) {
       />
       <Panel>
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <MetaCell label="Trạng thái">
+          <MetaCell label="Status">
             <StatusBadge tone={st.tone} icon={st.icon}>
               {st.label}
             </StatusBadge>
           </MetaCell>
-          <MetaCell label="Ngày đi làm" sub={relativeStart(c)}>
+          <MetaCell label="Start date" sub={relativeStart(c)}>
             <span className="font-semibold tabular-nums">
               {WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}
             </span>
           </MetaCell>
-          <MetaCell label="Quản lý · Buddy" sub={c.buddy ? `Buddy: ${c.buddy}` : "Chưa chỉ định buddy"}>
+          <MetaCell label="Manager · Buddy" sub={c.buddy ? `Buddy: ${c.buddy}` : "No buddy assigned"}>
             <span className="font-semibold">{c.manager}</span>
           </MetaCell>
-          <MetaCell label="Tiến độ việc bắt buộc" sub={s.late > 0 && <span className="text-warn-fg">{s.late} việc trễ hạn</span>}>
+          <MetaCell label="Required task progress" sub={s.late > 0 && <span className="text-warn-fg">{s.late} overdue tasks</span>}>
             <span className="flex items-center gap-2">
-              <ProgressBar value={s.pct} label="Tiến độ việc bắt buộc" />
+              <ProgressBar value={s.pct} label="Required task progress" />
               <span className="font-semibold tabular-nums">
                 {s.done}/{s.total}
               </span>
@@ -113,14 +113,14 @@ function CaseDetail({ c }: { c: OnbCase }) {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-3">
           <TabBar
-            label="Nội dung hồ sơ"
+            label="Case content"
             value={tab}
             onChange={setTab}
             tabs={[
               { value: "tasks", label: "Checklist" },
-              { value: "docs", label: "Giấy tờ" },
-              { value: "mail", label: "Thư, thông báo" },
-              { value: "hist", label: "Lịch sử" },
+              { value: "docs", label: "Documents" },
+              { value: "mail", label: "Letters, notifications" },
+              { value: "hist", label: "History" },
             ]}
           />
           {tab === "tasks" && <CaseTasksTab c={c} tasks={s.tasks} />}
@@ -128,12 +128,12 @@ function CaseDetail({ c }: { c: OnbCase }) {
           {tab === "mail" && <CaseMailTab c={c} />}
           {tab === "hist" && <CaseHistory c={c} />}
         </div>
-        <aside className="flex flex-col gap-3" aria-label="Tình trạng hồ sơ">
+        <aside className="flex flex-col gap-3" aria-label="Case status">
           <ReadyPanel c={c} s={s} />
           {c.id === "ONB-2611-014" && isOpenCase(c) && <RiskSuggestion />}
           {c.state === "huy" && (
             <MessageBar intent="info">
-              <b>Đã huỷ.</b> {c.cancel}. Ticket đang mở đã đóng; thứ đã cấp có ticket thu hồi (BR-ONB-12).
+              <b>Cancelled.</b> {c.cancel}. Open tickets are closed; items already issued have recovery tickets (BR-ONB-12).
             </MessageBar>
           )}
         </aside>
@@ -161,33 +161,33 @@ function ReadyPanel({ c, s }: { c: OnbCase; s: ReturnType<typeof caseStats> }) {
   const started = c.state === "hoinhap" || c.state === "dong"
   return (
     <Panel
-      title="Sẵn sàng ngày đầu"
+      title="Ready for day one"
       actions={
         started ? (
           <StatusBadge tone="approved" icon={Check}>
-            Đã vào làm
+            Has started work
           </StatusBadge>
         ) : c.state === "huy" ? undefined : s.ready ? (
           <StatusBadge tone="approved" icon={Check}>
-            Sẵn sàng
+            Ready
           </StatusBadge>
         ) : (
           <StatusBadge tone="rejected" icon={X}>
-            Chưa sẵn sàng
+            Not ready
           </StatusBadge>
         )
       }
     >
-      <p className="hrm-caption mb-3">{s.readiness.length} việc bắt buộc phải xong trước D-1 (BR-ONB-06).</p>
+      <p className="hrm-caption mb-3">{s.readiness.length} required tasks must be done before D-1 (BR-ONB-06).</p>
       <ul className="flex flex-col gap-2">
         {s.readiness.map((t) => {
           const ok = t.state === "xong" || t.state === "na"
           return (
             <li key={t.code} className="flex items-start gap-2">
-              {ok ? <Check className="mt-0.5 size-4 shrink-0 text-ok-fg" aria-label="Đạt" /> : <X className="mt-0.5 size-4 shrink-0 text-err-fg" aria-label="Chưa đạt" />}
+              {ok ? <Check className="mt-0.5 size-4 shrink-0 text-ok-fg" aria-label="Met" /> : <X className="mt-0.5 size-4 shrink-0 text-err-fg" aria-label="Not met" />}
               <span className="min-w-0">
                 {t.code} · {t.name}
-                <span className="hrm-caption block">{t.state === "xong" ? "Hoàn thành" : t.state === "na" ? "Không áp dụng" : `Đang giữ: ${t.owner} · hạn ${fmtDate(t.due)}`}</span>
+                <span className="hrm-caption block">{t.state === "xong" ? "Complete" : t.state === "na" ? "Not applicable" : `Held by: ${t.owner} · due ${fmtDate(t.due)}`}</span>
               </span>
             </li>
           )
@@ -203,24 +203,24 @@ function RiskSuggestion() {
   if (!open) return null
   return (
     <AiSuggestion
-      label="Gợi ý của AI · tóm tắt rủi ro"
-      meta="Số liệu do hệ thống tính. Bạn quyết định có leo thang hay không."
+      label="AI suggestion · risk summary"
+      meta="Figures are calculated by the system. You decide whether to escalate."
       applyLabel="Leo thang 2 ticket IT"
       onApply={() => {
-        toast("Đã leo thang IT-01, IT-02 tới trưởng bộ phận IT.")
+        toast("IT-01 and IT-02 were escalated to the head of IT.")
         setOpen(false)
       }}
       onDismiss={() => setOpen(false)}
     >
       {
-        "Laptop (IT-01) đã trễ 1 ngày và tài khoản (IT-02) hạn hôm nay. Nếu IT không xong trước 17:00, ngày mai Trang sẽ không có máy và tài khoản.\nGiấy tờ: ngày sinh trên bằng đại học khác CCCD, cần xử lý trước khi xác nhận hồ sơ (AD-01)."
+        "The laptop (IT-01) is 1 day late and the accounts (IT-02) are due today. If IT does not finish before 17:00, Trang will have no laptop or accounts tomorrow.\nDocuments: the date of birth on the university degree differs from the citizen ID card and must be resolved before the case is confirmed (AD-01)."
       }
     </AiSuggestion>
   )
 }
 
 function CaseHistory({ c }: { c: OnbCase }) {
-  const entries = c.history ?? [{ who: "Hệ thống", what: `tạo hồ sơ từ mẫu ${c.template}`, at: "—" }]
+  const entries = c.history ?? [{ who: "System", what: `created the case from template ${c.template}`, at: "—" }]
   return (
     <Panel>
       <ol className="flex flex-col">

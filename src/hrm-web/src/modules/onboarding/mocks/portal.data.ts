@@ -1,102 +1,102 @@
-/** Dữ liệu mẫu cổng người mới (P-ONB-12…18), khớp portal.html ver-2. Đồng hồ 17/11/2026 20:40. */
+/** Sample data for the new hire portal (P-ONB-12…18), matching portal.html ver-2. Clock 17/11/2026 20:40. */
 export const KEY_INFO = {
-  time: "08:30, Thứ Tư 18/11/2026",
-  place: "Sảnh tầng 1, Toà A, Hà Nội",
+  time: "08:30, Wednesday 18/11/2026",
+  place: "Lobby, floor 1, Building A, Hanoi",
   meet: "Mai Phương (HR) · 0912 345 678",
-  park: "Hầm B1, khu xe máy, cổng phía Đông. Đưa email nhắc ngày đầu cho bảo vệ để nhận vé tạm.",
-  bring: "Bản gốc CCCD, bằng đại học để đối chiếu",
-  dress: "Lịch sự, công sở",
+  park: "Basement B1, motorbike area, east gate. Show the day-one reminder email to the security guard to get a temporary pass.",
+  bring: "Original citizen ID card and university degree for verification",
+  dress: "Smart, business attire",
 }
-export const SRC_KEY = "Thông tin ngày đầu · phiên bản 2, cập nhật 16/11/2026"
+export const SRC_KEY = "Day-one information · version 2, updated 16/11/2026"
 
 export type Contact = { k: string; ini: string; name: string; role: string; phone: string; mail: string; when: string }
 export const CONTACTS: Contact[] = [
-  { k: "hr", ini: "MP", name: "Mai Phương", role: "HR Onboarding", phone: "0912 345 678", mail: "phuong.mai@congty.vn", when: "Giấy tờ, ngày đầu, lịch định hướng, mọi việc chưa rõ hỏi ai" },
-  { k: "ql", ini: "LN", name: "Lê Hồng Nhung", role: "Quản lý trực tiếp", phone: "0903 222 118", mail: "nhung.le@congty.vn", when: "Công việc, mục tiêu thử việc, lịch làm việc của phòng" },
-  { k: "bd", ini: "TH", name: "Đỗ Thanh Hà", role: "Buddy", phone: "0936 410 552", mail: "ha.do@congty.vn", when: "Việc hằng ngày: công cụ, cách làm, đầu mối các phòng" },
-  { k: "it", ini: "IT", name: "IT Helpdesk", role: "IT · Phạm Minh Khoa trực", phone: "Máy lẻ 1900", mail: "it-helpdesk@congty.vn", when: "Laptop, tài khoản, email, wifi, phần mềm" },
-  { k: "cb", ini: "LM", name: "Lê Thanh Mai", role: "C&B", phone: "0904 776 230", mail: "mai.le@congty.vn", when: "Lương, bảo hiểm xã hội, thuế, tài khoản nhận lương" },
-  { k: "lt", ini: "LT", name: "Lễ tân Toà A", role: "An ninh, lễ tân", phone: "024 3888 0101", mail: "—", when: "Ra vào toà nhà, gửi xe, khách đến" },
+  { k: "hr", ini: "MP", name: "Mai Phương", role: "HR Onboarding", phone: "0912 345 678", mail: "phuong.mai@congty.vn", when: "Documents, day one, orientation schedule, anything you are unsure who to ask" },
+  { k: "ql", ini: "LN", name: "Lê Hồng Nhung", role: "Direct manager", phone: "0903 222 118", mail: "nhung.le@congty.vn", when: "Work, probation goals, department schedule" },
+  { k: "bd", ini: "TH", name: "Đỗ Thanh Hà", role: "Buddy", phone: "0936 410 552", mail: "ha.do@congty.vn", when: "Everyday matters: tools, ways of working, contacts in departments" },
+  { k: "it", ini: "IT", name: "IT Helpdesk", role: "IT · Phạm Minh Khoa on duty", phone: "Extension 1900", mail: "it-helpdesk@congty.vn", when: "Laptop, accounts, email, wifi, software" },
+  { k: "cb", ini: "LM", name: "Lê Thanh Mai", role: "C&B", phone: "0904 776 230", mail: "mai.le@congty.vn", when: "Salary, social insurance, tax, salary account" },
+  { k: "lt", ini: "LT", name: "Building A reception", role: "Security, reception", phone: "024 3888 0101", mail: "—", when: "Building access, parking, visitors" },
 ]
 
 export type PortalDocState = "chua" | "nop" | "doc" | "xem" | "no" | "ok"
 export type PortalDoc = { k: string; name: string; st: PortalDocState; note: string }
 export const DOCS: PortalDoc[] = [
-  { k: "cccd", name: "CCCD / Căn cước", st: "nop", note: "Đã nộp 13/11/2026 · Phòng Nhân sự đang kiểm tra" },
-  { k: "syll", name: "Sơ yếu lý lịch", st: "nop", note: "Đã nộp 13/11/2026 · đang kiểm tra" },
-  { k: "bang", name: "Bằng đại học", st: "nop", note: "Đã nộp 13/11/2026 · đang kiểm tra" },
-  { k: "ks", name: "Giấy khai sinh", st: "no", note: "Bổ sung sau · hạn 18/12/2026" },
-  { k: "sk", name: "Giấy khám sức khoẻ", st: "ok", note: "Đã chấp nhận 15/11/2026" },
-  { k: "anh", name: "Ảnh thẻ 3×4", st: "ok", note: "Đã chấp nhận 15/11/2026" },
-  { k: "nh", name: "Thông tin tài khoản ngân hàng", st: "nop", note: "Đã nộp 13/11/2026 · đang kiểm tra" },
-  { k: "mst", name: "Mã số thuế cá nhân", st: "nop", note: "Đã nộp 13/11/2026 · đang kiểm tra" },
+  { k: "cccd", name: "Citizen ID card", st: "nop", note: "Submitted 13/11/2026 · Human Resources is reviewing it" },
+  { k: "syll", name: "Curriculum vitae", st: "nop", note: "Submitted 13/11/2026 · under review" },
+  { k: "bang", name: "University degree", st: "nop", note: "Submitted 13/11/2026 · under review" },
+  { k: "ks", name: "Birth certificate", st: "no", note: "Submit later · due 18/12/2026" },
+  { k: "sk", name: "Health certificate", st: "ok", note: "Accepted 15/11/2026" },
+  { k: "anh", name: "ID photo 3×4", st: "ok", note: "Accepted 15/11/2026" },
+  { k: "nh", name: "Bank account information", st: "nop", note: "Submitted 13/11/2026 · under review" },
+  { k: "mst", name: "Personal tax code", st: "nop", note: "Submitted 13/11/2026 · under review" },
 ]
-/** OCR mẫu khi người mới tải giấy khai sinh: [nhãn, giá trị, độ tin cậy, gợi ý]. */
+/** Sample OCR for a birth certificate uploaded by the new hire: [label, value, confidence, suggestion]. */
 export const OCR: Record<string, [string, string, number, string?][]> = {
   ks: [
-    ["Họ và tên", "PHẠM THU TRANG", 99],
-    ["Ngày sinh", "14/03/1995", 97],
-    ["Nơi sinh", "Hải Hậu, Nam Định", 93],
-    ["Họ tên cha", "Phạm Văn Hùng", 91],
-    ["Họ tên mẹ", "", 72, "Vũ Thị Lan"],
+    ["Full name", "PHẠM THU TRANG", 99],
+    ["Date of birth", "14/03/1995", 97],
+    ["Place of birth", "Hai Hau, Nam Dinh", 93],
+    ["Father’s full name", "Phạm Văn Hùng", 91],
+    ["Mother’s full name", "", 72, "Vũ Thị Lan"],
   ],
 }
 
 export const POLICIES: { name: string; body: string[] }[] = [
-  { name: "Nội quy lao động", body: ["Giờ làm việc 08:30 – 17:30, nghỉ trưa 12:00 – 13:00.", "Báo quản lý trước khi đi muộn hoặc về sớm; giải trình trên hệ thống trong ngày.", "Các hành vi bị xử lý kỷ luật và quy trình xử lý."] },
-  { name: "Quy chế bảo mật thông tin", body: ["Dữ liệu ứng viên và nhân sự chỉ dùng cho công việc được giao.", "Không chuyển tài liệu nội bộ ra email hoặc thiết bị cá nhân.", "Báo IT ngay khi nghi ngờ lộ tài khoản."] },
-  { name: "Quy chế chấm công", body: ["Chấm công bằng thẻ ở cổng Toà A khi vào và khi ra.", "Quên chấm: tạo ticket giải trình trong 2 ngày làm việc.", "Kỳ công chốt vào ngày làm việc cuối của tháng."] },
-  { name: "Chính sách nghỉ phép", body: ["12 ngày phép năm, cộng 1 ngày mỗi 5 năm làm việc.", "Xin nghỉ qua ticket trên ứng dụng, quản lý duyệt.", "Trong thời gian thử việc, phép được tính theo tháng làm việc."] },
-  { name: "Quy tắc ứng xử", body: ["Tôn trọng đồng nghiệp, ứng viên và đối tác.", "Không nhận quà có giá trị từ ứng viên hoặc đối tác.", "Báo Thanh tra nội bộ khi thấy sai phạm."] },
-  { name: "Hướng dẫn an toàn toà nhà", body: ["Lối thoát hiểm ở hai đầu hành lang mỗi tầng.", "Điểm tập trung khi có báo cháy: sân trước Toà A.", "Đeo thẻ nhân viên khi ở trong toà nhà."] },
+  { name: "Labor regulations", body: ["Working hours 08:30 – 17:30, lunch break 12:00 – 13:00.", "Tell your manager before arriving late or leaving early; submit an explanation in the system the same day.", "Conduct subject to discipline and how it is handled."] },
+  { name: "Information security policy", body: ["Use candidate and HR data only for assigned work.", "Do not move internal documents to personal email or devices.", "Tell IT immediately if you suspect an account is compromised."] },
+  { name: "Attendance policy", body: ["Use your badge at the Building A gate when entering and leaving.", "Forgot to check in or out: create an explanation ticket within 2 working days.", "The attendance period closes on the last working day of the month."] },
+  { name: "Leave policy", body: ["12 days of annual leave, plus 1 day for every 5 years of service.", "Request leave through a ticket in the application; the manager approves it.", "During probation, leave is calculated by months worked."] },
+  { name: "Code of conduct", body: ["Respect colleagues, candidates and partners.", "Do not accept valuable gifts from candidates or partners.", "Report violations to Internal Inspection."] },
+  { name: "Building safety guide", body: ["Emergency exits are at both ends of the corridor on every floor.", "Fire alarm assembly point: the front yard of Building A.", "Wear your employee badge inside the building."] },
 ]
 
 export type AgendaItem = { at: Date; end: string; where: string; who: string; what: string; bring: string }
 const AG = (h: number, m: number, end: string, where: string, who: string, what: string, bring: string): AgendaItem => ({ at: new Date(2026, 10, 18, h, m), end, where, who, what, bring })
-/** Lịch ngày đầu do HR lập; "việc tiếp theo" chọn bằng code từ lịch này, AI chỉ diễn đạt. */
+/** Day-one schedule created by HR; "next task" is chosen by code from this schedule, AI only phrases it. */
 export const AGENDA: AgendaItem[] = [
-  AG(8, 30, "09:00", "Sảnh tầng 1, Toà A", "Mai Phương (HR) · 0912 345 678", "Gặp HR, nhận thẻ nhân viên, xem chỗ gửi xe", "Bản gốc CCCD, bằng đại học"),
-  AG(9, 0, "11:00", "Phòng Sen, tầng 3 Toà A", "Trần Quốc Việt (L&D)", "Buổi định hướng hội nhập", "Sổ ghi chép"),
-  AG(11, 0, "11:30", "Phòng IT, tầng 5 Toà A", "Phạm Minh Khoa (IT) · máy lẻ 1900", "Nhận laptop, đổi mật khẩu lần đầu, bật xác thực hai lớp", "Điện thoại để xác thực"),
-  AG(11, 30, "12:00", "Phòng Nhân sự, tầng 4 Toà A", "Đoàn Thu Hương (HR Admin)", "Đối chiếu bản gốc giấy tờ, nhận lại ngay", "Bản gốc CCCD, bằng đại học"),
-  AG(13, 30, "14:00", "Phòng Nhân sự, tầng 4 Toà A", "Lê Thanh Mai (C&B)", "Ký hợp đồng thử việc, cam kết bảo mật", "—"),
-  AG(14, 30, "16:00", "Phòng Nhân sự, tầng 4 Toà A", "Lê Hồng Nhung (quản lý), Đỗ Thanh Hà (buddy)", "Về phòng, gặp quản lý và buddy, nhận lịch tuần đầu", "—"),
+  AG(8, 30, "09:00", "Lobby, floor 1, Building A", "Mai Phương (HR) · 0912 345 678", "Meet HR, receive the employee badge, see the parking area", "Original citizen ID card and university degree"),
+  AG(9, 0, "11:00", "Sen Room, floor 3, Building A", "Trần Quốc Việt (L&D)", "Orientation session", "Notebook"),
+  AG(11, 0, "11:30", "IT Department, floor 5, Building A", "Phạm Minh Khoa (IT) · extension 1900", "Receive the laptop, change the first-time password, turn on two-factor authentication", "Phone for authentication"),
+  AG(11, 30, "12:00", "Human Resources, floor 4, Building A", "Đoàn Thu Hương (HR Admin)", "Verify original documents, returned immediately", "Original citizen ID card and university degree"),
+  AG(13, 30, "14:00", "Human Resources, floor 4, Building A", "Lê Thanh Mai (C&B)", "Sign the probation contract and confidentiality agreement", "—"),
+  AG(14, 30, "16:00", "Human Resources, floor 4, Building A", "Lê Hồng Nhung (manager), Đỗ Thanh Hà (buddy)", "Go to the department, meet your manager and buddy, receive the first-week schedule", "—"),
 ]
 
 export const JOURNEY: [string, string, string, "done" | "cur" | ""][] = [
-  ["Khởi tạo hồ sơ", "06/11/2026", "Phòng Nhân sự mở hồ sơ, gửi lời mời vào cổng", "done"],
-  ["Chuẩn bị trước ngày đầu", "06/11 – 17/11", "Bạn nộp hồ sơ; công ty chuẩn bị máy, tài khoản, thẻ, chỗ ngồi", "cur"],
-  ["Ngày đầu", "18/11/2026", "Gặp HR, định hướng, nhận máy, ký hợp đồng, gặp team", ""],
-  ["Tuần đầu", "19/11 – 25/11", "Đào tạo hội nhập, đọc policy, bài thu hoạch, check-in với quản lý", ""],
-  ["Hội nhập 30-60-90", "26/11 – 06/01/2027", "Làm theo lộ trình, buddy hỗ trợ, check-in mốc 30 và 60 ngày", ""],
-  ["Hoàn tất onboarding", "06/01/2027", "Chuyển sang đánh giá kết thúc thử việc", ""],
+  ["Case setup", "06/11/2026", "Human Resources opens the case and sends the portal invitation", "done"],
+  ["Preparation before day one", "06/11 – 17/11", "You submit documents; the company prepares the laptop, accounts, badge and seat", "cur"],
+  ["Day one", "18/11/2026", "Meet HR, attend orientation, receive the laptop, sign the contract, meet the team", ""],
+  ["First week", "19/11 – 25/11", "Integration training, policies, quiz, check-in with the manager", ""],
+  ["30-60-90 integration", "26/11 – 06/01/2027", "Follow the roadmap with buddy support; check-ins at 30 and 60 days", ""],
+  ["Onboarding completed", "06/01/2027", "Move on to the end-of-probation review", ""],
 ]
 
-export const SUGGESTIONS = ["Việc tiếp theo của tôi là gì?", "Ngày mai mấy giờ có mặt?", "Gửi xe ở đâu?", "Cần mang giấy tờ gì?", "Có cần mang laptop không?", "Tôi còn phải làm gì?", "Liên hệ ai khi cần?", "Lương trả ngày nào?"]
+export const SUGGESTIONS = ["What is my next task?", "What time do I arrive tomorrow?", "Where do I park?", "Which documents do I bring?", "Do I need to bring a laptop?", "What do I still have to do?", "Who do I contact if needed?", "When is salary paid?"]
 
 /** First week, 30-60-90 goals and personal details shown on the portal. */
 export const FIRST_WEEK: [string, string][] = [
-  ["T5 19", "Làm quen công cụ tuyển dụng (eHiring), đọc quy trình tuyển dụng"],
-  ["T6 20", "Đào tạo hội nhập: quy trình nội bộ, 13:30"],
-  ["T2 23", "Hướng dẫn policy của phòng · hạn xác nhận policy, nội quy"],
-  ["T3 24", "Theo buddy dự 2 buổi phỏng vấn"],
-  ["T4 25", "Check-in 1-1 với quản lý · hạn bài thu hoạch"],
+  ["T5 19", "Get to know the recruitment tool (eHiring), read the recruitment procedure"],
+  ["T6 20", "Integration training: internal procedures, 13:30"],
+  ["T2 23", "Department policy guide · deadline to confirm policies and regulations"],
+  ["T3 24", "Join 2 interviews with your buddy"],
+  ["T4 25", "1-1 check-in with the manager · quiz deadline"],
 ]
 export const GOALS: [string, string][] = [
-  ["30 ngày", "Nắm quy trình tuyển dụng, tự sàng lọc CV cho 2 vị trí"],
-  ["60 ngày", "Phụ trách trọn 1 vị trí từ đăng tin đến offer"],
-  ["90 ngày", "Đề xuất 1 cải tiến cho quy trình tuyển dụng"],
+  ["30 days", "Learn the recruitment procedure, screen CVs for 2 positions independently"],
+  ["60 days", "Own 1 position from job posting to offer"],
+  ["90 days", "Propose 1 improvement to the recruitment procedure"],
 ]
 /** Shown on the schedule only; it is not a task, so the "next step" card skips it. */
-export const LUNCH = AG(12, 0, "13:00", "Căng tin tầng 2, Toà A", "Cùng team", "Ăn trưa cùng team", "—")
+export const LUNCH = AG(12, 0, "13:00", "Canteen, floor 2, Building A", "With the team", "Lunch with the team", "—")
 
 export type PersonalInfo = { eName: string; eRel: string; ePhone: string; vehicle: string; plate: string; size: string; addr: string }
 export const PERSONAL_INFO: PersonalInfo = {
   eName: "Phạm Văn Hùng",
-  eRel: "Bố",
+  eRel: "Father",
   ePhone: "0987 654 321",
-  vehicle: "Xe máy",
+  vehicle: "Motorbike",
   plate: "29X1-234.56",
   size: "M",
-  addr: "Số 12 ngõ 45 Hào Nam, Ô Chợ Dừa, Đống Đa, Hà Nội",
+  addr: "12 Lane 45 Hao Nam, O Cho Dua, Dong Da, Hanoi",
 }

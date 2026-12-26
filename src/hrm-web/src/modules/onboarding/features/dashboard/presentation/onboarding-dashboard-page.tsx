@@ -24,28 +24,28 @@ const startsSoon = (c: OnbCase) => c.d0 >= DEMO_TODAY && (c.d0.getTime() - DEMO_
 
 function ReadyCell({ c, s }: Row) {
   if (c.state === "huy") return <span className="hrm-caption">—</span>
-  if (c.state === "hoinhap" || c.state === "dong") return <span className="hrm-caption">Đã vào làm</span>
+  if (c.state === "hoinhap" || c.state === "dong") return <span className="hrm-caption">Has started work</span>
   if (s.ready)
     return (
       <StatusBadge tone="approved" icon={Check}>
-        Sẵn sàng
+        Ready
       </StatusBadge>
     )
   /* Readiness is only judged on D-1; before that, show the count without a warning colour. */
   if (c.d0 > NEXT_WORKDAY)
     return (
       <span className="hrm-caption tabular-nums">
-        {READY_CODES.length - s.missing.length}/{READY_CODES.length} điều kiện · xét lúc D-1
+        {READY_CODES.length - s.missing.length}/{READY_CODES.length} conditions · checked at D-1
       </span>
     )
   return (
     <StatusBadge tone="rejected" icon={X}>
-      Thiếu {s.missing.length} việc
+      Missing {s.missing.length} tasks
     </StatusBadge>
   )
 }
 
-/** P-ONB-01 Tổng quan onboarding (UC-ONB-10): sẵn sàng ngày đầu, việc trễ theo bên. */
+/** P-ONB-01 Onboarding overview (UC-ONB-10): day-one readiness, overdue tasks by party. */
 export function OnboardingDashboardPage() {
   const nav = useNavigate()
   const toast = useToast()
@@ -58,11 +58,11 @@ export function OnboardingDashboardPage() {
   const atRisk = open.filter((r) => r.c.d0.getTime() === NEXT_WORKDAY.getTime() && r.c.state !== "hoinhap" && !r.s.ready)
   const late = open.reduce((n, r) => n + r.s.late, 0)
   const kpis: [string, number, LucideIcon, string?][] = [
-    ["Hồ sơ đang mở", open.length, Users],
-    ["Vào làm trong 7 ngày", open.filter((r) => startsSoon(r.c)).length, CalendarDays],
-    ["Chưa sẵn sàng tại D-1", atRisk.length, AlertTriangle, "text-err-fg"],
-    ["Việc trễ hạn", late, Clock, "text-warn-fg"],
-    ["Hồ sơ chờ kiểm tra giấy tờ", cases.filter(hasPendingDocs).length, FileText],
+    ["Open cases", open.length, Users],
+    ["Starting within 7 days", open.filter((r) => startsSoon(r.c)).length, CalendarDays],
+    ["Not ready at D-1", atRisk.length, AlertTriangle, "text-err-fg"],
+    ["Overdue tasks", late, Clock, "text-warn-fg"],
+    ["Cases waiting for document review", cases.filter(hasPendingDocs).length, FileText],
   ]
   const match: Record<Filter, (r: Row) => boolean> = {
     all: () => true,
@@ -80,12 +80,12 @@ export function OnboardingDashboardPage() {
     <Page>
       <PageHeader
         breadcrumb="Onboarding"
-        title="Tổng quan onboarding"
-        description="Theo dõi hồ sơ theo ngày đi làm, mức sẵn sàng ngày đầu và việc trễ hạn của từng bên (UC-ONB-10)."
+        title="Onboarding overview"
+        description="Track cases by start date, day-one readiness and overdue tasks of each party (UC-ONB-10)."
         actions={
           <Button onClick={() => nav("/onboarding/processes")}>
             <Plus />
-            Tạo hồ sơ
+            Create case
           </Button>
         }
       />
@@ -93,11 +93,11 @@ export function OnboardingDashboardPage() {
         <MessageBar key={c.id} intent="error">
           <div className="flex flex-wrap items-center gap-3">
             <span className="min-w-[240px] flex-1">
-              <b>{c.name}</b> đi làm ngày mai ({WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}) nhưng <b>chưa sẵn sàng</b>: còn {s.missing.length} việc bắt buộc chưa xong (
+              <b>{c.name}</b> starts tomorrow ({WEEKDAY_SHORT[c.d0.getDay()]}, {fmtDate(c.d0)}) but is <b>not ready</b>: {s.missing.length} required tasks are not done (
               {s.missing.map((t) => t.code).join(", ")}).
             </span>
             <Link to={`/onboarding/cases/${c.id}`} className={buttonVariants({ variant: "outline" })}>
-              Mở hồ sơ
+              Open case
             </Link>
           </div>
         </MessageBar>
@@ -115,45 +115,45 @@ export function OnboardingDashboardPage() {
       </div>
       {showAi && (
         <AiSuggestion
-          label="Gợi ý của AI · rủi ro tuần này"
-          meta="Số liệu do hệ thống tính từ ticket thực hiện. AI chỉ gợi ý, không tự nhắc thay bạn."
-          applyLabel="Nhắc trưởng bộ phận IT"
+          label="AI suggestion · risks this week"
+          meta="Figures are calculated by the system from work tickets. AI only suggests; it does not send reminders for you."
+          applyLabel="Remind the head of IT"
           onApply={() => {
-            toast("Đã gửi nhắc tới trưởng bộ phận IT kèm 4 ticket sắp đến hạn.")
+            toast("Reminder sent to the head of IT with 4 tickets due soon.")
             setShowAi(false)
           }}
           onDismiss={() => setShowAi(false)}
         >
-          IT đang giữ 4 ticket cấp phát có hạn trong 3 ngày làm việc tới, 1 ticket đã trễ (laptop của Phạm Thu Trang). Nên báo trưởng bộ phận IT trước 15:00 hôm nay để kịp ngày đi làm 18/11.
+          IT holds 4 provisioning tickets due within the next 3 working days, and 1 is already late (the laptop of Phạm Thu Trang). Notify the head of IT before 15:00 today to be ready for the 18/11 start date.
         </AiSuggestion>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
-          label="Lọc hồ sơ"
+          label="Filter cases"
           value={f}
           onChange={setF}
           options={[
-            { value: "open", label: "Đang mở" },
-            { value: "soon", label: "Vào làm trong 7 ngày" },
-            { value: "notready", label: "Chưa sẵn sàng" },
-            { value: "late", label: "Có việc trễ" },
-            { value: "all", label: "Tất cả" },
+            { value: "open", label: "Open" },
+            { value: "soon", label: "Starting within 7 days" },
+            { value: "notready", label: "Not ready" },
+            { value: "late", label: "Has overdue tasks" },
+            { value: "all", label: "All" },
           ]}
         />
         <span className="flex-1" />
         <div className="relative w-[280px]">
           <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-fg3" aria-hidden />
           <label htmlFor="dash-q" className="sr-only">
-            Tìm hồ sơ
+            Search cases
           </label>
-          <Input id="dash-q" className="pl-8" placeholder="Tìm theo tên, vị trí, phòng ban" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input id="dash-q" className="pl-8" placeholder="Search by name, position, department" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
-        <table className="w-full min-w-[1120px] text-left" aria-label="Hồ sơ onboarding">
+        <table className="w-full min-w-[1120px] text-left" aria-label="Onboarding cases">
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
-              {["Nhân viên mới", "Phòng ban · địa điểm", "Ngày đi làm", "Trạng thái hồ sơ", "Tiến độ", "Sẵn sàng ngày đầu", "Việc trễ"].map((h) => (
+              {["New employee", "Department · location", "Start date", "Case status", "Progress", "Ready for day one", "Overdue tasks"].map((h) => (
                 <th key={h} className="h-10 px-3 font-semibold">
                   {h}
                 </th>
@@ -199,7 +199,7 @@ export function OnboardingDashboardPage() {
                       <span className="hrm-caption">—</span>
                     ) : (
                       <div className="flex min-w-[110px] items-center gap-2">
-                        <ProgressBar value={s.pct} label={`Tiến độ việc bắt buộc của ${c.name}`} />
+                        <ProgressBar value={s.pct} label={`Required task progress of ${c.name}`} />
                         <span className="hrm-caption tabular-nums">{s.pct}%</span>
                       </div>
                     )}
@@ -210,7 +210,7 @@ export function OnboardingDashboardPage() {
                   <td className="px-3 py-2">
                     {s.late ? (
                       <StatusBadge tone="overdue" icon={AlertTriangle}>
-                        {s.late} việc
+                        {s.late} tasks
                       </StatusBadge>
                     ) : (
                       <span className="hrm-caption">0</span>
@@ -222,11 +222,11 @@ export function OnboardingDashboardPage() {
           </tbody>
         </table>
         {shown.length === 0 && (
-          <EmptyState icon={Users} title="Không có hồ sơ nào">
-            <p>Không có hồ sơ khớp bộ lọc.</p>
+          <EmptyState icon={Users} title="No cases">
+            <p>No cases match the filter.</p>
             <Button variant="outline" className="mt-3" onClick={() => nav("/onboarding/processes")}>
               <Plus />
-              Tạo hồ sơ
+              Create case
             </Button>
           </EmptyState>
         )}
