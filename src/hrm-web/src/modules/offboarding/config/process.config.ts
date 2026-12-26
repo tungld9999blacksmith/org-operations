@@ -1,6 +1,7 @@
 import type { ProcessConfig } from "@/shared/process-engine/config"
 import { lateSteps, stepDate, stepTime } from "@/shared/process-engine/engine"
 import { BUSY, CONTRACTS, earliestLWD, HR_NAME, LEAVER, MEMBERS, NOTICE, OWNER_DEPTS, REASONS, VARIANTS } from "@/modules/offboarding/mocks/process.data"
+import { INTAKE_SAMPLES, PEOPLE_DEPTS } from "@/modules/offboarding/mocks/intake.data"
 import { OFB_CLOCK } from "@/config/demo-clock.config"
 import { fmtDate, fromIso, normalize, WEEKDAY_SHORT } from "@/shared/lib/dates"
 import { TIME_STATUS_LABEL } from "@/shared/lib/time-status"
@@ -27,7 +28,15 @@ export const offboardingConfig: ProcessConfig = {
   dayOptions: [-15, -10, -8, -5, -3, -2, -1, 0, 1, 3, 5, 10, 14],
   groupOf: (s, anchor) => (s.kind === "people" ? "Bước đầu" : s.offset < 0 ? "Trước ngày cuối" : s.offset === 0 ? `LWD · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "Sau ngày cuối"),
   listPath: "/offboarding",
-  intakeSources: ["Nhập từ đơn nghỉ việc đã duyệt", "Tải Excel, CSV", "Quét PDF, ảnh (OCR)", "Dán văn bản"],
+  peopleDepts: PEOPLE_DEPTS,
+  intakeSources: [
+    { kind: "system", label: "Nhập từ đơn nghỉ việc đã duyệt" },
+    { kind: "excel", label: "Tải Excel, CSV" },
+    { kind: "ocr", label: "Quét PDF, ảnh (OCR)" },
+    { kind: "paste", label: "Dán văn bản" },
+  ],
+  intakeSamples: INTAKE_SAMPLES,
+  assistantSuggestions: ["Kiểm tra xung đột", "Tóm tắt kế hoạch", "Chặng nào quá hạn?"],
   peopleStepTitle: "Hồ sơ người nghỉ",
   personFields: [
     { key: "reason", label: "Lý do nghỉ", options: REASONS },

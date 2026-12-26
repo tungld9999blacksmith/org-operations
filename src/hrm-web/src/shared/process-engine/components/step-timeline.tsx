@@ -4,9 +4,9 @@ import { cn } from "cn"
 
 import { Button } from "@/shared/components/ui/button"
 import { TimeStatusBadge } from "@/shared/components/time-status-badge"
-import type { ProcessConfig } from "@/shared/process-engine/config"
+import type { IntakeKind, ProcessConfig } from "@/shared/process-engine/config"
 import { anchorOf, lateSteps, outcomeDone, ownerLevel, sortedSteps, stepTime, ticketStats, type OwnerLevel } from "@/shared/process-engine/engine"
-import type { Update } from "@/shared/process-engine/mutations"
+import { addStep, type Update } from "@/shared/process-engine/mutations"
 import type { Process, Step } from "@/shared/process-engine/types"
 import { StepDetails } from "@/shared/process-engine/components/step-details"
 import { dayLabel, fmtDate, fmtTime } from "@/shared/lib/dates"
@@ -25,10 +25,11 @@ type Props = {
   onOpenPerson: (id: string) => void
   onCreateTicket: (step: Step, person: string | null) => void
   onViewTicket: (step: Step) => void
+  onIntake: (kind: IntakeKind) => void
 }
 
 /** Timeline các chặng: stepper ngang đánh số (role=tablist), bấm số mở nội dung chặng, nội dung cuộn riêng. */
-export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTicket, onViewTicket }: Props) {
+export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTicket, onViewTicket, onIntake }: Props) {
   const steps = sortedSteps(p)
   const selId = steps.some((s) => s.id === p.selectedStepId) ? p.selectedStepId! : steps[0]?.id
   const idx = steps.findIndex((s) => s.id === selId)
@@ -141,15 +142,22 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
           title="Thêm chặng"
           className="mb-5 shrink-0 rounded-full border border-dashed border-stroke1"
           onClick={() => {
-            const id = uid("s")
-            update((x) => ({
-              ...x,
-              selectedStepId: id,
-              steps: [
-                ...x.steps,
-                { id, title: "Chặng mới", offset: 0, start: "15:00", end: "16:00", deadlineOnly: false, place: "", personAction: "", owner: { mode: "dept", dept: cfg.ownerDepts[0], state: "none" }, docs: [], variant: null, values: {}, outcomes: [] },
-              ],
-            }))
+            const outcome = (text: string, who: string) => ({ id: uid("o"), text, who, done: null, acks: {} })
+            update(
+              addStep({
+                title: "Chặng mới",
+                offset: 0,
+                start: "16:00",
+                end: "16:30",
+                deadlineOnly: false,
+                place: "",
+                personAction: "",
+                owner: { mode: "dept", dept: cfg.ownerDepts[0], state: "none" },
+                docs: [],
+                variant: null,
+                outcomes: [outcome("Hoàn thành chặng", cfg.ownerDepts[0]), outcome("Xác nhận đã tham gia hoặc đã nhận", cfg.peopleLabel)],
+              }),
+            )
           }}
         >
           <Plus />
@@ -183,6 +191,8 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <StepDetails
+              key={cur.id}
+              onIntake={onIntake}
               cfg={cfg}
               process={p}
               step={cur}

@@ -1,0 +1,303 @@
+import * as React from "react"
+import { Check, FileText, Send, Sparkles, X } from "lucide-react"
+import { cn } from "cn"
+
+import { Button } from "@/shared/components/ui/button"
+import { Checkbox, Field, Input, NativeSelect, Textarea } from "@/shared/components/ui/field"
+import { Sheet } from "@/shared/components/ui/sheet"
+import { AiSuggestion } from "@/shared/components/primitives"
+import { ReasonDialog } from "@/shared/components/reason-dialog"
+import { useToast } from "@/shared/components/toast"
+import type { AgentDraft, ProcessConfig } from "@/shared/process-engine/config"
+import { nowText, prepTime, sortedSteps } from "@/shared/process-engine/engine"
+import { patchPrep, type Update } from "@/shared/process-engine/mutations"
+import type { PrepNote, PrepTask, Process } from "@/shared/process-engine/types"
+import { WhoSelect } from "@/shared/process-engine/components/who-select"
+import { dayLabel, fmtDate } from "@/shared/lib/dates"
+import { uid } from "@/shared/lib/store"
+
+const COMMANDS: [string, string][] = [
+  ["/soan", "Soạn nội dung cho việc này"],
+  ["/tomtat", "Tóm tắt tài liệu đã đính kèm"],
+  ["/viecnho", "Tách thành các việc nhỏ"],
+  ["/email", "Soạn email gửi người liên quan"],
+]
+
+/** Draft used when the module has no draft of its own. */
+function commonDraft(cfg: ProcessConfig, p: Process, c: PrepTask, cmd: string, prompt: string): AgentDraft {
+  const docs = c.docs.map((d) => p.library.find((l) => l.id === d)?.name).filter(Boolean)
+  const due = fmtDate(prepTime(p, c.offset, false, cfg).dueAt)
+  if (cmd === "/viecnho") {
+    const subtasks = [`Kiểm tra nội dung hiện có của "${c.text}"`, `Gửi ${c.who} xác nhận phần cần cập nhật`, "Lưu bản mới vào thư viện tài liệu"]
+    return { text: `Tách "${c.text}" thành ${subtasks.length} việc:\n${subtasks.map((s) => `• ${s}`).join("\n")}`, subtasks }
+  }
+  if (cmd === "/tomtat")
+    return { text: docs.length ? `Tài liệu đính kèm: ${docs.join(", ")}.\nBản tóm tắt có khi nối dịch vụ AI.` : "Việc này chưa có tài liệu đính kèm. Đính kèm từ Tài liệu đã import rồi gọi lại /tomtat." }
+  if (cmd === "/email") return { text: `Chào ${c.who},\nPhòng Nhân sự nhờ anh/chị hoàn thành "${c.text}" trước ${due}.\nCảm ơn anh/chị.\n${cfg.hrName}` }
+  return { text: `${prompt ? `Theo yêu cầu "${prompt}":\n` : ""}Đề xuất cho "${c.text}":\n• Người thực hiện: ${c.who}\n• Hoàn thành trước ${due}\n• Báo kết quả trong checklist và gắn tài liệu liên quan` }
+}
+
+/** Details of one preparation task: notes, documents and agent drafts. Drafts wait for Áp dụng or Bỏ qua. */
+export function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: ProcessConfig; process: Process; taskId: string; update: Update; onClose: () => void }) {
+  const toast = useToast()
+  const c = p.prep.find((x) => x.id === taskId)
+  const [text, setText] = React.useState("")
+  const [prompt, setPrompt] = React.useState<string | null>(null)
+  const [active, setActive] = React.useState(0)
+  const [menuClosed, setMenuClosed] = React.useState(false)
+  const [removing, setRemoving] = React.useState(false)
+  const inputRef = React.useRef<HTMLTextAreaElement>(null)
+  if (!c) return null
+
+  const slash = /^\/(\w*)$/.exec(text)
+  const options = slash && !menuClosed ? COMMANDS.filter(([cmd]) => cmd.startsWith(`/${slash[1]}`)) : []
+  const patch = (fn: (t: PrepTask) => PrepTask) => update(patchPrep(c.id, fn))
+  const addNote = (n: Omit<PrepNote, "at">) => patch((x) => ({ ...x, notes: [...x.notes, { ...n, at: nowText(cfg) }] }))
+  const draft = (cmd: string, ask: string, label = cmd) => {
+    const out = cfg.agentDraft?.(p, c, cmd, ask) ?? commonDraft(cfg, p, c, cmd, ask)
+    addNote({ who: "AI", text: out.text, ai: { cmd: label, subtasks: out.subtasks } })
+  }
+  const choose = (cmd: string) => {
+    setText(`${cmd} `)
+    inputRef.current?.focus()
+  }
+  const send = () => {
+    const v = text.trim()
+    if (!v) {
+      toast("Nhập ghi chú hoặc gõ / để gọi agent.", "info")
+      return
+    }
+    const m = /^(\/\w+)\s*([\s\S]*)$/.exec(v)
+    if (m && COMMANDS.some(([cmd]) => cmd === m[1])) draft(m[1], m[2])
+    else addNote({ who: cfg.hrName, text: v })
+    setText("")
+  }
+  const askAgent = () => {
+    if (prompt === null) {
+      setPrompt("")
+      return
+    }
+    draft("/soan", prompt.trim(), "Nhờ agent")
+    setPrompt(null)
+  }
+  const apply = (index: number, note: PrepNote) => {
+    const sub = note.ai?.subtasks
+    const done = sub ? `Đã thêm ${sub.length} việc vào checklist.` : "Đã lưu làm nội dung của việc này. Xem ở Tài liệu đã export."
+    update((x) => {
+      const at = x.prep.findIndex((t) => t.id === c.id)
+      const prep = x.prep.map((t) => (t.id === c.id ? { ...t, notes: t.notes.map((n, i) => (i === index ? { ...n, ai: { ...n.ai!, done } } : n)) } : t))
+      if (sub) prep.splice(at + 1, 0, ...sub.map((s) => ({ id: uid("c"), text: s, done: false, who: c.who, offset: c.offset, stepId: c.stepId, notes: [], docs: [] })))
+      return {
+        ...x,
+        prep,
+        exported: sub
+          ? x.exported
+          : [{ id: uid("e"), type: "AI" as const, name: `${c.text} · nội dung AI soạn`, by: `AI soạn · ${cfg.hrName} áp dụng`, ai: true, at: nowText(cfg), stepId: c.stepId, body: note.text }, ...x.exported],
+      }
+    })
+    toast(done)
+  }
+
+  return (
+    <>
+      <Sheet
+        open
+        onOpenChange={(o) => !o && onClose()}
+        title={c.text}
+        description={`Việc chuẩn bị · hạn ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
+        footer={
+          <div className="flex w-full flex-col gap-2">
+            {prompt !== null && (
+              <Field label="Bạn muốn agent làm gì?" htmlFor="pt-prompt">
+                <Input
+                  id="pt-prompt"
+                  autoFocus
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) askAgent()
+                  }}
+                  placeholder="Ví dụ: soạn email nhắc quản lý xác nhận buddy trước thứ Sáu"
+                />
+              </Field>
+            )}
+            {options.length > 0 && (
+              <div id="pt-slash" role="listbox" aria-label="Lệnh cho agent" className="flex flex-col rounded-lg border border-stroke2 bg-bg1 p-1 shadow-sh8">
+                {options.map(([cmd, label], i) => (
+                  <button
+                    key={cmd}
+                    id={`pt-slash-${i}`}
+                    type="button"
+                    role="option"
+                    aria-selected={i === active}
+                    onClick={() => choose(cmd)}
+                    className={cn("flex min-h-9 items-center gap-3 rounded px-2 text-left hover:bg-bg3", i === active && "bg-brand-bg2")}
+                  >
+                    <code className="w-20 text-[13px] font-semibold">{cmd}</code>
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <label htmlFor="pt-note" className="sr-only">
+              Ghi chú
+            </label>
+            <Textarea
+              ref={inputRef}
+              id="pt-note"
+              rows={2}
+              value={text}
+              aria-controls={options.length ? "pt-slash" : undefined}
+              aria-activedescendant={options.length ? `pt-slash-${active}` : undefined}
+              onChange={(e) => {
+                setText(e.target.value)
+                setActive(0)
+                setMenuClosed(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return
+                if (options.length) {
+                  const move = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+                  if (move) setActive((active + move + options.length) % options.length)
+                  else if (e.key === "Enter" || e.key === "Tab") choose(options[active][0])
+                  else if (e.key === "Escape") setMenuClosed(true)
+                  else return
+                  e.preventDefault()
+                  e.stopPropagation()
+                } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+              placeholder="Thêm ghi chú. Gõ / để gọi agent: /soan, /tomtat, /viecnho, /email"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="destructive" onClick={() => setRemoving(true)}>
+                Xoá việc
+              </Button>
+              <span className="flex-1" />
+              <Button variant="outline" onClick={askAgent}>
+                <Sparkles className="text-sapphire-fg" />
+                Nhờ agent
+              </Button>
+              <Button onClick={send}>
+                <Send />
+                Gửi
+              </Button>
+            </div>
+          </div>
+        }
+      >
+        <label className="flex min-h-9 items-center gap-2 self-start">
+          <Checkbox checked={c.done} onChange={(e) => patch((x) => ({ ...x, done: e.target.checked }))} />
+          Đã xong việc này
+        </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[12px] leading-4 font-semibold text-fg2" aria-hidden>
+              Người thực hiện
+            </span>
+            <WhoSelect
+              cfg={cfg}
+              process={p}
+              id="pt-who"
+              label="Người thực hiện"
+              value={c.who}
+              onChange={(v) => {
+                patch((x) => ({ ...x, who: v }))
+                toast(`Đã giao "${c.text}" cho ${v}.`, "info")
+              }}
+              className="h-9 w-full max-w-none"
+            />
+          </div>
+          <Field label="Gắn với chặng" htmlFor="pt-step">
+            <NativeSelect id="pt-step" value={c.stepId ?? ""} onChange={(e) => patch((x) => ({ ...x, stepId: e.target.value || null }))}>
+              <option value="">Không gắn chặng</option>
+              {sortedSteps(p)
+                .filter((s) => s.kind !== "people")
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+            </NativeSelect>
+          </Field>
+        </div>
+        <Field label="Tài liệu" htmlFor="pt-doc">
+          {c.docs.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {c.docs.map((d) => {
+                const doc = p.library.find((l) => l.id === d)
+                return doc ? (
+                  <span key={d} className="inline-flex h-7 items-center gap-1 rounded-sm border border-stroke2 bg-bg1 pr-0.5 pl-2 text-[12px]">
+                    <FileText className="size-3.5" aria-hidden />
+                    {doc.name}
+                    <Button variant="ghost" size="icon-xs" aria-label={`Bỏ ${doc.name}`} onClick={() => patch((x) => ({ ...x, docs: x.docs.filter((y) => y !== d) }))}>
+                      <X />
+                    </Button>
+                  </span>
+                ) : null
+              })}
+            </div>
+          )}
+          <NativeSelect id="pt-doc" value="" onChange={(e) => e.target.value && patch((x) => ({ ...x, docs: [...x.docs, e.target.value] }))}>
+            <option value="">+ Đính kèm từ Tài liệu đã import</option>
+            {p.library
+              .filter((l) => !c.docs.includes(l.id))
+              .map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+          </NativeSelect>
+        </Field>
+        <section className="flex flex-col gap-2" aria-live="polite">
+          <h3 className="text-[12px] font-semibold text-fg2">Ghi chú và trao đổi</h3>
+          {c.notes.length === 0 && <span className="hrm-caption">Chưa có ghi chú.</span>}
+          {c.notes.map((n, i) =>
+            n.ai ? (
+              <AiSuggestion
+                key={i}
+                label={`Gợi ý của AI · ${n.ai.cmd} · ${n.at}`}
+                meta={
+                  n.ai.done && (
+                    <span className="flex items-center gap-1">
+                      <Check className="size-3.5" aria-hidden />
+                      {n.ai.done}
+                    </span>
+                  )
+                }
+                onApply={n.ai.done ? undefined : () => apply(i, n)}
+                onDismiss={n.ai.done ? undefined : () => patch((x) => ({ ...x, notes: x.notes.filter((_, j) => j !== i) }))}
+              >
+                {n.text}
+              </AiSuggestion>
+            ) : (
+              <div key={i} className="rounded-lg bg-bg2 p-2">
+                <div className="hrm-caption">
+                  {n.who} · {n.at}
+                </div>
+                <div className="whitespace-pre-line">{n.text}</div>
+              </div>
+            ),
+          )}
+        </section>
+      </Sheet>
+      {removing && (
+        <ReasonDialog
+          title="Xoá việc chuẩn bị"
+          description={`Xoá "${c.text}" cùng ghi chú của việc này khỏi checklist.`}
+          requiredMessage="Nhập lý do xoá."
+          confirmLabel="Xoá việc"
+          destructive
+          onClose={() => setRemoving(false)}
+          onConfirm={() => {
+            update((x) => ({ ...x, prep: x.prep.filter((y) => y.id !== c.id) }))
+            toast("Đã xoá việc.", "info")
+            onClose()
+          }}
+        />
+      )}
+    </>
+  )
+}

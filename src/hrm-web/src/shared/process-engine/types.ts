@@ -70,6 +70,14 @@ export type Step = {
   ticket?: TicketInfo
 }
 
+export type PrepNote = {
+  who: string
+  at: string
+  text: string
+  /** Set on an agent draft: it only counts after a person applies it (`done`). */
+  ai?: { cmd: string; subtasks?: string[]; done?: string }
+}
+
 export type PrepTask = {
   id: string
   text: string
@@ -77,7 +85,7 @@ export type PrepTask = {
   who: string
   offset: number
   stepId: string | null
-  notes: { who: string; at: string; text: string }[]
+  notes: PrepNote[]
   docs: string[]
 }
 

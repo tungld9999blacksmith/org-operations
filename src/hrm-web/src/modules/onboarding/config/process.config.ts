@@ -1,9 +1,9 @@
 import type { ProcessConfig } from "@/shared/process-engine/config"
-import { lateSteps, stepDate, stepTime } from "@/shared/process-engine/engine"
 import { BUSY, HR_NAME, MEMBERS, NEW_HIRE, OWNER_DEPTS, VARIANTS } from "@/modules/onboarding/mocks/process.data"
+import { INTAKE_SAMPLES, PEOPLE_DEPTS } from "@/modules/onboarding/mocks/intake.data"
+import { onboardingAgentDraft, onboardingAssistant } from "@/modules/onboarding/services/process.assistant"
 import { ONB_CLOCK } from "@/config/demo-clock.config"
-import { fmtDate, normalize, WEEKDAY_SHORT } from "@/shared/lib/dates"
-import { TIME_STATUS_LABEL } from "@/shared/lib/time-status"
+import { fmtDate, WEEKDAY_SHORT } from "@/shared/lib/dates"
 
 /** Cấu hình engine process cho Onboarding (mốc D0). */
 export const onboardingConfig: ProcessConfig = {
@@ -28,38 +28,21 @@ export const onboardingConfig: ProcessConfig = {
   groupOf: (s, anchor) =>
     s.kind === "people" ? "Bước đầu" : s.offset < 0 ? "Trước ngày đầu" : s.offset === 0 ? `Ngày đầu · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "Tuần đầu",
   listPath: "/onboarding/processes",
-  intakeSources: ["Nhập từ eHiring", "Tải Excel, CSV", "Quét PDF, ảnh (OCR)", "Dán văn bản"],
+  peopleDepts: PEOPLE_DEPTS,
+  intakeSources: [
+    { kind: "system", label: "Nhập từ eHiring" },
+    { kind: "excel", label: "Tải Excel, CSV" },
+    { kind: "ocr", label: "Quét PDF, ảnh (OCR)" },
+    { kind: "paste", label: "Dán văn bản" },
+  ],
+  intakeSamples: INTAKE_SAMPLES,
+  assistantSuggestions: ["Kiểm tra xung đột", "Dời định hướng sang 09:30", "Thêm chặng nhận vé xe tháng", "Tóm tắt kế hoạch gửi quản lý"],
   peopleStepTitle: "Hồ sơ người mới",
-  assistant: (p, q) => {
-    const t = normalize(q)
-    if (/xung dot|kiem tra/.test(t)) {
-      const declined = p.steps.filter((s) => s.owner?.state === "declined")
-      const none = p.steps.filter((s) => s.owner?.state === "none")
-      const busy = p.steps.filter((s) => s.owner?.person && BUSY[s.owner.person])
-      return {
-        text:
-          [
-            ...declined.map((s) => `• "${s.title}": ${s.owner!.person} từ chối (${s.owner!.reason}).`),
-            ...none.map((s) => `• "${s.title}": chưa gửi ticket.`),
-            ...busy.map((s) => `• "${s.title}": ${s.owner!.person} — ${BUSY[s.owner!.person!]}.`),
-          ].join("\n") || "Không thấy xung đột lịch hay chặng chưa có người nhận.",
-        source: "Timeline các chặng, lịch rảnh nhập trong HRM",
-      }
-    }
-    if (/qua han|tre|cham/.test(t)) {
-      const late = lateSteps(p, onboardingConfig)
-      return {
-        text: late.length ? late.map((s) => `• ${s.title} · ${TIME_STATUS_LABEL[stepTime(p, s, onboardingConfig).status]} · ${fmtDate(stepDate(p, s))}`).join("\n") : "Chưa có chặng nào quá hạn.",
-        source: "Hạn và trạng thái thời gian do hệ thống tính",
-      }
-    }
-    if (/tom tat|ke hoach/.test(t))
-      return {
-        text: `${p.name}: ${p.people.length} người mới, ${p.steps.length - 1} chặng, ngày đi làm ${fmtDate(new Date(p.anchorDate))}.\n${p.steps.filter((s) => s.offset === 0).map((s) => `• ${s.start} ${s.title}`).join("\n")}`,
-        source: "Timeline các chặng",
-      }
-    return {
-      text: "Mình chưa xử lý được yêu cầu này trong prototype. Thử: \"kiểm tra xung đột\", \"chặng nào quá hạn\", \"tóm tắt kế hoạch\".",
-    }
-  },
+  personFields: [
+    { key: "level", label: "Cấp bậc", section: "basic", placeholder: "Ví dụ: Junior, Senior" },
+    { key: "workEmail", label: "Email công ty", section: "contact", placeholder: "IT cấp ở chặng thiết bị và tài khoản" },
+    { key: "contract", label: "Loại hợp đồng", section: "contact", options: ["Thử việc 2 tháng", "Thử việc 1 tháng", "Chính thức", "Cộng tác viên"] },
+  ],
+  assistant: (p, q, ctx) => onboardingAssistant(onboardingConfig, p, q, ctx),
+  agentDraft: onboardingAgentDraft,
 }

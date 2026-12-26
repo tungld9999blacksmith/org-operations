@@ -74,6 +74,41 @@ export function publishErrors(p: Process, cfg: ProcessConfig): string[] {
   return [...e, ...(cfg.extraPublishChecks?.(p) ?? [])]
 }
 
+const toMinutes = (t: string) => {
+  const [h, m] = t.split(":").map(Number)
+  return h * 60 + (m || 0)
+}
+/** Adds minutes to an "HH:mm" time. */
+export const shiftTime = (t: string, minutes: number) => {
+  const n = Math.min(23 * 60 + 59, toMinutes(t) + minutes)
+  return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`
+}
+export const minutesBetween = (a: string, b: string) => toMinutes(b) - toMinutes(a)
+
+/** Things HR should look at before publishing: overlaps on the anchor day, tickets not accepted, missing profile data. */
+export function planIssues(p: Process, cfg: ProcessConfig): string[] {
+  const out: string[] = []
+  const day = sortedSteps(p).filter((s) => s.kind !== "people" && s.offset === 0 && !s.deadlineOnly && s.start)
+  day.slice(1).forEach((b, i) => {
+    const a = day[i]
+    if (a.end && a.end > b.start) out.push(`Trùng giờ: "${a.title}" kết thúc ${a.end}, "${b.title}" bắt đầu ${b.start}.`)
+  })
+  p.steps.forEach((s) => {
+    const o = s.owner
+    if (o?.state === "none") out.push(`Chưa gửi ticket: "${s.title}".`)
+    if (o?.state === "declined") out.push(`Bị từ chối: "${s.title}" (${o.person}).`)
+    if (o?.state === "pending" && o.person && cfg.busy[o.person]) out.push(`Có thể không kịp: ${o.person} ${cfg.busy[o.person].toLowerCase()} ("${s.title}").`)
+  })
+  p.people.filter((x) => !x.title || !x.dept).forEach((x) => out.push(`${x.name || "Một " + cfg.personNoun} thiếu ${!x.title ? "chức danh" : "phòng ban"}.`))
+  return out
+}
+
+/** Publishing sends the tickets that are still waiting. */
+export const sendRemainingTickets = (s: Step): Step => {
+  if (s.owner?.state !== "none") return s
+  return { ...s, owner: s.owner.mode === "person" && s.owner.person ? { ...s.owner, state: "pending" } : { ...s.owner, mode: "dept", state: "sent" } }
+}
+
 export const nowText = (cfg: ProcessConfig) => `${fmtDate(cfg.clock)} ${fmtTime(new Date())}`
 
 export const availability = (cfg: ProcessConfig, name: string) =>

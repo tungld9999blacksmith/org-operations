@@ -1,18 +1,20 @@
+import * as React from "react"
 import { AlertTriangle, Check, ChevronRight, FileText, Plus, ScanSearch, Users, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { Checkbox, Field, Input, NativeSelect, Textarea } from "@/shared/components/ui/field"
 import { Avatar } from "@/shared/components/primitives"
 import { StatusBadge, Tag } from "@/shared/components/status-badge"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
+import { ReasonDialog } from "@/shared/components/reason-dialog"
 import { useToast } from "@/shared/components/toast"
-import type { ProcessConfig } from "@/shared/process-engine/config"
-import { anchorOf, stepDate } from "@/shared/process-engine/engine"
-import { patchStep, type Update } from "@/shared/process-engine/mutations"
+import type { IntakeKind, ProcessConfig } from "@/shared/process-engine/config"
+import { anchorOf, sortedSteps, stepDate } from "@/shared/process-engine/engine"
+import { NEW_PERSON, patchStep, type Update } from "@/shared/process-engine/mutations"
 import type { Process, Step } from "@/shared/process-engine/types"
 import { OutcomeList } from "@/shared/process-engine/components/outcome-list"
 import { OwnerBlock } from "@/shared/process-engine/components/owner-block"
 import { addWorkingDays, dayLabel, fmtDate } from "@/shared/lib/dates"
-import { uid } from "@/shared/lib/store"
 
 type Props = {
   cfg: ProcessConfig
@@ -22,12 +24,19 @@ type Props = {
   onOpenPerson: (id: string) => void
   onCreateTicket: (person: string | null) => void
   onViewTicket: () => void
+  onIntake: (kind: IntakeKind) => void
 }
 
 /** Nội dung một chặng: kết quả cần đạt, giờ, địa điểm, việc của người trong process, phụ trách, tài liệu, khác nhau theo người. */
 export function StepDetails(props: Props) {
+  return props.step.kind === "people" ? <PeopleStep {...props} /> : <ActivityStep {...props} />
+}
+
+function ActivityStep(props: Props) {
   const { cfg, process: p, step: s, update } = props
-  if (s.kind === "people") return <PeopleStep {...props} />
+  const toast = useToast()
+  const [dialog, setDialog] = React.useState<"variant" | "delete" | null>(null)
+  const [variantKey, setVariantKey] = React.useState(Object.keys(cfg.variants)[0])
   const set = (patch: Partial<Step>) => update(patchStep(s.id, (st) => ({ ...st, ...patch })))
   const variant = s.variant ? cfg.variants[s.variant] : null
 
@@ -136,6 +145,13 @@ export function StepDetails(props: Props) {
                 </tr>
               </thead>
               <tbody>
+                {p.people.length === 0 && (
+                  <tr>
+                    <td colSpan={variant.columns.length + 1} className="hrm-caption px-3 py-2">
+                      Chưa có {cfg.personNoun}.
+                    </td>
+                  </tr>
+                )}
                 {p.people.map((x) => (
                   <tr key={x.id} className="border-t border-stroke2">
                     <td className="px-3 py-2">
@@ -169,32 +185,72 @@ export function StepDetails(props: Props) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(cfg.variants).map(([k, v]) => (
-            <Button key={k} variant="ghost" size="sm" onClick={() => set({ variant: k })}>
-              <Users />
-              Bật "{v.label}"
-            </Button>
-          ))}
-        </div>
+        <Button variant="ghost" className="self-start" onClick={() => setDialog("variant")}>
+          <Users />
+          Bật "Khác nhau theo người"
+        </Button>
       )}
       <div className="border-t border-stroke2 pt-3">
         <Button
           variant="destructive"
-          onClick={() => {
-            if (window.confirm(`Xoá chặng "${s.title}"? Ticket đã gửi của chặng sẽ bị huỷ.`)) update((x) => ({ ...x, steps: x.steps.filter((y) => y.id !== s.id), selectedStepId: undefined }))
-          }}
+          onClick={() => setDialog("delete")}
         >
           <X />
           Xoá chặng
         </Button>
       </div>
+      <Dialog open={dialog === "variant"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Khác nhau theo người</DialogTitle>
+            <DialogDescription>Chọn loại thông tin khác nhau giữa các {cfg.personNoun} ở chặng này. Các chặng HR quản lý vẫn giữ chung.</DialogDescription>
+          </DialogHeader>
+          <Field label="Loại" htmlFor={`vk-${s.id}`}>
+            <NativeSelect id={`vk-${s.id}`} value={variantKey} onChange={(e) => setVariantKey(e.target.value)}>
+              {Object.entries(cfg.variants).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              Huỷ
+            </Button>
+            <Button
+              onClick={() => {
+                set({ variant: variantKey })
+                setDialog(null)
+              }}
+            >
+              Bật
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {dialog === "delete" && (
+        <ReasonDialog
+          title="Xoá chặng"
+          description={`Xoá "${s.title}" khỏi kế hoạch của mọi ${cfg.personNoun} trong process.${s.owner && s.owner.state !== "none" ? " Ticket đã gửi sẽ bị huỷ và người nhận được báo." : ""}`}
+          requiredMessage="Nhập lý do xoá."
+          confirmLabel="Xoá chặng"
+          destructive
+          onClose={() => setDialog(null)}
+          onConfirm={() => {
+            update((x) => {
+              const all = sortedSteps(x)
+              return { ...x, steps: x.steps.filter((y) => y.id !== s.id), selectedStepId: all[all.findIndex((y) => y.id === s.id) - 1]?.id }
+            })
+            toast("Đã xoá chặng.", "info")
+          }}
+        />
+      )}
     </div>
   )
 }
 
-function PeopleStep({ cfg, process: p, step: s, update, onOpenPerson }: Props) {
-  const toast = useToast()
+function PeopleStep({ cfg, process: p, step: s, update, onOpenPerson, onIntake }: Props) {
   const miss = p.people.filter((x) => !x.title || !x.dept).length
   const sources = [...new Set(p.people.map((x) => x.source))].join(", ") || "chưa có nguồn"
   return (
@@ -221,10 +277,10 @@ function PeopleStep({ cfg, process: p, step: s, update, onOpenPerson }: Props) {
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {cfg.intakeSources.map((src, i) => (
-          <Button key={src} variant={i < cfg.intakeSources.length - 1 ? "outline" : "ghost"} onClick={() => toast(`Prototype: nhập từ "${src}" qua trợ lý ở cột phải.`, "info")}>
-            {i === 0 ? <Users /> : i === 1 ? <FileText /> : <ScanSearch />}
-            {src}
+        {cfg.intakeSources.map((src) => (
+          <Button key={src.kind} variant={src.kind === "paste" ? "ghost" : "outline"} onClick={() => onIntake(src.kind)}>
+            {src.kind === "system" ? <Users /> : src.kind === "excel" ? <FileText /> : src.kind === "ocr" ? <ScanSearch /> : null}
+            {src.label}
           </Button>
         ))}
       </div>
@@ -265,11 +321,7 @@ function PeopleStep({ cfg, process: p, step: s, update, onOpenPerson }: Props) {
         <Button
           variant="ghost"
           disabled={p.type === "single" && p.people.length >= 1}
-          onClick={() => {
-            const id = uid("p")
-            update((x) => ({ ...x, people: [...x.people, { id, name: "", title: "", dept: "", manager: "", source: "Nhập tay" }] }))
-            onOpenPerson(id)
-          }}
+          onClick={() => onOpenPerson(NEW_PERSON)}
         >
           <Plus />
           Thêm người

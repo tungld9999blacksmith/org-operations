@@ -4,16 +4,16 @@ import { Check, Eye, User, Users } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
-import { Input } from "@/shared/components/ui/field"
+import { Field, Input, NativeSelect } from "@/shared/components/ui/field"
 import { StatusBadge } from "@/shared/components/status-badge"
-import { AssistantChat } from "@/shared/components/assistant-chat"
 import { useToast } from "@/shared/components/toast"
 import type { ProcessConfig } from "@/shared/process-engine/config"
-import { anchorOf, nowText, publishErrors, sortedSteps, stepDate } from "@/shared/process-engine/engine"
-import { newLibraryItem, type Update } from "@/shared/process-engine/mutations"
+import { anchorOf, nowText, publishErrors, sendRemainingTickets, sortedSteps, stepDate } from "@/shared/process-engine/engine"
+import { attachDoc, newLibraryItem, type Update } from "@/shared/process-engine/mutations"
 import type { Process, Step } from "@/shared/process-engine/types"
 import { LibraryPanel } from "@/shared/process-engine/components/library-panel"
 import { PersonDrawer } from "@/shared/process-engine/components/person-drawer"
+import { ProcessAssistant, type ProcessAssistantHandle } from "@/shared/process-engine/components/process-assistant"
 import { PrepChecklist } from "@/shared/process-engine/components/prep-checklist"
 import { StepTimeline } from "@/shared/process-engine/components/step-timeline"
 import { TicketDrawer } from "@/shared/process-engine/components/ticket-drawer"
@@ -28,19 +28,27 @@ type Props = {
   headerExtra?: React.ReactNode
   /** Nút thêm trên header (ví dụ Đóng hồ sơ). */
   headerActions?: React.ReactNode
+  /** Runs after the plan is published or updated, with the published process. */
+  onPublished?: (p: Process) => void
 }
 
 /**
  * Màn soạn process (P-ONB-03 / P-OFB-02): checklist chuẩn bị ở trên, timeline chặng ở giữa,
  * cột phải gồm tài liệu import/export và trợ lý.
  */
-export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActions }: Props) {
+export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActions, onPublished }: Props) {
   const toast = useToast()
   const [ticketFor, setTicketFor] = React.useState<{ step: Step; person: string | null } | null>(null)
   const [viewTicket, setViewTicket] = React.useState<Step | null>(null)
   const [personId, setPersonId] = React.useState<string | null>(null)
   const [preview, setPreview] = React.useState(false)
+  const [previewId, setPreviewId] = React.useState("")
   const [errors, setErrors] = React.useState<string[] | null>(null)
+  const [confirming, setConfirming] = React.useState(false)
+  const assistant = React.useRef<ProcessAssistantHandle>(null)
+  const portal = cfg.module === "onboarding" ? "cổng nhân viên mới" : "cổng nghỉ việc"
+  const toSend = p.steps.filter((s) => s.owner?.state === "none").length
+  const viewer = p.people.find((x) => x.id === previewId) ?? p.people[0]
   const anchor = anchorOf(p)
   const st = PROCESS_STATUS[p.status]
   const touch: Update = (fn) => update((x) => ({ ...fn(x), updatedAt: nowText(cfg) }))
@@ -51,8 +59,21 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
       setErrors(e)
       return
     }
-    touch((x) => ({ ...x, status: x.status === "draft" ? "running" : x.status }))
-    toast(p.status === "draft" ? "Đã phát hành. Ticket còn lại đã gửi, cổng đã mở cho từng người." : "Đã cập nhật kế hoạch. Người phụ trách được báo thay đổi.")
+    setConfirming(true)
+  }
+
+  const confirmPublish = () => {
+    const next: Process = { ...p, status: p.status === "draft" ? "running" : p.status, steps: p.steps.map(sendRemainingTickets) }
+    touch(() => next)
+    setConfirming(false)
+    onPublished?.(next)
+    toast(
+      p.status !== "draft"
+        ? `Đã cập nhật kế hoạch. Gửi ${toSend} ticket; người phụ trách được báo thay đổi.`
+        : cfg.module === "onboarding"
+          ? `Đã phát hành. Gửi ${toSend} ticket; hồ sơ của ${p.people.length} người đã có trên Tổng quan.`
+          : `Đã phát hành. Gửi ${toSend} ticket và mở ${portal} cho ${p.people.length} người.`,
+    )
   }
 
   return (
@@ -114,11 +135,14 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setPreview(true)}>
+          <Button variant="outline" onClick={() => (p.people.length ? setPreview(true) : toast(`Chưa có ${cfg.personNoun} để xem trước.`, "info"))}>
             <Eye />
             Xem như {cfg.personNoun}
           </Button>
-          <Button variant="ghost" onClick={() => toast("Đã lưu nháp.")}>
+          <Button variant="ghost" onClick={() => {
+              touch((x) => x)
+              toast("Đã lưu nháp.", "info")
+            }}>
             Lưu nháp
           </Button>
           {headerActions}
@@ -139,19 +163,16 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
             onOpenPerson={setPersonId}
             onCreateTicket={(step, person) => setTicketFor({ step, person })}
             onViewTicket={setViewTicket}
+            onIntake={(kind) => assistant.current?.intake(kind)}
           />
         </div>
         <aside className="flex min-h-[560px] flex-col gap-3" aria-label="Tài liệu và trợ lý">
-          <LibraryPanel process={p} onImport={(name) => touch((x) => ({ ...x, library: [newLibraryItem(name), ...x.library] }))} />
-          <AssistantChat
-            className="min-h-[320px] flex-1"
-            title={`Trợ lý ${cfg.module}`}
-            subtitle="Nhập hồ sơ, tài liệu, liên kết nguồn và chỉnh kế hoạch. Bạn bấm Thêm hoặc Áp dụng."
-            intro={`Gửi tệp, dán danh sách ${cfg.personNoun} hoặc đường dẫn tài liệu để nhập liệu. Mình cũng kiểm tra xung đột lịch, dời giờ, thêm chặng và tóm tắt kế hoạch.`}
-            suggestions={["Kiểm tra xung đột", "Tóm tắt kế hoạch", "Chặng nào quá hạn?", ...cfg.intakeSources.slice(0, 2)]}
-            respond={(q) => cfg.assistant(p, q)}
-            placeholder={`Dán danh sách ${cfg.personNoun}, đường dẫn tài liệu hoặc yêu cầu`}
+          <LibraryPanel
+            process={p}
+            onImport={(name) => touch((x) => ({ ...x, library: [newLibraryItem(name), ...x.library] }))}
+            onAttach={(stepId, docId) => touch(attachDoc(stepId, docId))}
           />
+          <ProcessAssistant key={p.id} ref={assistant} className="min-h-[320px] flex-1" cfg={cfg} process={p} update={touch} />
         </aside>
       </div>
 
@@ -174,9 +195,23 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Xem như {cfg.personNoun}</DialogTitle>
-            <DialogDescription>Những gì {cfg.personNoun} thấy trên cổng: thời gian, địa điểm và việc cần làm ở từng chặng.</DialogDescription>
+            <DialogDescription>
+              Nội dung hiện trên {portal} và màn theo dõi chung. Các chặng giống nhau cho mọi người; dòng "Riêng cho bạn" khác nhau theo người.
+            </DialogDescription>
           </DialogHeader>
-          <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
+          {p.people.length > 1 && (
+            <Field label="Xem với" htmlFor="pv-person">
+              <NativeSelect id="pv-person" value={viewer?.id ?? ""} onChange={(e) => setPreviewId(e.target.value)}>
+                {p.people.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name || "Chưa có họ tên"}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          )}
+          {viewer && <div className="hrm-caption">{[viewer.name, viewer.title, viewer.dept].filter(Boolean).join(" · ")}</div>}
+          <ol className="flex max-h-[52vh] flex-col gap-2 overflow-y-auto">
             {sortedSteps(p)
               .filter((s) => s.kind !== "people")
               .map((s) => (
@@ -189,10 +224,36 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
                     <div className="font-semibold">{s.title}</div>
                     <div className="hrm-caption">{s.place}</div>
                     {s.personAction && <div className="mt-0.5">{s.personAction}</div>}
+                    {viewer && s.variant && cfg.variants[s.variant] && (
+                      <div className="mt-0.5 text-[12px] text-brand-fg">
+                        Riêng cho bạn:{" "}
+                        {cfg.variants[s.variant].columns
+                          .filter((c) => c.kind !== "readonly")
+                          .map((c) => `${c.label}: ${(s.values[viewer.id]?.[c.key] ?? cfg.variants[s.variant!].defaultValue(c.key, viewer)) || "chưa có"}`)
+                          .join(" · ")}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}
           </ol>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{p.status === "draft" ? `Phát hành kế hoạch ${cfg.module}` : "Cập nhật kế hoạch"}</DialogTitle>
+            <DialogDescription>
+              Gửi {toSend} ticket còn lại, mở {portal} cho {p.people.length} người, và tạo màn theo dõi chung theo đúng các chặng này. {cfg.peopleLabel} và người phụ trách nhận thông báo.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              Huỷ
+            </Button>
+            <Button onClick={confirmPublish}>{p.status === "draft" ? "Phát hành" : "Cập nhật"}</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

@@ -1,18 +1,17 @@
 import * as React from "react"
-import { AlertTriangle, CalendarDays, ChevronDown, FileText, Pencil, Sparkles } from "lucide-react"
+import { AlertTriangle, CalendarDays, ChevronDown, FileText, Pencil } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/shared/components/ui/button"
-import { Checkbox, Field, Input, NativeSelect, Textarea } from "@/shared/components/ui/field"
-import { Sheet } from "@/shared/components/ui/sheet"
-import { AiSuggestion, ProgressBar } from "@/shared/components/primitives"
-import { useToast } from "@/shared/components/toast"
+import { Checkbox, Input } from "@/shared/components/ui/field"
+import { ProgressBar } from "@/shared/components/primitives"
 import type { ProcessConfig } from "@/shared/process-engine/config"
-import { nowText, prepTime } from "@/shared/process-engine/engine"
+import { prepTime } from "@/shared/process-engine/engine"
 import { patchPrep, type Update } from "@/shared/process-engine/mutations"
 import type { Process } from "@/shared/process-engine/types"
+import { PrepTaskDrawer } from "@/shared/process-engine/components/prep-task-drawer"
 import { WhoSelect, WhoTag } from "@/shared/process-engine/components/who-select"
-import { dayLabel, fmtDate } from "@/shared/lib/dates"
+import { fmtDate } from "@/shared/lib/dates"
 import { uid } from "@/shared/lib/store"
 
 /** Checklist chuẩn bị dạng dropdown (F-ONB-03): giao người thực hiện, hạn theo mốc, ghi chú, tài liệu, agent. */
@@ -106,166 +105,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
           </form>
         </div>
       )}
-      <PrepTaskDrawer key={openId ?? "none"} cfg={cfg} process={p} taskId={openId} update={update} onClose={() => setOpenId(null)} />
+      {openId && <PrepTaskDrawer key={openId} cfg={cfg} process={p} taskId={openId} update={update} onClose={() => setOpenId(null)} />}
     </section>
-  )
-}
-
-const COMMANDS: [string, string][] = [
-  ["/soan", "Soạn nháp nội dung"],
-  ["/tomtat", "Tóm tắt tài liệu đính kèm"],
-  ["/viecnho", "Tách thành việc nhỏ"],
-  ["/email", "Soạn email nhắc người thực hiện"],
-]
-
-function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: ProcessConfig; process: Process; taskId: string | null; update: Update; onClose: () => void }) {
-  const toast = useToast()
-  const c = p.prep.find((x) => x.id === taskId)
-  const [note, setNote] = React.useState("")
-  const [ai, setAi] = React.useState<{ cmd: string; text: string } | null>(null)
-  if (!c) return null
-  const docs = c.docs.map((d) => p.library.find((l) => l.id === d)?.name).filter(Boolean) as string[]
-
-  const run = (cmd: string) => {
-    const text =
-      cmd === "/viecnho"
-        ? `• Kiểm tra nội dung hiện có của "${c.text}"\n• Liệt kê phần cần cập nhật, gửi ${c.who} xác nhận\n• Cập nhật, lưu bản mới vào thư viện tài liệu\n• Đánh dấu xong và báo HR`
-        : cmd === "/tomtat"
-          ? docs.length
-            ? `Tóm tắt ${docs.join(", ")}:\n• Nội dung chính còn dùng được\n• Phần cần cập nhật: sơ đồ tổ chức, danh sách phòng hỗ trợ\n• Không có thay đổi về quy định giờ làm`
-            : "Việc này chưa có tài liệu đính kèm để tóm tắt."
-          : cmd === "/email"
-            ? `Chào ${c.who},\nPhòng Nhân sự nhờ anh/chị hoàn thành "${c.text}" trước ${fmtDate(prepTime(p, c.offset, false, cfg).dueAt)}.\nCảm ơn anh/chị.\n${cfg.hrName}`
-            : `Nháp cho "${c.text}":\n${c.text} cho ${p.people.length} ${cfg.personNoun} của ${p.name}. Người thực hiện: ${c.who}.`
-    setAi({ cmd, text })
-  }
-
-  return (
-    <Sheet
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={c.text}
-      description={`Việc chuẩn bị · hạn ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
-      footer={
-        <Button
-          variant="destructive"
-          onClick={() => {
-            update((x) => ({ ...x, prep: x.prep.filter((y) => y.id !== c.id) }))
-            onClose()
-          }}
-        >
-          Xoá việc
-        </Button>
-      }
-    >
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Người thực hiện" htmlFor="pt-who">
-          <WhoSelect cfg={cfg} process={p} id="pt-who" label="Người thực hiện" value={c.who} onChange={(v) => update(patchPrep(c.id, (x) => ({ ...x, who: v })))} className="h-9 max-w-none" />
-        </Field>
-        <Field label="Gắn với chặng" htmlFor="pt-step">
-          <NativeSelect id="pt-step" value={c.stepId ?? ""} onChange={(e) => update(patchPrep(c.id, (x) => ({ ...x, stepId: e.target.value || null })))}>
-            <option value="">Không gắn chặng</option>
-            {p.steps
-              .filter((s) => s.kind !== "people")
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-          </NativeSelect>
-        </Field>
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="text-[12px] font-semibold text-fg2">Nhờ agent</div>
-        <div className="flex flex-wrap gap-2">
-          {COMMANDS.map(([cmd, label]) => (
-            <Button key={cmd} variant="outline" size="sm" onClick={() => run(cmd)} title={label}>
-              <Sparkles />
-              {cmd}
-            </Button>
-          ))}
-        </div>
-        {ai && (
-          <AiSuggestion
-            label={`Gợi ý của AI · ${ai.cmd}`}
-            onApply={() => {
-              if (ai.cmd === "/viecnho")
-                update((x) => ({
-                  ...x,
-                  prep: [
-                    ...x.prep,
-                    ...ai.text.split("\n").map((l) => ({ id: uid("c"), text: l.replace(/^•\s*/, ""), done: false, who: c.who, offset: c.offset, stepId: c.stepId, notes: [], docs: [] })),
-                  ],
-                }))
-              else
-                update(
-                  patchPrep(c.id, (x) => ({ ...x, notes: [...x.notes, { who: `AI soạn · ${cfg.hrName} áp dụng`, at: nowText(cfg), text: ai.text }] })),
-                )
-              update((x) => ({ ...x, exported: [{ id: uid("e"), type: "AI", name: `${ai.cmd} · ${c.text}`, by: `AI · ${cfg.hrName} áp dụng`, ai: true, at: nowText(cfg), stepId: c.stepId, body: ai.text }, ...x.exported] }))
-              toast("Đã áp dụng. Nội dung vào tài liệu đã export.")
-              setAi(null)
-            }}
-            onDismiss={() => setAi(null)}
-          >
-            {ai.text}
-          </AiSuggestion>
-        )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="text-[12px] font-semibold text-fg2">Ghi chú</div>
-        {c.notes.length === 0 && <span className="hrm-caption">Chưa có ghi chú.</span>}
-        {c.notes.map((n, i) => (
-          <div key={i} className="rounded-lg bg-bg2 p-2">
-            <div className="hrm-caption">
-              {n.who} · {n.at}
-            </div>
-            <div className="whitespace-pre-line">{n.text}</div>
-          </div>
-        ))}
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!note.trim()) return
-            update(patchPrep(c.id, (x) => ({ ...x, notes: [...x.notes, { who: cfg.hrName, at: nowText(cfg), text: note.trim() }] })))
-            setNote("")
-          }}
-        >
-          <label htmlFor="pt-note" className="sr-only">
-            Thêm ghi chú
-          </label>
-          <Textarea id="pt-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Thêm ghi chú" />
-          <Button type="submit" variant="outline" className="self-start">
-            Lưu ghi chú
-          </Button>
-        </form>
-      </div>
-      <Field label="Tài liệu">
-        <div className="flex flex-col gap-1">
-          {docs.length === 0 && <span className="hrm-caption">Chưa có tài liệu.</span>}
-          {docs.map((d) => (
-            <span key={d} className="flex items-center gap-1">
-              <FileText className="size-3.5 text-fg3" aria-hidden />
-              {d}
-            </span>
-          ))}
-          <NativeSelect
-            aria-label="Đính kèm tài liệu"
-            value=""
-            className="h-8"
-            onChange={(e) => e.target.value && update(patchPrep(c.id, (x) => ({ ...x, docs: [...x.docs, e.target.value] })))}
-          >
-            <option value="">+ Đính kèm từ tài liệu đã import</option>
-            {p.library
-              .filter((l) => !c.docs.includes(l.id))
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-          </NativeSelect>
-        </div>
-      </Field>
-    </Sheet>
   )
 }

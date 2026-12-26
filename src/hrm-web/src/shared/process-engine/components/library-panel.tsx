@@ -5,10 +5,11 @@ import { cn } from "cn"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
 import { useToast } from "@/shared/components/toast"
+import { sortedSteps } from "@/shared/process-engine/engine"
 import type { ExportedItem, Process } from "@/shared/process-engine/types"
 
 /** Tài liệu đã import (nguồn, dùng ở chặng nào) và đã export (người tạo, có AI hay không) — F-ONB-22, BR-ONB-19. */
-export function LibraryPanel({ process: p, onImport }: { process: Process; onImport: (name: string) => void }) {
+export function LibraryPanel({ process: p, onImport, onAttach }: { process: Process; onImport: (name: string) => void; onAttach: (stepId: string, docId: string) => void }) {
   const toast = useToast()
   const [open, setOpen] = React.useState(true)
   const [tab, setTab] = React.useState<"imp" | "exp">("imp")
@@ -60,6 +61,27 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                       {usedIn(l.id) ? ` · dùng ở ${usedIn(l.id)} chặng` : ""}
                     </span>
                   </span>
+                  <select
+                    aria-label={`Gắn ${l.name} vào chặng`}
+                    title="Gắn vào chặng"
+                    value=""
+                    className="hrm-field-input w-[88px] shrink-0 pr-6 text-[12px]"
+                    onChange={(e) => {
+                      const s = p.steps.find((x) => x.id === e.target.value)
+                      if (!s) return
+                      onAttach(s.id, l.id)
+                      toast(`Đã gắn vào "${s.title}".`, "info")
+                    }}
+                  >
+                    <option value="">+ Gắn</option>
+                    {sortedSteps(p)
+                      .filter((s) => s.kind !== "people" && !s.docs.includes(l.id))
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                  </select>
                 </li>
               ))}
               <li className="px-2 pt-2">
@@ -70,6 +92,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                   aria-label="Tải tài liệu lên"
                   onChange={(e) => {
                     const f = e.target.files?.[0]
+                    e.target.value = ""
                     if (f) {
                       onImport(f.name)
                       toast(`Đã thêm ${f.name} vào tài liệu đã import.`)
@@ -83,7 +106,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
               </li>
             </ul>
           ) : p.exported.length === 0 ? (
-            <p className="hrm-caption p-2">Ticket, email và nội dung AI soạn sẽ hiện ở đây sau khi gửi hoặc áp dụng.</p>
+            <p className="hrm-caption p-2">Chưa có tài liệu nào được tạo. Ticket, email và nội dung AI soạn sẽ hiện ở đây sau khi gửi hoặc áp dụng.</p>
           ) : (
             <ul className="flex flex-col">
               {p.exported.map((e) => (
@@ -94,7 +117,11 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                       <span className="block truncate text-[13px]">{e.name}</span>
                       <span className="hrm-caption flex items-center gap-1 truncate">
                         {e.ai && <Sparkles className="size-3 text-sapphire-fg" aria-label="Có AI" />}
-                        {e.by} · {e.at}
+                        {e.by}
+                      </span>
+                      <span className="hrm-caption block truncate">
+                        {e.at}
+                        {p.steps.some((s) => s.id === e.stepId) ? ` · ${p.steps.find((s) => s.id === e.stepId)!.title}` : ""}
                       </span>
                     </span>
                   </button>

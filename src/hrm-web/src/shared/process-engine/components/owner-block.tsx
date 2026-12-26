@@ -2,6 +2,7 @@ import * as React from "react"
 import { Check, Clock, RefreshCw, Search, Ticket, XCircle } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog"
 import { Field, Input, NativeSelect } from "@/shared/components/ui/field"
 import { Avatar, MessageBar, Segmented } from "@/shared/components/primitives"
 import { StatusBadge } from "@/shared/components/status-badge"
@@ -29,6 +30,7 @@ export function OwnerBlock({
   const toast = useToast()
   const [q, setQ] = React.useState("")
   const [repick, setRepick] = React.useState(false)
+  const [busyPick, setBusyPick] = React.useState<string | null>(null)
   const o = s.owner!
   const setOwner = (patch: Partial<typeof o>) => update(patchStep(s.id, (st) => ({ ...st, owner: { ...st.owner!, ...patch } })))
 
@@ -54,7 +56,10 @@ export function OwnerBlock({
         />
       </div>
       <Field label="Phòng ban trách nhiệm" htmlFor={`od-${s.id}`}>
-        <NativeSelect id={`od-${s.id}`} value={o.dept} onChange={(e) => setOwner({ dept: e.target.value })}>
+        <NativeSelect id={`od-${s.id}`} value={o.dept} onChange={(e) => {
+            if (o.state !== "none") toast("Đổi phòng ban: ticket cũ sẽ bị huỷ, cần gửi lại.", "info")
+            setOwner({ dept: e.target.value, state: "none", person: undefined })
+          }}>
           {cfg.ownerDepts.map((d) => (
             <option key={d}>{d}</option>
           ))}
@@ -153,7 +158,10 @@ export function OwnerBlock({
                       variant={a.free ? "outline" : "ghost"}
                       size="sm"
                       onClick={() => {
-                        if (!a.free && !window.confirm(`${m.name} đang bận: ${a.text}. Vẫn gửi ticket?`)) return
+                        if (!a.free) {
+                          setBusyPick(m.name)
+                          return
+                        }
                         setRepick(false)
                         onCreateTicket(m.name)
                       }}
@@ -180,6 +188,31 @@ export function OwnerBlock({
         <XCircle className="size-3.5" aria-hidden />
         Người nhận cần chấp nhận hoặc từ chối sớm để HR kịp phân bổ lại.
       </span>
+      <Dialog open={!!busyPick} onOpenChange={(v) => !v && setBusyPick(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Người này đang bận</DialogTitle>
+            <DialogDescription>
+              {busyPick}: {busyPick && availability(cfg, busyPick).text}. Vẫn gửi ticket? Người nhận có thể từ chối.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setBusyPick(null)}>
+              Chọn người khác
+            </Button>
+            <Button
+              onClick={() => {
+                const name = busyPick
+                setBusyPick(null)
+                setRepick(false)
+                onCreateTicket(name)
+              }}
+            >
+              Vẫn gửi ticket
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
