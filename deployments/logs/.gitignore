@@ -1,0 +1,4 @@
+# Keep only the README; script output is never committed.
+*
+!.gitignore
+!README.md

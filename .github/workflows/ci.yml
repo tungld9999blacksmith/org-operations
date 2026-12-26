@@ -1,0 +1,87 @@
+# CI: build and test on every pull request and push. Deployment is in deploy.yml.
+# Docs: deployments/docs/ci-cd-github.md
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore HRM.slnx
+      - name: Build
+        run: dotnet build HRM.slnx -c Release --no-restore
+      - name: Test
+        run: dotnet test HRM.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory ../test-results
+      - name: Vulnerable packages
+        # Report only; a high finding is visible in the job log (NU1903 is known: Microsoft.Bcl.Cryptography 10.0.2).
+        run: dotnet list HRM.slnx package --vulnerable --include-transitive || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: test-results
+          retention-days: 14
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/hrm-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/hrm-web/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run build
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Relative links resolve (CLAUDE.md §11.4)
+        run: node tools/docs/check-links.mjs onboarding offboarding architecture deployments
+      - name: Permission matrix matches the OpenAPI contract
+        run: node tools/docs/gen-permissions.mjs onboarding/docs/api/openapi.yaml onboarding/docs/permissions.md --check
+
+  deploy-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts
+        run: |
+          for f in deployments/scripts/*.sh; do bash -n "$f"; done
+          shellcheck -x --severity=warning deployments/scripts/*.sh
+      - name: Compose file
+        run: |
+          sed -e 's/<[^>]*>/x/g' deployments/compose/.env.example > /tmp/ci.env
+          docker compose --env-file /tmp/ci.env -f deployments/compose/docker-compose.server.yml --profile tools config --quiet

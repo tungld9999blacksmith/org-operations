@@ -1,0 +1,29 @@
+# Caddy: TLS termination and the only public entry point (docker-compose.server.yml).
+# HRM_DOMAIN: public host name, e.g. hrm-staging.example.vn. Use "localhost" or ":80" for a host without a domain.
+{
+	email {$HRM_ACME_EMAIL}
+}
+
+{$HRM_DOMAIN} {
+	encode zstd gzip
+
+	# Health and liveness endpoints are for the host only (smoke tests, Docker), never public.
+	@internal path /health /alive /api/health /api/alive
+	respond @internal 404
+
+	# Security headers. The SPA is same-origin with /api (nginx inside hrm-web forwards /api to hrm.api).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy hrm-web:8080
+
+	log {
+		output stdout
+		format json
+	}
+}
