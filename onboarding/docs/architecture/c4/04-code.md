@@ -1,12 +1,12 @@
-# C4 Level 4 — Code — Soạn, phát hành process và hoàn thành ticket thực hiện
+# C4 Level 4 — Code — Edit and publish a process, complete an execution ticket
 
 > **Purpose:** show the code-level collaboration for the most important features only.
 >
 > Design status: TARGET V1 · Implementation status: NOT STARTED
 
-Mẫu chung (ADR-014, ADR-018): Endpoint (Minimal API) → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Tên request trùng `operationId` trong [openapi.yaml](../../api/openapi.yaml).
+Common pattern (ADR-014, ADR-018): Endpoint (Minimal API) → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Request names equal `operationId` trong [openapi.yaml](../../api/openapi.yaml).
 
-## L4.1 Phát hành process (`publishProcess`, BR-ONB-01, 16, 18, 20)
+## L4.1 Publish a process (`publishProcess`, BR-ONB-01, 16, 18, 20)
 
 ```mermaid
 flowchart TB
@@ -14,16 +14,16 @@ flowchart TB
         direction TB
         ctrl["ProcessesEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /onboarding/processes/{id}/publish"]
         cmd["PublishProcessCommand<br/><i>[MediatR request]</i>"]
-        handler["PublishProcessHandler<br/><i>[Class]</i><br/>Điều phối phát hành"]
-        policy["ProcessPolicy<br/><i>[Class]</i><br/>ONB_HR, phạm vi process"]
-        checker["PublishChecker<br/><i>[Class, engine]</i><br/>BR-ONB-16: người, địa điểm, chặng bị từ chối"]
-        due["DueDateCalculator<br/><i>[Class, shared]</i><br/>D0 + dayOffset ngày làm việc + giờ"]
+        handler["PublishProcessHandler<br/><i>[Class]</i><br/>Coordinates publishing"]
+        policy["ProcessPolicy<br/><i>[Class]</i><br/>ONB_HR, process scope"]
+        checker["PublishChecker<br/><i>[Class, engine]</i><br/>BR-ONB-16: people, location, declined steps"]
+        due["DueDateCalculator<br/><i>[Class, shared]</i><br/>D0 + dayOffset working days + time"]
         model["OnboardingProcess<br/><i>[Aggregate]</i><br/>Publish(), status DRAFT → RUNNING"]
-        caseF["OnboardingCase.Open()<br/><i>[Domain factory]</i><br/>một hồ sơ mở / người (BR-ONB-01)"]
+        caseF["OnboardingCase.Open()<br/><i>[Domain factory]</i><br/>one open case / person (BR-ONB-01)"]
         repo["IOnboardingProcessRepository<br/><i>[Interface]</i>"]
         impl["OnboardingProcessRepository<br/><i>[Class, EF Core]</i>"]
-        tickets["ITicketGateway<br/><i>[Interface, M3]</i><br/>Tạo ticket còn lại kèm bảng giá trị theo người"]
-        outbox["IOutbox<br/><i>[Interface]</i><br/>Thông báo sau commit"]
+        tickets["ITicketGateway<br/><i>[Interface, M3]</i><br/>Creates the remaining tickets with the table of values per person"]
+        outbox["IOutbox<br/><i>[Interface]</i><br/>Notifies after commit"]
 
         ctrl --> cmd --> handler
         handler --> policy
@@ -44,7 +44,7 @@ flowchart TB
     style model fill:#0b4f9e,color:#fff
 ```
 
-## L4.2 Hoàn thành ticket cấp phát (`completeTicket`, BR-ONB-05)
+## L4.2 Complete an equipment ticket (`completeTicket`, BR-ONB-05)
 
 ```mermaid
 flowchart TB
@@ -52,12 +52,12 @@ flowchart TB
         direction TB
         ctrl["ExecutionTicketsEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /tickets/execution/{id}/complete"]
         cmd["CompleteTicketCommand<br/><i>[MediatR request]</i><br/>assetCodes[], note"]
-        validator["CompleteTicketValidator<br/><i>[FluentValidation]</i><br/>mã tài sản không rỗng, không trùng"]
+        validator["CompleteTicketValidator<br/><i>[FluentValidation]</i><br/>asset code not empty, not duplicated"]
         handler["CompleteTicketHandler<br/><i>[Class]</i>"]
-        policy["TicketPolicy<br/><i>[Class]</i><br/>người được giao hoặc trưởng phòng (x-scope)"]
+        policy["TicketPolicy<br/><i>[Class]</i><br/>assigned person or department lead (x-scope)"]
         model["ExecutionTicket<br/><i>[Aggregate]</i><br/>Complete(): ACCEPTED/DEPT_ASSIGNED → DONE"]
-        ledger["AssetLedgerEntry<br/><i>[Entity, shared]</i><br/>một dòng / người / mã tài sản"]
-        outcomes["IOutcomeCompletion<br/><i>[Interface, Onboarding]</i><br/>đánh done kết quả của bên được giao"]
+        ledger["AssetLedgerEntry<br/><i>[Entity, shared]</i><br/>one row / person / asset code"]
+        outcomes["IOutcomeCompletion<br/><i>[Interface, Onboarding]</i><br/>marks the results of the assigned party as done"]
         repo["IExecutionTicketRepository<br/><i>[Interface]</i>"]
         impl["ExecutionTicketRepository<br/><i>[Class, EF Core]</i>"]
 
@@ -81,12 +81,12 @@ flowchart TB
 
 ## Shared Rules for Both Features
 
-- **Endpoint:** chỉ map request DTO → command, gọi `ISender.Send`, map `Result` → HTTP; không truy vấn DB, không chứa `if` nghiệp vụ.
-- **Handler:** một transaction mỗi command (`TransactionBehavior`); tải aggregate bằng repository, gọi phương thức của aggregate, lưu, ghi outbox. Không gọi HTTP ngoài trong transaction.
-- **Domain:** quy tắc nằm trong aggregate (`OnboardingProcess.Publish`, `ExecutionTicket.Complete`) và trả `Result` có mã lỗi theo [api/README](../../api/README.md#errors) (`PUBLISH_VALIDATION_FAILED`, `ASSET_CODE_REQUIRED`), không ném exception cho lỗi nghiệp vụ.
-- **Repository:** interface ở module (`Application`), cài đặt bằng EF Core ở `Infrastructure`; truy vấn có tham số, nhận `CancellationToken`.
-- **Concurrency:** cập nhật kiểm `version`; lệch trả `409 BUSINESS_CONFLICT (version lệch)` (ADR-013).
-- **Audit:** `AuditInterceptor` ghi `shared_audit_log` cho mọi entity đổi trong `SaveChanges`, che trường nhạy cảm.
-- **Time:** mọi so sánh giờ dùng `IClock` và `IWorkingCalendar`; không gọi `DateTime.Now`.
+- **Endpoint:** only maps request DTO → command, calls `ISender.Send`, map `Result` → HTTP; does not query the DB, does not contain business `if` logic.
+- **Handler:** one transaction per command (`TransactionBehavior`); loads the aggregate with a repository, calls a method of the aggregate, saves, writes the outbox. No external HTTP call inside the transaction.
+- **Domain:** rules are in the aggregate (`OnboardingProcess.Publish`, `ExecutionTicket.Complete`) and return `Result` with an error code from [api/README](../../api/README.md#errors) (`PUBLISH_VALIDATION_FAILED`, `ASSET_CODE_REQUIRED`); no exceptions for business errors.
+- **Repository:** interface in the module (`Application`), implemented with EF Core in `Infrastructure`; parameterized queries that accept a `CancellationToken`.
+- **Concurrency:** updates check `version`; a mismatch returns `409 BUSINESS_CONFLICT (version mismatch)` (ADR-013).
+- **Audit:** `AuditInterceptor` ghi `shared_audit_log` for every entity changed in `SaveChanges`, with sensitive fields masked.
+- **Time:** every time comparison uses `IClock` and `IWorkingCalendar`; never call `DateTime.Now`.
 
 **Related:** [UML class](../uml/01-class-diagrams.md) · [Sequence](../uml/02-sequence-diagrams.md) · [07-folder-structure](../../07-folder-structure.md)

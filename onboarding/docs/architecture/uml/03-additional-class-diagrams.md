@@ -76,7 +76,7 @@ classDiagram
     OcrQueueJob --> IFileStorage
 ```
 
-Quy tắc trên mô hình: `CaseDocument.Accept` từ chối khi còn `DocumentFlag` chưa giải quyết (BR-DOC-04) hoặc còn trường định danh chưa xác nhận (BR-DOC-03). Trường dưới ngưỡng tin cậy không chép `OcrValue` sang `FinalValue` (BR-DOC-02). `UploadDocument` kiểm `HasConsent()` trước (BR-DOC-01).
+Rules on the model: `CaseDocument.Accept` is refused while a `DocumentFlag` is unresolved (BR-DOC-04) or an identity field is unconfirmed (BR-DOC-03). A field below the confidence threshold is not copied to `OcrValue` sang `FinalValue` (BR-DOC-02). `UploadDocument` checks `HasConsent()` first (BR-DOC-01).
 
 ## Tracking + Mail (UC-ONB-07, 10, 18)
 
@@ -129,7 +129,7 @@ classDiagram
     CaseMail ..> IOutbox : Send() ghi outbox
 ```
 
-`ChannelPolicy`: người mới chỉ đọc/ghi kênh `COMMON`. `ReadinessCalculator` áp danh sách điều kiện D-1 (BR-ONB-06). Mail chỉ gửi khi người bấm (BR-ONB-10): job outbox không tự tạo thư nghiệp vụ.
+`ChannelPolicy`: a new hire reads/writes only the channel `COMMON`. `ReadinessCalculator` applies the list of D-1 conditions (BR-ONB-06). A mail is sent only when a person clicks (BR-ONB-10): the outbox job never creates business letters itself.
 
 ## Templates + Integration
 
@@ -167,9 +167,9 @@ classDiagram
 
 ### Collaboration note
 
-`OnboardingProcess.FromTemplate` đọc phiên bản mẫu có `EffectiveFrom ≤ hôm nay` mới nhất (BR-ONB-02) và chép chặng; sửa mẫu tạo `NewVersion`, không đổi process đang chạy. `Session.RecordAttendance` dùng ngưỡng đạt trong `HrmRules` (BR-ONB-13).
+`OnboardingProcess.FromTemplate` reads the latest template version with `EffectiveFrom ≤ today` (BR-ONB-02) and copies its steps; editing a template creates a `NewVersion`and does not change running processes. `Session.RecordAttendance` uses the passing score in `HrmRules` (BR-ONB-13).
 
-## AI Gateway + pipeline dùng chung (`Modules/Assistant`, `Platform/HRM.Platform.AI`, `HRM.Platform.Infrastructure`)
+## AI Gateway + shared pipeline (`Modules/Assistant`, `Platform/HRM.Platform.AI`, `HRM.Platform.Infrastructure`)
 
 ```mermaid
 classDiagram
@@ -206,8 +206,8 @@ classDiagram
     }
     AiSuggestionsEndpoints --> ISender
     IAiGateway ..> IDataMasker
-    IAiGateway ..> AiSuggestion : lưu PENDING
+    IAiGateway ..> AiSuggestion : stores PENDING
     AuthorizationBehavior --> ICurrentActor
 ```
 
-AI không ghi bảng nghiệp vụ: `ApplyAiSuggestion` gửi tiếp command nghiệp vụ tương ứng (ví dụ `UpdatePrepTaskCommand`) dưới quyền người bấm (NFR-AI-06), rồi đánh dấu gợi ý `APPLIED`.
+AI does not write business tables: `ApplyAiSuggestion` sends the matching business command (for example `UpdatePrepTaskCommand`) with the permissions of the person who clicked (NFR-AI-06), then marks the suggestion as `APPLIED`.
