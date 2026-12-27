@@ -29,14 +29,14 @@ Status on 2026-12-27. "Prototype" means a screen with mock data and no API calls
 
 | Feature | Backend | Frontend | Open decisions that block it |
 |---|---|---|---|
-| FEAT-ONB-001 | Partial | Partial | None |
+| FEAT-ONB-001 | Implemented | Partial | None |
 | FEAT-ONB-006 | Implemented | Partial | None |
-| FEAT-ONB-002 | Partial | Partial | None |
-| FEAT-ONB-003 | Not started | Prototype | None |
-| AGT-ONB-001 | Not started (shared AI platform exists) | Prototype | Q-27, Q-15 |
-| FEAT-ONB-004 | Not started | Prototype | Q-04, Q-06, Q-14, Q-15 |
+| FEAT-ONB-002 | Implemented | Prototype | None |
+| FEAT-ONB-003 | Implemented (SMTP not tested) | Prototype | None |
+| AGT-ONB-001 | Partial (not tested with a real model) | Prototype | Q-27, Q-15 |
+| FEAT-ONB-004 | Partial (fake OCR adapter) | Prototype | Q-04, Q-06, Q-14, Q-15 |
 
-The first lines of each file state the status in detail. Update this table in the same change.
+The first lines of each file state the status in detail. Update this table in the same change. Limits of the backend are listed in [api/README](../api/README.md#implementation-status).
 
 Not yet written: US-ONB-19 and US-ONB-32 (import and portal Q&A; waiting for Q-02, Q-15, Q-27); the Phase P3 features (integration plan, orientation, assessment).
 
