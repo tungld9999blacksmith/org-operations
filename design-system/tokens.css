@@ -1,29 +1,29 @@
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutrals (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* primary text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* labels, captions */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* dividers, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -32,7 +32,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -41,24 +41,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog and drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -68,33 +68,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* buttons, inputs, badges */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Borders ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasized items */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadows (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* interactive card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Sizes ---------- */
+  --hrm-control-h:36px;   /* buttons, inputs (Fluent default 32px) */
+  --hrm-control-h-lg:40px;/* full-width buttons on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -104,11 +104,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
