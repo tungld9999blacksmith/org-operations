@@ -1,35 +1,35 @@
-# HRM — Cụm nghiệp vụ quản lý của HR
+# HRM — HR management business group
 
 > Design status: TARGET V1
 >
 > Implementation status: NOT STARTED
 >
-> Cập nhật: 17/11/2026 · Trạng thái tài liệu: Draft 0.1
+> Updated: 17/11/2026 · Document status: Draft 0.1
 
 This is the entry file. All documents of the "HR management business" group are listed here.
 
 ## Product mind-map
 
-Sơ đồ dọc, đọc từ **HRM** ra hai bên: **module → use case → feature / user story**. Mỗi nhánh module mở tài liệu tương ứng khi bấm (khi mở file SVG trực tiếp).
+A vertical map, read from **HRM** outwards to both sides: **module → use case → feature / user story**. Each module branch opens its document when clicked (when the SVG file is opened directly).
 
 ![Product mind-map — HRM](product-mindmap.svg)
 
-[Mở sơ đồ SVG](product-mindmap.svg) · Nguồn số liệu: [onboarding](onboarding/01-requirements.md), [offboarding](offboarding/01-requirements.md), [ticket](ticket/README.md), [infringement](infringement/README.md).
+[Open the SVG map](product-mindmap.svg) · Data sources: [onboarding](onboarding/01-requirements.md), [offboarding](offboarding/01-requirements.md), [ticket](ticket/README.md), [infringement](infringement/README.md).
 
-Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`F-ONB-*` và `F-OFB-*`). Nhánh nét đứt là tính năng chưa có use case riêng; cần quyết định gắn vào use case nào hoặc bổ sung use case mới.
+Figures in the map: 4 modules, 29 use cases, 51 user stories, 27 features (`F-ONB-*` and `F-OFB-*`). Dashed branches are features without their own use case; decide which use case they belong to or add a new one.
 
-## 1. Cụm này gồm gì
+## 1. What the group contains
 
-| # | Module | Mô tả một dòng | Trạng thái tài liệu |
+| # | Module | One-line description | Document status |
 |---|---|---|---|
-| M1 | **Onboarding** | Tiếp nhận nhân viên mới: hồ sơ, checklist đa bên, ticket back-office, định hướng, hội nhập phòng ban | Mới — Draft 0.1 |
-| M2 | **Offboarding** | Nghỉ việc: bàn giao công việc và tài sản, thu hồi quyền, xác nhận công nợ, giấy tờ, quyết toán | Mới — Draft 0.1 |
-| M3 | **Xử lý ticket** | Ticket phê duyệt (nghỉ, OT & chấm công, tuyển dụng) và nền tảng duyệt chung | Đã có spec v2.0, tài liệu ở đây chỉ nối vào |
-| M4 | **Vi phạm, giải trình công (Thanh tra)** | Thanh tra nội bộ xử lý sai phạm quy trình | Đã có UC-08 v0.1, tài liệu ở đây chỉ nối vào |
+| M1 | **Onboarding** | Receiving new employees: documents, multi-party checklist, back-office tickets, orientation, department induction | New — Draft 0.1 |
+| M2 | **Offboarding** | Leaving: handover of work and assets, access revocation, debt confirmation, paperwork, settlement | New — Draft 0.1 |
+| M3 | **Ticket handling** | Approval tickets (leave, overtime & attendance, recruitment) and the shared approval platform | Spec v2.0 exists; the documents here only connect to it |
+| M4 | **Violations, attendance explanations (Inspection)** | Internal inspection of process violations | UC-08 v0.1 exists; the documents here only connect to it |
 
-## 2. Danh mục tài liệu
+## 2. Document list
 
-### Cấp cụm
+### Group level
 
 | Document | Content | Read when |
 |---|---|---|
@@ -68,9 +68,9 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 | [offboarding/prototype/offboarding-employee.html](offboarding/prototype/offboarding-employee.html) | Leaving portal for the leaver: tasks before LWD, work handover (add, edit, send to recipient, AI suggests items being held from Jira/Teams/Outlook), assets and accounts, clearance, exit interview, last-day schedule, documents, settlement; leaving assistant (Q&A, drafts, routes to C&B/HR) |
 | [offboarding/prototype/offboarding-handover.html](offboarding/prototype/offboarding-handover.html) | Handover screen for the recipient: each item confirmed / questioned / returned, AI summary and suggested questions, handover session with calendar check, permissions to be transferred, confirmation of full receipt to the manager; handover assistant (risks, 30-day onboarding plan) |
 | [offboarding/prototype/offboarding-tracker.html](offboarding/prototype/offboarding-tracker.html) | Overall progress by role (HR, leaver, recipient, manager, IT, Admin, Accounting, C&B): 6 stages, progress updates in %, completion with outcome, clearance records outstanding amounts, key information for the last day, common / internal channels, hides debt, settlement and exit interview from people without permission |
-| [offboarding/prototype/module/index.html](offboarding/prototype/module/index.html) · [zip](offboarding/prototype/hrm-offboarding-module.zip) | **Role-based offboarding module** (latest version): dropdown of 8 roles (HR, Leaver, Handover recipient, Manager, IT, Admin, Accounting, C&B), each role has its own screen tabs; time status (On track / Due soon / Overdue / Done late) calculated by code. The 7 pending design decisions are not yet applied |
+| [offboarding/prototype/module/index.html](offboarding/prototype/module/index.html) | **Role-based offboarding module** (latest version): dropdown of 8 roles (HR, Leaver, Handover recipient, Manager, IT, Admin, Accounting, C&B), each role has its own screen tabs; time status (On track / Due soon / Overdue / Done late) calculated by code. The 7 pending design decisions are not yet applied |
 
-### M3 — Xử lý ticket
+### M3 — Ticket handling
 
 | Document | Content |
 |---|---|
@@ -79,7 +79,7 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 | [../Ai-Ticket-Agent/02-spec-v2.md](../Ai-Ticket-Agent/02-spec-v2.md) | **Origin** — HRM Approval Ticket spec v2.0 (UC-01…07, US-01…14, BR-01…08, AI-1…5) |
 | [../Ai-Ticket-Agent/01-brainstorm-v1.md](../Ai-Ticket-Agent/01-brainstorm-v1.md) | Brainstorm v1: ticket catalogue by employee lifecycle (section 10), approvers (section 9) |
 
-### M4 — Vi phạm, giải trình công
+### M4 — Violations, attendance explanations
 
 | Document | Content |
 |---|---|
@@ -92,37 +92,37 @@ Số liệu trong sơ đồ: 4 module, 29 use case, 51 user story, 27 feature (`
 |---|---|
 | [design-system/README.md](design-system/README.md) | Guide: tokens, list of components and classes, how to embed |
 | [design-system/index.html](design-system/index.html) | Showcase of all colours, type and components, with light/dark mode |
-| `design-system/tokens.css` · `components.css` · `icons.svg` · `tokens.json` | File dùng khi code |
+| `design-system/tokens.css` · `components.css` · `icons.svg` · `tokens.json` | File used when coding |
 
-### Tài liệu nguồn và quy ước
+### Source documents and conventions
 
 | Document | Role |
 |---|---|
 | [../ai-in-hr-mindmap-doc.svg](../ai-in-hr-mindmap-doc.svg) | Mindmap "AI in HR" |
-| [Tóm tắt buổi họp – Định hướng AI cho ứng dụng HR](<../Tóm tắt buổi họp – Định hướng AI cho ứng dụng HR.md>) | Minutes of the 15/11/2026 meeting |
+| [Meeting summary – AI direction for the HR application](<../Tóm tắt buổi họp – Định hướng AI cho ứng dụng HR.md>) | Minutes of the 15/11/2026 meeting |
 | [../CLAUDE.md](../CLAUDE.md) | VSF HRM UI design rules (apply when building prototypes) |
 | [../TEMPLATE-GUIDE.md](../TEMPLATE-GUIDE.md) | Identifier scheme and the 7 documentation steps |
 
-## 3. Quy ước mã định danh
+## 3. Identifier conventions
 
-Mã có tiền tố module để không trùng với spec ticket (`UC-01…`, `US-01…`, `BR-01…`) và UC-08 (`US-T…`).
+IDs carry a module prefix so that they do not clash with the ticket spec (`UC-01…`, `US-01…`, `BR-01…`) and UC-08 (`US-T…`).
 
-| Tiền tố | Đối tượng | Ví dụ |
+| Prefix | Object | Example |
 |---|---|---|
 | `F-ONB-`, `F-OFB-` | Feature | `F-ONB-06` |
 | `UC-ONB-`, `UC-OFB-` | Use case | `UC-OFB-03` |
 | `US-ONB-`, `US-OFB-` | User story | `US-ONB-09` |
 | `BR-ONB-`, `BR-OFB-`, `BR-DOC-`, `BR-COM-` | Business rule | `BR-DOC-02` |
-| `NFR-<NHÓM>-` | Non-functional requirement | `NFR-SEC-01` |
+| `NFR-<GROUP>-` | Non-functional requirement | `NFR-SEC-01` |
 | `Q-` | Open question | `Q-07` |
 | `F-TEAMS-`, `UC-TEAMS-`, `US-TEAMS-`, `BR-TEAMS-`, `NFR-TEAMS-` | Microsoft Teams channel for tickets | `UC-TEAMS-04` |
 
-## 4. Tiến độ theo 7 bước tài liệu
+## 4. Progress through the 7 documentation steps
 
-- [x] Bước 1 — Requirements (bản nháp cho Onboarding, Offboarding)
-- [ ] Bước 2 — Information architecture, UI/UX
-- [ ] Bước 3 — Kiến trúc C4 + arc42
-- [ ] Bước 4 — Database + API contract
-- [ ] Bước 5 — Cấu trúc thư mục mã nguồn
-- [ ] Bước 6 — Thiết kế chi tiết
-- [ ] Bước 7 — Sẵn sàng triển khai + truy vết
+- [x] Step 1 — Requirements (draft for Onboarding, Offboarding)
+- [ ] Step 2 — Information architecture, UI/UX
+- [ ] Step 3 — C4 + arc42 architecture
+- [ ] Step 4 — Database + API contract
+- [ ] Step 5 — Source code folder structure
+- [ ] Step 6 — Detailed design
+- [ ] Step 7 — Ready for implementation + traceability

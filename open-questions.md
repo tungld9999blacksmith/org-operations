@@ -1,49 +1,49 @@
-# Câu hỏi mở và giả định
+# Open questions and assumptions
 
 > Draft 0.1 · 17/11/2026
 
 [← Back to README](README.md)
 
-Mức: **Chặn** = phải trả lời trước khi chốt PRD · **Cần** = trả lời trước khi thiết kế chi tiết · **Sau** = có thể để sau.
+Level: **Blocking** = must be answered before the PRD is final · **Needed** = answer before detailed design · **Later** = can wait.
 
-## Câu hỏi mở
+## Open questions
 
-| ID | Câu hỏi | Hỏi ai | Mức | Giả định tạm |
+| ID | Question | Ask | Level | Working assumption |
 |---|---|---|---|---|
-| Q-01 | Baseline hiện tại và ngưỡng mục tiêu của G1…G6 là bao nhiêu? | HR | Cần | Dùng ngưỡng đề xuất trong PRD |
-| Q-02 | Dữ liệu offer lấy từ đâu (eHiring hay nhập tay)? Có tích hợp được không? | HR, IT | Chặn | V1 nhập tay hoặc import file |
-| Q-03 | Các mốc hạn trong danh mục đầu việc (D-7, D-5, D-2…) có đúng thực tế không? Số ngày chuẩn bị tối thiểu là bao nhiêu? | HR, back-office | Cần | Như danh mục đề xuất |
-| Q-04 | Danh mục giấy tờ bắt buộc, giấy tờ được nợ và hạn nợ? Công ty hiện giữ bản gốc loại nào? | HR, Pháp chế | Chặn | Như bảng DOC-01…12 |
-| Q-05 | Kiểm tra lý lịch trên mạng (hành vi thù địch, từng bị sa thải) có đưa vào phạm vi không? Cơ sở pháp lý và cách lấy đồng ý? | Pháp chế, lãnh đạo | Chặn | **Không** đưa vào V1 |
-| Q-06 | Ngưỡng tin cậy OCR là bao nhiêu? Phần dưới ngưỡng do HR Admin hay nhân viên tự điền trước? | HR, kỹ thuật | Cần | Nhân viên xem và sửa trước, HR Admin xác nhận sau |
-| Q-07 | Thời hạn lưu hồ sơ ứng viên không nhận việc và nhân viên đã nghỉ? | Pháp chế | Cần | Chưa có; không xoá tự động ở V1 |
-| Q-08 | Ký giấy tờ: ký giấy rồi quét, hay dùng chữ ký số? Nhà cung cấp nào? | HR, Pháp chế, IT | Cần | V1 theo dõi trạng thái và lưu bản quét |
-| Q-09 | Công ty đã có hệ thống quản lý tài sản, IAM chưa? Sổ cấp phát là nguồn chính hay bản sao? | IT, Hành chính | Chặn | Sổ cấp phát là nguồn chính ở V1 |
-| Q-10 | Giữ hay bỏ US-04 (AI tạo đơn nghỉ từ câu nói) sau quyết định "tạo ticket bằng form"? | Anh Tùng | Cần | Bỏ nhập bằng câu nói, giữ AI gợi ý trong form |
-| Q-11 | Chuyển pháp nhân trong tập đoàn: coi là offboarding + onboarding hay luồng điều chuyển riêng? | HR tập đoàn | Sau | Ngoài V1 |
-| Q-12 | Có ghi nhận "đủ điều kiện tuyển lại" khi offboarding không? Ai quyết, ai xem? | HR, Pháp chế | Sau | Không có ở V1 |
-| Q-13 | Người đã nghỉ việc phản ánh lên Thanh tra qua kênh nào? | Thanh tra | Sau | Qua HR tiếp nhận thay |
-| Q-14 | Pháp chế xác nhận các căn cứ pháp lý trong business-rules.md, đặc biệt Luật 91/2025/QH15 áp dụng thế nào với ảnh CCCD, giấy khám sức khoẻ, xử lý bằng AI | Pháp chế | Chặn | — |
-| Q-15 | Dịch vụ OCR / mô hình AI nào, dữ liệu xử lý ở đâu? | Kỹ thuật, An toàn thông tin | Chặn | Chưa chọn |
-| Q-16 | Đào tạo hội nhập và bài test chạy trên LMS nào? Liên hệ thế nào với Training Course Studio? | L&D | Cần | Ghi nhận kết quả thủ công nếu chưa tích hợp |
-| Q-17 | "Bỏ phòng ban" trong biên bản họp nghĩa là gì? Có ảnh hưởng tới sơ đồ tổ chức dùng cho phân công không? | Anh Tùng | Cần | Không ảnh hưởng |
-| Q-18 | Back-office gồm những bộ phận nào ở từng công ty con, và mỗi bộ phận có hàng đợi riêng không? | HR, Hành chính | Cần | IT, Hành chính, An ninh/Lễ tân, C&B, Kế toán |
-| Q-19 | Bộ phận nào tính và ghi nhận bồi thường tài sản thiếu/hỏng; quy chế hiện hành? | Kế toán, HR | Sau | Hệ thống chỉ ghi nhận |
-| Q-20 | Phạm vi áp dụng: một công ty hay nhiều pháp nhân, nhiều địa điểm ngay từ V1? | Lãnh đạo | Chặn | Một pháp nhân, nhiều địa điểm |
-| Q-21 | Tạo ticket trên Teams bằng card form có trái quyết định họp 15/11 "không tạo ticket qua chat" không? | Anh Tùng | Chặn | Không trái: Teams là kênh form, không có chat tự do (BR-TEAMS-10) |
-| Q-22 | Mọi nhân viên đều có tài khoản Microsoft 365 và giấy phép Teams không? Công nhân, nhân viên công trường thì sao? | IT, HR | Chặn | Khối văn phòng có; người không có Teams dùng HR tạo thay + OTP |
-| Q-23 | IT có cho cài app HRM tự động cho toàn bộ nhân viên và cấp quyền Microsoft Graph cho app không? | IT, An toàn thông tin | Chặn | Có, qua kho app của tổ chức |
-| Q-24 | Có cho duyệt hàng loạt trên Teams không, hay chỉ trên web? | Anh Tùng, quản lý | Cần | Chỉ trên web; card có nút mở Hộp duyệt |
-| Q-25 | V1 cho tạo những loại ticket nào trên Teams? | Anh Tùng | Cần | Nghỉ, OT, giải trình công trên card; tuyển dụng mở tab web |
-| Q-26 | Dùng app Approvals có sẵn của Microsoft hay tự làm bot HRM? | Kỹ thuật | Cần | Tự làm bot: rule và luồng duyệt nằm ở HRM |
-| Q-27 | Giữ chat trợ lý trong màn soạn process (HR) và hỏi đáp trên cổng người mới không, khi họp 15/11 và BR-COM-04 đã bỏ assistant chat? | Anh Tùng | Chặn | Giữ chat trợ lý nội bộ cho HR (chỉ đề xuất, HR bấm Áp dụng); cổng người mới dùng FAQ có tìm kiếm |
-| Q-28 | Lịch rảnh của người hỗ trợ lấy từ đâu (Outlook/Teams hay nhập trong HRM)? | IT, HR | Cần | V1 nhập trong HRM; người nhận vẫn có quyền từ chối |
-| Q-29 | Người mới có được đánh done kết quả giao cho bên khác (xác nhận đã nhận) không? Ai được mở lại kết quả đã done? | HR | Cần | Người mới chỉ "xác nhận đã nhận", không thay bên phụ trách; chỉ HR mở lại |
+| Q-01 | What are the current baseline and target thresholds for G1…G6? | HR | Needed | Use the thresholds proposed in the PRD |
+| Q-02 | Where does offer data come from (eHiring or manual entry)? Can it be integrated? | HR, IT | Blocking | V1 uses manual entry or file import |
+| Q-03 | Are the milestones in the task catalog (D-7, D-5, D-2…) realistic? What is the minimum number of preparation days? | HR, back office | Needed | As in the proposed catalog |
+| Q-04 | Which documents are required, which can be submitted late, and by when? Which originals does the company currently keep? | HR, Legal | Blocking | As in table DOC-01…12 |
+| Q-05 | Are online background checks (hostile behavior, past dismissals) in scope? What is the legal basis and how is consent obtained? | Legal, leadership | Blocking | **Not** in V1 |
+| Q-06 | What is the OCR confidence threshold? Who fills in the fields below it first, HR Admin or the employee? | HR, engineering | Needed | The employee reviews and corrects first, HR Admin confirms afterwards |
+| Q-07 | How long are files kept for candidates who did not join and for former employees? | Legal | Needed | Not set; no automatic deletion in V1 |
+| Q-08 | Signing: sign on paper and scan, or use digital signatures? Which provider? | HR, Legal, IT | Needed | V1 tracks the status and stores the scan |
+| Q-09 | Does the company already have an asset management system and IAM? Is the Asset ledger the source of truth or a copy? | IT, Administration | Blocking | The Asset ledger is the source of truth in V1 |
+| Q-10 | Keep or drop US-04 (AI creates a leave request from a sentence) after the decision "create tickets with a form"? | Tùng | Needed | Drop sentence input, keep AI suggestions in the form |
+| Q-11 | Transfer between legal entities in the group: treat as offboarding + onboarding or as a separate transfer flow? | Group HR | Later | Outside V1 |
+| Q-12 | Should offboarding record "eligible for rehire" ? Who decides and who can see it? | HR, Legal | Later | Not in V1 |
+| Q-13 | Through which channel can former employees report to Inspection? | Inspection | Later | HR receives the report on their behalf |
+| Q-14 | Legal to confirm the legal bases in business-rules.md, especially how Luật 91/2025/QH15 (Personal Data Protection Law) applies to citizen ID photos, health certificates and AI processing | Legal | Blocking | — |
+| Q-15 | Which OCR service / AI model, and where is the data processed? | Engineering, Information Security | Blocking | Not chosen |
+| Q-16 | Which LMS runs the induction training and tests? How does it relate to Training Course Studio? | L&D | Needed | Record results by hand if not integrated |
+| Q-17 | What does "Drop departments" mean in the meeting minutes? Does it affect the organization chart used for assignment? | Tùng | Needed | No effect |
+| Q-18 | Which departments make up the back office in each subsidiary, and does each have its own queue? | HR, Administration | Needed | IT, Administration, Security/Reception, C&B, Accounting |
+| Q-19 | Which department calculates and records compensation for missing/damaged assets, and what are the current rules? | Accounting, HR | Later | The system only records it |
+| Q-20 | Scope: one company, or several legal entities and locations from V1? | Leadership | Blocking | One legal entity, several locations |
+| Q-21 | Does creating tickets on Teams with a card form contradict the 15/11 meeting decision "do not create tickets by chat" ? | Tùng | Blocking | No: Teams is a form channel with no free chat (BR-TEAMS-10) |
+| Q-22 | Does every employee have a Microsoft 365 account and a Teams license? What about workers and site staff? | IT, HR | Blocking | Office staff do; for people without Teams, HR creates the ticket on their behalf + OTP |
+| Q-23 | Will IT allow the HRM app to be installed automatically for all employees and grant it Microsoft Graph permissions? | IT, Information Security | Blocking | Yes, through the organization’s app store |
+| Q-24 | Is bulk approval allowed on Teams, or only on the web? | Tùng, managers | Needed | Web only; the card has a button that opens the Approval inbox |
+| Q-25 | Which ticket types can be created on Teams in V1? | Tùng | Needed | Leave, overtime and attendance explanations on cards; recruitment opens a web tab |
+| Q-26 | Use Microsoft’s built-in Approvals app or build our own HRM bot? | Engineering | Needed | Build our own bot: rules and approval flows live in HRM |
+| Q-27 | Keep the assistant chat in the process editor (HR) and the Q&A on the new hire portal, given that the 15/11 meeting and BR-COM-04 dropped the assistant chat? | Tùng | Blocking | Keep an internal assistant chat for HR (it only proposes, HR presses Apply); the new hire portal uses a searchable FAQ |
+| Q-28 | Where does the supporters’ availability come from (Outlook/Teams or entered in HRM)? | IT, HR | Needed | V1 enters it in HRM; the recipient can still decline |
+| Q-29 | Can a new hire mark a result assigned to another party as done (confirm receipt)? Who can reopen a result that is done? | HR | Needed | The new hire can only "confirm receipt", not act for the party in charge; only HR can reopen |
 
-## Giả định đang dùng
+## Working assumptions
 
-1. Nền tảng ticket (luồng duyệt, SLA, audit log) có trước hoặc cùng lúc với P1.
-2. Onboarding và Offboarding dùng chung một engine Hồ sơ – Mẫu – Đầu việc.
-3. Không có assistant chat; AI nằm trong form và màn hình nghiệp vụ.
-4. Tính lương, trợ cấp, nộp BHXH nằm ngoài hệ thống; ở đây chỉ gom đầu vào và theo dõi hạn.
-5. Tài liệu viết tiếng Việt; tên file tiếng Anh.
+1. The ticket platform (approval flow, SLA, audit log) exists before or at the same time as P1.
+2. Onboarding and Offboarding share one Case – Template – Task engine.
+3. There is no assistant chat; AI lives inside forms and business screens.
+4. Calculating salary and allowances and paying social insurance are outside the system; here we only collect the input and track due dates.
+5. Documents and file names are in English.
