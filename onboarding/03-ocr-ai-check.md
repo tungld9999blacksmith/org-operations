@@ -95,7 +95,7 @@ The thresholds are configuration parameters; values are decided after a trial on
 | Original verification | HR Admin | List of documents to verify on D0, mark each type, record "original returned" |
 | Missing documents board | HR | Employees with deferred documents, deadlines, number of reminders |
 
-The AI panel follows rule [CLAUDE.md](../../CLAUDE.md) section 6: border `accent-blue`, record "AI suggestion", with Apply / Skip.
+AI panel theo rule [CLAUDE.md](../CLAUDE.md) mục 7: nền sapphire tint, viền `--hrm-sapphire-stroke`, ghi "Gợi ý của AI", có Áp dụng / Bỏ qua.
 
 ## 7. Data and security
 
