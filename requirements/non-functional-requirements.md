@@ -1,73 +1,73 @@
-# Non-functional requirements — Cụm nghiệp vụ quản lý HR
+# Non-functional requirements — HR management cluster
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
 [← Back to README](../README.md)
 
-Các ngưỡng số là **đề xuất**, cần đội kỹ thuật và HR chốt.
+The numeric thresholds are **proposals**; the technical team and HR need to settle them.
 
-## Bảo mật và phân quyền
-
-| ID | Requirement |
-|---|---|
-| NFR-SEC-01 | Ảnh giấy tờ và dữ liệu cá nhân được mã hoá khi lưu và khi truyền |
-| NFR-SEC-02 | Phân quyền theo vai trò và theo phạm vi dữ liệu (Own / Team / Dept / All / Step) như spec ticket. Admin hệ thống không xem nội dung giấy tờ |
-| NFR-SEC-03 | Mỗi lần xem ảnh giấy tờ đều ghi log (ai, lúc nào, giấy tờ nào) |
-| NFR-SEC-04 | Cổng nhân viên mới dùng tài khoản tạm, chỉ thấy hồ sơ của chính mình, hết hạn sau khi có tài khoản chính thức hoặc khi hồ sơ huỷ |
-| NFR-SEC-05 | Link trong thư onboarding không chứa dữ liệu cá nhân; phải đăng nhập mới xem được |
-
-## Dữ liệu cá nhân
+## Security and permissions
 
 | ID | Requirement |
 |---|---|
-| NFR-PDP-01 | Lưu bản ghi đồng ý: nội dung đã đồng ý, phiên bản, thời điểm. Cho phép rút lại đồng ý và ghi nhận hệ quả |
-| NFR-PDP-02 | Có thời hạn lưu trữ cho từng loại dữ liệu; hết hạn thì xoá hoặc ẩn danh. Áp dụng riêng cho ứng viên không nhận việc và nhân viên đã nghỉ |
-| NFR-PDP-03 | Nhân viên xem được dữ liệu của mình và yêu cầu chỉnh sửa |
-| NFR-PDP-04 | Dữ liệu nhạy cảm (sức khoẻ, lý lịch, số định danh) được gắn nhãn và có quyền truy cập riêng |
-| NFR-PDP-05 | Xác định nơi lưu và nơi xử lý dữ liệu (trong nước / nước ngoài) cho dịch vụ OCR và AI trước khi triển khai (Q-15) |
+| NFR-SEC-01 | Document images and personal data are encrypted at rest and in transit |
+| NFR-SEC-02 | Permissions by role and by data scope (Own / Team / Dept / All / Step) as in the ticket spec. The system Admin cannot view document contents |
+| NFR-SEC-03 | Every view of a document image is logged (who, when, which document) |
+| NFR-SEC-04 | The new hire portal uses a temporary account that sees only its own case and expires when the official account exists or when the case is canceled |
+| NFR-SEC-05 | Links in onboarding emails contain no personal data; signing in is required to view |
+
+## Personal data
+
+| ID | Requirement |
+|---|---|
+| NFR-PDP-01 | Store the consent record: consented content, version, time. Consent can be withdrawn and the consequences are recorded |
+| NFR-PDP-02 | Each data type has a retention period; after it ends, the data is deleted or anonymized. Separate periods apply to candidates who do not take the job and to former employees |
+| NFR-PDP-03 | Employees can view their own data and request corrections |
+| NFR-PDP-04 | Sensitive data (health, background, identity numbers) is labeled and has separate access rights |
+| NFR-PDP-05 | Determine where data is stored and processed (domestic / abroad) for the OCR and AI services before deployment (Q-15) |
 
 ## AI
 
 | ID | Requirement |
 |---|---|
-| NFR-AI-01 | Mọi kết quả AI ghi log: model, phiên bản, thời điểm, người dùng, đầu vào đã che, đầu ra |
-| NFR-AI-02 | Dữ liệu nhạy cảm được che trước khi gửi AI. Không che được thì không gửi |
-| NFR-AI-03 | OCR trả độ tin cậy cho từng trường. Ngưỡng cấu hình theo nhóm trường, không sửa code |
-| NFR-AI-04 | Đo độ chính xác OCR theo loại giấy tờ trên bộ mẫu thật trước khi bật tự điền; theo dõi tỷ lệ HR sửa sau khi vận hành |
-| NFR-AI-05 | Dịch vụ AI lỗi hoặc chậm thì người dùng vẫn làm được việc bằng nhập tay |
-| NFR-AI-06 | AI không có quyền riêng; chạy với quyền của người đang dùng |
+| NFR-AI-01 | Every AI result is logged: model, version, time, user, masked input, output |
+| NFR-AI-02 | Sensitive data is masked before it is sent to AI. If it cannot be masked, it is not sent |
+| NFR-AI-03 | OCR returns a confidence for each field. The threshold is configured per field group, without code changes |
+| NFR-AI-04 | Measure OCR accuracy per document type on a real sample set before turning on autofill; track the HR correction rate in operation |
+| NFR-AI-05 | When the AI service fails or is slow, users can still work by manual entry |
+| NFR-AI-06 | AI has no permissions of its own; it runs with the permissions of the current user |
 
-## Hiệu năng và sẵn sàng
-
-| ID | Requirement |
-|---|---|
-| NFR-PERF-01 | OCR một giấy tờ trả kết quả trong ≤ 15 giây; quá thời gian thì xử lý nền và báo khi xong |
-| NFR-PERF-02 | Màn hình danh sách, bảng theo dõi tải trong ≤ 2 giây với 500 hồ sơ đang mở |
-| NFR-PERF-03 | Tạo hồ sơ và phát ticket từ mẫu trong ≤ 5 giây |
-| NFR-AVAIL-01 | Sẵn sàng ≥ 99,5% trong giờ làm việc |
-| NFR-AVAIL-02 | Nhắc hạn và lịch thu hồi quyền không bị bỏ sót khi hệ thống khởi động lại |
-
-## Audit và truy vết
+## Performance and availability
 
 | ID | Requirement |
 |---|---|
-| NFR-AUD-01 | Audit log không sửa, không xoá được; lưu tối thiểu theo thời hạn HR / Pháp chế quy định |
-| NFR-AUD-02 | Từ một hồ sơ truy được: checklist, ticket con, giấy tờ, Sổ cấp phát, thư đã gửi, kết quả AI |
-| NFR-AUD-03 | Thanh tra đọc được log và hồ sơ ở chế độ chỉ đọc theo vụ được giao |
+| NFR-PERF-01 | OCR of one document returns a result in ≤ 15 seconds; past that, it runs in the background and notifies when done |
+| NFR-PERF-02 | List screens and tracking boards load in ≤ 2 seconds with 500 open cases |
+| NFR-PERF-03 | Create a case and issue tickets from a template in ≤ 5 seconds |
+| NFR-AVAIL-01 | Availability ≥ 99.5% during working hours |
+| NFR-AVAIL-02 | Due date reminders and the access revocation schedule are not missed when the system restarts |
 
-## Khả dụng và giao diện
-
-| ID | Requirement |
-|---|---|
-| NFR-UX-01 | Tuân thủ rule thiết kế VSF HRM tại [CLAUDE.md](../../CLAUDE.md) |
-| NFR-UX-02 | Cổng nhân viên mới dùng tốt trên điện thoại (chụp và tải giấy tờ) |
-| NFR-UX-03 | Giao diện tiếng Việt; ngày `dd/mm/yyyy`, giờ 24h |
-| NFR-UX-04 | Trạng thái không chỉ thể hiện bằng màu; luôn có chữ |
-
-## Tích hợp
+## Audit and traceability
 
 | ID | Requirement |
 |---|---|
-| NFR-INT-01 | V1 nhận dữ liệu offer và xuất đầu vào quyết toán bằng file; thiết kế sẵn điểm nối API cho giai đoạn sau |
-| NFR-INT-02 | Email và thông báo trong ứng dụng dùng chung dịch vụ với nền tảng ticket |
-| NFR-INT-03 | Mẫu thư, mẫu văn bản, mẫu checklist cấu hình được, có phiên bản và ngày hiệu lực |
+| NFR-AUD-01 | The audit log cannot be edited or deleted; it is kept at least for the period set by HR / Legal |
+| NFR-AUD-02 | From one case you can trace: checklist, child tickets, documents, Asset ledger, sent emails, AI results |
+| NFR-AUD-03 | Inspection can read logs and cases in read-only mode for the matters assigned to it |
+
+## Usability and interface
+
+| ID | Requirement |
+|---|---|
+| NFR-UX-01 | Follow the HRM design rules in [CLAUDE.md](../CLAUDE.md) |
+| NFR-UX-02 | The new hire portal works well on phones (photographing and uploading documents) |
+| NFR-UX-03 | English interface; dates `dd/mm/yyyy`, 24-hour time |
+| NFR-UX-04 | Status is never shown by color alone; there is always text |
+
+## Integration
+
+| ID | Requirement |
+|---|---|
+| NFR-INT-01 | V1 receives offer data and exports settlement inputs by file; the API integration point is designed for a later phase |
+| NFR-INT-02 | Email and in-app notifications share the services of the ticket platform |
+| NFR-INT-03 | Email templates, document templates, and checklist templates are configurable, with versions and effective dates |
