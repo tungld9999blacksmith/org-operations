@@ -1,6 +1,6 @@
 # HRM · Onboarding — arc42 Architecture Documentation
 
-> **Status:** Baseline (stack chốt 22/11/2026: ASP.NET Core API + React) · **Audience:** developers, reviewers, and maintainers
+> **Status:** Baseline (stack decided 2026-11-22: ASP.NET Core API + React) · **Audience:** developers, reviewers, and maintainers
 
 This documentation uses arc42 to explain goals, constraints, decisions, and runtime scenarios. C4 Mermaid diagrams provide the primary structural views; arc42 does not define a separate architecture.
 
@@ -36,9 +36,9 @@ flowchart LR
 
 ## Baseline
 
-- **Current:** prototype HTML tĩnh và bản React dùng dữ liệu mẫu (`hrm/src/hrm-web`); backend mới có khung solution (`HRM.slnx`, Aspire, PostgreSQL, Redis), chưa có endpoint nghiệp vụ.
-- **Target:** React SPA → `hrm-api` (ASP.NET Core .NET 10, modular monolith, job nền trong cùng tiến trình) → PostgreSQL 18.7 schema `hrm` + Redis + kho tệp S3-compatible (MinIO local, AWS S3 production).
-- **Principle:** backend là ranh giới tin cậy duy nhất; hạn, trạng thái thời gian, quyền do backend quyết; AI chỉ gợi ý qua AI Gateway.
-- **Deferred deployment choices:** nơi đặt máy chủ, IdP, vùng AWS S3 production, vùng lưu dữ liệu OCR/AI, RPO/RTO.
+- **Current:** static HTML prototype and a React version with sample data (`hrm/src/hrm-web`); the backend has only a solution skeleton (`HRM.slnx`, Aspire, PostgreSQL, Redis) and no business endpoints yet.
+- **Target:** React SPA → `hrm-api` (ASP.NET Core .NET 10, modular monolith, background jobs in the same process) → PostgreSQL 18.7 schema `hrm` + Redis + S3-compatible file storage (MinIO local, AWS S3 production).
+- **Principle:** the backend is the only trust boundary; deadlines, time status, and permissions are decided by the backend; AI only suggests, through the AI Gateway.
+- **Deferred deployment choices:** server location, IdP, AWS S3 production region, data region for OCR/AI, RPO/RTO.
 
 Related: [C4 C1 → C3](../c4/README.md) · [Use Case Diagram](../../03-use-cases.md#use-case-diagram).

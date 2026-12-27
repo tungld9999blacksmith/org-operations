@@ -2,37 +2,37 @@
 
 ## 5.1 Level 1 — HRM · Onboarding
 
-HRM · Onboarding là một module của hệ thống HRM, dùng bởi HR, HR Admin, người mới, quản lý, buddy, support; nối SSO, Email/Teams, eHiring, OCR/AI. See [C1](../c4/01-system-context.md).
+HRM · Onboarding is a module of the HRM system, used by HR, HR Admin, new hires, managers, buddies, and support; it connects to SSO, Email/Teams, eHiring, and OCR/AI. See [C1](../c4/01-system-context.md).
 
 ## 5.2 Level 2 — Containers
 
-Sơ đồ: [C2 — Container](../c4/02-container.md).
+Diagram: [C2 — Container](../c4/02-container.md).
 
 | Container | Public surface | Owned data |
 |---|---|---|
-| Web Frontend | Route `/onboarding`, `/portal`, `/team/onboarding`, `/tickets` | Không (chỉ trạng thái UI) |
-| HRM Backend API | `/api/v1/onboarding/*`, `/api/v1/tickets/*`, `/api/v1/portal/*` | Toàn bộ dữ liệu nghiệp vụ qua Persistence |
-| Background Worker | Không có surface công khai | Lịch nhắc, hàng đợi OCR, hàng đợi email |
-| Database | Chỉ Backend, Worker | Schema `hrm` |
-| File Storage | URL ký ngắn hạn do Backend cấp | Ảnh giấy tờ, tài liệu |
+| Web Frontend | Route `/onboarding`, `/portal`, `/team/onboarding`, `/tickets` | None (UI state only) |
+| HRM Backend API | `/api/v1/onboarding/*`, `/api/v1/tickets/*`, `/api/v1/portal/*` | All business data through Persistence |
+| Background Worker | No public surface | Reminder schedule, OCR queue, email queue |
+| Database | Backend and Worker only | Schema `hrm` |
+| File Storage | Short-lived signed URLs issued by the Backend | Document photos, files |
 
 ## 5.3 Level 3 — Backend Components
 
-Sơ đồ: [C3 — Component](../c4/03-component.md).
+Diagram: [C3 — Component](../c4/03-component.md).
 
 | Component | Responsibility | API usage |
 |---|---|---|
-| HTTP API | Endpoint, validate, Problem Details | Mọi operation |
-| Identity & Access | Vai trò, phạm vi, tài khoản tạm | Mọi operation |
-| Onboarding Planning | Mẫu, process, chặng, biến thể, checklist, phát hành | `createProcess`, `updateStep`, `setStepVariants`, `createPrepTask`, `publishProcess`, `listTemplates` |
-| Assignment & Outcomes | Chỉ định, lịch rảnh, kết quả cần đạt | `listAssigneeAvailability`, `assignStep`, `completeOutcome`, `reopenOutcome`, `acknowledgeOutcome` |
-| Ticket Platform (M3) | Ticket thực hiện | `createStepTicket`, `acceptTicket`, `declineTicket`, `dispatchTicket`, `completeTicket`, `listMyTickets` |
-| Due & Time Status | `dueAt`, `timeStatus`, nhắc | `changeProcessStartDate`, `getReadinessBoard`; trường `timeStatus` trong phản hồi |
-| Case Documents | Hồ sơ, giấy tờ, OCR, đối chiếu | `uploadDocument`, `confirmDocumentField`, `acceptDocument`, `verifyOriginalDocument` |
-| New-hire Portal | Góc nhìn người mới | `getMyPortal`, `recordConsent`, `acknowledgePolicy` |
-| Messaging & Mail | Thư, kênh theo dõi | `createMailDraft`, `sendMail`, `listTrackMessages`, `postTrackMessage` |
-| AI Gateway | Gợi ý AI | `requestAiSuggestion`, `applyAiSuggestion` |
-| Asset Ledger | Sổ cấp phát | ghi trong `completeTicket` |
+| HTTP API | Endpoints, validation, Problem Details | All operations |
+| Identity & Access | Roles, scope, temporary accounts | All operations |
+| Onboarding Planning | Templates, processes, steps, variants, checklist, publishing | `createProcess`, `updateStep`, `setStepVariants`, `createPrepTask`, `publishProcess`, `listTemplates` |
+| Assignment & Outcomes | Assignment, availability, expected results | `listAssigneeAvailability`, `assignStep`, `completeOutcome`, `reopenOutcome`, `acknowledgeOutcome` |
+| Ticket Platform (M3) | Execution tickets | `createStepTicket`, `acceptTicket`, `declineTicket`, `dispatchTicket`, `completeTicket`, `listMyTickets` |
+| Due & Time Status | `dueAt`, `timeStatus`, reminders | `changeProcessStartDate`, `getReadinessBoard`; field `timeStatus` in responses |
+| Case Documents | Cases, documents, OCR, verification | `uploadDocument`, `confirmDocumentField`, `acceptDocument`, `verifyOriginalDocument` |
+| New-hire Portal | View of the new hire | `getMyPortal`, `recordConsent`, `acknowledgePolicy` |
+| Messaging & Mail | Letters, tracking channels | `createMailDraft`, `sendMail`, `listTrackMessages`, `postTrackMessage` |
+| AI Gateway | AI suggestions | `requestAiSuggestion`, `applyAiSuggestion` |
+| Asset Ledger | Asset ledger | written in `completeTicket` |
 | Persistence | Repository, transaction | — |
 
 ## 5.4 UI-to-Component Mapping
@@ -40,24 +40,24 @@ Sơ đồ: [C3 — Component](../c4/03-component.md).
 | UI | Primary component |
 |---|---|
 | P-ONB-02, 03, 08 | Onboarding Planning |
-| Khối Phụ trách, D-ONB-03, M-ONB-04 | Assignment & Outcomes, Ticket Platform |
-| P-ONB-01, badge thời gian | Due & Time Status |
+| In charge block, D-ONB-03, M-ONB-04 | Assignment & Outcomes, Ticket Platform |
+| P-ONB-01, time badge | Due & Time Status |
 | P-ONB-05, 06, 13 | Case Documents |
 | P-ONB-09, 10 | Ticket Platform |
 | P-ONB-11 | Messaging & Mail |
 | P-ONB-12…18 | New-hire Portal |
-| Khối "Gợi ý của AI" | AI Gateway |
+| Block "AI suggestion" | AI Gateway |
 
 ## 5.5 Dependency Rules
 
-- Module sở hữu entity, aggregate, repository và bảng của mình (ADR-023). Module khác chỉ gọi interface public của module đó; không truy cập bảng của nhau.
-- Entity dùng chung nằm trong SharedKernel, mỗi bảng dùng chung có một module chủ ghi (ADR-023).
-- Hạ tầng kỹ thuật chỉ qua interface trong `HRM.Platform.Abstractions`; SDK chỉ nằm trong `HRM.Platform.*` (ADR-024).
-- Giao tiếp đồng bộ qua interface public (ADR-025); bất đồng bộ qua outbox (ADR-026); xuyên module trong cùng transaction (ADR-029).
-- Component nghiệp vụ gọi nhau qua interface ứng dụng, không truy cập bảng của nhau.
-- Chỉ Due & Time Status định nghĩa lịch làm việc và ngưỡng; component khác không tự so sánh giờ.
-- AI Gateway không ghi bảng nghiệp vụ.
+- A module owns its entities, aggregates, repositories, and tables (ADR-023). Other modules only call the public interface of that module; they do not access each other’s tables.
+- Shared entities live in the SharedKernel; each shared table has one owner module that writes it (ADR-023).
+- Technical infrastructure is used only through interfaces in `HRM.Platform.Abstractions`; SDKs exist only in `HRM.Platform.*` (ADR-024).
+- Synchronous communication through public interfaces (ADR-025); asynchronous through the outbox (ADR-026); across modules in the same transaction (ADR-029).
+- Business components call each other through application interfaces and do not access each other’s tables.
+- Only Due & Time Status defines the working calendar and the thresholds; other components do not compare times themselves.
+- The AI Gateway does not write business tables.
 
 ## 5.6 Level 4 — Core Features
 
-Xem [C4 Level 4 — Code](../c4/04-code.md) (soạn và phát hành process, hoàn thành ticket thực hiện) và [UML](../uml/README.md). Thư mục mã nguồn: [07-folder-structure](../../07-folder-structure.md).
+See [C4 Level 4 — Code](../c4/04-code.md) (edit and publish a process, complete an execution ticket) and [UML](../uml/README.md). Source folders: [07-folder-structure](../../07-folder-structure.md).
