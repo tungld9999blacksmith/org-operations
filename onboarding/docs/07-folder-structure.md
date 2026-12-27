@@ -1,44 +1,44 @@
 # Folder Structure — Onboarding (React + ASP.NET Core)
 
-> **Scope:** Step 5 · **Status:** TARGET V1, đã dựng khung (22/11/2026). Frontend: code prototype đã chuyển sang cấu trúc mới; backend: project và module đã tạo, chưa có slice.
-> **Quy tắc chung (không lặp lại ở đây):** backend [hrm/src/README.md](../../src/README.md), frontend [hrm/src/hrm-web/README.md](../../src/hrm-web/README.md), quyết định [ADR-018](architecture/arc42/09-architecture-decisions.md).
+> **Scope:** Step 5 · **Status:** TARGET V1, skeleton built (2026-11-22). Frontend: the prototype code was moved to the new structure; backend: projects and modules exist, no slices yet.
+> **General rules (not repeated here):** backend [hrm/src/README.md](../../src/README.md), frontend [hrm/src/hrm-web/README.md](../../src/hrm-web/README.md), decision [ADR-018](architecture/arc42/09-architecture-decisions.md).
 
-Tài liệu này chỉ ghi phần riêng của module Onboarding: thư mục nào, slice nào, ai sở hữu API nào.
+This document covers only the Onboarding module: which folder, which slice, and who owns which API.
 
-## 1. Nguyên tắc
+## 1. Principles
 
-1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel. Quy tắc chi tiết: ADR-023…029 (arc42 mục 9).
-2. Mỗi `operationId` = một slice `Features/<OperationId>/` gồm Command/Query, Validator, Handler, Response, Endpoint (Minimal API). Không dùng controller.
-3. Handler không dùng EF Core hay HTTP; kiểm phạm vi dữ liệu trong handler. Endpoint không chứa nghiệp vụ.
-4. Onboarding không tham chiếu `Domain`/`Features` của module khác; chỉ dùng `Interfaces` hoặc integration event.
-5. Frontend tổ chức giống backend: `modules/<module>/features/<feature>/presentation`, dùng chung qua `shared/`. Feature không import feature khác; module không import module khác (ESLint `no-restricted-imports`).
-6. Tên resource, DTO, endpoint theo [openapi.yaml](api/openapi.yaml).
+1. The backend follows the Strata architecture: modular monolith + clean architecture inside a module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + one vertical slice per use case + shared kernel. Detailed rules: ADR-023…029 (arc42 section 9).
+2. Each `operationId` = one slice `Features/<OperationId>/` with Command/Query, Validator, Handler, Response, Endpoint (Minimal API). No controllers.
+3. Handlers do not use EF Core or HTTP; the data scope is checked in the handler. Endpoints contain no business logic.
+4. Onboarding does not reference `Domain`/`Features` of another module; it uses only `Interfaces` or integration events.
+5. The frontend is organized like the backend: `modules/<module>/features/<feature>/presentation`, shared code through `shared/`. A feature does not import another feature; a module does not import another module (ESLint `no-restricted-imports`).
+6. Names of resources, DTOs, and endpoints follow [openapi.yaml](api/openapi.yaml).
 
 ## 2. Frontend
 
 ```text
 hrm/src/hrm-web/src/
-├── app/        # app.tsx, providers.tsx (TanStack Query, toast), router.tsx (ghép route các module)
-├── config/     # api.config.ts, roles.config.ts, demo-clock.config.ts (bỏ khi có API)
+├── app/        # app.tsx, providers.tsx (TanStack Query, toast), router.tsx (combines the module routes)
+├── config/     # api.config.ts, roles.config.ts, demo-clock.config.ts (removed once the API exists)
 ├── styles/     # index.css — token HRM, Tailwind v4
-├── layout/     # shell/app-shell.tsx: header, menu theo vai trò
+├── layout/     # shell/app-shell.tsx: header, menu by role
 ├── shared/     # components/ui (shadcn), components (badge, primitives, toast, AiSuggestion),
 │               # lib (dates, time-status, store), api (http-client, problem-details),
-│               # process-engine (engine + UI dùng chung ONB/OFB — khớp HRM.ProcessKernel), journey-tracker
-└── modules/    # onboarding · offboarding · tickets — khớp Modules/ của backend
+│               # process-engine (engine + UI shared by ONB/OFB — matches HRM.ProcessKernel), journey-tracker
+└── modules/    # onboarding · offboarding · tickets — matches Modules/ of the backend
 ```
 
 ### 2.1 Module Onboarding
 
 ```text
 modules/onboarding/
-├── routes.ts                         # route lazy-load của module (P-ONB-01…18)
+├── routes.ts                         # lazy-loaded routes of the module (P-ONB-01…18)
 ├── api/                              # processes.api.ts, templates.api.ts, cases.api.ts, documents.api.ts, portal.api.ts …
-├── models/                           # *.api.model.ts (sinh từ openapi.yaml) · *.dto.model.ts (kiểu UI)
+├── models/                           # *.api.model.ts (generated from openapi.yaml) · *.dto.model.ts (UI types)
 ├── hooks/                            # useProcessQuery, usePublishProcessMutation … (TanStack Query, theo operationId)
-├── config/                           # process.config.ts (ProcessConfig mốc D0), status.config.ts, tracker.config.tsx
-├── services/                         # process.store.ts — store mock, bỏ khi mọi feature đã gọi API (TD-04)
-├── mocks/                            # *.data.ts — dữ liệu prototype ver-2 (VITE_API_MODE=mock)
+├── config/                           # process.config.ts (ProcessConfig for D0), status.config.ts, tracker.config.tsx
+├── services/                         # process.store.ts — mock store, removed when every feature calls the API (TD-04)
+├── mocks/                            # *.data.ts — data of prototype ver-2 (VITE_API_MODE=mock)
 └── features/
     ├── dashboard/presentation/       # onboarding-dashboard-page (P-ONB-01)
     ├── processes/presentation/       # process-list-page (P-ONB-02), process-editor-page (P-ONB-03)
@@ -48,43 +48,43 @@ modules/onboarding/
     ├── templates/presentation/       # templates-page
     ├── tracker/presentation/         # onb-tracker-page
     └── new-hire-portal/presentation/ # new-hire-portal-page (P-ONB-12…18)
-modules/tickets/                      # khớp HRM.TicketManagement — dùng chung Onboarding, Offboarding, Teams tab
+modules/tickets/                      # matches HRM.TicketManagement — shared by Onboarding, Offboarding, Teams tab
 └── features/inbox/presentation/      # ticket-inbox-page (P-ONB-09, 10)
 ```
 
-### 2.2 Chế độ dữ liệu
+### 2.2 Data mode
 
 ```text
 page → modules/onboarding/hooks (TanStack Query) → modules/onboarding/api → shared/api/http-client → /api/v1   (VITE_API_MODE=http)
 page → modules/onboarding/hooks → modules/onboarding/mocks                                                     (VITE_API_MODE=mock)
 ```
 
-Hook là ranh giới: trang không biết dữ liệu từ mock hay HTTP. Mỗi sprint chuyển một feature từ `services/process.store.ts` sang hook; xong hết thì xoá `services/` và `mocks/` (TD-04).
+The hook is the boundary: a page does not know whether data comes from the mock or HTTP. Each sprint moves one feature from `services/process.store.ts` to a hook; when all are moved, delete `services/` and `mocks/` (TD-04).
 
 ## 3. Backend
 
 ```text
 Modules/Onboarding/                            # class library HRM.Onboarding
 ├── Domain/
-│   ├── OnboardingProcess.cs                   # aggregate, kế thừa ProcessBase (HRM.ProcessKernel)
+│   ├── OnboardingProcess.cs                   # aggregate, inherits ProcessBase (HRM.ProcessKernel)
 │   ├── OnboardingStep.cs, Outcome.cs, PrepTask.cs, ProcessPerson.cs
-│   ├── OnboardingCase.cs, CaseDocument.cs     # hồ sơ người mới, giấy tờ
+│   ├── OnboardingCase.cs, CaseDocument.cs     # case of a new hire, documents
 │   ├── Repositories/IProcessRepository.cs, ICaseRepository.cs   # internal (ADR-023)
 │   └── Events/                                # ProcessPublished, StartDateChanged, DocumentAccepted …
-├── Interfaces/                                # PUBLIC: chỉ API interface cho module khác và integration event
-│   ├── IOnboardingQueries.cs                  # cho module khác (Offboarding đọc người mới đã vào làm)
+├── Interfaces/                                # PUBLIC: only API interfaces for other modules and integration events
+│   ├── IOnboardingQueries.cs                  # for other modules (Offboarding reads employees who have started)
 │   └── Events/NewHireStartedIntegrationEvent.cs
 ├── Common/                                    # ErrorMapping (Result → ProblemDetails), OnboardingPermissions, Mappers/ (ADR-028)
-├── Infrastructure/Tickets/StepTicketCallback.cs # cài IStepTicketCallback (Interfaces của TicketManagement)
-├── Infrastructure/Persistence/                # *Configuration.cs (bảng onb_*), repository
-├── Jobs/                                      # BackgroundService (ADR-027): chỉ gửi command qua ISender
-├── Features/<UseCase>/                        # một slice mỗi operationId (mục 6)
+├── Infrastructure/Tickets/StepTicketCallback.cs # implements IStepTicketCallback (Interfaces of TicketManagement)
+├── Infrastructure/Persistence/                # *Configuration.cs (tables onb_*), repositories
+├── Jobs/                                      # BackgroundService (ADR-027): only sends commands through ISender
+├── Features/<UseCase>/                        # one slice per operationId (section 6)
 └── OnboardingModule.cs
-Modules/TicketManagement/Features/             # slice ticket thực hiện (completeTicket …)
+Modules/TicketManagement/Features/             # slices for execution tickets (completeTicket …)
 Modules/Assistant/Features/                    # requestAiSuggestion, applyAiSuggestion, agent checklist (AGT-ONB-001)
 ```
 
-Một slice (ví dụ `listTemplates`):
+One slice (for example `listTemplates`):
 
 ```text
 Modules/Onboarding/Features/ListTemplates/
@@ -93,10 +93,10 @@ Modules/Onboarding/Features/ListTemplates/
 ├── ListTemplatesHandler.cs
 ├── ListTemplatesResponse.cs
 ├── ListTemplatesEndpoint.cs   # MapGet("/onboarding/templates").WithName("listTemplates")
-└── ListTemplatesTool.cs       # tuỳ chọn: công cụ MCP gọi cùng Query (ADR-019)
+└── ListTemplatesTool.cs       # optional: MCP tool that calls the same Query (ADR-019)
 ```
 
-## 4. C3 → thư mục
+## 4. C3 → folders
 
 | C3 component | Backend | Frontend |
 |---|---|---|
@@ -109,19 +109,19 @@ Modules/Onboarding/Features/ListTemplates/
 | Messaging & Mail | `Modules/Onboarding` | `modules/onboarding/features/cases` |
 | AI Gateway | `Modules/Assistant` | `shared/components (AiSuggestion)` |
 
-## 5. Quy ước đặt tên
+## 5. Naming conventions
 
-| Loại | Quy ước | Ví dụ |
+| Kind | Convention | Example |
 |---|---|---|
 | Slice | `Features/<OperationId PascalCase>/` | `Features/PublishProcess/` |
 | Request | `<OperationId>Command` / `<OperationId>Query` | `PublishProcessCommand` |
 | Endpoint | `<OperationId>Endpoint : IEndpoint`, `.WithName(operationId)` | `PublishProcessEndpoint` |
-| Bảng | tiền tố module, snake_case | `onb_process`, `ofb_leaver` |
+| Table | module prefix, snake_case | `onb_process`, `ofb_leaver` |
 | FE page | `<name>-page.tsx`, export `function <Name>Page` | `process-editor-page.tsx` |
 | FE hook | `use<Resource>Query`, `use<OperationId>Mutation` | `usePublishProcessMutation` |
 | FE model | `<resource>.api.model.ts` (OpenAPI), `<resource>.dto.model.ts` (UI) | `process.api.model.ts` |
 
-## 6. API → thư mục (sở hữu)
+## 6. API → folders (ownership)
 
 | operationId | HTTP | Backend slice | Frontend | C3 |
 |---|---|---|---|---|
@@ -187,35 +187,35 @@ Modules/Onboarding/Features/ListTemplates/
 | `requestAiSuggestion` | POST `/ai/suggestions` | `Modules/Assistant/Features/RequestAiSuggestion` (Command) | `shared/components (AiSuggestion)` | AI Gateway |
 | `applyAiSuggestion` | POST `/ai/suggestions/{suggestionId}/apply` | `Modules/Assistant/Features/ApplyAiSuggestion` (Command) | `shared/components (AiSuggestion)` | AI Gateway |
 
-## 7. Cưỡng chế ranh giới
+## 7. Enforcing the boundaries
 
-| Luật | Công cụ |
+| Rule | Tool |
 |---|---|
-| `Features` không dùng `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) theo namespace |
-| Onboarding chỉ dùng `*.Interfaces.*` của module khác | `HRM.ArchitectureTests` |
-| Type ngoài `Interfaces` là `internal` | `HRM.ArchitectureTests` |
-| Slice không tham chiếu slice khác | `HRM.ArchitectureTests` (namespace `Features.<A>` ↛ `Features.<B>`) |
-| `shared/` không import `modules/`, `layout/`, `app/`; module không import module khác | ESLint `no-restricted-imports` (`hrm-web/eslint.config.js`) |
+| `Features` does not use `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) theo namespace |
+| Onboarding uses only `*.Interfaces.*` of other modules | `HRM.ArchitectureTests` |
+| Types outside `Interfaces` are `internal` | `HRM.ArchitectureTests` |
+| A slice does not reference another slice | `HRM.ArchitectureTests` (namespace `Features.<A>` ↛ `Features.<B>`) |
+| `shared/` does not import `modules/`, `layout/`, `app/`; a module does not import another module | ESLint `no-restricted-imports` (`hrm-web/eslint.config.js`) |
 
-## 8. Cấu hình và bí mật
+## 8. Configuration and secrets
 
 ```text
-hrm/src/Host/HRM.Api/appsettings.json              # không bí mật: ngưỡng DUE_SOON, giờ hạn, Ai:Enabled, VectorStore
+hrm/src/Host/HRM.Api/appsettings.json              # not secret: DUE_SOON threshold, deadline time, Ai:Enabled, VectorStore
 hrm/src/Host/HRM.Api/appsettings.{Staging,Production}.json  # Qdrant cho staging/production
-hrm/src/.env, observability/.env                   # KHÔNG commit: mật khẩu DB, khoá AI, Qdrant, Langfuse
-hrm/src/hrm-web/.env.local                         # KHÔNG commit: VITE_API_MODE, VITE_OIDC_*
+hrm/src/.env, observability/.env                   # DO NOT commit: DB password, AI key, Qdrant, Langfuse
+hrm/src/hrm-web/.env.local                         # DO NOT commit: VITE_API_MODE, VITE_OIDC_*
 ```
 
-- Dev: `dotnet user-secrets` (AppHost, Api). Docker: biến môi trường / `.env`. Bundle SPA chỉ chứa giá trị `VITE_*` công khai.
-- Tham số nghiệp vụ đổi được (ngưỡng, giờ hạn, số lần nhắc) đọc qua `IOptions<...>` của module.
+- Dev: `dotnet user-secrets` (AppHost, Api). Docker: environment variables / `.env`. The SPA bundle contains only values `VITE_*` that are public.
+- Business parameters that can change (thresholds, deadline time, number of reminders) are read through `IOptions<...>` of the module.
 
-## 9. Kiểm tra bước 5
+## 9. Step 5 check
 
-- [x] Cấu trúc frontend hiện tại khớp tài liệu (đã chuyển, tsc + eslint sạch).
-- [x] Mọi màn có feature trong `modules/`.
-- [x] Mọi operationId có slice backend và nơi gọi frontend (mục 6).
-- [x] Mọi C3 component có thư mục (mục 4).
-- [x] Luật phụ thuộc có công cụ cưỡng chế (mục 7).
-- [x] Vị trí test: `hrm/src/Tests/*`, `hrm-web/src/**/*.test.tsx`.
+- [x] The current frontend structure matches the document (moved, tsc + eslint clean).
+- [x] Every screen has a feature in `modules/`.
+- [x] Every operationId has a backend slice and a caller in the frontend (section 6).
+- [x] Every C3 component has a folder (section 4).
+- [x] Dependency rules have an enforcement tool (section 7).
+- [x] Test locations: `hrm/src/Tests/*`, `hrm-web/src/**/*.test.tsx`.
 
-Đọc thêm: [UML](architecture/uml/README.md) · [09-step-7-readiness](09-step-7-readiness.md) · module [Offboarding](../../offboarding/docs/07-folder-structure.md).
+Read more: [UML](architecture/uml/README.md) · [09-step-7-readiness](09-step-7-readiness.md) · module [Offboarding](../../offboarding/docs/07-folder-structure.md).

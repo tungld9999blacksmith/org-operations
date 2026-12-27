@@ -4,95 +4,95 @@
 >
 > Implementation status: PROTOTYPE ONLY
 
-Product name in the interface: **HRM · Onboarding** (module M1 của HRM).
+Product name in the interface: **HRM · Onboarding** (module M1 of HRM).
 
 ## Problem
 
-HR Onboarding cần một nơi duy nhất để:
+HR Onboarding needs one place to:
 
-- lập kế hoạch onboarding theo giờ, theo chặng cho một người hoặc một đợt nhiều người cùng ngày đi làm (D0);
-- giao từng chặng cho đúng phòng ban hoặc đúng người, và biết sớm ai đã nhận, ai từ chối;
-- biết việc nào sắp đến hạn, việc nào quá hạn trước ngày đầu, không phải nhắc thủ công;
-- cho người mới biết nộp gì, đến đâu, gặp ai, mang gì;
-- nhận và kiểm tra hồ sơ giấy tờ có OCR, AI kiểm tra, đối chiếu bản gốc;
-- có bằng chứng ai làm gì, lúc nào, tài liệu nào do ai (hoặc AI) soạn.
+- plan onboarding by hour and by step, for one person or for a batch of people with the same start date (D0);
+- assign each step to the right department or person, and know early who accepted and who declined;
+- know which work is due soon and which is overdue before day one, without manual reminders;
+- tell new hires what to submit, where to go, whom to meet, and what to bring;
+- receive and review documents with OCR, AI checks, and verification of the originals;
+- have evidence of who did what and when, and which document was written by whom (or by AI).
 
-Đây không phải hệ thống tuyển dụng, tính lương, quản lý kho tài sản hay LMS. Onboarding nhận dữ liệu offer và chỉ tạo nhắc đánh giá thử việc.
+This is not a recruitment, payroll, asset warehouse, or LMS system. Onboarding receives offer data and only creates a reminder for the probation review.
 
-| Ai | Vấn đề hiện tại | Hệ quả |
+| Who | Current problem | Consequence |
 |---|---|---|
-| HR Onboarding | Điều phối 4–6 bộ phận qua email, chat, Excel; mỗi người một file dù cùng đợt | Không biết việc trễ cho tới ngày đầu; làm lặp |
-| Back-office (IT, Hành chính, An ninh, C&B) | Yêu cầu rời rạc, thiếu cấu hình, không có cách nhận/từ chối chính thức | Làm sai, làm muộn |
-| Người hỗ trợ cụ thể | Được giao miệng, không ai kiểm tra lịch rảnh | Trùng lịch, phát hiện sát ngày |
-| Quản lý trực tiếp | Không có khung hội nhập | Ngày đầu người mới ngồi chờ |
-| Người mới | Không biết nộp gì, đến đâu, gặp ai | Trải nghiệm kém |
-| HR Admin | Nhập tay, đối chiếu bằng mắt | Sai thông tin định danh |
+| HR Onboarding | Coordinates 4–6 departments by email, chat, and Excel; one file per person even in the same batch | Delays stay unknown until day one; repeated work |
+| Back office (IT, Administration, Security, C&B) | Scattered requests, missing specifications, no formal way to accept or decline | Wrong or late work |
+| Named support person | Assigned verbally; nobody checks availability | Conflicting schedules, noticed at the last minute |
+| Direct manager | No integration framework | The new hire sits waiting on day one |
+| New hire | Does not know what to submit, where to go, whom to meet | Poor experience |
+| HR Admin | Manual entry, comparison by eye | Wrong identity data |
 
-**Process onboarding** ghi: tên đợt, kiểu (một người / nhiều người), D0, trạng thái (Nháp, Đang chạy, Hoàn tất), danh sách người mới, chặng, checklist chuẩn bị, thư viện tài liệu.
+An **onboarding process** records: batch name, type (one person / several people), D0, status (Draft, Running, Completed), new hires, steps, preparation checklist, document library.
 
-**Chặng** ghi: tên, nhóm (Trước ngày đầu, Ngày đầu, Tuần đầu), ngày tương đối D±n, giờ bắt đầu/kết thúc hoặc hạn, địa điểm, việc người mới cần làm, phụ trách (phòng ban hoặc người), giá trị khác nhau theo người, kết quả cần đạt, tài liệu.
+A **step** records: name, group (Before day one, Day one, First week), relative day D±n, start and end time or deadline, location, what the new hire must do, person in charge (department or person), values that differ per person, expected results, documents.
 
-**Hồ sơ onboarding** (một cho mỗi người mới) ghi: thông tin người mới, quản lý trực tiếp, giấy tờ, thư đã gửi, trạng thái sẵn sàng D-1, log.
+An **onboarding case** (one per new hire) records: new hire data, direct manager, documents, letters sent, D-1 readiness, log.
 
-**Kết quả cần đạt** ghi: nội dung, bên được giao, người đánh done, vai trò, thời điểm; với việc của người mới thì ghi xác nhận của từng người.
+An **expected result** records: content, assigned party, who marked it as done, role, time; for work of the new hire, the confirmation of each person.
 
 ## Target V1 goals
 
-| ID | Goal | Chỉ số | Đích |
+| ID | Goal | Measure | Target |
 |---|---|---|---|
-| G1 | Người mới sẵn sàng ngay ngày đầu | % người mới có đủ máy, tài khoản, thẻ trước 09:00 D0 | ≥ 95% |
-| G2 | Hồ sơ đầy đủ, đúng | % hồ sơ đủ giấy tờ bắt buộc tại D+7 | ≥ 90% |
-| G3 | Giảm nhập tay | % trường OCR không phải sửa | ≥ 80% |
-| G4 | Không việc nào bị quên | % việc, kết quả cần đạt xong đúng hạn | ≥ 90% |
-| G7 | Biết sớm ai không nhận việc | % chặng có người phụ trách đã chấp nhận trước D-3 | ≥ 95% |
-| G8 | Lập kế hoạch nhanh | Thời gian lập và phát hành một đợt 5 người | ≤ 30 phút |
+| G1 | New hires are ready on day one | % of new hires with laptop, account, and badge before 09:00 on D0 | ≥ 95% |
+| G2 | Complete and correct cases | % of cases with all required documents at D+7 | ≥ 90% |
+| G3 | Less manual entry | % of OCR fields that need no correction | ≥ 80% |
+| G4 | No work is forgotten | % of tasks and expected results done on time | ≥ 90% |
+| G7 | Know early who does not accept work | % of steps with an accepted person in charge before D-3 | ≥ 95% |
+| G8 | Fast planning | Time to plan and publish a batch of 5 people | ≤ 30 minutes |
 
 The target V1 supports:
 
-- Process onboarding một người / nhiều người; timeline chặng theo D0; khác nhau theo người; checklist chuẩn bị có người thực hiện (P1).
-- Chỉ định phòng ban hoặc người theo lịch rảnh; ticket chấp nhận/từ chối; tạo ticket tuỳ chỉnh (mẫu, AI tổng hợp, kèm email); kết quả cần đạt theo chặng (P1).
-- Trạng thái thời gian do hệ thống tính (Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ); nhắc, leo thang; bảng theo dõi HR, mức sẵn sàng D-1 (P1).
-- Hộp ticket cho back-office và người hỗ trợ: chấp nhận, từ chối, phân công trong phòng, đánh done, ghi mã tài sản (P1, dùng nền tảng ticket M3).
-- Cổng người mới: việc tiếp theo, nộp hồ sơ, policy, lịch; màn theo dõi chung nhiều bên (P2).
-- OCR, AI kiểm tra, đối chiếu bản cứng (P2).
-- Định hướng, bài thu hoạch, kế hoạch hội nhập phòng ban, theo dõi ký (P3).
-- AI soạn nháp thư, ticket, tóm tắt tài liệu, tách việc (P1); trợ lý nhập liệu và kế hoạch (P2, chờ Q-27).
+- Onboarding process for one person / several people; step timeline by D0; values per person; preparation checklist with assignees (P1).
+- Assign a department or a person by availability; accept/decline tickets; custom tickets (template, AI summary, with email); expected results per step (P1).
+- Time status calculated by the system (On time, Due soon, Overdue, Done on time, Done late); reminders, escalation; HR tracking board, D-1 readiness (P1).
+- Ticket inbox for the back office and support people: accept, decline, assign within the department, mark as done, record asset codes (P1, on the M3 ticket platform).
+- New hire portal: next task, document submission, policies, schedule; shared tracking screen for all parties (P2).
+- OCR, AI checks, verification of originals (P2).
+- Orientation, quiz, department integration plan, signature tracking (P3).
+- AI drafts letters and tickets, summarizes documents, splits tasks (P1); assistant for data entry and planning (P2, waiting for Q-27).
 
 ## Non-goals
 
 V1 does **not** include:
 
-- Offer, đàm phán lương, tuyển dụng — chỉ nhận dữ liệu offer (Q-02).
-- Cấp quyền tự động trên hệ thống IT, quản lý kho tài sản — V1 qua ticket và Sổ cấp phát (Q-09).
-- Đọc lịch rảnh trực tiếp từ Outlook/Teams — V1 dùng lịch nhập trong HRM (Q-28).
-- Tự động gửi thư, tự động duyệt, tự động xác nhận hồ sơ hợp lệ (AI-1).
-- AI tính con số: ngày, hạn, trạng thái thời gian do code tính (AI-2).
-- Kiểm tra lý lịch trên mạng (Q-05); chữ ký số có giá trị pháp lý (Q-08).
-- Soạn nội dung khoá học hội nhập (LMS / Training Course Studio, Q-16); đánh giá thử việc (ticket riêng).
-- Ứng dụng di động riêng — cổng người mới là web responsive.
+- Offers, salary negotiation, recruitment — only receives offer data (Q-02).
+- Automatic permission setup in IT systems, asset warehouse management — V1 uses tickets and the Asset ledger (Q-09).
+- Reading availability directly from Outlook/Teams — V1 uses the calendar entered in HRM (Q-28).
+- Automatic sending of letters, automatic approval, automatic confirmation of valid documents (AI-1).
+- AI calculating figures: dates, deadlines, and time status are calculated by code (AI-2).
+- Online background checks (Q-05); legally valid digital signatures (Q-08).
+- Writing integration course content (LMS / Training Course Studio, Q-16); probation review (separate ticket).
+- A separate mobile app — the new hire portal is a responsive web page.
 
 ## Current prototype
 
 | Component | Reality |
 |---|---|
-| Frontend | Prototype HTML tĩnh, dữ liệu mẫu trong trình duyệt: [module theo vai trò](../prototype/module/index.html) gồm HR, theo dõi chung, cổng người mới, hộp ticket back-office. Đồng hồ demo cố định 17/11/2026 |
-| Backend | Chưa có |
-| Database | Chưa có; mô hình ở [05-data-model.md](05-data-model.md) là thiết kế |
-| Auth | Chưa có; vai trò chọn bằng dropdown "Xem với vai trò" |
-| Frontend React | `hrm/src/hrm-web`: các màn ver-2 dựng bằng React 19, Tailwind v4, shadcn; dữ liệu mẫu, đồng hồ demo như prototype. Xem [04-information-architecture.md](04-information-architecture.md#hiện-thực-react-hrm-web) |
-| Ticket (M3) | Prototype riêng ở `hrm/ticket`; chưa có loại ticket thực hiện onboarding |
-| Email, OCR, AI | Giả lập trong trang; không gửi email, không gọi OCR/AI thật |
+| Frontend | Static HTML prototype with sample data in the browser: [module by role](../prototype/module/index.html) with HR, shared tracking, new hire portal, back-office ticket inbox. The demo clock is fixed at 17/11/2026 |
+| Backend | None yet |
+| Database | None yet; the model in [05-data-model.md](05-data-model.md) is a design |
+| Auth | None yet; the role is chosen in the dropdown "View as role" |
+| Frontend React | `hrm/src/hrm-web`: ver-2 screens built with React 19, Tailwind v4, shadcn; sample data and demo clock as in the prototype. See [04-information-architecture.md](04-information-architecture.md#react-implementation-hrm-web) |
+| Ticket (M3) | Separate prototype in `hrm/ticket`; no onboarding execution ticket type yet |
+| Email, OCR, AI | Simulated in the page; no email is sent, no real OCR/AI is called |
 
 ## Target V1 architecture
 
 ```text
-Web frontend (HR, back-office, quản lý, cổng người mới)
+Web frontend (HR, back office, manager, new hire portal)
     → HTTPS / REST / JSON
-HRM backend (module Onboarding + nền tảng Ticket M3 + dịch vụ dùng chung)
-    → Cơ sở dữ liệu quan hệ (schema hrm)
-    → Lưu trữ tệp đã mã hoá (ảnh giấy tờ, tài liệu)
-    → Dịch vụ OCR / AI (qua lớp che dữ liệu)
-    → Email, Teams (thông báo)
+HRM backend (Onboarding module + M3 ticket platform + shared services)
+    → Relational database (schema hrm)
+    → Encrypted file storage (document photos, documents)
+    → OCR / AI service (behind the data masking layer)
+    → Email, Teams (notifications)
 ```
 
-Prototype chỉ chứng minh luồng và giao diện; mọi phân quyền, tính hạn, trạng thái thời gian ở mục tiêu V1 do backend thực hiện. Stack đã chốt 22/11/2026: ASP.NET Core API + React, PostgreSQL, một người phát triển; xem [ADR-001, 002, 004, 013–017](architecture/arc42/09-architecture-decisions.md).
+The prototype only demonstrates the flow and the interface; in target V1 the backend handles all authorization, deadlines, and time status. Stack decided on 2026-11-22: ASP.NET Core API + React, PostgreSQL, one developer; see [ADR-001, 002, 004, 013–017](architecture/arc42/09-architecture-decisions.md).

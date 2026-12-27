@@ -24,11 +24,11 @@ One person can hold several roles (for example a line manager who is also a budd
 |---|---|---|
 | `ONB_HR` | HR Onboarding | HR staff who build, publish and run processes |
 | `ONB_HR_ADMIN` | HR Admin | Staff who check documents, OCR results and originals |
-| `NEW_HIRE` | Người mới | Candidate who accepted the offer; temporary portal account |
-| `LINE_MANAGER` | Quản lý trực tiếp | Manager of the new hire's team |
+| `NEW_HIRE` | New hire | Candidate who accepted the offer; temporary portal account |
+| `LINE_MANAGER` | Direct manager | Manager of the new hire's team |
 | `BUDDY` | Buddy | Colleague assigned to guide the new hire |
-| `SUPPORT_STAFF` | IT · Hành chính · An ninh · C&B · L&D | Receives and completes execution tickets |
-| `SUPPORT_LEAD` | Trưởng bộ phận | Dispatches department tickets to members |
+| `SUPPORT_STAFF` | IT · Administration · Security · C&B · L&D | Receives and completes execution tickets |
+| `SUPPORT_LEAD` | Department lead | Dispatches department tickets to members |
 
 The AI agent is not a role. It runs with the permissions of the user who calls it (NFR-AI-06) and writes nothing until the user applies the suggestion (BR-COM-02).
 
@@ -151,7 +151,7 @@ Generated from `onboarding/docs/api/openapi.yaml` by `tools/docs/gen-permissions
 | Operation | `ONB_HR` | `ONB_HR_ADMIN` | `LINE_MANAGER` | `BUDDY` | `SUPPORT_STAFF` | `SUPPORT_LEAD` | `NEW_HIRE` | Scope (`x-scope`) |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
 | `listReviewQueue` — Queue of cases with documents to review | ✓ | ✓ |  |  |  |  |  | **not declared** |
-| `getDocumentReview` — Documents, fields with confidence, flags (no word "giả mạo", BR-DOC-08) | ✓ | ✓ |  |  |  |  |  | **not declared** |
+| `getDocumentReview` — Documents, fields with confidence, flags (no word "forged", BR-DOC-08) | ✓ | ✓ |  |  |  |  |  | **not declared** |
 
 ### `/onboarding/documents`
 

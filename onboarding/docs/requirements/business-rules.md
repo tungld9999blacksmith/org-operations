@@ -1,179 +1,179 @@
 # Business Rules — HRM · Onboarding V1
 
 > Design status: TARGET V1  
-> Implementation status: NOT STARTED (prototype mô phỏng một phần)
+> Implementation status: NOT STARTED (the prototype simulates part of it)
 
-Only rules confirmed by project documentation are catalogued here. Nguồn gốc: [hrm/requirements/business-rules.md](../../../requirements/business-rules.md) (BR-ONB-01…14, BR-DOC, BR-COM) và [onboarding-prd.md](../../onboarding-prd.md) mục 6 (BR-ONB-15…19, đề xuất). Căn cứ pháp lý cần Pháp chế xác nhận (Q-14). Số có ghi "cấu hình" là tham số.
+Only rules confirmed by project documentation are catalogued here. Sources: [hrm/requirements/business-rules.md](../../../requirements/business-rules.md) (BR-ONB-01…14, BR-DOC, BR-COM) and [onboarding-prd.md](../../onboarding-prd.md) section 6 (BR-ONB-15…19, proposed). Legal must confirm the legal basis (Q-14). A number marked "configurable" is a parameter.
 
-## BR-ONB-01 — Một hồ sơ mở cho mỗi người mới
+## BR-ONB-01 — One open case per new hire
 
-- **Source:** Vận hành · AC-UC-ONB-02
+- **Source:** Operations · AC-UC-ONB-02
 - **Related US:** US-ONB-18
 - **Related API:** `publishProcess`
-- **Rule:** Mỗi người mới có đúng một hồ sơ onboarding đang mở. Không tạo hồ sơ khi thiếu ngày đi làm, vị trí, phòng ban, quản lý trực tiếp.
+- **Rule:** Each new hire has exactly one open onboarding case. No case is created without a start date, position, department, and direct manager.
 
-## BR-ONB-02 — Mẫu theo ngày hiệu lực
+## BR-ONB-02 — Templates by effective date
 
-- **Source:** Vận hành · AC-UC-ONB-01
+- **Source:** Operations · AC-UC-ONB-01
 - **Related US:** US-ONB-01
 - **Related API:** `createProcess`, `updateTemplate`
-- **Rule:** Chặng và đầu việc sinh từ mẫu có hiệu lực tại ngày tạo process. Đổi mẫu không ảnh hưởng process đang chạy.
+- **Rule:** Steps and tasks are generated from the template in force on the day the process is created. Changing a template does not affect running processes.
 
-## BR-ONB-03 — Hạn theo ngày làm việc so với D0
+## BR-ONB-03 — Deadlines by working days relative to D0
 
-- **Source:** Vận hành · AC-UC-ONB-11
+- **Source:** Operations · AC-UC-ONB-11
 - **Related US:** US-ONB-34
 - **Related API:** `changeProcessStartDate`
-- **Rule:** Hạn tính theo ngày làm việc so với D0. Đổi D0 thì mọi hạn chưa xong dời theo và các bên được báo.
+- **Rule:** Deadlines are calculated in working days relative to D0. When D0 changes, every open deadline moves with it and the parties are notified.
 
-## BR-ONB-04 — Không áp dụng phải có lý do
+## BR-ONB-04 — Not applicable needs a reason
 
-- **Source:** Kiểm soát
+- **Source:** Control
 - **Related US:** US-ONB-27
 - **Related API:** `updatePrepTask`
-- **Rule:** Đầu việc bắt buộc chỉ chuyển "Không áp dụng" khi HR ghi lý do.
+- **Rule:** A required task changes to "Not applicable" only when HR records a reason.
 
-## BR-ONB-05 — Ticket cấp phát cần đủ kết quả
+## BR-ONB-05 — Equipment tickets need complete results
 
-- **Source:** Phục vụ thu hồi khi offboarding · AC-UC-ONB-03
+- **Source:** Needed for recovery during offboarding · AC-UC-ONB-03
 - **Related US:** US-ONB-03
 - **Related API:** `completeTicket`
-- **Rule:** Ticket cấp phát chỉ "Hoàn thành" khi nhập đủ trường kết quả (mã tài sản cho từng người); kết quả ghi vào Sổ cấp phát.
+- **Rule:** An equipment ticket is "Completed" only when all result fields are filled in (asset code per person); the result is written to the Asset ledger.
 
-## BR-ONB-06 — Sẵn sàng ngày đầu
+## BR-ONB-06 — Ready for day one
 
 - **Source:** Goal G1 · AC-UC-ONB-10
 - **Related US:** US-ONB-04
 - **Related API:** `getReadinessBoard`
-- **Rule:** Hồ sơ "Sẵn sàng ngày đầu" khi mọi việc trong danh sách điều kiện D-1 ([checklist catalog mục 7](../../02-checklist-catalog.md)) đã xong.
+- **Rule:** A case is "Ready for day one" when every item in the list of D-1 conditions ([checklist catalog section 7](../../02-checklist-catalog.md)) is done.
 
-## BR-ONB-07 — Nhắc và leo thang
+## BR-ONB-07 — Reminders and escalation
 
-- **Source:** Nền tảng ticket · AC-UC-ONB-10
+- **Source:** Ticket platform · AC-UC-ONB-10
 - **Related US:** US-ONB-15
-- **Related API:** (job nền) · `getReadinessBoard`
-- **Rule:** Việc quá hạn: nhắc người giữ sau 24 giờ, báo trưởng bộ phận sau 48 giờ. Còn dưới 2 ngày làm việc trước D0 thì báo HR ngay (cấu hình).
+- **Related API:** (background job) · `getReadinessBoard`
+- **Rule:** Overdue items: remind the holder after 24 hours, inform the department lead after 48 hours. With fewer than 2 working days before D0, inform HR at once (configurable).
 
-## BR-ONB-08 — Ký hợp đồng trước khi làm việc
+## BR-ONB-08 — Sign the contract before starting work
 
-- **Source:** BLLĐ 2019 Đ.13, 14
+- **Source:** Bộ luật Lao động 2019 (Labor Code 2019), Articles 13, 14
 - **Related US:** US-ONB-05
 - **Related API:** `getCase`
-- **Rule:** Hợp đồng thử việc / lao động phải ký trước khi bắt đầu làm việc; tới D0 chưa ghi nhận đã ký thì cảnh báo.
+- **Rule:** The probation or labor contract must be signed before work starts; if no signature is recorded by D0, a warning is shown.
 
-## BR-ONB-09 — Thời gian thử việc tối đa
+## BR-ONB-09 — Maximum probation period
 
-- **Source:** BLLĐ 2019 Đ.25
+- **Source:** Bộ luật Lao động 2019 (Labor Code 2019), Article 25
 - **Related US:** US-ONB-40
 - **Related API:** `closeCase`
-- **Rule:** Thử việc không vượt 180 ngày (quản lý doanh nghiệp), 60 ngày (cao đẳng trở lên), 30 ngày (trung cấp, công nhân kỹ thuật, nghiệp vụ), 6 ngày làm việc (công việc khác). Nhắc đánh giá trước hạn.
+- **Rule:** Probation must not exceed 180 days (enterprise managers), 60 days (college degree or higher), 30 days (intermediate level, technical workers, clerical staff), or 6 working days (other work). A reminder for the review is sent before the end.
 
-## BR-ONB-10 — Chỉ người bấm gửi
+## BR-ONB-10 — Only a person clicks send
 
 - **Source:** AI-1 · AC-UC-ONB-07, 15
 - **Related US:** US-ONB-10, 24
 - **Related API:** `sendMail`, `createStepTicket`
-- **Rule:** Thư, email, thông báo chỉ được gửi khi HR bấm gửi. Dữ liệu trong thư do hệ thống điền từ process.
+- **Rule:** Letters, emails, and announcements are sent only when HR clicks send. The system fills in the letter data from the process.
 
-## BR-ONB-11 — Quyền theo nhóm vị trí
+## BR-ONB-11 — Permissions by position group
 
 - **Source:** Least privilege
 - **Related US:** US-ONB-02
 - **Related API:** `createStepTicket`
-- **Rule:** Quyền truy cập cấp theo nhóm quyền của vị trí; quyền ngoài nhóm cần quản lý đề nghị và bên sở hữu hệ thống đồng ý.
+- **Rule:** Access is granted by the permission group of the position; a permission outside the group needs a request by the manager and the consent of the system owner.
 
-## BR-ONB-12 — Huỷ phải thu hồi
+## BR-ONB-12 — Cancelling requires recovery
 
-- **Source:** Kiểm soát tài sản, quyền · AC-UC-ONB-11
+- **Source:** Control of assets and permissions · AC-UC-ONB-11
 - **Related US:** US-ONB-16
 - **Related API:** `removeProcessPerson`
-- **Rule:** Huỷ onboarding đóng mọi ticket đang mở; mỗi thứ đã cấp sinh một ticket thu hồi. Hồ sơ chỉ "Đã huỷ" khi ticket thu hồi xong.
+- **Rule:** Cancelling onboarding closes every open ticket; each issued item creates a recovery ticket. The case is "Cancelled" only when the recovery tickets are done.
 
-## BR-ONB-13 — Ngưỡng đạt bài thu hoạch
+## BR-ONB-13 — Passing score of the quiz
 
-- **Source:** Đào tạo hội nhập · AC-UC-ONB-08
+- **Source:** Integration training · AC-UC-ONB-08
 - **Related US:** US-ONB-13, 14
 - **Related API:** `recordAttendance`
-- **Rule:** Bài thu hoạch có ngưỡng đạt (cấu hình). Không đạt được làm lại; quá số lần cho phép thì báo HR và quản lý.
+- **Rule:** The quiz has a passing score (configurable). A person who fails may retake it; after the allowed number of attempts, HR and the manager are informed.
 
-## BR-ONB-14 — Điều kiện đóng hồ sơ
+## BR-ONB-14 — Conditions for closing a case
 
-- **Source:** Vận hành · AC-UC-ONB-12
+- **Source:** Operations · AC-UC-ONB-12
 - **Related US:** US-ONB-40
 - **Related API:** `closeCase`
-- **Rule:** Hồ sơ chỉ đóng khi mọi đầu việc bắt buộc xong, không còn giấy tờ bắt buộc thiếu, đã tạo nhắc đánh giá thử việc.
+- **Rule:** A case is closed only when every required task is done, no required document is missing, and the reminder for the probation review exists.
 
-## BR-ONB-15 — Ai được đánh done kết quả cần đạt
+## BR-ONB-15 — Who may mark an expected result as done
 
 - **Source:** Q-29 · AC-UC-ONB-16
 - **Related US:** US-ONB-25, 26
 - **Related API:** `completeOutcome`, `acknowledgeOutcome`, `reopenOutcome`
-- **Status:** ACCEPTED (phạm vi người mới chờ Q-29)
-- **Rule:** Kết quả được đánh done bởi bên được giao, HR, hoặc người mới (với việc người mới đã nhận). Luôn ghi người, vai trò, thời điểm; HR đánh thay ghi rõ.
+- **Status:** ACCEPTED (scope of the new hire waits for Q-29)
+- **Rule:** A result is marked as done by the assigned party, by HR, or by the new hire (for items the new hire received). Person, role, and time are always recorded; HR acting for someone else is stated.
 
-## BR-ONB-16 — Điều kiện phát hành
+## BR-ONB-16 — Conditions for publishing
 
 - **Source:** UC-ONB-13 · AC-UC-ONB-13
 - **Related US:** US-ONB-29
 - **Related API:** `publishProcess`
 - **Status:** ACCEPTED
-- **Rule:** Process chỉ phát hành khi có ít nhất một người mới đủ họ tên, chức danh, phòng ban; mọi chặng có địa điểm; không chặng nào đang bị từ chối.
+- **Rule:** A process is published only when at least one new hire has a full name, job title, and department; every step has a location; no step is declined.
 
-## BR-ONB-17 — Hạn chấp nhận ticket
+## BR-ONB-17 — Acceptance deadline of a ticket
 
 - **Source:** UC-ONB-14 · AC-UC-ONB-14
 - **Related US:** US-ONB-21, 22
 - **Related API:** `acceptTicket`, `declineTicket`, `dispatchTicket`
 - **Status:** ACCEPTED
-- **Rule:** Ticket tới người cụ thể phải được chấp nhận trước hạn (mặc định 17:00 ngày làm việc kế tiếp, cấu hình). Quá hạn thì nhắc, sau đó báo HR.
+- **Rule:** A ticket to a named person must be accepted before the deadline (default 17:00 on the next working day, configurable). When it passes, a reminder is sent, then HR is informed.
 
-## BR-ONB-18 — Bảng giá trị theo người đi kèm ticket
+## BR-ONB-18 — The table of values per person is part of the ticket
 
 - **Source:** F-ONB-19 · AC-UC-ONB-13
 - **Related US:** US-ONB-20
 - **Related API:** `setStepVariants`, `createStepTicket`
 - **Status:** ACCEPTED
-- **Rule:** Giá trị "khác nhau theo người" do HR nhập hoặc lấy từ mẫu theo vị trí; ticket của chặng đó luôn kèm bảng giá trị theo người.
+- **Rule:** The values that "differs per person" are entered by HR or taken from the template of the position; the ticket of that step always includes the table of values per person.
 
-## BR-ONB-19 — Tài liệu đã export ghi người tạo
+## BR-ONB-19 — Exported documents record the creator
 
 - **Source:** BR-COM-02 · AC-UC-ONB-15
 - **Related US:** US-ONB-28
 - **Related API:** `listExportedDocuments`
 - **Status:** ACCEPTED
-- **Rule:** Tài liệu đã export ghi người tạo và cờ "có AI"; nội dung AI chỉ vào Đã export khi HR gửi hoặc bấm Áp dụng.
+- **Rule:** An exported document records the creator and the flag "contains AI"; AI content enters Exported only when HR sends it or clicks Apply.
 
-## BR-ONB-20 — Trạng thái thời gian do hệ thống tính
+## BR-ONB-20 — Time status is calculated by the system
 
-- **Source:** Yêu cầu 18/11/2026 ("hệ thống check theo thời gian, hiển thị quá hạn") · AC-UC-ONB-10
+- **Source:** Request of 18/11/2026 ("the system checks the time and shows what is overdue") · AC-UC-ONB-10
 - **Related US:** US-ONB-41
-- **Related API:** mọi phản hồi có `timeStatus`; `getReadinessBoard`
-- **Status:** OPEN (ngưỡng)
-- **Rule:** Mỗi chặng, kết quả cần đạt, việc chuẩn bị, ticket có hạn (`dueAt`) và trạng thái: Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ. Trạng thái do backend tính theo đồng hồ máy chủ, cuộn lên chặng → process; AI không tính.
-- **Execution:** Hạn chặng có giờ = giờ kết thúc; chặng chỉ có hạn = 17:30 ngày hạn. "Sắp đến hạn" đề xuất: còn ≤ 1 ngày làm việc (việc có hạn trong ngày) hoặc ≤ 2 giờ (việc có giờ cụ thể); chờ HR chốt và tính theo ngày làm việc hay giờ làm việc.
+- **Related API:** every response with `timeStatus`; `getReadinessBoard`
+- **Status:** OPEN (threshold)
+- **Rule:** Every step, expected result, preparation task, and ticket has a deadline (`dueAt`) and a status: On time, Due soon, Overdue, Done on time, Done late. The backend calculates the status with the server clock and rolls it up from step to process; AI does not calculate it.
+- **Execution:** Deadline of a step with times = its end time; step with only a deadline = 17:30 on that day. "Due soon" proposed: ≤ 1 working day left (items due on a day) or ≤ 2 hours left (items with a specific time); HR must confirm it, and whether it counts working days or working hours.
 
-## BR-DOC-01 … BR-DOC-12 — Hồ sơ giấy tờ, OCR, AI check
+## BR-DOC-01 … BR-DOC-12 — Documents, OCR, AI check
 
 | ID | Rule | Related US | Related API |
 |---|---|---|---|
-| BR-DOC-01 | Phải đồng ý xử lý dữ liệu (nêu rõ OCR/AI) trước khi tải giấy tờ; lưu bản ghi đồng ý (Luật 91/2025/QH15; NĐ 356/2025) | US-ONB-06 | `recordConsent`, `uploadDocument` |
-| BR-DOC-02 | Trường dưới ngưỡng tin cậy không tự điền | US-ONB-07, 19 | `uploadDocument`, `importProcessPeople` |
-| BR-DOC-03 | Trường định danh luôn cần HR Admin xác nhận | US-ONB-07 | `confirmDocumentField` |
-| BR-DOC-04 | Chỉ "Đã chấp nhận" khi không còn cờ Bất nhất; xử lý cờ phải ghi cách giải quyết | US-ONB-08 | `acceptDocument` |
-| BR-DOC-05 | Chỉ HR Admin đánh dấu hợp lệ và "Đã đối chiếu bản gốc"; AI không có quyền | US-ONB-09 | `verifyOriginalDocument` |
-| BR-DOC-06 | Không giữ bản chính; ghi "Đã trả bản gốc" (BLLĐ 2019 Đ.17) | US-ONB-09 | `verifyOriginalDocument` |
-| BR-DOC-07 | Giấy tờ được phép nợ có hạn bổ sung (đề xuất 30 ngày, cấu hình) | US-ONB-06 | `submitDocuments` |
-| BR-DOC-08 | AI không dùng từ "giả mạo"; hiển thị "Cần kiểm tra bản gốc" | US-ONB-08 | `getDocumentReview` |
-| BR-DOC-09 | Sức khoẻ chỉ lưu kết luận đủ/không đủ; không gửi bệnh lý cho AI | US-ONB-06 | `uploadDocument` |
-| BR-DOC-10 | Sửa thông tin sau khi chấp nhận cần giấy tờ chứng minh, HR Admin duyệt; lưu giá trị cũ | US-ONB-07 | `updateDocumentFields` |
-| BR-DOC-11 | Lưu giá trị OCR ban đầu và giá trị cuối | US-ONB-07 | `confirmDocumentField` |
-| BR-DOC-12 | Hồ sơ ứng viên không nhận việc được xoá/lưu theo thời hạn quy định (Q-07) | US-ONB-16 | `removeProcessPerson` |
+| BR-DOC-01 | Consent to data processing (naming OCR/AI) is required before a document is uploaded; the consent record is stored (Luật 91/2025/QH15 — Personal Data Protection Law; Nghị định 356/2025 — Decree 356/2025) | US-ONB-06 | `recordConsent`, `uploadDocument` |
+| BR-DOC-02 | Fields below the confidence threshold are not filled in automatically | US-ONB-07, 19 | `uploadDocument`, `importProcessPeople` |
+| BR-DOC-03 | Identity fields always need confirmation by HR Admin | US-ONB-07 | `confirmDocumentField` |
+| BR-DOC-04 | A document is "Accepted" only when no Mismatch flag is open; resolving a flag needs a note on how it was resolved | US-ONB-08 | `acceptDocument` |
+| BR-DOC-05 | Only HR Admin marks a document as valid and as "Original verified"; AI has no permission | US-ONB-09 | `verifyOriginalDocument` |
+| BR-DOC-06 | Originals are not kept; record "Original returned" (Bộ luật Lao động 2019 — Labor Code 2019, Article 17) | US-ONB-09 | `verifyOriginalDocument` |
+| BR-DOC-07 | Documents that may be deferred have a due date (proposed 30 days, configurable) | US-ONB-06 | `submitDocuments` |
+| BR-DOC-08 | AI does not use the word "forged"; it shows "Check against the original" | US-ONB-08 | `getDocumentReview` |
+| BR-DOC-09 | For health, only the conclusion fit/not fit is stored; medical conditions are not sent to AI | US-ONB-06 | `uploadDocument` |
+| BR-DOC-10 | Changing information after acceptance needs proof and approval by HR Admin; the old value is kept | US-ONB-07 | `updateDocumentFields` |
+| BR-DOC-11 | The original OCR value and the final value are both stored | US-ONB-07 | `confirmDocumentField` |
+| BR-DOC-12 | Data of a candidate who does not join is deleted/kept by the required period (Q-07) | US-ONB-16 | `removeProcessPerson` |
 
-## BR-COM-01 … BR-COM-04 — Dùng chung (tham chiếu)
+## BR-COM-01 … BR-COM-04 — Shared (reference)
 
-| ID | Rule | Ghi chú |
+| ID | Rule | Notes |
 |---|---|---|
-| BR-COM-01 | Áp dụng AI-1…AI-5 của spec ticket | |
-| BR-COM-02 | Nội dung AI có nhãn "Gợi ý của AI", nút Áp dụng / Bỏ qua, ghi log | `requestAiSuggestion`, `applyAiSuggestion` |
-| BR-COM-03 | Mọi thao tác trên hồ sơ, giấy tờ, Sổ cấp phát ghi audit log | |
-| BR-COM-04 | Không có assistant chat | **Mâu thuẫn với prototype** — Q-27 |
+| BR-COM-01 | AI-1…AI-5 of the ticket spec apply | |
+| BR-COM-02 | AI content has the label "AI suggestion", buttons Apply / Skip, and a log | `requestAiSuggestion`, `applyAiSuggestion` |
+| BR-COM-03 | Every action on cases, documents, and the Asset ledger writes the audit log | |
+| BR-COM-04 | No assistant chat | **Contradicts the prototype** — Q-27 |

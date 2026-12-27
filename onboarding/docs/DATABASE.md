@@ -4,9 +4,9 @@
 >
 > Runtime status: NOT CONNECTED
 
-PostgreSQL 18.7, schema `hrm` (ADR-004) for **HRM · Onboarding**. Mapping bằng EF Core 10 + Npgsql, tên `snake_case` (ADR-013).
+PostgreSQL 18.7, schema `hrm` (ADR-004) for **HRM · Onboarding**. Mapping with EF Core 10 + Npgsql, names in `snake_case` (ADR-013).
 
-Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `Platform/HRM.Platform.Persistence/Migrations` (chưa tạo)
+Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `Platform/HRM.Platform.Persistence/Migrations` (not created yet)
 
 ## Relationships (tables)
 
@@ -37,16 +37,16 @@ erDiagram
 
 | Enum | Values | UI |
 |---|---|---|
-| `onb_process_status` | DRAFT, RUNNING, DONE | Nháp, Đang chạy, Hoàn tất |
-| `onb_case_status` | PREPARING, READY_DAY1, INTEGRATING, CLOSED, CANCELLED | Đang chuẩn bị, Sẵn sàng ngày đầu, Đang hội nhập, Đã đóng, Đã huỷ |
-| `onb_step_phase` | BEFORE, DAY1, WEEK1 | Trước ngày đầu, Ngày đầu, Tuần đầu |
-| `onb_owner_mode` | DEPT, PERSON | Phòng ban, Người cụ thể |
-| `onb_owner_status` | NONE, SENT, DEPT_ASSIGNED, PENDING, ACCEPTED, DECLINED | Chưa chỉ định, Chờ phân công, Đã phân công, Chờ chấp nhận, Đã nhận, Từ chối |
-| `onb_assignee_type` | DEPT, USER, NEW_HIRE | Phòng, Người, Người mới |
-| `onb_document_status` | NOT_SUBMITTED, SUBMITTED, NEEDS_SUPPLEMENT, ACCEPTED, ORIGINAL_VERIFIED, DEFERRED | Chưa nộp, Đã nộp, Cần bổ sung, Đã chấp nhận, Đã đối chiếu bản gốc, Bổ sung sau |
-| `onb_flag_kind` | INCONSISTENT, MISSING, EXPIRED, CHECK_ORIGINAL | Bất nhất, Thiếu, Hết hạn, Cần kiểm tra bản gốc |
-| `track_channel` | COMMON, INTERNAL | Kênh chung, Nội bộ |
-| `time_status` *(tính, không lưu)* | ON_TRACK, DUE_SOON, OVERDUE, DONE_ON_TIME, DONE_LATE | Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ |
+| `onb_process_status` | DRAFT, RUNNING, DONE | Draft, Running, Completed |
+| `onb_case_status` | PREPARING, READY_DAY1, INTEGRATING, CLOSED, CANCELLED | Preparing, Ready for day one, Integrating, Closed, Cancelled |
+| `onb_step_phase` | BEFORE, DAY1, WEEK1 | Before day one, Day one, First week |
+| `onb_owner_mode` | DEPT, PERSON | Department, Named person |
+| `onb_owner_status` | NONE, SENT, DEPT_ASSIGNED, PENDING, ACCEPTED, DECLINED | Not assigned, Waiting for assignment, Assigned, Waiting for acceptance, Accepted, Declined |
+| `onb_assignee_type` | DEPT, USER, NEW_HIRE | Department, Person, New hire |
+| `onb_document_status` | NOT_SUBMITTED, SUBMITTED, NEEDS_SUPPLEMENT, ACCEPTED, ORIGINAL_VERIFIED, DEFERRED | Not submitted, Submitted, More information needed, Accepted, Original verified, Submit later |
+| `onb_flag_kind` | INCONSISTENT, MISSING, EXPIRED, CHECK_ORIGINAL | Mismatch, Missing, Expired, Check against the original |
+| `track_channel` | COMMON, INTERNAL | Shared channel, Internal |
+| `time_status` *(calculated, not stored)* | ON_TRACK, DUE_SOON, OVERDUE, DONE_ON_TIME, DONE_LATE | On time, Due soon, Overdue, Done on time, Done late |
 
 ## Views (report aggregates)
 
@@ -155,8 +155,8 @@ erDiagram
     }
 ```
 
-## Mã hoá và che dữ liệu định danh
+## Encryption and masking of identity data
 
-`onb_document_field.ocr_value`, `final_value` với `is_identity = true` mã hoá cột; audit và log AI chỉ lưu giá trị đã che.
+`onb_document_field.ocr_value`, `final_value` with `is_identity = true` column encryption; the audit and the AI log store only the masked value.
 
 **Status:** REQUIRED BEFORE IMPLEMENTATION; verify with `SEC-ONB-006`.

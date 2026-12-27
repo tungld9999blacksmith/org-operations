@@ -25,8 +25,8 @@ Source: `src/hrm-web/src/modules/onboarding/routes.ts` and `src/hrm-web/src/modu
 
 | Screen ID | Screen | Status |
 |---|---|---|
-| P-ONB-19 | Kế hoạch hội nhập | Target only |
-| P-ONB-20 | Người mới của team | Target only |
+| P-ONB-19 | Integration plan | Target only |
+| P-ONB-20 | New hires of the team | Target only |
 
 ## 3. Gaps between prototype and target
 
