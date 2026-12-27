@@ -1,25 +1,25 @@
 /* HRM · Dynamic ticket flow prototype
-   Token: giá trị lấy từ CLAUDE.md (HRM) và Fluent 2 (bản web).
-   Khi có bản gốc, thay khối :root bằng:
-   @import "<đường dẫn>/fluent2-tokens.css"; @import "<đường dẫn>/hrm-tokens.css"; */
+   Tokens: values come from CLAUDE.md (HRM) and Fluent 2 (web version).
+   When the original is available, replace the :root block with:
+   @import "<path>/fluent2-tokens.css"; @import "<path>/hrm-tokens.css"; */
 
 :root{
   --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
   --mono:"Cascadia Mono",Consolas,monospace;
-  /* Trung tính Fluent 2 */
+  /* Fluent 2 neutrals */
   --fg1:#242424;--fg2:#424242;--fg3:#616161;--fg-dis:#BDBDBD;
   --bg1:#FFFFFF;--bg2:#FAFAFA;--bg3:#F5F5F5;--bg4:#F0F0F0;
   --stroke1:#D1D1D1;--stroke2:#E0E0E0;--stroke-acc:#616161;
-  /* Ngữ nghĩa */
+  /* Semantic */
   --ok-fg:#0E700E;--ok-bg:#F1FAF1;--ok-bd:#9FD89F;
   --warn-fg:#BC4B09;--warn-bg:#FFF9F5;--warn-bd:#FDCFB4;
   --err-fg:#B10E1C;--err-bg:#FDF3F4;--err-bd:#EEACB2;
-  /* Thương hiệu HRM */
+  /* HRM brand */
   --brand:#6A3FB5;--brand-hover:#582F9E;--brand-pressed:#3F1F78;
   --brand-bg2:#F1ECFA;--brand-stroke2:#CDBDEB;--brand-fg:#6A3FB5;
   --hrm-sapphire:#0B3D91;--hrm-sapphire-hover:#082F70;--hrm-sapphire-pressed:#052052;
   --hrm-sapphire-fg:#0B3D91;--hrm-sapphire-tint:#E8EFFA;--hrm-sapphire-stroke:#A9C1E8;
-  /* Hình khối, đổ bóng, motion */
+  /* Shape, shadow, motion */
   --r4:4px;--r8:8px;
   --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);
@@ -48,7 +48,7 @@
   }
 }
 
-/* ---------- Nền tảng ---------- */
+/* ---------- Base ---------- */
 *{box-sizing:border-box}
 body{margin:0;font:400 14px/20px var(--font);color:var(--fg1);background:var(--bg3)}
 h1,h2,h3,p{margin:0}
@@ -64,7 +64,7 @@ a{color:var(--hrm-sapphire-fg)}a:hover{color:var(--hrm-sapphire-hover)}
 svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 svg.ic16{width:16px;height:16px}
 
-/* ---------- Khung ---------- */
+/* ---------- Frame ---------- */
 .app-header{height:48px;background:var(--bg1);border-bottom:1px solid var(--stroke2);display:flex;align-items:center;gap:12px;padding:0 16px;position:sticky;top:0;z-index:5}
 .app-header .logo{font-size:20px;line-height:28px;font-weight:600}
 .app-header .spacer{flex:1}
@@ -138,7 +138,7 @@ tbody tr:hover{background:var(--bg2)}
 .steps a[aria-current="step"]{color:var(--brand-fg);font-weight:600;border-bottom-color:var(--brand)}
 .steps a[aria-current="step"] .dot{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
 
-/* Bố cục nội dung + panel phải */
+/* Content layout + right panel */
 .split{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .split>.main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:20px}
 .split>.rail{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
@@ -174,7 +174,7 @@ tbody tr:hover{background:var(--bg2)}
 .conn .btn{height:24px;width:24px;padding:0;border-radius:50%;margin-left:auto}
 .lock{display:flex;gap:8px;align-items:center;color:var(--fg3);min-height:36px}
 
-/* Chuỗi duyệt mô phỏng */
+/* Simulated approval chain */
 .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .result li{display:flex;gap:8px;align-items:center;min-height:28px}
 .result{list-style:none;margin:0;padding:0}
@@ -186,7 +186,7 @@ tbody tr:hover{background:var(--bg2)}
 @media (max-width:1023px){.sidebar{width:56px;padding:12px 4px}.sidebar .label,.nav-group{display:none}.nav-item{justify-content:center;padding:0}.content{padding:20px}}
 @media (max-width:639px){.sidebar{display:none}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.content{padding:16px}.titlebar .spacer{display:none}}
 
-/* ---------- v2: đồ thị ---------- */
+/* ---------- v2: graph ---------- */
 .graph-wrap{overflow:auto;background:var(--bg2);border:1px solid var(--stroke2);border-radius:var(--r8)}
 .graph{position:relative;width:816px;height:800px;background-image:radial-gradient(var(--stroke2) 1px,transparent 1px);background-size:16px 16px}
 .graph svg.edges{position:absolute;inset:0;width:816px;height:800px;overflow:visible}
@@ -258,7 +258,7 @@ tbody tr:hover{background:var(--bg2)}
 .layout-3>.c3{flex:0 1 320px;min-width:300px}
 .layout-3 .drag-item .t-caption{margin-left:auto}
 
-/* ---- v3.1: Form builder kéo thả ---- */
+/* ---- v3.1: drag-and-drop form builder ---- */
 .fb-pal h3{font-size:12px;line-height:16px;font-weight:600;color:var(--fg2);margin:8px 0 0}
 .fb-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fb-tool .spacer{flex:1}
@@ -303,7 +303,7 @@ tbody tr:hover{background:var(--bg2)}
 .json-head h2{flex:1}
 .fb-prev .input{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;line-height:34px;padding-top:0;padding-bottom:0}.fb-field .lbl>span:not(.badge){min-width:0}
 
-/* ---- v3.2: Rule Actor, cây biểu thức, cạnh, mô phỏng ---- */
+/* ---- v3.2: Rule Actor, expression tree, edges, simulation ---- */
 .drawer.wide{width:760px}
 .xt-group{border:1px solid var(--stroke2);border-left:3px solid var(--brand-stroke2,var(--stroke1));border-radius:var(--r4);padding:8px;display:flex;flex-direction:column;gap:8px;background:var(--bg1)}
 .xt-group[data-depth="1"]{background:var(--bg2)}
@@ -331,7 +331,7 @@ tbody tr:hover{background:var(--bg2)}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
 .modal{position:fixed;z-index:31;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,92vw);background:var(--bg1);border-radius:var(--r8);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 32px rgba(0,0,0,.24)}
 
-/* ---- v3.3: cột thuộc tính theo tab, rẽ nhánh ---- */
+/* ---- v3.3: tabbed properties column, branching ---- */
 .layout-3>.c1{flex:0 1 170px;min-width:160px}
 .layout-3>.c3{flex:0 1 420px;min-width:360px}
 .dyn{display:flex;flex-direction:column;gap:12px}
@@ -371,7 +371,7 @@ tbody tr:hover{background:var(--bg2)}
 .tf-item .grow{flex:1;min-width:0}
 .tfd-pal .drag-item{display:flex;justify-content:space-between;align-items:center;gap:6px}
 
-/* ---- v3.4: mẫu thông báo, kho riêng ---- */
+/* ---- v3.4: notification templates, private store ---- */
 .nd-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 .nd-left,.nd-right{display:flex;flex-direction:column;gap:20px}
 .nd-right{position:sticky;top:0;align-self:start}
