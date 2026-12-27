@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HRM · Theo dõi onboarding chung (prototype)</title>
+<title>HRM · Shared onboarding tracking (prototype)</title>
 <style>
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutral (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* main text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* label, caption */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* divider, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -39,7 +39,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -48,24 +48,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog, drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -75,33 +75,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* button, input, badge */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Border ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasis */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadow (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* clickable card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Size ---------- */
+  --hrm-control-h:36px;   /* button, input (Fluent original 32px) */
+  --hrm-control-h-lg:40px;/* full-width button on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -111,11 +111,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
@@ -136,10 +136,10 @@
 
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -147,7 +147,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -164,7 +164,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -250,7 +250,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -279,7 +279,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -316,7 +316,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -342,7 +342,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -372,7 +372,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
@@ -405,13 +405,13 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   .hrm-drawer__meta{grid-template-columns:1fr 1fr}
 }
 
-/* ---- Riêng cho màn theo dõi ---- */
+/* ---- Only for the tracking screen ---- */
 .row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .stack{display:flex;flex-direction:column;gap:var(--hrm-space-4)}
 .stack-sm{display:flex;flex-direction:column;gap:var(--hrm-space-2)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:var(--hrm-space-6);align-items:start}
-/* Stepper ngang */
+/* Horizontal stepper */
 .pstep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));overflow-x:auto}
 .pstep li{position:relative}
 .pstep li::after{content:"";position:absolute;top:19px;left:calc(50% + 22px);right:calc(-50% + 22px);height:2px;background:var(--stroke1)}
@@ -428,7 +428,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .is-cur .pname{color:var(--brand-fg)}
 .pmeta{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
 .pwarn{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px var(--hrm-font);color:var(--err-fg)}
-/* Việc */
+/* Tasks */
 .task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--hrm-space-2) var(--hrm-space-3);padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2);align-items:center}
 .task:last-child{border-bottom:0}
 .task.is-hl{background:var(--hrm-sapphire-tint);border-radius:var(--hrm-radius-sm);padding-left:8px;padding-right:8px;margin:0 -8px}
@@ -436,11 +436,11 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .task .acts{display:flex;gap:var(--hrm-space-1);align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mine{border:2px solid var(--brand-stroke2);background:var(--bg1)}
 .grp{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-top:var(--hrm-space-2)}
-/* Thông tin chính */
+/* Key information */
 .pin{border-left:4px solid var(--brand)}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0}
 .kv dt{color:var(--fg3)}.kv dd{margin:0}
-/* Trao đổi */
+/* Messages */
 .thread{display:flex;flex-direction:column}
 .msgs{overflow:auto;display:flex;flex-direction:column;gap:var(--hrm-space-3);padding:var(--hrm-space-3) 0;min-height:160px;max-height:440px}
 .msg{display:grid;grid-template-columns:32px 1fr;gap:var(--hrm-space-2)}
@@ -463,9 +463,9 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 </head>
 <body class="hrm">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" xmlns:c2pa="http://c2pa.org/manifest">
-  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
-       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
-       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, colored with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular stroke style of Fluent System Icons; replace this file when the official icon set is used. -->
   <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -499,17 +499,17 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
 <div class="hrm-app" style="grid-template-rows:var(--hrm-header-h) 1fr">
   <header class="hrm-header">
-    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Theo dõi onboarding · prototype</span>
+    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Onboarding tracking · prototype</span>
     <span class="hrm-header__spacer"></span>
-    <label class="hrm-caption" for="roleSel">Xem với vai trò</label>
+    <label class="hrm-caption" for="roleSel">View as</label>
     <select class="hrm-input" id="roleSel" style="width:auto">
       <option value="hr">HR · Mai Phương</option>
-      <option value="nv">Nhân viên mới · Phạm Thu Trang</option>
+      <option value="nv">New hire · Phạm Thu Trang</option>
       <option value="it">IT · Phạm Minh Khoa</option>
-      <option value="hc">Hành chính · Nguyễn Thị Hoa</option>
-      <option value="ql">Quản lý · Lê Hồng Nhung</option>
+      <option value="hc">Administration · Nguyễn Thị Hoa</option>
+      <option value="ql">Manager · Lê Hồng Nhung</option>
     </select>
-    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
     <span class="hrm-avatar" id="avatar">MP</span>
   </header>
   <main class="hrm-main" id="main" style="padding-top:var(--hrm-space-6)">
@@ -517,14 +517,14 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
       <div class="hrm-page-head">
         <div class="hrm-page-head__text">
           <nav class="hrm-breadcrumb" id="bc"><span>Onboarding</span><span>›</span><span>Phạm Thu Trang</span></nav>
-          <h1 class="hrm-title2" id="pageTitle">Hành trình onboarding · Phạm Thu Trang</h1>
+          <h1 class="hrm-title2" id="pageTitle">Onboarding journey · Phạm Thu Trang</h1>
           <p class="hrm-page-head__desc" id="pageDesc"></p>
         </div>
         <div class="row" id="headBadges"></div>
       </div>
 
       <section class="hrm-card" aria-labelledby="stepTitle">
-        <div class="row" style="margin-bottom:12px"><h2 class="hrm-subtitle2 grow" id="stepTitle">Các giai đoạn</h2><span class="hrm-caption" id="stepHint">Bấm một giai đoạn để xem việc và trao đổi liên quan</span></div>
+        <div class="row" style="margin-bottom:12px"><h2 class="hrm-subtitle2 grow" id="stepTitle">Stages</h2><span class="hrm-caption" id="stepHint">Select a stage to see its tasks and messages</span></div>
         <ol class="pstep" id="stepper"></ol>
       </section>
 
@@ -532,21 +532,21 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
         <section class="stack" aria-labelledby="phTitle">
           <div class="hrm-card stack" id="phaseCard"></div>
         </section>
-        <aside class="stack" aria-label="Thông tin chính và trao đổi">
+        <aside class="stack" aria-label="Key information and messages">
           <section class="hrm-card pin stack-sm" id="pinCard" aria-labelledby="pinTitle"></section>
           <section class="hrm-card thread" aria-labelledby="thTitle">
-            <div class="row"><h2 class="hrm-subtitle2 grow" id="thTitle">Trao đổi</h2>
-              <label class="hrm-switch"><input type="checkbox" role="switch" id="onlyPhase"><span class="hrm-caption">Chỉ giai đoạn đang chọn</span></label></div>
+            <div class="row"><h2 class="hrm-subtitle2 grow" id="thTitle">Messages</h2>
+              <label class="hrm-switch"><input type="checkbox" role="switch" id="onlyPhase"><span class="hrm-caption">Only the selected stage</span></label></div>
             <div class="hrm-tabs" role="tablist" id="chTabs" style="margin-top:8px"></div>
             <p class="privacy" id="chNote"></p>
             <div id="aiBox"></div>
             <div class="msgs" id="msgs" aria-live="polite"></div>
             <form class="composer" id="composer" novalidate>
-              <div class="hrm-field"><label class="hrm-field__label" for="msgIn">Tin nhắn</label><textarea class="hrm-input" id="msgIn" style="min-height:72px" placeholder="Nhập nội dung. Gõ @tên để nhắc một người."></textarea></div>
-              <div class="row"><label class="hrm-sr" for="msgTask">Gắn với việc</label><select class="hrm-input" id="msgTask" style="flex:1;min-width:0"></select>
-                <button type="button" class="hrm-btn hrm-btn--subtle hrm-btn--icon" aria-label="Đính kèm tệp" title="Đính kèm tệp" data-toast="Prototype: chưa đính kèm tệp thật."><svg class="hrm-icon"><use href="#i-doc"/></svg></button>
-                <button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Gửi</button></div>
-              <span class="hrm-field__error" id="msgErr" hidden><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Nhập nội dung tin nhắn.</span>
+              <div class="hrm-field"><label class="hrm-field__label" for="msgIn">Message</label><textarea class="hrm-input" id="msgIn" style="min-height:72px" placeholder="Enter a message. Type @name to mention someone."></textarea></div>
+              <div class="row"><label class="hrm-sr" for="msgTask">Link to a task</label><select class="hrm-input" id="msgTask" style="flex:1;min-width:0"></select>
+                <button type="button" class="hrm-btn hrm-btn--subtle hrm-btn--icon" aria-label="Attach file" title="Attach file" data-toast="Prototype: files are not really attached."><svg class="hrm-icon"><use href="#i-doc"/></svg></button>
+                <button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Send</button></div>
+              <span class="hrm-field__error" id="msgErr" hidden><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Enter a message.</span>
             </form>
           </section>
         </aside>
@@ -560,7 +560,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   <h2 class="hrm-subtitle1" id="mTitle"></h2>
   <p class="hrm-muted" id="mDesc" style="margin:0"></p>
   <div id="mBody" class="stack-sm"></div>
-  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
+  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
 </div>
 <div class="hrm-toasts" id="toasts" aria-live="polite"></div>
 
@@ -572,161 +572,161 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function toast(msg,kind='ok'){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);t.innerHTML=ic(kind==='ok'?'check':'info',false)+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
 let clock=12*60+10;const now=()=>{clock+=2;return `17/11/2026 ${String(Math.floor(clock/60)).padStart(2,'0')}:${String(clock%60).padStart(2,'0')}`};
 
-/* ---------- Người tham gia ---------- */
-const P={hr:{name:'Mai Phương',role:'HR Onboarding',ini:'MP'},ad:{name:'Đoàn Thu Hương',role:'HR Admin',ini:'ĐH'},cb:{name:'Lê Thanh Mai',role:'C&B',ini:'LM'},it:{name:'Phạm Minh Khoa',role:'IT',ini:'PK'},hc:{name:'Nguyễn Thị Hoa',role:'Hành chính',ini:'NH'},an:{name:'Lễ tân Toà A',role:'An ninh',ini:'LT'},ql:{name:'Lê Hồng Nhung',role:'Quản lý trực tiếp',ini:'LN'},bd:{name:'Đỗ Thanh Hà',role:'Buddy',ini:'TH'},nv:{name:'Phạm Thu Trang',role:'Nhân viên mới',ini:'PT'},ld:{name:'Trần Quốc Việt',role:'L&D',ini:'TV'},sys:{name:'Hệ thống',role:'',ini:''}};
+/* ---------- Participants ---------- */
+const P={hr:{name:'Mai Phương',role:'HR Onboarding',ini:'MP'},ad:{name:'Đoàn Thu Hương',role:'HR Admin',ini:'ĐH'},cb:{name:'Lê Thanh Mai',role:'C&B',ini:'LM'},it:{name:'Phạm Minh Khoa',role:'IT',ini:'PK'},hc:{name:'Nguyễn Thị Hoa',role:'Administration',ini:'NH'},an:{name:'Building A reception',role:'An ninh',ini:'LT'},ql:{name:'Lê Hồng Nhung',role:'Direct manager',ini:'LN'},bd:{name:'Đỗ Thanh Hà',role:'Buddy',ini:'TH'},nv:{name:'Phạm Thu Trang',role:'New hire',ini:'PT'},ld:{name:'Trần Quốc Việt',role:'L&D',ini:'TV'},sys:{name:'System',role:'',ini:''}};
 const ROLE={hr:{ch:['chung','noibo'],act:['hr'],all:true},nv:{ch:['chung'],act:['nv'],all:false},it:{ch:['noibo','chung'],act:['it'],all:true},hc:{ch:['noibo','chung'],act:['hc'],all:true},ql:{ch:['chung','noibo'],act:['ql'],all:true}};
 let role='hr';
 
-/* ---------- Giai đoạn và việc ---------- */
-const PH=[{k:0,name:'Khởi tạo hồ sơ',date:'06/11/2026'},{k:1,name:'Chuẩn bị trước ngày đầu',date:'06/11 – 17/11'},{k:2,name:'Ngày đầu',date:'Thứ Tư 18/11'},{k:3,name:'Tuần đầu',date:'19/11 – 25/11'},{k:4,name:'Hội nhập 30-60-90',date:'26/11 – 06/01/2027'},{k:5,name:'Đóng hồ sơ',date:'06/01/2027'}];
-// code, giai đoạn, tên, bên phụ trách, hạn, trạng thái, nhãn hiển thị cho nhân viên mới (null = ẩn với nhân viên mới)
+/* ---------- Stages and tasks ---------- */
+const PH=[{k:0,name:'Case creation',date:'06/11/2026'},{k:1,name:'Preparation before the first day',date:'06/11 – 17/11'},{k:2,name:'First day',date:'Wednesday 18/11'},{k:3,name:'First week',date:'19/11 – 25/11'},{k:4,name:'30-60-90 integration',date:'26/11 – 06/01/2027'},{k:5,name:'Close case',date:'06/01/2027'}];
+// code, stage, name, party in charge, due date, status, label shown to the new hire (null = hidden from the new hire)
 let TK=[
- ['HR-01',0,'Tạo và chốt hồ sơ, phát 12 ticket','hr','06/11','xong','Phòng Nhân sự mở hồ sơ cho bạn'],['NV-00',0,'Nhận lời mời vào cổng nhân viên mới','nv','07/11','xong','Vào cổng nhân viên mới'],
- ['HR-02',1,'Gửi thư chào mừng và thông tin onboarding','hr','09/11','xong','Thư chào mừng'],['QL-01',1,'Chỉ định buddy','ql','11/11','xong','Chọn người kèm cặp (buddy)'],['QL-02',1,'Xác nhận thiết bị, phần mềm, quyền','ql','11/11','xong',null],
- ['NV-01',1,'Đồng ý xử lý dữ liệu cá nhân','nv','11/11','xong','Đồng ý xử lý dữ liệu cá nhân'],['NV-02',1,'Nộp bản mềm hồ sơ cá nhân','nv','13/11','xong','Nộp bản mềm hồ sơ'],['NV-03',1,'Khai liên hệ khẩn cấp, size đồng phục, biển số xe','nv','13/11','xong','Khai thông tin bổ sung'],
- ['HR-03',1,'Xác nhận lại ngày đi làm','hr','13/11','xong','Xác nhận ngày đi làm'],['AD-03',1,'Tạo hồ sơ nhân viên, cấp mã nhân viên','ad','13/11','xong',null],
- ['AD-01',1,'Rà kết quả OCR, xác nhận hồ sơ bản mềm','ad','16/11','cho','Phòng Nhân sự kiểm tra hồ sơ của bạn'],['CB-01',1,'Soạn hợp đồng thử việc','cb','16/11','xong','Hợp đồng thử việc'],
- ['IT-01',1,'Chuẩn bị laptop theo cấu hình vị trí','it','16/11','danglam','Máy tính làm việc'],['HC-01',1,'Bố trí chỗ ngồi','hc','16/11','xong','Chỗ ngồi'],
- ['IT-02',1,'Tạo tài khoản, email, nhóm quyền','it','17/11','danglam','Tài khoản và email công ty'],['HC-02',1,'Làm thẻ nhân viên, thẻ ra vào','hc','17/11','xong','Thẻ nhân viên'],['HC-04',1,'Đăng ký vé xe','hc','17/11','na','Vé gửi xe'],
- ['AN-01',1,'Đăng ký ra vào toà nhà, báo lễ tân','an','17/11','xong',null],['QL-03',1,'Lập kế hoạch hội nhập, lộ trình 30-60-90','ql','17/11','xong','Lộ trình những ngày đầu'],['HR-04',1,'Gửi thư nhắc ngày đầu','hr','17/11','chua','Thư nhắc ngày đầu'],['HR-05',1,'Thông báo nhân sự mới cho phòng ban','hr','17/11','xong',null],
- ['HR-06',2,'Đón, phát thẻ, hướng dẫn vị trí và chỗ gửi xe','hr','18/11','chua','Gặp HR ở sảnh, nhận thẻ'],['NV-04',2,'Mang bản cứng hồ sơ để đối chiếu','nv','18/11','chua','Mang bản gốc CCCD, bằng đại học'],['AD-02',2,'Đối chiếu bản cứng, trả bản gốc','ad','18/11','chua',null],
- ['NV-05',2,'Ký hợp đồng, cam kết bảo mật, nội quy','nv','18/11','chua','Ký hợp đồng và cam kết'],['IT-04',2,'Bàn giao thiết bị, hướng dẫn bảo mật','it','18/11','chua','Nhận máy, đổi mật khẩu lần đầu'],['HC-03',2,'Cấp đồng phục','hc','18/11','chua','Nhận đồng phục'],
- ['HR-09',2,'Dẫn về phòng ban, bàn giao cho quản lý','hr','18/11','chua','Về phòng, gặp quản lý'],['QL-04',2,'Giới thiệu nhân viên mới với team','ql','18/11','chua','Làm quen với team'],['CB-04',2,'Đưa vào kỳ công, kỳ lương','cb','18/11','chua',null],
- ['HR-07',3,'Buổi định hướng hội nhập','hr','20/11','chua','Buổi định hướng 09:00 18/11'],['QL-05',3,'Hướng dẫn policy và cách làm việc của phòng','ql','23/11','chua','Buổi hướng dẫn của phòng'],['NV-06',3,'Đọc và xác nhận policy, nội quy','nv','23/11','chua','Đọc và xác nhận 6 văn bản'],
- ['NV-09',3,'Hoàn thành bài thu hoạch định hướng','nv','25/11','chua','Làm bài thu hoạch'],['CB-02',3,'Thu mã số thuế, tài khoản lương','cb','25/11','chua','Bổ sung mã số thuế'],['QL-07',3,'Check-in 1-1 tuần đầu','ql','25/11','chua','Gặp riêng quản lý cuối tuần đầu'],
- ['BD-02',4,'Hỗ trợ hằng ngày, phản hồi cho quản lý','bd','18/12','chua','Buddy hỗ trợ hằng ngày'],['NV-11',4,'Bổ sung giấy khai sinh (bổ sung sau)','nv','18/12','chua','Bổ sung giấy khai sinh'],['QL-30',4,'Check-in D+30','ql','17/12','chua','Gặp quản lý mốc 30 ngày'],['QL-60',4,'Check-in D+60','ql','06/01/2027','chua','Gặp quản lý mốc 60 ngày'],
- ['HR-13',5,'Đóng hồ sơ, tạo nhắc đánh giá thử việc','hr','06/01/2027','chua','Hoàn tất onboarding']].map(t=>({code:t[0],ph:t[1],name:t[2],own:t[3],due:t[4],st:t[5],nv:t[6]}));
+ ['HR-01',0,'Create and finalize the case, send 12 tickets','hr','06/11','xong','Human Resources opens your case'],['NV-00',0,'Receive the new hire portal invitation','nv','07/11','xong','Enter the new hire portal'],
+ ['HR-02',1,'Send the welcome letter and onboarding information','hr','09/11','xong','Welcome letter'],['QL-01',1,'Assign a buddy','ql','11/11','xong','Choose a buddy'],['QL-02',1,'Confirm devices, software, and permissions','ql','11/11','xong',null],
+ ['NV-01',1,'Agree to the processing of personal data','nv','11/11','xong','Agree to the processing of personal data'],['NV-02',1,'Submit digital copies of personal documents','nv','13/11','xong','Submit digital copies of documents'],['NV-03',1,'Provide emergency contact, uniform size, license plate','nv','13/11','xong','Provide additional information'],
+ ['HR-03',1,'Reconfirm the start date','hr','13/11','xong','Confirm the start date'],['AD-03',1,'Create the employee record, issue the employee code','ad','13/11','xong',null],
+ ['AD-01',1,'Review OCR results, confirm digital documents','ad','16/11','cho','Human Resources checks your documents'],['CB-01',1,'Draft the probation contract','cb','16/11','xong','Probation contract'],
+ ['IT-01',1,'Prepare the laptop for the position','it','16/11','danglam','Work laptop'],['HC-01',1,'Arrange a seat','hc','16/11','xong','Seat'],
+ ['IT-02',1,'Create accounts, email, permission groups','it','17/11','danglam','Company accounts and email'],['HC-02',1,'Make the employee and access card','hc','17/11','xong','Employee card'],['HC-04',1,'Register the parking ticket','hc','17/11','na','Parking ticket'],
+ ['AN-01',1,'Register building access, inform reception','an','17/11','xong',null],['QL-03',1,'Create the integration plan and 30-60-90 roadmap','ql','17/11','xong','Roadmap for the first days'],['HR-04',1,'Send the first-day reminder','hr','17/11','chua','First-day reminder'],['HR-05',1,'Announce the new hire to the department','hr','17/11','xong',null],
+ ['HR-06',2,'Welcome, hand out the card, show the seat and parking area','hr','18/11','chua','Meet HR in the lobby, receive your card'],['NV-04',2,'Bring original documents for verification','nv','18/11','chua','Bring the original Citizen ID card and university degree'],['AD-02',2,'Verify paper documents, return originals','ad','18/11','chua',null],
+ ['NV-05',2,'Sign the contract, confidentiality commitment, work rules','nv','18/11','chua','Sign the contract and commitments'],['IT-04',2,'Hand over devices, explain security rules','it','18/11','chua','Receive your laptop, change the first password'],['HC-03',2,'Issue the uniform','hc','18/11','chua','Receive your uniform'],
+ ['HR-09',2,'Take the new hire to the department, hand over to the manager','hr','18/11','chua','Go to your department, meet your manager'],['QL-04',2,'Introduce the new hire to the team','ql','18/11','chua','Get to know the team'],['CB-04',2,'Add to the attendance and payroll periods','cb','18/11','chua',null],
+ ['HR-07',3,'Orientation session','hr','20/11','chua','Orientation session 09:00 18/11'],['QL-05',3,'Explain department policies and ways of working','ql','23/11','chua','Department guidance session'],['NV-06',3,'Read and confirm policies and work rules','nv','23/11','chua','Read and confirm 6 documents'],
+ ['NV-09',3,'Complete the orientation quiz','nv','25/11','chua','Take the quiz'],['CB-02',3,'Collect the tax code and salary account','cb','25/11','chua','Provide your tax code'],['QL-07',3,'First-week 1-on-1 check-in','ql','25/11','chua','Meet your manager at the end of the first week'],
+ ['BD-02',4,'Daily support, feedback to the manager','bd','18/12','chua','Daily buddy support'],['NV-11',4,'Submit the birth certificate (submit later)','nv','18/12','chua','Submit the birth certificate'],['QL-30',4,'Check-in D+30','ql','17/12','chua','Meet your manager at 30 days'],['QL-60',4,'Check-in D+60','ql','06/01/2027','chua','Meet your manager at 60 days'],
+ ['HR-13',5,'Close the case, create the probation review reminder','hr','06/01/2027','chua','Onboarding completed']].map(t=>({code:t[0],ph:t[1],name:t[2],own:t[3],due:t[4],st:t[5],nv:t[6]}));
 const LATE=['AD-01','IT-01'];
-const TS={chua:['draft','dot','Chưa bắt đầu'],danglam:['in-progress','sync','Đang làm'],cho:['pending','clock','Chờ xác nhận'],xong:['done','check','Hoàn thành'],na:['new','x','Không áp dụng']};
+const TS={chua:['draft','dot','Not started'],danglam:['in-progress','sync','In progress'],cho:['pending','clock','Waiting for confirmation'],xong:['done','check','Completed'],na:['new','x','Not applicable']};
 const visTasks=()=>role==='nv'?TK.filter(t=>t.nv):TK;
 const isLate=t=>LATE.includes(t.code)&&!['xong','na'].includes(t.st);
 let curPh=1,hlTask=null,mineOnly=false;
 
-/* ---------- Thông tin chính ---------- */
-let PIN={time:'08:30, Thứ Tư 18/11/2026',place:'Sảnh tầng 1, Toà A, Hà Nội',meet:'Mai Phương (HR) · 0912 345 678',park:'Hầm B1, khu xe máy, cổng phía Đông',bring:'Bản gốc CCCD, bằng đại học',dress:'Lịch sự, công sở',ver:2,upd:'16/11/2026 15:10',ack:null};
+/* ---------- Key information ---------- */
+let PIN={time:'08:30, Wednesday 18/11/2026',place:'Lobby, floor 1, Building A, Hanoi',meet:'Mai Phương (HR) · 0912 345 678',park:'Basement B1, motorbike area, East gate',bring:'Original Citizen ID card, university degree',dress:'Smart, business casual',ver:2,upd:'16/11/2026 15:10',ack:null};
 
-/* ---------- Tin nhắn ---------- */
+/* ---------- Message data ---------- */
 let MS=[
- {ch:'chung',who:'nv',t:'13/11/2026 21:20',ph:1,task:'NV-02',txt:'Em đã nộp hồ sơ trên cổng. Giấy khai sinh bản gốc em để ở quê, em bổ sung sau được không ạ?'},
- {ch:'chung',who:'hr',t:'14/11/2026 08:45',ph:1,task:'NV-02',txt:'Được em. Hạn bổ sung là 18/12/2026, hệ thống đã ghi "Bổ sung sau" cho giấy khai sinh.'},
- {ch:'noibo',who:'ql',t:'16/11/2026 09:30',ph:1,task:'QL-03',txt:'Kế hoạch hội nhập đã lưu. Buddy của Trang là Đỗ Thanh Hà.'},
- {ch:'noibo',who:'hc',t:'16/11/2026 10:12',ph:1,task:'HC-02',txt:'Thẻ nhân viên của Trang đã in. HR nhận ở quầy lễ tân sáng 18/11 giúp em.'},
- {ch:'noibo',who:'it',t:'16/11/2026 16:40',ph:1,task:'IT-01',txt:'Laptop cấu hình khối văn phòng đang chờ nhập kho, dự kiến 14:00 ngày 17/11. Tài khoản email sẽ xong trong hôm nay.'},
- {ch:'chung',who:'sys',t:'16/11/2026 15:10',ph:2,txt:'Phòng Nhân sự cập nhật Thông tin chính (phiên bản 2): đổi giờ có mặt sang 08:30.'},
- {ch:'noibo',who:'sys',t:'17/11/2026 08:00',ph:1,task:'IT-01',txt:'IT-01 trễ hạn 1 ngày. Đã nhắc IT · Phạm Minh Khoa.'},
- {ch:'noibo',who:'hr',t:'17/11/2026 08:20',ph:1,task:'IT-01',txt:'@Phạm Minh Khoa nếu 14:00 chưa có máy, em cấp máy dự phòng giúp chị để Trang có máy ngày đầu nhé.'},
- {ch:'chung',who:'nv',t:'17/11/2026 09:05',ph:2,task:'HR-06',q:true,txt:'Ngày mai em đi xe máy thì gửi xe ở đâu ạ? Em có cần mang laptop cá nhân không ạ?'}];
+ {ch:'chung',who:'nv',t:'13/11/2026 21:20',ph:1,task:'NV-02',txt:'I submitted my documents on the portal. My original birth certificate is in my hometown. Can I submit it later?'},
+ {ch:'chung',who:'hr',t:'14/11/2026 08:45',ph:1,task:'NV-02',txt:'Yes. The deadline is 18/12/2026; the system recorded "Submit later" for the birth certificate.'},
+ {ch:'noibo',who:'ql',t:'16/11/2026 09:30',ph:1,task:'QL-03',txt:'The integration plan is saved. Trang’s buddy is Đỗ Thanh Hà.'},
+ {ch:'noibo',who:'hc',t:'16/11/2026 10:12',ph:1,task:'HC-02',txt:'Trang’s employee card is printed. HR, please pick it up at reception on the morning of 18/11.'},
+ {ch:'noibo',who:'it',t:'16/11/2026 16:40',ph:1,task:'IT-01',txt:'The office laptop is waiting for stock, expected at 14:00 on 17/11. The email account will be ready today.'},
+ {ch:'chung',who:'sys',t:'16/11/2026 15:10',ph:2,txt:'Human Resources updated Key information (version 2): arrival time changed to 08:30.'},
+ {ch:'noibo',who:'sys',t:'17/11/2026 08:00',ph:1,task:'IT-01',txt:'IT-01 is 1 day overdue. Reminder sent to IT · Phạm Minh Khoa.'},
+ {ch:'noibo',who:'hr',t:'17/11/2026 08:20',ph:1,task:'IT-01',txt:'@Phạm Minh Khoa if there is no laptop by 14:00, please issue a spare one so that Trang has a laptop on the first day.'},
+ {ch:'chung',who:'nv',t:'17/11/2026 09:05',ph:2,task:'HR-06',q:true,txt:'I come by motorbike tomorrow. Where do I park? Do I need to bring my own laptop?'}];
 let ch='chung';const seen={chung:6,noibo:5};
 
-/* ---------- Vẽ ---------- */
+/* ---------- Rendering ---------- */
 function render(){const R=ROLE[role];if(!R.ch.includes(ch))ch=R.ch[0];
  $('#avatar').textContent=P[role].ini;
- $('#pageTitle').textContent=role==='nv'?'Hành trình onboarding của bạn':'Hành trình onboarding · Phạm Thu Trang';
- $('#pageDesc').textContent=role==='nv'?'Theo dõi những việc bạn cần làm và những gì công ty đang chuẩn bị cho bạn. Có câu hỏi, hãy gửi ở mục Trao đổi.':'ONB-2611-014 · Chuyên viên tuyển dụng · Phòng Nhân sự · Hà Nội · Quản lý Lê Hồng Nhung · Buddy Đỗ Thanh Hà';
+ $('#pageTitle').textContent=role==='nv'?'Your onboarding journey':'Onboarding journey · Phạm Thu Trang';
+ $('#pageDesc').textContent=role==='nv'?'Follow the tasks you need to do and what the company is preparing for you. Ask your questions in Messages.':'ONB-2611-014 · Recruitment specialist · Human Resources · Hanoi · Manager Lê Hồng Nhung · Buddy Đỗ Thanh Hà';
  const lateN=TK.filter(isLate).length;
- $('#headBadges').innerHTML=`${badge('processing','sync','Đang chuẩn bị')}<span class="hrm-tag">Đi làm ${PIN.time.split(', ')[1]}</span>${role!=='nv'&&lateN?badge('overdue','warn',lateN+' việc trễ hạn'):''}`;
+ $('#headBadges').innerHTML=`${badge('processing','sync','In preparation')}<span class="hrm-tag">Starts work ${PIN.time.split(', ')[1]}</span>${role!=='nv'&&lateN?badge('overdue','warn',lateN+' overdue tasks'):''}`;
  renderStepper();renderPhase();renderPin();renderThread()}
 
 function phaseStat(k){const ts=visTasks().filter(t=>t.ph===k);const done=ts.filter(t=>['xong','na'].includes(t.st)).length;return {ts,done,total:ts.length,late:role==='nv'?0:ts.filter(isLate).length,complete:done===ts.length}}
 function curIdx(){for(const p of PH){if(!phaseStat(p.k).complete)return p.k}return 5}
 function renderStepper(){const ci=curIdx();
  $('#stepper').innerHTML=PH.map(p=>{const s=phaseStat(p.k);const cls=s.complete?'is-done':p.k===ci?'is-cur':'';
-  return `<li class="${cls}"><button data-ph="${p.k}" ${p.k===curPh?'aria-current="step"':''} aria-label="Giai đoạn ${p.k+1}: ${p.name}, ${s.done} trên ${s.total} việc xong${s.late?', '+s.late+' việc trễ':''}">
+  return `<li class="${cls}"><button data-ph="${p.k}" ${p.k===curPh?'aria-current="step"':''} aria-label="Stage ${p.k+1}: ${p.name}, ${s.done} of ${s.total} tasks done${s.late?', '+s.late+' overdue tasks':''}">
    <span class="pdot">${s.complete?ic('check',false):p.k+1}</span><span class="pname">${p.name}</span><span class="pmeta">${p.date}</span>
-   <span class="pmeta">${s.complete?'Hoàn thành':p.k===ci?`Đang diễn ra · ${s.done}/${s.total}`:`${s.done}/${s.total} việc`}</span>${s.late?`<span class="pwarn">${ic('warn')}${s.late} việc trễ</span>`:''}</button></li>`}).join('');
+   <span class="pmeta">${s.complete?'Completed':p.k===ci?`In progress · ${s.done}/${s.total}`:`${s.done}/${s.total} tasks`}</span>${s.late?`<span class="pwarn">${ic('warn')}${s.late} overdue tasks</span>`:''}</button></li>`}).join('');
  $$('#stepper [data-ph]').forEach(b=>b.onclick=()=>{curPh=+b.dataset.ph;hlTask=null;render()})}
 
 function taskRow(t){const st=TS[t.st];const canAct=ROLE[role].act.includes(t.own)&&!['xong','na'].includes(t.st);
- const label=role==='nv'?t.nv:t.name;const who=role==='nv'?(t.own==='nv'?'Việc của bạn':'Công ty chuẩn bị'):`${P[t.own].role} · ${P[t.own].name}`;
+ const label=role==='nv'?t.nv:t.name;const who=role==='nv'?(t.own==='nv'?'Your tasks':'Company preparation'):`${P[t.own].role} · ${P[t.own].name}`;
  let acts='';
- if(canAct){if(t.own==='it'||t.own==='hc')acts=`<button class="hrm-btn" data-upd="${t.code}">Cập nhật</button><button class="hrm-btn" data-done="${t.code}">${ic('check')}Hoàn thành</button>`;
-  else if(t.own==='nv')acts=t.code==='NV-04'||t.code==='NV-05'?'<span class="hrm-caption">Làm vào ngày đầu</span>':`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Đánh dấu xong</button>`;
-  else acts=`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Xong</button>`}
- else if(role==='hr'&&!['xong','na'].includes(t.st)&&t.own!=='hr')acts=`<button class="hrm-btn hrm-btn--subtle" data-remind="${t.code}">${ic('bell')}Nhắc</button>`;
- return `<div class="task ${hlTask===t.code?'is-hl':''}" id="t-${t.code}"><div><div class="hrm-table__sub">${role==='nv'?'':t.code+' · '}hạn ${t.due}${t.due.length===5?'/2026':''}</div><div>${label}</div><div class="who">${who}</div></div>
-  <div class="acts">${badge(st[0],st[1],role==='nv'&&t.own!=='nv'&&t.st==='danglam'?'Đang chuẩn bị':st[2])}${isLate(t)&&role!=='nv'?badge('overdue','warn','Trễ hạn'):''}${acts}</div></div>`}
+ if(canAct){if(t.own==='it'||t.own==='hc')acts=`<button class="hrm-btn" data-upd="${t.code}">Update</button><button class="hrm-btn" data-done="${t.code}">${ic('check')}Completed</button>`;
+  else if(t.own==='nv')acts=t.code==='NV-04'||t.code==='NV-05'?'<span class="hrm-caption">Done on the first day</span>':`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Mark as done</button>`;
+  else acts=`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Done</button>`}
+ else if(role==='hr'&&!['xong','na'].includes(t.st)&&t.own!=='hr')acts=`<button class="hrm-btn hrm-btn--subtle" data-remind="${t.code}">${ic('bell')}Remind</button>`;
+ return `<div class="task ${hlTask===t.code?'is-hl':''}" id="t-${t.code}"><div><div class="hrm-table__sub">${role==='nv'?'':t.code+' · '}due ${t.due}${t.due.length===5?'/2026':''}</div><div>${label}</div><div class="who">${who}</div></div>
+  <div class="acts">${badge(st[0],st[1],role==='nv'&&t.own!=='nv'&&t.st==='danglam'?'In preparation':st[2])}${isLate(t)&&role!=='nv'?badge('overdue','warn','Overdue'):''}${acts}</div></div>`}
 function renderPhase(){const p=PH[curPh];const s=phaseStat(curPh);const R=ROLE[role];
  let ts=s.ts;const mine=ts.filter(t=>R.act.includes(t.own));const others=ts.filter(t=>!R.act.includes(t.own));
  const pct=s.total?Math.round(s.done/s.total*100):0;
  let body='';
- if(role==='nv'){body=`${mine.length?`<div class="grp">Việc của bạn</div><div class="hrm-card mine" style="padding:4px 16px">${mine.map(taskRow).join('')}</div>`:''}
-   ${others.length?`<div class="grp">Công ty đang chuẩn bị cho bạn</div><div>${others.map(taskRow).join('')}</div>`:''}`}
- else{const show=mineOnly?mine:ts;const groups={};show.forEach(t=>{const g=['it','hc','an'].includes(t.own)?'Back-office':['hr','ad','cb'].includes(t.own)?'Phòng Nhân sự':t.own==='nv'?'Nhân viên mới':t.own==='ld'?'L&D':'Quản lý và buddy';(groups[g]=groups[g]||[]).push(t)});
-   body=`${mine.length&&!mineOnly?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div class="grow">Bạn có <b>${mine.filter(t=>!['xong','na'].includes(t.st)).length}</b> việc chưa xong ở giai đoạn này.</div></div>`:''}
-   ${Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="grp">${g}</div><div>${l.map(taskRow).join('')}</div>`).join(''):`<div class="hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">Không có việc của bạn</div><div class="hrm-muted">Giai đoạn này không có việc giao cho bạn.</div></div>`}`}
- $('#phaseCard').innerHTML=`<div class="row"><div class="grow"><div class="hrm-caption">Giai đoạn ${curPh+1}/6 · ${p.date}</div><h2 class="hrm-subtitle1" id="phTitle">${p.name}</h2></div>
-   ${role!=='nv'?`<label class="hrm-switch"><input type="checkbox" role="switch" id="mineSw" ${mineOnly?'checked':''}><span class="hrm-caption">Chỉ việc của tôi</span></label>`:''}</div>
-  <div class="row"><div class="hrm-progress grow" role="img" aria-label="${s.done} trên ${s.total} việc xong"><i style="width:${pct}%"></i></div><span class="hrm-caption hrm-num">${s.done}/${s.total} việc · ${pct}%</span></div>
+ if(role==='nv'){body=`${mine.length?`<div class="grp">Your tasks</div><div class="hrm-card mine" style="padding:4px 16px">${mine.map(taskRow).join('')}</div>`:''}
+   ${others.length?`<div class="grp">The company is preparing for you</div><div>${others.map(taskRow).join('')}</div>`:''}`}
+ else{const show=mineOnly?mine:ts;const groups={};show.forEach(t=>{const g=['it','hc','an'].includes(t.own)?'Back-office':['hr','ad','cb'].includes(t.own)?'Human Resources':t.own==='nv'?'New hire':t.own==='ld'?'L&D':'Manager and buddy';(groups[g]=groups[g]||[]).push(t)});
+   body=`${mine.length&&!mineOnly?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div class="grow">You have <b>${mine.filter(t=>!['xong','na'].includes(t.st)).length}</b> unfinished tasks in this stage.</div></div>`:''}
+   ${Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="grp">${g}</div><div>${l.map(taskRow).join('')}</div>`).join(''):`<div class="hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">No tasks for you</div><div class="hrm-muted">This stage has no tasks assigned to you.</div></div>`}`}
+ $('#phaseCard').innerHTML=`<div class="row"><div class="grow"><div class="hrm-caption">Stage ${curPh+1}/6 · ${p.date}</div><h2 class="hrm-subtitle1" id="phTitle">${p.name}</h2></div>
+   ${role!=='nv'?`<label class="hrm-switch"><input type="checkbox" role="switch" id="mineSw" ${mineOnly?'checked':''}><span class="hrm-caption">Only my tasks</span></label>`:''}</div>
+  <div class="row"><div class="hrm-progress grow" role="img" aria-label="${s.done} of ${s.total} tasks done"><i style="width:${pct}%"></i></div><span class="hrm-caption hrm-num">${s.done}/${s.total} tasks · ${pct}%</span></div>
   ${body}`;
  const sw=$('#mineSw');if(sw)sw.onchange=()=>{mineOnly=sw.checked;renderPhase()};
  $$('[data-done]').forEach(b=>b.onclick=()=>doneTask(b.dataset.done));
  $$('[data-upd]').forEach(b=>b.onclick=()=>updTask(b.dataset.upd));
- $$('[data-remind]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.remind);post('noibo','sys',`Mai Phương nhắc ${P[t.own].role} · ${P[t.own].name} về ${t.code}.`,t.code,t.ph);toast(`Đã nhắc ${P[t.own].name}.`,'info');render()});
+ $$('[data-remind]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.remind);post('noibo','sys',`Mai Phương reminded ${P[t.own].role} · ${P[t.own].name} about ${t.code}.`,t.code,t.ph);toast(`Reminded ${P[t.own].name}.`,'info');render()});
  if(hlTask){const el=$('#t-'+hlTask);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}}
 
 function renderPin(){const canEdit=role==='hr';const ackd=PIN.ack;
- $('#pinCard').innerHTML=`<div class="row"><span style="color:var(--brand-fg)">${ic('info',false)}</span><h2 class="hrm-subtitle2 grow" id="pinTitle">Thông tin chính · ngày đầu</h2>${canEdit?`<button class="hrm-btn hrm-btn--subtle" id="pinEdit">${ic('edit')}Sửa</button>`:''}</div>
-  <dl class="kv"><dt>Giờ có mặt</dt><dd class="hrm-body-strong">${esc(PIN.time)}</dd><dt>Địa điểm</dt><dd>${esc(PIN.place)}</dd><dt>Người đón</dt><dd>${esc(PIN.meet)}</dd><dt>Gửi xe</dt><dd>${esc(PIN.park)}</dd><dt>Mang theo</dt><dd>${esc(PIN.bring)}</dd><dt>Trang phục</dt><dd>${esc(PIN.dress)}</dd></dl>
-  <div class="hrm-caption">Phiên bản ${PIN.ver} · Phòng Nhân sự cập nhật ${PIN.upd}. Mọi bên xem cùng một nội dung.</div>
-  ${role==='nv'?(ackd?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Bạn đã xác nhận đã đọc lúc ${ackd}.</div></div>`:`<button class="hrm-btn" id="pinAck">${ic('check')}Tôi đã đọc thông tin này</button>`)
-   :`<div class="hrm-caption">${ackd?`${ic('check')} Phạm Thu Trang đã xác nhận đã đọc lúc ${ackd}`:'Phạm Thu Trang chưa xác nhận đã đọc phiên bản này.'}</div>`}`;
+ $('#pinCard').innerHTML=`<div class="row"><span style="color:var(--brand-fg)">${ic('info',false)}</span><h2 class="hrm-subtitle2 grow" id="pinTitle">Key information · first day</h2>${canEdit?`<button class="hrm-btn hrm-btn--subtle" id="pinEdit">${ic('edit')}Edit</button>`:''}</div>
+  <dl class="kv"><dt>Arrival time</dt><dd class="hrm-body-strong">${esc(PIN.time)}</dd><dt>Location</dt><dd>${esc(PIN.place)}</dd><dt>Met by</dt><dd>${esc(PIN.meet)}</dd><dt>Parking</dt><dd>${esc(PIN.park)}</dd><dt>Bring</dt><dd>${esc(PIN.bring)}</dd><dt>Dress code</dt><dd>${esc(PIN.dress)}</dd></dl>
+  <div class="hrm-caption">Version ${PIN.ver} · updated by Human Resources ${PIN.upd}. Everyone sees the same content.</div>
+  ${role==='nv'?(ackd?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>You confirmed reading this at ${ackd}.</div></div>`:`<button class="hrm-btn" id="pinAck">${ic('check')}I have read this information</button>`)
+   :`<div class="hrm-caption">${ackd?`${ic('check')} Phạm Thu Trang confirmed reading this at ${ackd}`:'Phạm Thu Trang has not confirmed reading this version.'}</div>`}`;
  const e=$('#pinEdit');if(e)e.onclick=editPin;
- const a=$('#pinAck');if(a)a.onclick=()=>{PIN.ack=now();post('chung','sys',`Phạm Thu Trang đã xác nhận đọc Thông tin chính (phiên bản ${PIN.ver}).`,null,2);render();toast('Đã ghi nhận. Phòng Nhân sự sẽ thấy bạn đã đọc.')}}
+ const a=$('#pinAck');if(a)a.onclick=()=>{PIN.ack=now();post('chung','sys',`Phạm Thu Trang confirmed reading Key information (version ${PIN.ver}).`,null,2);render();toast('Recorded. Human Resources can see that you have read it.')}}
 
 function unanswered(){const c=MS.filter(m=>m.ch==='chung');const qs=c.filter(m=>m.q&&!m.ans);return qs.filter(q=>!c.some(m=>m.who!=='nv'&&m.who!=='sys'&&m.t>q.t))}
 function renderThread(){const R=ROLE[role];
- $('#chTabs').innerHTML=R.ch.map(k=>{const n=Math.max(0,MS.filter(m=>m.ch===k).length-seen[k]);return `<button role="tab" aria-selected="${k===ch}" data-ch="${k}">${k==='chung'?'Chung':'Nội bộ'}${n&&k!==ch?`<span class="cnt-dot">${n}</span>`:''}</button>`}).join('');
+ $('#chTabs').innerHTML=R.ch.map(k=>{const n=Math.max(0,MS.filter(m=>m.ch===k).length-seen[k]);return `<button role="tab" aria-selected="${k===ch}" data-ch="${k}">${k==='chung'?'Chung':'Internal'}${n&&k!==ch?`<span class="cnt-dot">${n}</span>`:''}</button>`}).join('');
  $$('#chTabs [data-ch]').forEach(b=>b.onclick=()=>{ch=b.dataset.ch;renderThread()});
  seen[ch]=MS.filter(m=>m.ch===ch).length;
- $('#chNote').innerHTML=ch==='chung'?`${ic('people')}<span>Kênh chung: nhân viên mới, HR, quản lý, buddy và back-office cùng thấy.</span>`:`${ic('lock')}<span>Kênh nội bộ: chỉ HR, quản lý, buddy và back-office. Nhân viên mới không thấy.</span>`;
+ $('#chNote').innerHTML=ch==='chung'?`${ic('people')}<span>Shared channel: the new hire, HR, manager, buddy, and back-office all see it.</span>`:`${ic('lock')}<span>Internal channel: only HR, manager, buddy, and back-office. The new hire does not see it.</span>`;
  const only=$('#onlyPhase').checked;
  const list=MS.filter(m=>m.ch===ch&&(!only||m.ph===curPh));
  const qs=unanswered();
  $('#msgs').innerHTML=list.length?list.map(m=>{const p=P[m.who];const me=m.who===role;const t=m.task?TK.find(x=>x.code===m.task):null;
   const open=m.q&&qs.includes(m);
   if(m.who==='sys')return `<div class="msg sys"><div class="bub">${ic('info')}<span>${esc(m.txt)} · ${m.t.slice(0,16)}</span></div></div>`;
-  return `<div class="msg ${me?'me':''}"><span class="hrm-avatar">${p.ini}</span><div><div class="bub"><div class="hd"><b>${me?'Bạn':p.name}</b><span>${p.role} · ${m.t}</span>${open?`<span class="q">${ic('clock')}Chưa trả lời</span>`:''}</div><div>${esc(m.txt).replace(/@([\p{L} ]+?)(?= nếu| ơi|,|\.|$)/gu,'<b>@$1</b>')}</div>
+  return `<div class="msg ${me?'me':''}"><span class="hrm-avatar">${p.ini}</span><div><div class="bub"><div class="hd"><b>${me?'You':p.name}</b><span>${p.role} · ${m.t}</span>${open?`<span class="q">${ic('clock')}Not answered</span>`:''}</div><div>${esc(m.txt).replace(/@([\p{L} ]+?)(?= if| please|,|\.|$)/gu,'<b>@$1</b>')}</div>
    ${t&&(role!=='nv'||t.nv)?`<button class="chip" data-goto="${t.code}">${ic('ticket')}${role==='nv'?t.nv:t.code+' · '+t.name}</button>`:''}</div></div></div>`}).join('')
-  :`<div class="hrm-empty" style="padding:24px">${ic('inbox',false)}<div class="hrm-muted">Chưa có trao đổi ${only?'ở giai đoạn này':'trong kênh này'}.</div></div>`;
+  :`<div class="hrm-empty" style="padding:24px">${ic('inbox',false)}<div class="hrm-muted">No messages ${only?'in this stage':'in this channel'}.</div></div>`;
  $('#msgs').scrollTop=$('#msgs').scrollHeight;
  $$('#msgs [data-goto]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.goto);curPh=t.ph;hlTask=t.code;render()});
  // AI
  const q=qs[0];
- $('#aiBox').innerHTML=ch==='chung'&&q&&['hr','ql'].includes(role)?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI</div><div class="hrm-ai__body">Câu hỏi của Phạm Thu Trang lúc ${q.t.slice(11,16)} chưa được trả lời. Thông tin chính đã có chỗ gửi xe; IT đã chuẩn bị máy nên Trang không cần mang laptop.</div><div class="hrm-ai__meta">AI chỉ soạn nháp. Bạn kiểm tra rồi bấm Gửi.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="aiDraft">Chèn nháp trả lời</button><button class="hrm-btn hrm-btn--subtle" id="aiSkip">Bỏ qua</button></div></div>`:'';
- const d=$('#aiDraft');if(d)d.onclick=()=>{$('#msgIn').value=`Chào Trang, em gửi xe máy ở ${PIN.park}; đưa email nhắc ngày đầu cho bảo vệ để nhận vé tạm. Em không cần mang laptop cá nhân, IT đã chuẩn bị máy cho em. Hẹn em ${PIN.time.split(',')[0]} ở ${PIN.place.split(',')[0].toLowerCase()}.`;$('#msgTask').value='HR-06';$('#msgIn').focus()};
+ $('#aiBox').innerHTML=ch==='chung'&&q&&['hr','ql'].includes(role)?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion</div><div class="hrm-ai__body">The question Phạm Thu Trang asked at ${q.t.slice(11,16)} has not been answered. Key information already includes parking; IT has prepared a laptop, so Trang does not need to bring one.</div><div class="hrm-ai__meta">AI only drafts. Check it, then select Send.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="aiDraft">Insert draft reply</button><button class="hrm-btn hrm-btn--subtle" id="aiSkip">Skip</button></div></div>`:'';
+ const d=$('#aiDraft');if(d)d.onclick=()=>{$('#msgIn').value=`Hello Trang, you can park your motorbike at ${PIN.park}; show the first-day reminder email to the guard to get a temporary ticket. You do not need to bring a personal laptop, IT has prepared one for you. See you at ${PIN.time.split(',')[0]} at ${PIN.place.split(',')[0].toLowerCase()}.`;$('#msgTask').value='HR-06';$('#msgIn').focus()};
  const sk=$('#aiSkip');if(sk)sk.onclick=()=>{$('#aiBox').innerHTML=''};
  // composer
  const vt=visTasks().filter(t=>role==='nv'||ch==='noibo'||t.nv);
- $('#msgTask').innerHTML=`<option value="">Không gắn với việc nào</option>`+PH.map(p=>`<optgroup label="${p.k+1}. ${p.name}">${vt.filter(t=>t.ph===p.k).map(t=>`<option value="${t.code}">${role==='nv'?t.nv:t.code+' · '+t.name}</option>`).join('')}</optgroup>`).join('');
- $('#msgIn').placeholder=ch==='chung'?'Nhập nội dung. Mọi bên, kể cả nhân viên mới, sẽ thấy tin này.':'Nhập nội dung. Gõ @tên để nhắc một người. Nhân viên mới không thấy kênh này.'}
+ $('#msgTask').innerHTML=`<option value="">Not linked to a task</option>`+PH.map(p=>`<optgroup label="${p.k+1}. ${p.name}">${vt.filter(t=>t.ph===p.k).map(t=>`<option value="${t.code}">${role==='nv'?t.nv:t.code+' · '+t.name}</option>`).join('')}</optgroup>`).join('');
+ $('#msgIn').placeholder=ch==='chung'?'Enter a message. Everyone, including the new hire, sees it.':'Enter a message. Type @name to mention someone. The new hire does not see this channel.'}
 
-/* ---------- Thao tác ---------- */
+/* ---------- Actions ---------- */
 function post(c,who,txt,task,ph,q){MS.push({ch:c,who,t:now(),txt,task:task||null,ph:ph??curPh,q:!!q});if(c===ch)seen[c]=MS.filter(m=>m.ch===c).length}
 $('#composer').onsubmit=e=>{e.preventDefault();const v=$('#msgIn').value.trim();if(!v){$('#msgErr').hidden=false;$('#msgIn').setAttribute('aria-invalid','true');$('#msgIn').focus();return}
  const task=$('#msgTask').value;const t=task?TK.find(x=>x.code===task):null;
  post(ch,role,v,task,t?t.ph:curPh,role==='nv'&&/\?/.test(v));$('#msgIn').value='';$('#msgErr').hidden=true;$('#msgIn').removeAttribute('aria-invalid');renderThread();renderStepper();
- toast(ch==='chung'?'Đã gửi vào kênh chung.':'Đã gửi vào kênh nội bộ.','info')};
+ toast(ch==='chung'?'Sent to the shared channel.':'Sent to the internal channel.','info')};
 $('#msgIn').oninput=()=>{$('#msgErr').hidden=true;$('#msgIn').removeAttribute('aria-invalid')};
 $('#onlyPhase').onchange=renderThread;
 
-const RES={'IT-01':'Mã tài sản','IT-02':'Tên tài khoản','IT-04':'Ghi chú bàn giao','HC-03':'Số lượng, size','HC-04':'Số vé xe'};
+const RES={'IT-01':'Asset code','IT-02':'Account name','IT-04':'Handover note','HC-03':'Quantity, size','HC-04':'Parking ticket number'};
 function doneTask(code){const t=TK.find(x=>x.code===code);
  const finish=(res)=>{t.st='xong';const who=P[role];
-  post('noibo','sys',`${who.role} · ${who.name} hoàn thành ${t.code}${res?': '+res:''}.`,t.code,t.ph);
-  if(t.nv&&t.own!=='nv')post('chung','sys',`${t.nv}: đã sẵn sàng.`,t.code,t.ph);
-  if(t.own==='nv')post('chung','sys',`Phạm Thu Trang hoàn thành: ${t.nv}.`,t.code,t.ph);
-  render();toast(`Đã hoàn thành ${role==='nv'?t.nv:t.code}.`)};
- if(RES[code])openModal({title:'Hoàn thành việc',desc:`${t.code} · ${t.name}. Kết quả được ghi vào Sổ cấp phát và báo cho HR.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">${RES[code]} <span class="hrm-field__req">*</span></label><input class="hrm-input" id="mIn"></div>`,ok:'Hoàn thành',validate:()=>req('#mIn',`Nhập ${RES[code].toLowerCase()}.`),done:()=>finish($('#mIn').value.trim())});
+  post('noibo','sys',`${who.role} · ${who.name} completed ${t.code}${res?': '+res:''}.`,t.code,t.ph);
+  if(t.nv&&t.own!=='nv')post('chung','sys',`${t.nv}: ready.`,t.code,t.ph);
+  if(t.own==='nv')post('chung','sys',`Phạm Thu Trang completed: ${t.nv}.`,t.code,t.ph);
+  render();toast(`Completed ${role==='nv'?t.nv:t.code}.`)};
+ if(RES[code])openModal({title:'Complete task',desc:`${t.code} · ${t.name}. The result is recorded in the asset ledger and reported to HR.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">${RES[code]} <span class="hrm-field__req">*</span></label><input class="hrm-input" id="mIn"></div>`,ok:'Completed',validate:()=>req('#mIn',`Enter ${RES[code].toLowerCase()}.`),done:()=>finish($('#mIn').value.trim())});
  else finish()}
 function updTask(code){const t=TK.find(x=>x.code===code);
- openModal({title:'Cập nhật tiến độ',desc:`${t.code} · ${t.name}. Cập nhật đăng vào kênh nội bộ, gắn với việc này.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Nội dung cập nhật <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" style="min-height:80px">${code==='IT-01'?'Đã nhận laptop từ kho lúc 11:50, đang cài phần mềm. Dự kiến bàn giao 08:30 sáng 18/11.':''}</textarea></div>`,ok:'Đăng cập nhật',validate:()=>req('#mIn','Nhập nội dung cập nhật.'),
-  done:()=>{post('noibo',role,$('#mIn').value.trim(),t.code,t.ph);ch='noibo';render();toast('Đã đăng cập nhật vào kênh nội bộ.','info')}})}
-function editPin(){openModal({title:'Sửa Thông tin chính',desc:'Mọi bên thấy phiên bản mới. Nhân viên mới cần xác nhận đọc lại; kênh chung nhận thông báo thay đổi.',
- body:[['time','Giờ có mặt'],['place','Địa điểm'],['meet','Người đón'],['park','Gửi xe'],['bring','Mang theo'],['dress','Trang phục']].map(([k,l])=>`<div class="hrm-field"><label class="hrm-field__label" for="p-${k}">${l}</label><input class="hrm-input" id="p-${k}" value="${esc(PIN[k])}"></div>`).join(''),ok:'Lưu phiên bản mới',
- validate:()=>{for(const k of ['time','place','meet'])if(!req('#p-'+k,'Không được để trống.'))return false;return true},
+ openModal({title:'Update progress',desc:`${t.code} · ${t.name}. The update is posted to the internal channel and linked to this task.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Update content <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" style="min-height:80px">${code==='IT-01'?'Received the laptop from stock at 11:50, installing software. Handover expected at 08:30 on 18/11.':''}</textarea></div>`,ok:'Post update',validate:()=>req('#mIn','Enter the update.'),
+  done:()=>{post('noibo',role,$('#mIn').value.trim(),t.code,t.ph);ch='noibo';render();toast('Update posted to the internal channel.','info')}})}
+function editPin(){openModal({title:'Edit Key information',desc:'Everyone sees the new version. The new hire must confirm reading it again; the shared channel is told about the change.',
+ body:[['time','Arrival time'],['place','Location'],['meet','Met by'],['park','Parking'],['bring','Bring'],['dress','Dress code']].map(([k,l])=>`<div class="hrm-field"><label class="hrm-field__label" for="p-${k}">${l}</label><input class="hrm-input" id="p-${k}" value="${esc(PIN[k])}"></div>`).join(''),ok:'Save new version',
+ validate:()=>{for(const k of ['time','place','meet'])if(!req('#p-'+k,'This field is required.'))return false;return true},
  done:()=>{const ch0=[];for(const k of ['time','place','meet','park','bring','dress']){const v=$('#p-'+k).value.trim();if(v!==PIN[k]){ch0.push(k);PIN[k]=v}}
-  if(!ch0.length){toast('Không có thay đổi.','info');return}PIN.ver++;PIN.upd=now();PIN.ack=null;
-  post('chung','sys',`Phòng Nhân sự cập nhật Thông tin chính (phiên bản ${PIN.ver}). Nhân viên mới cần xác nhận đọc lại.`,null,2);render();toast('Đã lưu phiên bản mới của Thông tin chính.')}})}
+  if(!ch0.length){toast('No changes.','info');return}PIN.ver++;PIN.upd=now();PIN.ack=null;
+  post('chung','sys',`Human Resources updated Key information (version ${PIN.ver}). The new hire must confirm reading it again.`,null,2);render();toast('New version of Key information saved.')}})}
 
 /* ---------- Modal ---------- */
 let mCfg,mLast;
@@ -738,7 +738,7 @@ $('#mCancel').onclick=closeModal;$('#mscrim').onclick=closeModal;
 $('#mOk').onclick=()=>{if(mCfg.validate&&!mCfg.validate())return;closeModal();mCfg.done()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('is-open'))closeModal()});
 
-/* ---------- Khởi động ---------- */
+/* ---------- Startup ---------- */
 $('#roleSel').onchange=e=>{role=e.target.value;mineOnly=false;hlTask=null;if(role==='nv'&&curPh===0)curPh=1;render()};
 $('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'};
 $$('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast,'info'));
