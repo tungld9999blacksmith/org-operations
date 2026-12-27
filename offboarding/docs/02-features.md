@@ -6,74 +6,74 @@ The status column describes the current prototype. Target V1 behavior is defined
 
 UI product: **HRM · Offboarding**.
 
-Mã giữ theo hệ mã dự án (`F-OFB-xx`). F-OFB-01…12 từ [01-requirements.md](../01-requirements.md#5-features); F-OFB-13…20 bổ sung từ prototype; F-OFB-21…23 thuộc quyết định đang chờ.
+Codes follow the project code system (`F-OFB-xx`). F-OFB-01…12 come from [01-requirements.md](../01-requirements.md#5-features); F-OFB-13…20 were added from the prototype; F-OFB-21…23 belong to pending decisions.
 
 | ID | Name | V1 | Status |
 |---|---|---|---|
-| F-OFB-01 | Đơn nghỉ việc và duyệt (LWD sớm nhất, rút đơn) | Yes | Partial (tính thời hạn báo trước trong drawer người nghỉ) |
-| F-OFB-02 | Hồ sơ offboarding sinh từ mẫu theo lý do, nạp Sổ cấp phát | Yes | Implemented Mock |
-| F-OFB-03 | Bàn giao công việc | Yes (nội dung OPEN — D-OFB-04) | Implemented Mock |
-| F-OFB-04 | Hoàn trả tài sản | Yes (bằng chứng OPEN — D-OFB-06) | Implemented Mock |
-| F-OFB-05 | Thu hồi quyền truy cập theo LWD | Yes | Implemented Mock |
+| F-OFB-01 | Resignation request and approval (earliest LWD, withdrawal) | Yes | Partial (notice period calculated in the leaver drawer) |
+| F-OFB-02 | Offboarding case generated from a template by reason, loads the asset ledger | Yes | Implemented Mock |
+| F-OFB-03 | Work handover | Yes (content OPEN — D-OFB-04) | Implemented Mock |
+| F-OFB-04 | Asset return | Yes (evidence OPEN — D-OFB-06) | Implemented Mock |
+| F-OFB-05 | Access revocation by LWD | Yes | Implemented Mock |
 | F-OFB-06 | Clearance | Yes | Implemented Mock |
-| F-OFB-07 | Đầu vào quyết toán | Yes | Partial (hạn thanh toán, bảng trên cổng) |
-| F-OFB-08 | Bộ giấy tờ nghỉ việc | Yes (bản cứng OPEN — D-OFB-03) | Partial |
-| F-OFB-09 | Exit interview | Yes | Implemented Mock (phía người nghỉ) |
-| F-OFB-10 | Thông báo | Yes | Partial |
-| F-OFB-11 | Bảng theo dõi | Yes | Implemented Mock |
-| F-OFB-12 | AI hỗ trợ (tóm tắt, chỉ ra việc còn mở) | Yes | Implemented Mock |
-| F-OFB-13 | Hồ sơ một / nhiều người theo LWD, timeline chặng | Yes | Implemented Mock |
-| F-OFB-14 | Chỉ định phụ trách, ticket tuỳ chỉnh, kết quả cần đạt | Yes | Implemented Mock |
-| F-OFB-15 | Checklist chuẩn bị | Yes | Implemented Mock |
-| F-OFB-16 | Cổng nghỉ việc cho người nghỉ | Yes | Implemented Mock |
-| F-OFB-17 | Màn nhận bàn giao cho người nhận | Yes | Implemented Mock |
-| F-OFB-18 | Tiến độ chung theo vai trò | Yes | Implemented Mock |
-| F-OFB-19 | Trạng thái thời gian, quá hạn | Yes | Implemented Mock |
-| F-OFB-20 | Tài liệu import / export | Yes | Implemented Mock |
-| F-OFB-21 | Đề xuất nghỉ việc do quản lý tạo | OPEN (D-OFB-01) | Not Started |
-| F-OFB-22 | Form chính sách thanh toán phép, gọi Payroll API | OPEN (D-OFB-05) | Not Started |
-| F-OFB-23 | Trợ lý hướng dẫn việc tiếp theo | OPEN (D-OFB-07, Q-27) | Implemented Mock (trợ lý trên cổng, nhận bàn giao) |
+| F-OFB-07 | Settlement input | Yes | Partial (payment deadline, table on the portal) |
+| F-OFB-08 | Leaving document set | Yes (paper copy OPEN — D-OFB-03) | Partial |
+| F-OFB-09 | Exit interview | Yes | Implemented Mock (leaver side) |
+| F-OFB-10 | Notifications | Yes | Partial |
+| F-OFB-11 | Tracking board | Yes | Implemented Mock |
+| F-OFB-12 | AI support (summaries, pointing out open work) | Yes | Implemented Mock |
+| F-OFB-13 | Case for one / several people by LWD, step timeline | Yes | Implemented Mock |
+| F-OFB-14 | Assigning people in charge, custom tickets, expected results | Yes | Implemented Mock |
+| F-OFB-15 | Preparation checklist | Yes | Implemented Mock |
+| F-OFB-16 | Leaver portal | Yes | Implemented Mock |
+| F-OFB-17 | Handover screen for the recipient | Yes | Implemented Mock |
+| F-OFB-18 | Shared progress by role | Yes | Implemented Mock |
+| F-OFB-19 | Time statuses, overdue marks | Yes | Implemented Mock |
+| F-OFB-20 | Document import / export | Yes | Implemented Mock |
+| F-OFB-21 | Leaving proposal created by the manager | OPEN (D-OFB-01) | Not Started |
+| F-OFB-22 | Leave payout policy form, Payroll API call | OPEN (D-OFB-05) | Not Started |
+| F-OFB-23 | Assistant that guides the next task | OPEN (D-OFB-07, Q-27) | Implemented Mock (assistant on the portal and the handover screen) |
 
-## Khởi tạo
+## Initiation
 
-### F-OFB-01 Đơn nghỉ việc và duyệt
+### F-OFB-01 Resignation request and approval
 
-**Current prototype:** drawer người nghỉ hiện loại hợp đồng, thời hạn báo trước, LWD sớm nhất.
+**Current prototype:** the leaver drawer shows the contract type, notice period, and earliest LWD.
 
-**Target V1:** form lý do, ngày mong muốn; code tính thời hạn báo trước và LWD sớm nhất (BR-OFB-01, 02); duyệt theo cấp trên nền tảng ticket; không tự duyệt đơn của mình (BR-OFB-03); rút đơn trước LWD khi công ty đồng ý (BR-OFB-04).
+**Target V1:** form with reason and desired date; code calculates the notice period and earliest LWD (BR-OFB-01, 02); approval by level on the ticket platform; nobody approves their own request (BR-OFB-03); withdrawal before the LWD when the company agrees (BR-OFB-04).
 
-### F-OFB-13 Hồ sơ theo LWD
+### F-OFB-13 LWD-based case
 
-**Current prototype:** danh sách hồ sơ (LWD, lý do, người nghỉ, kết quả, ticket đã nhận, quá hạn, hạn thanh toán, trạng thái); màn soạn giống onboarding với stepper theo LWD (Trước ngày cuối · LWD · Sau ngày cuối).
+**Current prototype:** case list (LWD, reason, leavers, results, accepted tickets, overdue, payment deadline, status); an editor like onboarding with an LWD-based stepper (Before the last day · LWD · After the last day).
 
-**Target V1:** một hồ sơ cho một người hoặc một đợt cùng LWD; chặng sinh từ mẫu theo lý do nghỉ (BR-OFB-05 nạp Sổ cấp phát); đổi LWD thì lịch thu hồi, ticket khoá tài khoản, hạn thanh toán tính lại.
+**Target V1:** one case for one person or for a batch with the same LWD; steps generated from a template by reason for leaving (BR-OFB-05 loads the asset ledger); when the LWD changes, the recovery schedule, account locking tickets, and payment deadline are recalculated.
 
-### F-OFB-14, F-OFB-15 Điều phối và chuẩn bị
+### F-OFB-14, F-OFB-15 Coordination and preparation
 
-Cùng hành vi với Onboarding F-ONB-18, 20, 21, 03: chỉ định phòng ban / người, chấp nhận / từ chối, mẫu ticket thu hồi / khoá tài khoản / clearance, kết quả cần đạt có người đánh done, checklist chuẩn bị có người thực hiện.
+Same behavior as Onboarding F-ONB-18, 20, 21, 03: assign a department / person, accept / decline, ticket templates for recovery / account locking / clearance, expected results that someone marks as done, a preparation checklist with a performer for each task.
 
-## Thực hiện
+## Execution
 
-- **F-OFB-03 Bàn giao:** người nghỉ lập danh mục (việc, tài liệu, đầu mối, quyền quản trị), gửi người nhận; người nhận xác nhận / hỏi lại / trả lại từng hạng mục; quản lý xác nhận hoàn tất. **OPEN (D-OFB-04):** nếu nội dung dự án là mật thì HRM chỉ lưu mã hạng mục và kết quả xác nhận, không lưu link, mô tả chi tiết.
-- **F-OFB-04 Hoàn trả tài sản:** ticket theo từng tài sản từ Sổ cấp phát; ghi tình trạng; thiếu, hỏng chuyển Kế toán, hệ thống không tự tính bồi thường (BR-OFB-14). **OPEN (D-OFB-06):** bằng chứng của cả hai bên.
-- **F-OFB-05 Thu hồi quyền:** ticket khoá có giờ thực hiện cuối ngày LWD (BR-OFB-06); nghỉ ngay thì thu hồi tức thì; chuyển tiếp email cần quản lý đề nghị, có thời hạn (BR-OFB-07).
-- **F-OFB-06 Clearance:** Kế toán, L&D, Hành chính, IT xác nhận "không tồn" hoặc ghi khoản tồn kèm căn cứ; quá hạn leo thang, không mặc định "không tồn" (BR-OFB-08).
+- **F-OFB-03 Handover:** the leaver creates the list (work, documents, contacts, admin rights) and sends it to the recipient; the recipient confirms / questions / returns each item; the manager confirms completion. **OPEN (D-OFB-04):** if project content is confidential, HRM stores only the item code and the confirmation result, not links or detailed descriptions.
+- **F-OFB-04 Asset return:** one ticket per asset from the asset ledger; record the condition; missing or damaged items go to Accounting, the system does not calculate compensation (BR-OFB-14). **OPEN (D-OFB-06):** evidence from both parties.
+- **F-OFB-05 Access revocation:** the locking ticket has an execution time at the end of the LWD (BR-OFB-06); immediate leaving means immediate revocation; email forwarding must be requested by the manager and is time-limited (BR-OFB-07).
+- **F-OFB-06 Clearance:** Accounting, L&D, Administration, and IT confirm "none outstanding" or record outstanding items with their basis; overdue answers escalate and never default to "none outstanding" (BR-OFB-08).
 
-## Kết thúc
+## Closing
 
-- **F-OFB-07 Đầu vào quyết toán:** gom công đến LWD, phép chưa nghỉ, khoản khấu trừ có căn cứ; số do code tính (BR-OFB-12, 13); chuyển C&B / Payroll bằng file (NFR-INT-01). Hạn thanh toán LWD + 14 ngày làm việc (BR-OFB-10).
-- **F-OFB-08 Giấy tờ:** quyết định / thông báo chấm dứt, biên bản bàn giao, xác nhận công tác; AI soạn nháp từ mẫu, HR phát hành; theo dõi ký và trả giấy tờ gốc (BR-OFB-11).
-- **F-OFB-09 Exit interview:** bộ câu hỏi, ghi nhận; báo cáo tổng hợp ẩn danh, nhóm < 5 người không hiện riêng; quản lý không xem bản của nhân viên mình (BR-OFB-16).
-- **F-OFB-11 Bảng theo dõi, đóng hồ sơ:** đóng khi đủ điều kiện BR-OFB-15, nếu thiếu chỉ "Đóng có tồn đọng" kèm người theo dõi.
+- **F-OFB-07 Settlement input:** collects attendance up to the LWD, unused leave, and deductions with a basis; figures are calculated by code (BR-OFB-12, 13); sent to C&B / Payroll as a file (NFR-INT-01). Payment deadline LWD + 14 working days (BR-OFB-10).
+- **F-OFB-08 Documents:** termination decision / notice, handover minutes, employment confirmation; AI drafts from templates, HR issues; signatures and the return of original documents are tracked (BR-OFB-11).
+- **F-OFB-09 Exit interview:** question set, answers recorded; the summary report is anonymous, groups of < 5 people are not shown separately; a manager does not see the answers of their own employee (BR-OFB-16).
+- **F-OFB-11 Tracking board, closing:** a case closes when the conditions of BR-OFB-15 are met; otherwise only "Close with open items" with a person who follows up.
 
-## Trải nghiệm các bên
+## Experience of each party
 
-- **F-OFB-16 Cổng nghỉ việc:** việc cần làm trước LWD, bàn giao, tài sản và tài khoản, clearance, exit interview, lịch ngày cuối, giấy tờ, quyết toán; trợ lý nghỉ việc (hỏi đáp, soạn nháp) — trợ lý chờ Q-27.
-- **F-OFB-17 Nhận bàn giao:** từng hạng mục xác nhận / hỏi lại / trả lại, buổi chuyển giao có kiểm tra lịch, quyền sẽ chuyển, báo nhận đủ cho quản lý; AI tóm tắt và gợi ý câu hỏi.
-- **F-OFB-18 Tiến độ chung:** 6 giai đoạn; mỗi bên cập nhật tiến độ, hoàn thành có kết quả; clearance ghi khoản tồn; kênh chung / nội bộ; ẩn công nợ, quyết toán, exit interview với người không có quyền.
+- **F-OFB-16 Leaver portal:** tasks before the LWD, handover, assets and accounts, clearance, exit interview, last-day schedule, documents, settlement; leaving assistant (questions and answers, drafts) — the assistant waits for Q-27.
+- **F-OFB-17 Handover screen:** confirm / question / return each item, transfer sessions with a schedule check, access to be transferred, report full receipt to the manager; AI summarizes and suggests questions.
+- **F-OFB-18 Shared progress:** 6 stages; each party updates its progress and completes tasks with a result; clearance records outstanding items; shared / internal channel; debts, settlement, and exit interview are hidden from people without permission.
 
-## Thời gian, truy vết, AI
+## Time, traceability, AI
 
-- **F-OFB-19 Trạng thái thời gian:** Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ cho chặng, kết quả, việc chuẩn bị, ticket; cuộn lên hồ sơ; người nghỉ thấy "Đang chậm" thay vì "Quá hạn" với việc của bên khác (BR-OFB-17).
-- **F-OFB-20 Tài liệu import / export:** như F-ONB-22.
-- **F-OFB-12 AI:** tóm tắt bàn giao, chỉ ra việc, tài sản, quyền còn mở; soạn nháp giấy tờ; giải thích con số quyết toán; không tính số, không xác nhận.
+- **F-OFB-19 Time statuses:** On time, Due soon, Overdue, Done on time, Done late for steps, results, prep tasks, and tickets; rolled up to the case; the leaver sees "Behind schedule" instead of "Overdue" for tasks of other parties (BR-OFB-17).
+- **F-OFB-20 Document import / export:** like F-ONB-22.
+- **F-OFB-12 AI:** summarizes the handover, points out open work, assets, and access; drafts documents; explains settlement figures; does not calculate and does not confirm.

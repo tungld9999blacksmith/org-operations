@@ -4,9 +4,9 @@
 >
 > Runtime status: NOT CONNECTED
 
-PostgreSQL 18.7, schema `hrm` (ADR-004) for **HRM · Offboarding**. Mapping bằng EF Core 10 + Npgsql, tên `snake_case` (ADR-013).
+PostgreSQL 18.7, schema `hrm` (ADR-004) for **HRM · Offboarding**. Mapped with EF Core 10 + Npgsql, names in `snake_case` (ADR-013).
 
-Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `Platform/HRM.Platform.Persistence/Migrations` (chưa tạo)
+Design files: [05-data-model.md](05-data-model.md) · Migration EF Core: `Platform/HRM.Platform.Persistence/Migrations` (not created yet)
 
 ## Relationships (tables)
 
@@ -36,15 +36,15 @@ erDiagram
 
 | Enum | Values | UI |
 |---|---|---|
-| `ofb_resignation_status` | SUBMITTED, IN_APPROVAL, APPROVED, REJECTED, WITHDRAWN | Đã gửi, Đang duyệt, Đã duyệt, Từ chối, Đã rút |
-| `ofb_process_status` | DRAFT, RUNNING, AWAITING_SETTLEMENT, CLOSED, CLOSED_WITH_OUTSTANDING, CANCELLED | Nháp, Đang chạy, Chờ quyết toán, Đã đóng, Đóng có tồn đọng, Đã huỷ |
-| `ofb_step_phase` | BEFORE_LWD, LWD, AFTER_LWD | Trước ngày cuối, Ngày cuối, Sau ngày cuối |
-| `ofb_handover_status` | DRAFT, SENT, QUESTIONED, RETURNED, ACCEPTED | Nháp, Chờ xác nhận, Đang hỏi lại, Trả lại, Đã nhận |
-| `ofb_return_condition` | GOOD, DAMAGED, MISSING | Bình thường, Hỏng, Thiếu |
-| `ofb_clearance_status` | PENDING, NO_RESPONSE, NONE_OUTSTANDING, OUTSTANDING | Chờ, Chưa trả lời (leo thang), Không tồn, Có khoản tồn |
-| `ofb_document_status` | DRAFT, ISSUED, SIGNED, RETURNED_ORIGINAL | Nháp, Đã phát hành, Đã ký, Đã trả bản gốc |
-| `privacy_tag` | NONE, DEBT, SETTLEMENT, EXIT | — (dùng cho Privacy Filter) |
-| `time_status` *(tính)* | ON_TRACK, DUE_SOON, OVERDUE, DONE_ON_TIME, DONE_LATE | Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ |
+| `ofb_resignation_status` | SUBMITTED, IN_APPROVAL, APPROVED, REJECTED, WITHDRAWN | Submitted, In approval, Approved, Rejected, Withdrawn |
+| `ofb_process_status` | DRAFT, RUNNING, AWAITING_SETTLEMENT, CLOSED, CLOSED_WITH_OUTSTANDING, CANCELLED | Draft, Running, Awaiting settlement, Closed, Closed with open items, Cancelled |
+| `ofb_step_phase` | BEFORE_LWD, LWD, AFTER_LWD | Before the last day, Last day, After the last day |
+| `ofb_handover_status` | DRAFT, SENT, QUESTIONED, RETURNED, ACCEPTED | Draft, Waiting for confirmation, Questioned, Returned, Accepted |
+| `ofb_return_condition` | GOOD, DAMAGED, MISSING | Good, Damaged, Missing |
+| `ofb_clearance_status` | PENDING, NO_RESPONSE, NONE_OUTSTANDING, OUTSTANDING | Pending, No response (escalated), None outstanding, Outstanding items |
+| `ofb_document_status` | DRAFT, ISSUED, SIGNED, RETURNED_ORIGINAL | Draft, Issued, Signed, Original returned |
+| `privacy_tag` | NONE, DEBT, SETTLEMENT, EXIT | — (used by the Privacy Filter) |
+| `time_status` *(calculated)* | ON_TRACK, DUE_SOON, OVERDUE, DONE_ON_TIME, DONE_LATE | On time, Due soon, Overdue, Done on time, Done late |
 
 ## Views (report aggregates)
 
@@ -126,8 +126,8 @@ erDiagram
     }
 ```
 
-## Quyền riêng tư dữ liệu
+## Data privacy
 
-`ofb_clearance.amount`, `ofb_settlement_input.*`, `ofb_exit_interview.answers` chỉ đọc qua Privacy Filter; exit interview mã hoá cột.
+`ofb_clearance.amount`, `ofb_settlement_input.*`, `ofb_exit_interview.answers` are read only through the Privacy Filter; exit interview columns are encrypted.
 
 **Status:** REQUIRED BEFORE IMPLEMENTATION; verify with `SEC-OFB-001`.

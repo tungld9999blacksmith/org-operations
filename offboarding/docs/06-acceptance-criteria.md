@@ -6,97 +6,97 @@
 
 These criteria describe the target product behavior. Authorization and business rules must be enforced in the API, not only in the UI.
 
-Mỗi mục `AC-UC-OFB-xx` khớp số với `UC-OFB-xx`. Mã lỗi theo [API contract](api/openapi.yaml). Operation ticket thực hiện (`acceptTicket`, `declineTicket`, `dispatchTicket`, `completeTicket`) và AI (`requestAiSuggestion`, `applyAiSuggestion`) dùng chung, định nghĩa ở [Onboarding API](../../onboarding/docs/api/openapi.yaml).
+Each section `AC-UC-OFB-xx` has the same number as `UC-OFB-xx`. Error codes follow the [API contract](api/openapi.yaml). Execution ticket operations (`acceptTicket`, `declineTicket`, `dispatchTicket`, `completeTicket`) and AI operations (`requestAiSuggestion`, `applyAiSuggestion`) are shared and defined in the [Onboarding API](../../onboarding/docs/api/openapi.yaml).
 
-## AC-UC-OFB-01 — Gửi và duyệt đơn nghỉ việc
+## AC-UC-OFB-01 — Submit and approve a resignation request
 
-- `createResignationRequest`, `withdrawResignationRequest` chỉ `LEAVER` với hồ sơ của mình (HR tạo thay phải có căn cứ, ghi log). `decideResignationRequest` chỉ người duyệt ở bước hiện tại; người duyệt là chính người nghỉ → `403` (BR-OFB-03).
-- `calculateEarliestLastWorkingDay` trả LWD sớm nhất theo loại hợp đồng: 45 ngày (không xác định thời hạn), 30 ngày (12–36 tháng), 3 ngày làm việc (< 12 tháng), 0 (thử việc) (BR-OFB-01, 02). Ngày mong muốn sớm hơn mà `agreedEarlier=false` → `422` `NOTICE_PERIOD_NOT_MET`.
-- Duyệt bước cuối → `200`, LWD chốt, sinh yêu cầu tạo hồ sơ cho HR. Rút đơn khi công ty đồng ý → đơn `WITHDRAWN`, hồ sơ (nếu có) `CANCELLED`, ticket thu hồi đóng (BR-OFB-04).
+- `createResignationRequest`, `withdrawResignationRequest` only `LEAVER` for their own request (when HR creates it on behalf, a basis is required and logged). `decideResignationRequest` only the approver of the current step; an approver who is the leaver → `403` (BR-OFB-03).
+- `calculateEarliestLastWorkingDay` returns the earliest LWD by contract type: 45 days (indefinite term), 30 days (12–36 months), 3 working days (< 12 months), 0 (probation) (BR-OFB-01, 02). A desired date that is earlier while `agreedEarlier=false` → `422` `NOTICE_PERIOD_NOT_MET`.
+- Approving the last step → `200`, the LWD is final, a request to create the case is generated for HR. Withdrawal agreed by the company → request `WITHDRAWN`, case (if any) `CANCELLED`, recovery tickets closed (BR-OFB-04).
 
-## AC-UC-OFB-02 — Khởi tạo hồ sơ offboarding
+## AC-UC-OFB-02 — Initiate the offboarding case
 
-- Chỉ `OFB_HR` gọi `createOffboarding`.
-- Người nghỉ đã có hồ sơ đang mở → `409` `CASE_ALREADY_OPEN`.
-- Thành công → `201`; mỗi hạng mục Sổ cấp phát chưa trả của người nghỉ thành một hạng mục thu hồi; hạng mục thêm tay ghi người thêm (BR-OFB-05).
+- Only `OFB_HR` may call `createOffboarding`.
+- The leaver already has an open case → `409` `CASE_ALREADY_OPEN`.
+- Success → `201`; each unreturned asset ledger item of the leaver becomes a recovery item; an item added by hand records who added it (BR-OFB-05).
 
-## AC-UC-OFB-03 — Bàn giao công việc
+## AC-UC-OFB-03 — Work handover
 
-- `createHandoverItem`, `updateHandoverItem`, `sendHandoverItems`: `LEAVER` (own) hoặc `LINE_MANAGER` lập thay. `respondHandoverItem`: chỉ người nhận của hạng mục. `confirmHandoverComplete`: chỉ `LINE_MANAGER`. Sai → `403`.
-- Hỏi lại hoặc trả lại thiếu nội dung → `400`. `confirmHandoverComplete` khi còn hạng mục chưa "Đã nhận" → `422` `HANDOVER_ITEMS_OPEN`.
-- Thành công → trạng thái hạng mục ghi người, thời điểm; người nghỉ và quản lý thấy hạng mục bị hỏi lại / trả lại. **OPEN (D-OFB-04):** nếu chốt bảo mật, API không nhận trường `link`, `details`.
+- `createHandoverItem`, `updateHandoverItem`, `sendHandoverItems`: `LEAVER` (own) or `LINE_MANAGER` on behalf. `respondHandoverItem`: only the recipient of the item. `confirmHandoverComplete`: only `LINE_MANAGER`. Otherwise → `403`.
+- A question or return without content → `400`. `confirmHandoverComplete` while an item is not yet "Accepted" → `422` `HANDOVER_ITEMS_OPEN`.
+- Success → the item status records the person and time; the leaver and the manager see questioned / returned items. **OPEN (D-OFB-04):** if confidentiality is confirmed, the API does not accept the field `link`, `details`.
 
-## AC-UC-OFB-04 — Hoàn trả tài sản
+## AC-UC-OFB-04 — Asset return
 
-- `recordAssetReturn` chỉ người được giao ticket thu hồi hoặc trưởng bộ phận của phòng nhận.
-- Thiếu `condition` → `400`. Hạng mục đã trả → `409`.
-- Thành công → hạng mục Sổ cấp phát có `returnedAt`, tình trạng; `MISSING` / `DAMAGED` tạo yêu cầu cho Kế toán, không có số tiền tự tính (BR-OFB-14). **OPEN (D-OFB-06):** bằng chứng hai bên.
+- `recordAssetReturn` only the assignee of the recovery ticket or the lead of the receiving department.
+- Missing `condition` → `400`. An item that is already returned → `409`.
+- Success → the asset ledger item has `returnedAt`, condition; `MISSING` / `DAMAGED` creates a request for Accounting without any calculated amount (BR-OFB-14). **OPEN (D-OFB-06):** evidence from both parties.
 
-## AC-UC-OFB-05 — Thu hồi quyền truy cập
+## AC-UC-OFB-05 — Access revocation
 
-- `completeAccessRevocation` chỉ IT được giao; `requestMailForwarding` chỉ `LINE_MANAGER`.
-- Chuyển tiếp email thiếu ngày hết hạn hoặc quá 30 ngày (cấu hình) → `400` (BR-OFB-07).
-- Ticket khoá có `scheduledAt` = cuối ngày LWD; đổi LWD → `scheduledAt` đổi, IT được báo. Sau LWD còn tài khoản chưa khoá → cảnh báo HR và trưởng bộ phận IT trong ≤ 5 phút (BR-OFB-06).
+- `completeAccessRevocation` only the assigned IT staff; `requestMailForwarding` only `LINE_MANAGER`.
+- Email forwarding without an expiry date or longer than 30 days (configurable) → `400` (BR-OFB-07).
+- The locking ticket has `scheduledAt` = end of the LWD; changing the LWD → `scheduledAt` changes, IT is informed. An account not locked after the LWD → alert to HR and the IT department lead within ≤ 5 minutes (BR-OFB-06).
 
 ## AC-UC-OFB-06 — Clearance
 
-- `submitClearance` chỉ bộ phận được yêu cầu (Kế toán, L&D, Hành chính, IT).
-- Ghi khoản tồn thiếu `amount` hoặc `basis` → `400`.
-- Thành công → khoản tồn vào đầu vào quyết toán. Quá hạn không trả lời → leo thang; trạng thái vẫn `NO_RESPONSE`, không thành `NONE_OUTSTANDING` (BR-OFB-08).
+- `submitClearance` only the requested department (Accounting, L&D, Administration, IT).
+- An outstanding item without `amount` or `basis` → `400`.
+- Success → the outstanding item goes into the settlement input. No answer when overdue → escalation; the status remains `NO_RESPONSE`, never `NONE_OUTSTANDING` (BR-OFB-08).
 
-## AC-UC-OFB-07 — Quyết toán và giấy tờ
+## AC-UC-OFB-07 — Settlement and documents
 
-- `getSettlementInput` cho `CB_STAFF`, `OFB_HR`; `LEAVER` chỉ xem phần của mình sau khi C&B chốt; vai trò khác `403`. `sendSettlementInput` chỉ `CB_STAFF`.
-- Còn clearance `NO_RESPONSE` → `sendSettlementInput` trả `422` `CLEARANCE_INCOMPLETE`; khoản `DISPUTED` tách riêng, không chặn (BR-OFB-09).
-- Mọi số (ngày công, phép chưa nghỉ, khấu trừ) do backend tính, có nguồn (BR-OFB-12, 13). `issueOffboardingDocument` chỉ `OFB_HR`; nội dung AI phải được HR áp dụng trước khi phát hành.
+- `getSettlementInput` for `CB_STAFF`, `OFB_HR`; `LEAVER` sees only their own part after C&B finalizes it; other roles `403`. `sendSettlementInput` only `CB_STAFF`.
+- While a clearance is `NO_RESPONSE` → `sendSettlementInput` returns `422` `CLEARANCE_INCOMPLETE`; an item with `DISPUTED` is separated and does not block (BR-OFB-09).
+- Every figure (days worked, unused leave, deductions) is calculated by the backend and has a source (BR-OFB-12, 13). `issueOffboardingDocument` only `OFB_HR`; AI content must be applied by HR before it is issued.
 
 ## AC-UC-OFB-08 — Exit interview
 
-- `recordExitInterview`: `OFB_HR` hoặc `LEAVER` (own). `getExitInterviewReport`: chỉ `OFB_HR`; `LINE_MANAGER` → `403`.
-- Người nghỉ từ chối → ghi `DECLINED`, không chặn đóng hồ sơ.
-- Báo cáo chỉ tổng hợp; nhóm < 5 người gộp vào "Khác" (BR-OFB-16).
+- `recordExitInterview`: `OFB_HR` or `LEAVER` (own). `getExitInterviewReport`: only `OFB_HR`; `LINE_MANAGER` → `403`.
+- The leaver declines → records `DECLINED`, does not block closing the case.
+- The report is a summary only; groups of < 5 people are merged into "Other" (BR-OFB-16).
 
-## AC-UC-OFB-09 — Đóng hồ sơ
+## AC-UC-OFB-09 — Close the case
 
-- Chỉ `OFB_HR` gọi `closeOffboarding`.
-- Thiếu điều kiện BR-OFB-15 và `withOutstanding=false` → `422` `CLOSE_CONDITIONS_NOT_MET` kèm danh sách. `withOutstanding=true` mà thiếu người theo dõi → `400`.
-- Thành công → `CLOSED` hoặc `CLOSED_WITH_OUTSTANDING`; trạng thái nhân viên đổi; audit.
+- Only `OFB_HR` may call `closeOffboarding`.
+- A condition of BR-OFB-15 is missing and `withOutstanding=false` → `422` `CLOSE_CONDITIONS_NOT_MET` with the list. `withOutstanding=true` without a person who follows up → `400`.
+- Success → `CLOSED` or `CLOSED_WITH_OUTSTANDING`; the employee status changes; audited.
 
-## AC-UC-OFB-10 — Lập và phát hành hồ sơ theo LWD
+## AC-UC-OFB-10 — Create and publish a case by LWD
 
-- Chỉ `OFB_HR` gọi `createOffboarding`, `addLeavers`, `createOffboardingStep`, `updateOffboardingStep`, `createOffboardingPrepTask`, `publishOffboarding`.
-- `publishOffboarding` trả `422` `PUBLISH_VALIDATION_FAILED` khi: người nghỉ thiếu lý do, loại hợp đồng, quản lý; LWD sớm hơn LWD sớm nhất mà không có thoả thuận; chặng thiếu địa điểm; chặng đang bị từ chối (BR-OFB-19).
-- Thành công → `RUNNING`; ticket gửi; cổng nghỉ việc, màn nhận bàn giao mở; mọi `dueAt` tính theo LWD.
+- Only `OFB_HR` may call `createOffboarding`, `addLeavers`, `createOffboardingStep`, `updateOffboardingStep`, `createOffboardingPrepTask`, `publishOffboarding`.
+- `publishOffboarding` returns `422` `PUBLISH_VALIDATION_FAILED` when: a leaver has no reason, contract type, or manager; the LWD is earlier than the earliest LWD without an agreement; a step has no location; a step is declined (BR-OFB-19).
+- Success → `RUNNING`; tickets are sent; the leaver portal and the handover screen open; every `dueAt` is calculated from the LWD.
 
-## AC-UC-OFB-11 — Chỉ định phụ trách, tạo ticket
+## AC-UC-OFB-11 — Assign people in charge, create tickets
 
-- `assignOffboardingStep`, `createOffboardingStepTicket` chỉ `OFB_HR`. Phản hồi ticket theo AC-UC-ONB-14 (dùng chung).
-- Người bận thiếu `confirmBusy=true` → `409` `ASSIGNEE_BUSY`. Thiếu tiêu đề, mô tả, email sai → `400`.
-- Thành công → `201`; ticket kèm danh sách người nghỉ và kết quả cần đạt; mục Đã export ghi người tạo, cờ AI. Quá hạn chấp nhận → nhắc, báo HR (BR-OFB-20).
+- `assignOffboardingStep`, `createOffboardingStepTicket` only `OFB_HR`. Ticket responses follow AC-UC-ONB-14 (shared).
+- A busy person without `confirmBusy=true` → `409` `ASSIGNEE_BUSY`. A missing title or description, or an invalid email → `400`.
+- Success → `201`; the ticket includes the leaver list and the expected results; Exported records the creator and the AI flag. Acceptance overdue → remind, inform HR (BR-OFB-20).
 
-## AC-UC-OFB-12 — Kết quả cần đạt
+## AC-UC-OFB-12 — Expected results
 
-- `completeOffboardingOutcome`: bên được giao, trưởng bộ phận, `LEAVER` (việc của mình), `OFB_HR` (ghi đánh thay). `reopenOffboardingOutcome`: chỉ `OFB_HR`.
-- Done lại kết quả đã done → `409`; mở lại thiếu lý do → `400`.
-- Thành công → ghi người, vai trò, thời điểm (BR-OFB-18); `timeStatus` thành `DONE_ON_TIME` / `DONE_LATE`.
+- `completeOffboardingOutcome`: the assigned party, the department lead, `LEAVER` (own tasks), `OFB_HR` (recorded as on behalf). `reopenOffboardingOutcome`: only `OFB_HR`.
+- Marking a done result again → `409`; reopening without a reason → `400`.
+- Success → records the person, role, and time (BR-OFB-18); `timeStatus` becomes `DONE_ON_TIME` / `DONE_LATE`.
 
-## AC-UC-OFB-13 — Tiến độ chung, trao đổi
+## AC-UC-OFB-13 — Shared progress, messages
 
-- `getOffboardingTracker` trả theo vai trò: `LEAVER`, `HANDOVER_RECEIVER` không nhận kênh nội bộ, khoản công nợ, quyết toán, exit interview; việc của bên khác quá hạn hiện "Đang chậm" với người nghỉ.
-- `postOffboardingTaskProgress` chỉ chủ việc; % ngoài 0–100 → `400`; hoàn thành thiếu kết quả khi việc yêu cầu kết quả → `400`.
-- `postOffboardingMessage` kênh `INTERNAL` bởi `LEAVER` → `403`; thành công → `201`, audit.
+- `getOffboardingTracker` returns data by role: `LEAVER`, `HANDOVER_RECEIVER` does not receive the internal channel, debts, settlement, or exit interview; an overdue task of another party is shown as "Behind schedule" to the leaver.
+- `postOffboardingTaskProgress` only the task owner; % outside 0–100 → `400`; completing without a result when the task requires one → `400`.
+- `postOffboardingMessage` to the channel `INTERNAL` by `LEAVER` → `403`; success → `201`, audit.
 
-## AC-UC-OFB-14 — Theo dõi quá hạn và can thiệp
+## AC-UC-OFB-14 — Track overdue items and intervene
 
-- `listOffboardings` hỗ trợ `?timeStatus=OVERDUE`; mỗi chặng, kết quả, việc, ticket có `dueAt`, `timeStatus` do backend tính (BR-OFB-17).
-- Hồ sơ trả `paymentDueDate` = LWD + 14 ngày làm việc; còn ≤ 3 ngày làm việc mà chưa gửi đầu vào quyết toán → cảnh báo HR (BR-OFB-10).
-- Nhắc người giữ sau 24 giờ quá hạn, báo trưởng bộ phận sau 48 giờ (cấu hình).
+- `listOffboardings` supports `?timeStatus=OVERDUE`; each step, result, task, and ticket has a `dueAt`, `timeStatus` calculated by the backend (BR-OFB-17).
+- The case returns `paymentDueDate` = LWD + 14 working days; ≤ 3 working days left without the settlement input being sent → alert HR (BR-OFB-10).
+- Remind the holder after 24 hours overdue, inform the department lead after 48 hours (configurable).
 
-## AC-UC-OFB-15 — Đổi LWD
+## AC-UC-OFB-15 — Change the LWD
 
-- Chỉ `OFB_HR` gọi `changeLastWorkingDay`.
-- LWD trong quá khứ → `400`; sớm hơn LWD sớm nhất mà không có thoả thuận → `422` `NOTICE_PERIOD_NOT_MET`; hồ sơ đã đóng → `409`.
-- Thành công → mọi hạn chưa xong, giờ khoá tài khoản, hạn thanh toán tính lại; phản hồi liệt kê người phụ trách bận ở lịch mới; IT và các bên được báo.
+- Only `OFB_HR` may call `changeLastWorkingDay`.
+- An LWD in the past → `400`; earlier than the earliest LWD without an agreement → `422` `NOTICE_PERIOD_NOT_MET`; a closed case → `409`.
+- Success → every unfinished due date, account locking time, and payment deadline is recalculated; the response lists people in charge who are busy in the new schedule; IT and the parties are informed.
 
 ## Definition of Ready for Step 7
 
