@@ -20,7 +20,7 @@ internal sealed class S3FileStorage(IAmazonS3 s3, IOptions<StorageOptions> optio
     {
         if (!content.CanSeek)
         {
-            throw new ArgumentException("Stream upload phải seekable để biết độ dài.", nameof(content));
+            throw new ArgumentException("The upload stream must be seekable so its length is known.", nameof(content));
         }
 
         var key = StorageKey.Create(fileName, DateTimeOffset.UtcNow);
@@ -68,7 +68,7 @@ internal sealed class S3FileStorage(IAmazonS3 s3, IOptions<StorageOptions> optio
         StorageKey.Validate(fileKey);
         if (validFor <= TimeSpan.Zero || validFor > TimeSpan.FromDays(MaxPresignDays))
         {
-            throw new ArgumentOutOfRangeException(nameof(validFor), $"Thời hạn URL ký phải trong (0, {MaxPresignDays} ngày].");
+            throw new ArgumentOutOfRangeException(nameof(validFor), $"The signed URL lifetime must be within (0, {MaxPresignDays} days].");
         }
 
         var url = s3.GetPreSignedURL(new GetPreSignedUrlRequest

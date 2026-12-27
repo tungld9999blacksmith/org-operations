@@ -2,19 +2,19 @@
 
 | Term | Definition |
 | ---- | ---------- |
-| **AI Gateway** | Component duy nhất gọi OCR/AI: che dữ liệu, log, lưu gợi ý chờ Áp dụng |
-| **Chặng (step)** | Một bước trong timeline process, có giờ hoặc hạn, địa điểm, phụ trách, kết quả cần đạt |
-| **Checklist chuẩn bị** | Việc HR và các bên làm trước phát hành / trước D0; có người thực hiện, hạn |
-| **D0** | Ngày đi làm đầu tiên; D-n / D+n là ngày làm việc trước / sau D0 |
-| **Đã export** | Ticket, email, nội dung AI đã gửi hoặc áp dụng; ghi người tạo, cờ AI |
-| **Đối chiếu bản gốc** | HR Admin so bản cứng với bản mềm đã nộp, ghi đã trả bản gốc |
-| **HRM · Onboarding** | Module M1 của HRM quản lý onboarding |
-| **Hồ sơ onboarding (case)** | Bản ghi của một người mới, sinh khi phát hành process |
-| **Kết quả cần đạt (outcome)** | Điều phải xong ở một chặng, giao cho một bên; có người đánh done |
-| **Khác nhau theo người (variant)** | Giá trị riêng từng người ở một chặng: thiết bị, size, phòng ban, giấy tờ |
-| **Process onboarding** | Kế hoạch cho một người hoặc một đợt cùng D0 |
-| **Sẵn sàng D-1** | Mọi điều kiện D-1 đã xong (BR-ONB-06) |
-| **Sổ cấp phát (asset ledger)** | Danh sách thiết bị, tài khoản, thẻ đã cấp cho một người; đầu vào thu hồi khi offboarding |
-| **Ticket thực hiện** | Ticket giao việc trên nền tảng M3, người nhận chấp nhận / từ chối / phân công |
-| **timeStatus** | Trạng thái thời gian do backend tính: `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` |
-| **Tài khoản tạm** | Tài khoản cổng cho người mới trước khi có tài khoản chính thức |
+| **AI Gateway** | The only component that calls OCR/AI: masks data, logs, stores suggestions waiting for Apply |
+| **Step** | One stage in the process timeline, with a time or deadline, location, party in charge, and expected results |
+| **Preparation checklist** | Work that HR and the parties do before publishing / before D0; has an assignee and a deadline |
+| **D0** | First working day of the new hire; D-n / D+n are working days before / after D0 |
+| **Exported** | Tickets, emails, and AI content that were sent or applied; records the creator and the AI flag |
+| **Original verification** | HR Admin compares the paper copy with the submitted digital copy and records that the original was returned |
+| **HRM · Onboarding** | Module M1 of HRM, which manages onboarding |
+| **Onboarding case** | The record of one new hire, created when the process is published |
+| **Expected result (outcome)** | Something that must be finished in a step, assigned to one party; a person marks it as done |
+| **Values per person (variant)** | Values that differ per person in a step: equipment, size, department, documents |
+| **Onboarding process** | The plan for one person or a batch with the same D0 |
+| **D-1 readiness** | Every D-1 condition is done (BR-ONB-06) |
+| **Asset ledger** | List of equipment, accounts, and badges issued to a person; input for recovery during offboarding |
+| **Execution ticket** | A work ticket on the M3 platform that the recipient accepts / declines / assigns |
+| **timeStatus** | Time status calculated by the backend: `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` |
+| **Temporary account** | Portal account for a new hire before the official account exists |

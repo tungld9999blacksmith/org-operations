@@ -1,0 +1,16 @@
+global using FluentValidation;
+global using HRM.Platform.Abstractions.Audit;
+global using HRM.Platform.Abstractions.Endpoints;
+global using HRM.Platform.Abstractions.Messaging;
+global using HRM.Platform.Abstractions.Persistence;
+global using HRM.Platform.Abstractions.Security;
+global using HRM.Platform.Abstractions.Time;
+global using HRM.ProcessKernel;
+global using HRM.SharedKernel;
+global using HRM.TicketManagement.Common;
+global using HRM.TicketManagement.Domain;
+global using HRM.TicketManagement.Interfaces;
+global using MediatR;
+global using Microsoft.AspNetCore.Builder;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Routing;

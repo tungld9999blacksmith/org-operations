@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Kiểm luật phụ thuộc module, thư mục, slice (Sprint 1 thêm NetArchTest.Rules). -->
+  <!-- Checks dependency rules for modules, folders and slices (Sprint 1 adds NetArchTest.Rules). -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

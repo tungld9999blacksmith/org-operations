@@ -1,3 +1,5 @@
+using HRM.Assets.Infrastructure;
+using HRM.Assets.Interfaces;
 using HRM.Platform.Abstractions.Endpoints;
 using HRM.Platform.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -15,8 +17,7 @@ public static class AssetsModule
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddModelAssembly(assembly);
 
-        // Register the module's port → adapter here, for example:
-        // services.AddScoped<IProcessRepository, ProcessRepository>();
+        services.AddScoped<IAssetLedger, AssetLedger>();
         return services;
     }
 

@@ -6,9 +6,9 @@
 
 /* =====================================================================
    HRM design tokens (design/ui-ux/CLAUDE.md, hrm/design-system/tokens.css)
-   Violet: hành động chính, mục chọn, bước hiện tại.
-   Sapphire: thông tin, đang xử lý, AI, focus.
-   Component chỉ dùng class Tailwind sinh từ các biến này, không viết hex.
+   Violet: primary action, selected item, current step.
+   Sapphire: information, in progress, AI, focus.
+   Components only use Tailwind classes generated from these variables, never hex values.
    ===================================================================== */
 :root {
   color-scheme: light;
@@ -53,7 +53,7 @@
   --sh16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
   --sh28: 0 0 8px rgba(0, 0, 0, 0.12), 0 14px 28px rgba(0, 0, 0, 0.14);
 
-  /* shadcn ánh xạ sang token HRM */
+  /* shadcn mapped to HRM tokens */
   --background: var(--bg2);
   --foreground: var(--fg1);
   --card: var(--bg1);
@@ -162,7 +162,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  /* Bo góc HRM: 4 cho nút, ô nhập, badge; 8 cho card, modal, drawer */
+  /* HRM radius: 4 for buttons, inputs, badges; 8 for cards, modals, drawers */
   --radius-sm: 4px;
   --radius-md: 4px;
   --radius-lg: 4px;
@@ -200,7 +200,7 @@
 }
 
 @layer components {
-  /* Kiểu chữ HRM (design/ui-ux/CLAUDE.md mục 4) */
+  /* HRM type styles (design/ui-ux/CLAUDE.md section 4) */
   .hrm-caption { font-size: 12px; line-height: 16px; color: var(--fg3); }
   .hrm-subtitle2 { font-size: 16px; line-height: 22px; font-weight: 600; }
   .hrm-subtitle1 { font-size: 20px; line-height: 28px; font-weight: 600; }

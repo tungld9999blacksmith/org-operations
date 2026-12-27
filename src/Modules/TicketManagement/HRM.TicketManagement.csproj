@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module TicketManagement: Ticket M3: ticket thực hiện (và ticket phê duyệt ở giai đoạn sau). -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- TicketManagement module: Ticket M3: work tickets (and approval tickets in a later phase). -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="MediatR" Version="15.0.0" />
   </ItemGroup>
 
@@ -14,5 +15,9 @@
     <ProjectReference Include="..\..\Shared\HRM.SharedKernel\HRM.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
     <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
+    <ProjectReference Include="..\..\Shared\HRM.ProcessKernel\HRM.ProcessKernel.csproj" />
+    <ProjectReference Include="..\Assets\HRM.Assets.csproj" />
+    <ProjectReference Include="..\Organization\HRM.Organization.csproj" />
+    <ProjectReference Include="..\Notifications\HRM.Notifications.csproj" />
   </ItemGroup>
 </Project>

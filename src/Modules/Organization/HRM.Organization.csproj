@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module Organization: Nhân viên, phòng ban, quản lý trực tiếp, lịch làm việc (IBusinessCalendar), lịch bận. -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- Organization module: employees, departments, direct managers, working calendar (IBusinessCalendar), busy schedules. -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

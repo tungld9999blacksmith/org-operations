@@ -8,9 +8,9 @@ DTOs belong to the API tier (`Modules/Onboarding/Features (*Response.cs)`); comm
 
 Read the diagrams as **Presentation → Application → Domain ← Infrastructure**; dashed realization arrows indicate interface implementations.
 
-## 1. Engine process dùng chung (`Shared/HRM.ProcessKernel`, ADR-009)
+## 1. Shared process engine (`Shared/HRM.ProcessKernel`, ADR-009)
 
-Onboarding (mốc D0) và Offboarding (mốc LWD) kế thừa cùng mô hình; khác nhau ở cách tính mốc và điều kiện phát hành.
+Onboarding (anchor D0) and Offboarding (anchor LWD) inherit the same model; they differ in how the anchor is calculated and in the conditions for publishing.
 
 ```mermaid
 classDiagram
@@ -110,7 +110,7 @@ classDiagram
     ProcessBase ..> PublishChecker
 ```
 
-## 2. Processes — soạn và phát hành (`HRM.Onboarding`)
+## 2. Processes — edit and publish (`HRM.Onboarding`)
 
 ```mermaid
 classDiagram
@@ -317,7 +317,7 @@ classDiagram
     OnboardingStepTicketCallback ..|> IStepTicketCallback
 ```
 
-`IStepTicketCallback` khai báo trong `Modules/TicketManagement/Interfaces`; Onboarding và Offboarding mỗi bên cài một lớp để cập nhật `owner_status` và kết quả cần đạt của chặng khi ticket đổi trạng thái — M3 không đọc bảng `onb_*`.
+`IStepTicketCallback` declared in `Modules/TicketManagement/Interfaces`; Onboarding and Offboarding each implement a class that updates `owner_status` and the expected results of the step when a ticket changes status — M3 does not read the tables `onb_*`.
 
 ## 4. Shared Enums
 
@@ -334,19 +334,19 @@ Names and values must match the database (`text` + `CHECK`, ADR-004) and OpenAPI
 | `AssigneeType` | `onb_outcome.assignee_type`, `onb_prep_task.assignee_type` | `DEPT`, `USER`, `NEW_HIRE` |
 | `PersonSource` | `onb_process_person.source` | `EHIRING`, `EXCEL`, `OCR`, `MANUAL` |
 | `TicketStatus` | `tkt_ticket.status` | `SENT`, `PENDING`, `ACCEPTED`, `DEPT_ASSIGNED`, `DECLINED`, `DONE` |
-| `TimeStatus` | không lưu (ADR-006) | `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` |
+| `TimeStatus` | not stored (ADR-006) | `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` |
 
 ## 5. Mapping Boundaries
 
-- API DTO ↔ command/query: trong controller (`ProcessCreate` → `CreateProcessCommand`); không đưa entity ra khỏi Application.
-- Entity ↔ bảng: `IEntityTypeConfiguration` trong `Modules/Onboarding/Infrastructure/Persistence`; enum lưu dạng chuỗi.
-- Response DTO cho truy vấn đọc: projection trực tiếp trong `OnboardingReadDb`, tính `timeStatus` bằng `TimeStatusCalculator` sau khi đọc.
-- Không bao giờ đi qua ranh giới: `HrmDbContext` ra khỏi Infrastructure; entity của module khác; ảnh giấy tờ hoặc số định danh đầy đủ trong log/audit.
+- API DTO ↔ command/query: in the endpoint (`ProcessCreate` → `CreateProcessCommand`); entities never leave the Application layer.
+- Entity ↔ table: `IEntityTypeConfiguration` in `Modules/Onboarding/Infrastructure/Persistence`; enums are stored as strings.
+- Response DTOs for read queries: projected directly in `OnboardingReadDb`, calculating `timeStatus` with `TimeStatusCalculator` after the read.
+- Never crosses a boundary: `HrmDbContext` out of Infrastructure; entities of another module; document photos or full identity numbers in the log/audit.
 
 ## 6. DTO Naming Convention
 
 **Status:** ACCEPTED
 
-Request/response DTO lấy đúng tên schema trong `openapi.yaml` (`ProcessCreate`, `ProcessDetail`, `TicketComplete`, `ExecutionTicket`). Command/query MediatR: `<OperationId>Command` / `<OperationId>Query` (ADR-014). Kiểu TypeScript của SPA sinh từ cùng schema nên tên trùng ở cả hai phía.
+Request/response DTOs use exactly the schema names in `openapi.yaml` (`ProcessCreate`, `ProcessDetail`, `TicketComplete`, `ExecutionTicket`). Command/query MediatR: `<OperationId>Command` / `<OperationId>Query` (ADR-014). The TypeScript types of the SPA are generated from the same schema, so names match on both sides.
 
 **Related:** [C4 Level 4](../c4/04-code.md) · [Database](../../DATABASE.md) · [Sequence diagrams](02-sequence-diagrams.md)

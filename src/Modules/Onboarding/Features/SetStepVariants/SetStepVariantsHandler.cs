@@ -13,17 +13,17 @@ namespace HRM.Onboarding.Features.SetStepVariants;
 
 internal sealed class SetStepVariantsHandler(
     IProcessRepository processes,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
-    IClock clock,
-    WorkSchedule schedule)
+    IClock clock)
     : IRequestHandler<SetStepVariantsCommand, Result<StepResponse>>
 {
     public async Task<Result<StepResponse>> Handle(SetStepVariantsCommand request, CancellationToken cancellationToken)
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("sửa giá trị theo người"));
+            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit per-person values"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);
@@ -40,6 +40,6 @@ internal sealed class SetStepVariantsHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<StepResponse>.Success(ProcessMapper.ToStep(updated.Value, schedule, now));
+        return Result<StepResponse>.Success(await responses.StepAsync(process, updated.Value, cancellationToken));
     }
 }

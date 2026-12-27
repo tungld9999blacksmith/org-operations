@@ -1,3 +1,3 @@
 # Domain
 
-Trạng thái hội thoại Teams cần lưu: liên kết người dùng Teams (AAD object id) ↔ user HRM, conversation reference cho tin nhắn chủ động, bản nháp ticket đang tạo trong chat.
+Teams conversation state to store: the link between a Teams user (AAD object id) ↔ HRM user, the conversation reference for proactive messages, and the draft ticket being created in chat.

@@ -13,9 +13,9 @@ const MAP: Record<TimeStatus, [BadgeTone, typeof Check]> = {
 
 type Props = {
   info: TimeInfo
-  /** Hiện "còn 3 giờ" / "trễ 1 ngày" sau nhãn. */
+  /** Shows "3 hours left" / "1 day late" after the label. */
   showRemaining?: boolean
-  /** Nhãn thay cho người không có quyền xem chi tiết (ví dụ "Đang chậm" với người nghỉ). */
+  /** Replacement label for people who cannot view details (for example "Delayed" for the leaver). */
   overdueLabel?: string
 }
 
@@ -24,7 +24,7 @@ export function TimeStatusBadge({ info, showRemaining = false, overdueLabel }: P
   const label = info.status === "OVERDUE" && overdueLabel ? overdueLabel : TIME_STATUS_LABEL[info.status]
   const extra =
     showRemaining && !info.status.startsWith("DONE")
-      ? ` · ${info.remainingMs < 0 ? "trễ" : "còn"} ${durationText(info.remainingMs)}`
+      ? ` · ${info.remainingMs < 0 ? "late by" : "left:"} ${durationText(info.remainingMs)}`
       : ""
   return (
     <StatusBadge tone={overdueLabel && info.status === "OVERDUE" ? "pending" : tone} icon={Icon}>

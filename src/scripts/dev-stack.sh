@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # =============================================================================
-# dev-stack.sh — Điều khiển toàn bộ stack compose local của HRM:
-#                hạ tầng, backend, và tuỳ chọn observability, frontend.
+# dev-stack.sh — Controls the whole HRM local compose stack:
+#                infrastructure, backend, and optionally observability and frontend.
 #
-# Thứ tự "up": hạ tầng -> backend (hrm.api, kèm docker-compose.override.yml cho
-#              Development) -> observability (nếu có --with-observability)
-#              -> frontend (nếu có --with-web).
-# Backend tự áp migration khi khởi động (Database:MigrateOnStartup = true ở Development).
-# Thứ tự "down": frontend -> observability -> backend -> hạ tầng. Volume được giữ.
+# Order for "up": infrastructure -> backend (hrm.api, with docker-compose.override.yml for
+#              Development) -> observability (with --with-observability)
+#              -> frontend (with --with-web).
+# The backend applies migrations at startup (Database:MigrateOnStartup = true in Development).
+# Order for "down": frontend -> observability -> backend -> infrastructure. Volumes are kept.
 #
-# Cách dùng (từ hrm/src):
+# Usage (from hrm/src):
 #   ./scripts/dev-stack.sh up [--with-observability] [--with-web] [--build]
 #   ./scripts/dev-stack.sh down [--with-observability] [--with-web]
-#   ./scripts/dev-stack.sh restart        # khởi động lại hrm.api
+#   ./scripts/dev-stack.sh restart        # restart hrm.api
 #   ./scripts/dev-stack.sh ps
 #   ./scripts/dev-stack.sh logs           # log backend realtime
-#   ./scripts/dev-stack.sh clean [-f]     # xoá MỌI volume. MẤT DỮ LIỆU
+#   ./scripts/dev-stack.sh clean [-f]     # delete ALL volumes. DATA IS LOST
 # =============================================================================
 set -Eeuo pipefail
 
@@ -37,69 +37,69 @@ while [[ $# -gt 0 ]]; do
     --with-web)          WITH_WEB=1 ;;
     --build)             BUILD=1 ;;
     -f|--force)          FORCE=1 ;;
-    *) die "Tham số không hợp lệ: $1" ;;
+    *) die "Invalid argument: $1" ;;
   esac
   shift
 done
 
 assert_docker
 
-# Chạy một stack: stack <tên> <file...> -- <lệnh compose...>
+# Runs one stack: stack <name> <file...> -- <compose command...>
 stack() {
   local name="$1"; shift
   COMPOSE_FILES=()
   while [[ $# -gt 0 && "$1" != "--" ]]; do COMPOSE_FILES+=("$1"); shift; done
   shift
-  dc "$@" || die "Lỗi ở stack ${name}."
+  dc "$@" || die "Error in stack ${name}."
 }
 
 case "$ACTION" in
   up)
-    # 1. Hạ tầng: tạo network hrm-net trước mọi stack khác.
+    # 1. Infrastructure: creates the hrm-net network before any other stack.
     "$SCRIPT_DIR/infra-stack.sh" up
 
     # 2. Backend.
-    info "Khởi động backend (hrm.api)..."
+    info "Starting backend (hrm.api)..."
     up_args=(up -d)
     [[ "$BUILD" -eq 1 ]] && up_args+=(--build)
     stack backend docker-compose.yml docker-compose.override.yml -- "${up_args[@]}"
 
-    # 3. Observability (tuỳ chọn).
+    # 3. Observability (optional).
     if [[ "$WITH_OBS" -eq 1 ]]; then
-      info "Khởi động observability (LGTM + collector)..."
+      info "Starting observability (LGTM + collector)..."
       check_port_free 4317
       check_port_free 3000
       stack observability observability/docker-compose.yml -- up -d
     fi
 
-    # 4. Frontend (tuỳ chọn).
+    # 4. Frontend (optional).
     if [[ "$WITH_WEB" -eq 1 ]]; then
-      info "Khởi động frontend (hrm-web)..."
+      info "Starting frontend (hrm-web)..."
       web_args=(up -d)
       [[ "$BUILD" -eq 1 ]] && web_args+=(--build)
       stack web hrm-web/docker-compose.yml -- "${web_args[@]}"
     fi
 
-    info "Chờ backend /health..."
+    info "Waiting for backend /health..."
     if wait_http_ok "http://127.0.0.1:5145/health" 180; then
-      ok "Backend sẵn sàng : http://localhost:5145/api/v1"
+      ok "Backend is ready : http://localhost:5145/api/v1"
     else
-      die "Backend chưa trả 200 tại /health sau 180 giây. Xem: ./scripts/dev-stack.sh logs"
+      die "The backend did not return 200 at /health after 180 seconds. See: ./scripts/dev-stack.sh logs"
     fi
     ok "OpenAPI (dev)  : http://localhost:5145/openapi/v1.json"
-    [[ "$WITH_WEB" -eq 1 ]] && ok "Frontend       : http://localhost:5173" || info "Frontend       : chưa bật (npm run dev, hoặc thêm --with-web)"
-    [[ "$WITH_OBS" -eq 1 ]] && ok "Grafana        : http://localhost:3000" || info "Grafana        : chưa bật (thêm --with-observability)"
+    [[ "$WITH_WEB" -eq 1 ]] && ok "Frontend       : http://localhost:5173" || info "Frontend       : not started (npm run dev, or add --with-web)"
+    [[ "$WITH_OBS" -eq 1 ]] && ok "Grafana        : http://localhost:3000" || info "Grafana        : not started (add --with-observability)"
     ;;
   down)
     [[ "$WITH_WEB" -eq 1 ]] && stack web hrm-web/docker-compose.yml -- down
     [[ "$WITH_OBS" -eq 1 ]] && stack observability observability/docker-compose.yml -- down
     stack backend docker-compose.yml docker-compose.override.yml -- down
     stack infra docker-compose.infra.yml -- down
-    ok "Đã dừng các stack. Volume được giữ."
+    ok "Stacks stopped. Volumes are kept."
     ;;
   restart)
     stack backend docker-compose.yml docker-compose.override.yml -- restart hrm.api
-    ok "Đã khởi động lại hrm.api."
+    ok "hrm.api restarted."
     ;;
   ps)
     for s in "infra docker-compose.infra.yml" "backend docker-compose.yml docker-compose.override.yml" \
@@ -111,20 +111,20 @@ case "$ACTION" in
     done
     ;;
   logs)
-    info "Log backend (Ctrl+C để thoát)..."
+    info "Backend log (Ctrl+C to exit)..."
     stack backend docker-compose.yml docker-compose.override.yml -- logs -f --tail=100 hrm.api
     ;;
   clean)
-    warn "Thao tác này xoá MỌI volume của hạ tầng và observability (PostgreSQL, Redis, Qdrant, log, trace)."
+    warn "This deletes ALL infrastructure and observability volumes (PostgreSQL, Redis, Qdrant, logs, traces)."
     if [[ "$FORCE" -ne 1 ]]; then
-      read -r -p "Gõ YES để xác nhận: " answer
-      [[ "$answer" == "YES" ]] || { info "Đã huỷ."; exit 0; }
+      read -r -p "Type YES to confirm: " answer
+      [[ "$answer" == "YES" ]] || { info "Cancelled."; exit 0; }
     fi
     [[ "$WITH_WEB" -eq 1 ]] && stack web hrm-web/docker-compose.yml -- down -v
     stack observability observability/docker-compose.yml -- down -v
     stack backend docker-compose.yml docker-compose.override.yml -- down -v
     stack infra docker-compose.infra.yml -- down -v
-    ok "Đã dọn sạch."
+    ok "Cleaned up."
     ;;
-  *) die "Action không hợp lệ: $ACTION (up|down|restart|ps|logs|clean)" ;;
+  *) die "Invalid action: $ACTION (up|down|restart|ps|logs|clean)" ;;
 esac

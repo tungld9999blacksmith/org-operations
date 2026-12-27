@@ -4,8 +4,8 @@ import { ApiError, type ProblemDetails } from "@/shared/api/problem-details"
 type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown; idempotencyKey?: string }
 
 /**
- * Client HTTP dùng chung cho mọi module. Module gọi qua `modules/<module>/api/*.api.ts`,
- * không gọi fetch trực tiếp trong component. Token Bearer thêm khi có OIDC (ADR-016).
+ * HTTP client shared by all modules. Modules call it through `modules/<module>/api/*.api.ts`,
+ * and never call fetch directly in components. The Bearer token is added once OIDC is available (ADR-016).
  */
 export async function http<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, idempotencyKey, headers, ...rest } = options
@@ -15,6 +15,8 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
       Accept: "application/json",
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      // Dev only: lets a local backend with Authentication:DevHeader:Enabled identify the caller.
+      ...(API_CONFIG.devUser ? { "X-Dev-User-Id": API_CONFIG.devUser.id, "X-Dev-Roles": API_CONFIG.devUser.roles } : {}),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,

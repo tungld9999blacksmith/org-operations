@@ -20,5 +20,6 @@ internal sealed class AddProcessPeopleEndpoint : IEndpoint
                 })
             .WithName("addProcessPeople")
             .WithTags("Processes")
+            .Produces<PeopleImportResponse>()
             .RequireAuthorization();
 }

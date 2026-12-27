@@ -61,4 +61,19 @@ internal enum PrepAssigneeType
 internal enum CaseStatus
 {
     Preparing,
+    ReadyDay1,
+    Integrating,
+    Closed,
+    Cancelled,
+}
+
+/// <summary>Status of the party that does the step; follows the ticket of the step.</summary>
+internal enum StepOwnerStatus
+{
+    None,
+    Sent,
+    DeptAssigned,
+    Pending,
+    Accepted,
+    Declined,
 }

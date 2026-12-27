@@ -14,10 +14,11 @@ internal sealed class UpdateStepEndpoint : IEndpoint
         app.MapPut("/onboarding/processes/{processId:long}/steps/{stepId:long}",
                 async (long processId, long stepId, StepWriteBody body, ISender sender, CancellationToken cancellationToken) =>
                 {
-                    var result = await sender.Send(new UpdateStepCommand(processId, stepId, body.ToDraft()), cancellationToken);
+                    var result = await sender.Send(new UpdateStepCommand(processId, stepId, body.ToDraft(), body.Version), cancellationToken);
                     return result.ToHttpResult();
                 })
             .WithName("updateStep")
             .WithTags("Processes")
+            .Produces<StepResponse>()
             .RequireAuthorization();
 }

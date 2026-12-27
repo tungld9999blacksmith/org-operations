@@ -13,6 +13,8 @@ namespace HRM.Onboarding.Features.CreateStep;
 
 internal sealed class CreateStepHandler(
     IProcessRepository processes,
+    IProcessRecordRepository records,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -23,13 +25,18 @@ internal sealed class CreateStepHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("thêm chặng"));
+            return Result<StepResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("add steps"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);
         if (process is null)
         {
             return Result<StepResponse>.Failure(ErrorCodes.ResourceNotFound, OnboardingErrors.ProcessNotFound(request.ProcessId));
+        }
+
+        if (!await records.AreLibraryItemsAsync(process.Id, request.Draft.DocumentIds ?? [], cancellationToken))
+        {
+            return Fail.Invalid<StepResponse>("Select documents from the library of this process.", "documentIds");
         }
 
         var now = clock.UtcNow;
@@ -40,6 +47,6 @@ internal sealed class CreateStepHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<StepResponse>.Success(ProcessMapper.ToStep(created.Value, schedule, now));
+        return Result<StepResponse>.Success(await responses.StepAsync(process, created.Value, cancellationToken));
     }
 }

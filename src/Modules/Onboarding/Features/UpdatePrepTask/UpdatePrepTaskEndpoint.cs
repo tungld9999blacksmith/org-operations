@@ -19,5 +19,6 @@ internal sealed class UpdatePrepTaskEndpoint : IEndpoint
                 })
             .WithName("updatePrepTask")
             .WithTags("Processes")
+            .Produces<PrepTaskResponse>()
             .RequireAuthorization();
 }

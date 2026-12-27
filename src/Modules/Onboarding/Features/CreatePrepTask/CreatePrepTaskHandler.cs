@@ -13,6 +13,7 @@ namespace HRM.Onboarding.Features.CreatePrepTask;
 
 internal sealed class CreatePrepTaskHandler(
     IProcessRepository processes,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -23,7 +24,7 @@ internal sealed class CreatePrepTaskHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<PrepTaskResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("thêm việc chuẩn bị"));
+            return Result<PrepTaskResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("add prep tasks"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);
@@ -40,6 +41,6 @@ internal sealed class CreatePrepTaskHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<PrepTaskResponse>.Success(ProcessMapper.ToPrepTask(created.Value, schedule, now));
+        return Result<PrepTaskResponse>.Success(await responses.PrepTaskAsync(process, created.Value, cancellationToken));
     }
 }

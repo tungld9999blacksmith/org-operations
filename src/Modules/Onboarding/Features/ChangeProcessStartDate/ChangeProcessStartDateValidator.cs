@@ -6,8 +6,8 @@ internal sealed class ChangeProcessStartDateValidator : AbstractValidator<Change
 {
     public ChangeProcessStartDateValidator()
     {
-        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("Mã process không hợp lệ.");
-        RuleFor(x => x.StartDate).NotEqual(default(DateOnly)).WithMessage("Chọn ngày đi làm (D0) mới.");
+        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("The process ID is not valid.");
+        RuleFor(x => x.StartDate).NotEqual(default(DateOnly)).WithMessage("Select the new start date (D0).");
         RuleFor(x => x.Version).GreaterThanOrEqualTo(0).When(x => x.Version is not null);
     }
 }

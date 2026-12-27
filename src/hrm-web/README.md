@@ -1,16 +1,16 @@
-# hrm-web — Frontend React của HRM
+# hrm-web — HRM React frontend
 
-React 19 + TypeScript + Vite, Tailwind v4, shadcn (base-nova), React Router 7, TanStack Query. Cấu trúc đối xứng với backend (ADR-018, theo Strata): mỗi module nghiệp vụ một thư mục trong `modules/`, cùng tên với `hrm/src/Modules/`.
+React 19 + TypeScript + Vite, Tailwind v4, shadcn (base-nova), React Router 7, TanStack Query. The structure mirrors the backend (ADR-018, following Strata): one folder per business module in `modules/`, with the same name as `hrm/src/Modules/`.
 
-## Lệnh
+## Commands
 
-| Lệnh | Việc |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Vite dev server (proxy `/api` → hrm-api, xem `vite.config.ts`) |
+| `npm run dev` | Vite dev server (proxy `/api` → hrm-api, see `vite.config.ts`) |
 | `npm run build` | `tsc -b` then `vite build` (Docker copies `dist/` into the `wwwroot` of hrm-api) |
 | `npm run lint` | ESLint, including folder boundary rules |
 
-## Cấu trúc
+## Structure
 
 ```text
 src/
@@ -25,14 +25,14 @@ src/
 │   ├── lib/                     # dates, time-status, store (mock), utils (cn)
 │   ├── api/                     # http-client (fetch + ProblemDetails → ApiError), problem-details
 │   ├── process-engine/          # process engine shared by Onboarding/Offboarding (matches HRM.ProcessKernel)
-│   └── journey-tracker/         # màn theo dõi chung
+│   └── journey-tracker/         # shared tracking screen
 └── modules/                     # matches hrm/src/Modules
     ├── onboarding/
     ├── offboarding/
-    └── tickets/                 # hộp ticket back-office; Tab Teams (features/teams-tab)
+    └── tickets/                 # back-office ticket inbox; Teams Tab (features/teams-tab)
 ```
 
-Mỗi module:
+Each module:
 
 ```text
 modules/<module>/
@@ -44,20 +44,20 @@ modules/<module>/
 ├── services/                    # temporary mock store (TD-04)
 ├── mocks/                       # prototype data (VITE_API_MODE=mock)
 └── features/<feature>/
-    ├── presentation/            # trang, component của feature
-    └── hooks/ | components/ …   # chỉ khi feature cần riêng
+    ├── presentation/            # pages and components of the feature
+    └── hooks/ | components/ …   # only when the feature needs its own
 ```
 
-## Quy tắc
+## Rules
 
-- `shared/` không import `modules/`, `layout/`, `app/`. `layout/` không import `modules/`.
-- Module không import module khác; dùng `shared/` hoặc gọi API. Feature không import feature khác trong cùng module — phần dùng chung đưa lên `modules/<module>/` (api, models, hooks, config).
-- Trang chỉ gọi hook; hook quyết định mock hay HTTP. Không gọi `fetch` trong component.
-- Quyền, hạn, trạng thái thời gian do backend quyết định; frontend chỉ ẩn/hiện.
-- Màu, font chỉ từ token trong `styles/index.css`.
+- `shared/` does not import `modules/`, `layout/`, `app/`. `layout/` does not import `modules/`.
+- A module does not import another module; use `shared/` or call the API. A feature does not import another feature of the same module — shared parts move up to `modules/<module>/` (api, models, hooks, config).
+- Pages only call hooks; hooks decide between mock and HTTP. Do not call `fetch` in components.
+- Permissions, deadlines and time status are decided by the backend; the frontend only shows/hides.
+- Colors and fonts come only from the tokens in `styles/index.css`.
 
-ESLint (`eslint.config.js`) chặn import sai ranh giới bằng `no-restricted-imports`. Alias `@/` → `src/` (khai báo ở `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`, `components.json`).
+ESLint (`eslint.config.js`) blocks imports that cross boundaries with `no-restricted-imports`. Alias `@/` → `src/` (declared in `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`, `components.json`).
 
-## Telemetry (giai đoạn sau)
+## Telemetry (later phase)
 
-Trình duyệt gửi trace OTLP/HTTP tới collector `http://localhost:4318` (CORS đã mở cho 5173, 5145) bằng OpenTelemetry Web SDK — thêm package khi bắt đầu.
+The browser sends OTLP/HTTP traces to the collector `http://localhost:4318` (CORS is open for 5173, 5145) with the OpenTelemetry Web SDK — add the package when work starts.

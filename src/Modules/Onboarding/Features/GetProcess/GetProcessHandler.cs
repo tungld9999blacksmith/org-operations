@@ -12,16 +12,15 @@ namespace HRM.Onboarding.Features.GetProcess;
 
 internal sealed class GetProcessHandler(
     IProcessRepository processes,
-    ICurrentUser currentUser,
-    IClock clock,
-    WorkSchedule schedule)
+    ResponseBuilder responses,
+    ICurrentUser currentUser)
     : IRequestHandler<GetProcessQuery, Result<ProcessDetailResponse>>
 {
     public async Task<Result<ProcessDetailResponse>> Handle(GetProcessQuery request, CancellationToken cancellationToken)
     {
         if (!OnboardingAccess.CanView(currentUser))
         {
-            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xem process"));
+            return Result<ProcessDetailResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("view a process"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);
@@ -30,6 +29,6 @@ internal sealed class GetProcessHandler(
             return Result<ProcessDetailResponse>.Failure(ErrorCodes.ResourceNotFound, OnboardingErrors.ProcessNotFound(request.ProcessId));
         }
 
-        return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, clock.UtcNow));
+        return Result<ProcessDetailResponse>.Success(await responses.ProcessAsync(process, cancellationToken));
     }
 }

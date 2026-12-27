@@ -7,13 +7,13 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 const MODULES = ['onboarding', 'offboarding', 'tickets']
 
-/** Luật ranh giới (README): shared không phụ thuộc phần trên; module không import nội bộ module khác. */
+/** Boundary rules (README): shared does not depend on upper layers; a module does not import the internals of another module. */
 const boundaries = [
   {
     files: ['src/shared/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [
-        { group: ['@/modules/*', '@/layout/*', '@/app/*'], message: 'shared/ không được import modules/, layout/, app/.' },
+        { group: ['@/modules/*', '@/layout/*', '@/app/*'], message: 'shared/ must not import modules/, layout/, app/.' },
       ] }],
     },
   },
@@ -21,7 +21,7 @@ const boundaries = [
     files: ['src/layout/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [
-        { group: ['@/modules/*', '@/app/*'], message: 'layout/ không được import modules/, app/.' },
+        { group: ['@/modules/*', '@/app/*'], message: 'layout/ must not import modules/, app/.' },
       ] }],
     },
   },
@@ -29,8 +29,8 @@ const boundaries = [
     files: [`src/modules/${m}/**/*.{ts,tsx}`],
     rules: {
       'no-restricted-imports': ['error', { patterns: [
-        { group: MODULES.filter((o) => o !== m).map((o) => `@/modules/${o}/*`), message: 'Không import module khác; dùng shared/ hoặc API backend.' },
-        { group: ['@/app/*'], message: 'Module không import app/.' },
+        { group: MODULES.filter((o) => o !== m).map((o) => `@/modules/${o}/*`), message: 'Do not import another module; use shared/ or the backend API.' },
+        { group: ['@/app/*'], message: 'A module must not import app/.' },
       ] }],
     },
   })),

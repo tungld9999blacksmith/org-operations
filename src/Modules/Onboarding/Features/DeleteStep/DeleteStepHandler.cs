@@ -19,7 +19,7 @@ internal sealed class DeleteStepHandler(
     {
         if (!OnboardingAccess.CanManage(currentUser))
         {
-            return Result<Unit>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xoá chặng"));
+            return Result<Unit>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("delete steps"));
         }
 
         var process = await processes.FindAsync(request.ProcessId, cancellationToken);

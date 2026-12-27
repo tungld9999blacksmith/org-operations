@@ -8,6 +8,8 @@ namespace HRM.Onboarding.Domain;
 /// </summary>
 internal sealed class PrepTask : Entity
 {
+    private readonly List<PrepTaskNote> _notes = [];
+
     private PrepTask() { }
 
     internal PrepTask(long processId, PrepTaskDraft draft, WorkSchedule schedule, DateOnly startDate)
@@ -32,6 +34,7 @@ internal sealed class PrepTask : Entity
     public long? StepId { get; private set; }
     public string? NotApplicableReason { get; private set; }
 
+    public IReadOnlyCollection<PrepTaskNote> Notes => _notes.AsReadOnly();
     public bool IsDone => DoneAt is not null;
 
     internal void Reschedule(WorkSchedule schedule, DateOnly startDate)
@@ -57,6 +60,8 @@ internal sealed class PrepTask : Entity
         DoneBy = actorId;
         NotApplicableReason = reason.Trim();
     }
+
+    internal void AddNote(string text, long actorId, DateTimeOffset now) => _notes.Add(new PrepTaskNote(text, actorId, now));
 
     internal void Reopen()
     {
@@ -91,4 +96,5 @@ internal sealed record PrepTaskPatch(
     string? AssigneeRef,
     string? NotApplicableReason,
     long? StepId,
-    bool StepIdProvided);
+    bool StepIdProvided,
+    string? Note = null);

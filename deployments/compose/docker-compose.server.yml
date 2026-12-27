@@ -1,0 +1,158 @@
+# HRM on one Linux server (ADR-015: one deployment package, one operator). Used for staging and prod.
+# Local development does NOT use this file: see src/docker-compose*.yml and technical-notebook/local-scripts.md.
+#
+# Images are built once by CI (.github/workflows/deploy.yml), tagged with the commit SHA and pulled here.
+# deployments/scripts/deploy.sh sets HRM_IMAGE_TAG, runs migrations, then starts this stack.
+#
+# Commands (on the server, from /opt/hrm):
+#   docker compose --env-file .env -f docker-compose.server.yml pull
+#   docker compose --env-file .env -f docker-compose.server.yml up -d
+#
+# Only Caddy publishes ports (80/443). PostgreSQL, Redis and the API are reachable only on the internal network.
+name: hrm
+
+x-api-env: &api-env
+  ASPNETCORE_ENVIRONMENT: ${HRM_ENVIRONMENT:?set HRM_ENVIRONMENT (Staging or Production)}
+  ConnectionStrings__hrm: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}"
+  ConnectionStrings__redis: "redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD}"
+  # Migrations run as a separate step (deploy.sh → `--migrate-only`), never on startup in a shared environment.
+  Database__MigrateOnStartup: "false"
+  HealthChecks__Enabled: "true"
+  Authentication__Authority: ${HRM_OIDC_AUTHORITY:?set HRM_OIDC_AUTHORITY}
+  Authentication__Audience: ${HRM_OIDC_AUDIENCE:-hrm-api}
+  Authentication__DevHeader__Enabled: "false"
+  OTEL_SERVICE_NAME: hrm-api
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment=${HRM_ENV_NAME:-unknown},service.version=${HRM_IMAGE_TAG}
+  # File storage (ADR-008): S3 API only on servers. Local disk inside the container would lose documents on redeploy.
+  Storage__Provider: S3
+  Storage__S3__ServiceUrl: ${HRM_S3_SERVICE_URL:?set HRM_S3_SERVICE_URL}
+  Storage__S3__Bucket: ${HRM_S3_BUCKET:?set HRM_S3_BUCKET}
+  Storage__S3__Region: ${HRM_S3_REGION:?set HRM_S3_REGION}
+  Storage__S3__AccessKey: ${HRM_S3_ACCESS_KEY:?set HRM_S3_ACCESS_KEY}
+  Storage__S3__SecretKey: ${HRM_S3_SECRET_KEY:?set HRM_S3_SECRET_KEY}
+  Storage__S3__ForcePathStyle: ${HRM_S3_FORCE_PATH_STYLE:-false}
+  Ai__Enabled: ${HRM_AI_ENABLED:-false}
+  Ai__ApiKey: ${HRM_AI_API_KEY:-}
+  Ai__VectorStore__Provider: Qdrant
+  Ai__VectorStore__Qdrant__Endpoint: http://qdrant:6333
+  Ai__VectorStore__Qdrant__ApiKey: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+
+services:
+  caddy:
+    # Reverse proxy and TLS (automatic certificates from Let's Encrypt when HRM_DOMAIN is a public name).
+    image: caddy:2.10-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      HRM_DOMAIN: ${HRM_DOMAIN:?set HRM_DOMAIN}
+      HRM_ACME_EMAIL: ${HRM_ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      hrm-web:
+        condition: service_started
+    networks: [edge]
+
+  hrm-web:
+    # SPA served by nginx; nginx forwards /api to hrm.api (src/hrm-web/nginx.conf). Service name hrm.api must not change.
+    image: ${HRM_REGISTRY:?set HRM_REGISTRY}/hrm-web:${HRM_IMAGE_TAG:?set HRM_IMAGE_TAG}
+    restart: always
+    networks: [edge, app]
+    healthcheck:
+      # Checks the SPA and, through nginx, the API liveness endpoint. busybox wget exists in the alpine nginx image.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null && wget -qO- http://hrm.api:8080/alive >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+    depends_on:
+      hrm.api:
+        condition: service_started
+
+  hrm.api:
+    # No container healthcheck here: the aspnet runtime image has neither curl nor wget. Liveness is checked by
+    # the hrm-web healthcheck above and by deployments/scripts/smoke-test.sh, both from inside the host.
+    image: ${HRM_REGISTRY}/hrm-api:${HRM_IMAGE_TAG}
+    restart: always
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # edge: outbound access to the IdP, mail, S3 and AI provider. app: PostgreSQL, Redis, Qdrant.
+    networks: [edge, app]
+    logging: &json-logs
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  hrm-migrate:
+    # One-off job: `docker compose run --rm hrm-migrate` (deploy.sh). Not started by `up`.
+    image: ${HRM_REGISTRY}/hrm-api:${HRM_IMAGE_TAG}
+    profiles: ["tools"]
+    command: ["--migrate-only"]
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app]
+
+  postgres:
+    image: postgres:18.7
+    restart: always
+    environment:
+      POSTGRES_DB: hrm
+      POSTGRES_USER: hrm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hrm -d hrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [app]
+    logging: *json-logs
+
+  redis:
+    # Redis holds only data that can be lost (architecture/redis-usage.md §6): no AOF, LRU eviction.
+    image: redis:8.10.3
+    restart: always
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "no", "--maxmemory", "${REDIS_MAXMEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [app]
+    logging: *json-logs
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.0
+    restart: always
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks: [app]
+    logging: *json-logs
+
+networks:
+  edge: {}
+  app:
+    internal: true   # no route to the Internet from PostgreSQL, Redis, Qdrant
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  caddy-data:
+  caddy-config:

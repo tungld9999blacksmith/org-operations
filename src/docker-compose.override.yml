@@ -1,5 +1,5 @@
-# File override dành cho Visual Studio (F5 / Debug). Visual Studio tự sinh/đọc file này.
-# Cấu hình chung (port, connection string, image) nằm trong docker-compose.yml.
+# Override file for Visual Studio (F5 / Debug). Visual Studio generates/reads this file.
+# Shared configuration (port, connection string, image) is in docker-compose.yml.
 services:
   hrm.api:
     environment:

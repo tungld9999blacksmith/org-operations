@@ -28,6 +28,6 @@ internal sealed partial class RedisRealtimePublisher(IConnectionMultiplexer redi
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Realtime kênh {Channel} không gửi được ({ErrorType}); client sẽ tải lại qua REST")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Realtime channel {Channel} could not be sent ({ErrorType}); the client will reload through REST")]
     private static partial void LogDropped(ILogger logger, string channel, string errorType);
 }

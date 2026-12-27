@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
-/** Ô nhập theo quy định HRM: cao 36, bo 4, viền dưới đậm, focus vạch sapphire. */
+/** Input following the HRM rules: 36 high, radius 4, strong bottom border, sapphire line on focus. */
 function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input data-slot="input" className={cn("hrm-field-input", className)} {...props} />
 }
@@ -10,7 +10,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return <textarea data-slot="textarea" className={cn("hrm-field-input", className)} {...props} />
 }
 
-/** Select gốc của trình duyệt: đơn giản, truy cập tốt, đủ cho danh sách ngắn. */
+/** Native browser select: simple, accessible, good enough for short lists. */
 function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
   return <select data-slot="native-select" className={cn("hrm-field-input pr-7", className)} {...props} />
 }
@@ -25,7 +25,7 @@ type FieldProps = {
   children: React.ReactNode
 }
 
-/** Nhãn luôn nằm trên ô; lỗi Caption 1 bên dưới, nói rõ cách sửa. */
+/** The label is always above the field; errors use Caption 1 below it and say how to fix them. */
 function Field({ label, htmlFor, hint, error, required, className, children }: FieldProps) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>

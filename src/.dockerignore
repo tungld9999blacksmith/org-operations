@@ -1,4 +1,4 @@
-# Thư mục build/cache cục bộ (Windows/VS) – không đưa vào image
+# Local build/cache folders (Windows/VS) – not sent to the image
 **/bin/
 **/obj/
 **/out/
@@ -13,14 +13,14 @@
 **/TestResults/
 **/node_modules/
 
-# Dockerfile/compose không cần nằm trong image
+# Dockerfile/compose files are not needed inside the image
 **/Dockerfile*
 **/docker-compose*
 **/*.dcproj
 **/.dockerignore
 **/dist/
 
-# Image chỉ build HRM.Api (và các project nó tham chiếu). Không cần test, stack quan sát, gói Teams, AppHost.
+# The image only builds HRM.Api (and the projects it references). Tests, the observability stack, the Teams package and AppHost are not needed.
 Tests/
 observability/
 teams-app/
@@ -28,6 +28,6 @@ hrm-web/
 Host/HRM.AppHost/
 **/*.md
 
-# Script điều khiển compose và log build không cần trong image; tránh làm vô hiệu cache COPY.
+# Compose control scripts and build logs are not needed in the image; this avoids invalidating the COPY cache.
 scripts/
 logs/

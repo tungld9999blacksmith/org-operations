@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module ComplianceInspection: Thanh tra, giải trình công (giai đoạn sau). -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- ComplianceInspection module: inspection, attendance explanations (later phase). -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

@@ -3,7 +3,7 @@ namespace HRM.SharedKernel;
 /// <summary>API error codes. Source: hrm/onboarding/docs/api/README.md. Do not add codes outside the agreed list.</summary>
 public static class ErrorCodes
 {
-    // Chung
+    // Common
     public const string ValidationFailed = "VALIDATION_FAILED";
     public const string AuthInvalidCredentials = "AUTH_INVALID_CREDENTIALS";
     public const string AccessDenied = "ACCESS_DENIED";

@@ -1,29 +1,29 @@
-# Tham chiếu công nghệ: dự án EV Care (P-146)
+# Technology reference: the EV Care project (P-146)
 
-> Trạng thái: **Tài liệu tham chiếu — không triển khai code.** Mục đích là ghi lại cách dự án `ev-care/P-146` dựng hạ tầng và viết code, để HRM tham khảo khi chốt ADR-026…030. P-146 viết bằng Python; các cách làm được đối chiếu sang .NET trong mục 9.
+> Status: **Reference document — no code to implement.** The purpose is to record how the project `ev-care/P-146` builds its infrastructure and writes code, so that HRM can refer to it when deciding ADR-026…030. P-146 is written in Python; its methods are mapped to .NET in section 9.
 >
-> Nguồn đã đọc: `P-146/ARCHITECTURE.md`, `P-146/docs/architecture.md`, `P-146/docs/technology/*.md`, `P-146/backend/guide/{outbox,redis,data-access,api}.md`.
+> Sources read: `P-146/ARCHITECTURE.md`, `P-146/docs/architecture.md`, `P-146/docs/technology/*.md`, `P-146/backend/guide/{outbox,redis,data-access,api}.md`.
 
-## 1. Tổng quan dự án tham chiếu
+## 1. Overview of the reference project
 
-EV Care là nền tảng chăm sóc xe điện cho chủ xe và chủ xưởng. Kiến trúc là **modular monolith**: một ứng dụng FastAPI chia module theo nghiệp vụ, cùng worker Celery và beat chạy tác vụ nền. Chưa tách microservice.
+EV Care is an electric vehicle care platform for vehicle owners and workshop owners. The architecture is a **modular monolith**: one FastAPI application split into business modules, with a Celery worker and beat for background tasks. It has not been split into microservices.
 
-| Lớp | Công nghệ (đã xác minh trong repo) |
+| Layer | Technology (verified in the repo) |
 |---|---|
 | Frontend | React 19, Vite 8, Tailwind 4, TypeScript |
 | Backend API | FastAPI, SQLModel, Pydantic Settings |
-| Dữ liệu | PostgreSQL (Supabase), Alembic, pgvector, checkpoint LangGraph |
-| Cache, lock, rate limit, pub/sub | Redis 7 (toolkit tự viết trong `src/infrastructure/redis/`) |
-| Tác vụ nền | Celery worker + beat, broker/backend Redis (DB 0/1) |
-| AI | LangGraph agent, định tuyến LLM theo giai đoạn, fallback |
-| Quan sát | OpenTelemetry, OTel Collector, Grafana Cloud, LangSmith |
-| Lưu tệp | Supabase Storage (signed URL) |
-| Vector | Qdrant Cloud (RAG), ChromaDB tuỳ chọn |
-| Xác thực | Firebase Auth (người dùng), OAuth2 client_credentials + private_key_jwt (OEM) |
+| Data | PostgreSQL (Supabase), Alembic, pgvector, LangGraph checkpoints |
+| Cache, lock, rate limit, pub/sub | Redis 7 (own toolkit in `src/infrastructure/redis/`) |
+| Background tasks | Celery worker + beat, Redis broker/backend (DB 0/1) |
+| AI | LangGraph agent, LLM routing by phase, fallback |
+| Observability | OpenTelemetry, OTel Collector, Grafana Cloud, LangSmith |
+| File storage | Supabase Storage (signed URL) |
+| Vector | Qdrant Cloud (RAG), ChromaDB optional |
+| Authentication | Firebase Auth (users), OAuth2 client_credentials + private_key_jwt (OEM) |
 
-## 2. Phân lớp và quy tắc phụ thuộc
+## 2. Layers and dependency rules
 
-Nguồn: `backend/guide/api.md`, `docs/architecture.md` mục 4.1.
+Source: `backend/guide/api.md`, `docs/architecture.md` section 4.1.
 
 ```text
 route -> service -> ports
@@ -32,141 +32,141 @@ route -> service -> ports
 infrastructure --------+
 ```
 
-| File trong module | Trách nhiệm |
+| File in the module | Responsibility |
 |---|---|
-| `domain.py` | Entity, value object, enum, quy tắc thuần. **Không import** FastAPI, session DB, Redis, SDK ngoài |
+| `domain.py` | Entities, value objects, enums, pure rules. **Does not import** FastAPI, DB sessions, Redis, external SDKs |
 | `models.py` (schemas) | Request/response schema, validation, serialization |
-| `ports.py` | Interface tới hệ thống ngoài và repository |
-| `service.py` | Orchestration một use case; gọi domain và port; không tạo client DB, Redis hay SDK |
-| `route.py` | Khai báo HTTP, dependency, status code; không đặt quy tắc nghiệp vụ |
-| `dependencies.py` | Khởi tạo service, inject dependency |
-| `errors.py` | Exception riêng của module |
+| `ports.py` | Interfaces to external systems and repositories |
+| `service.py` | Orchestration of one use case; calls the domain and ports; does not create DB clients, Redis clients, or SDKs |
+| `route.py` | Declares HTTP, dependencies, status codes; contains no business rules |
+| `dependencies.py` | Creates services, injects dependencies |
+| `errors.py` | Exceptions of the module |
 
-Quy tắc đáng chú ý:
-- Không import repository của module này vào module khác; dùng service hoặc port.
-- Không tạo `utility.py` mặc định. Hàm chỉ dùng trong một module đặt gần nơi dùng; hàm dùng chung đặt trong `common/` có phạm vi rõ.
-- Agent tool không truy cập DB trực tiếp: mỗi tool dựng đúng service mà endpoint HTTP dùng, nên quy tắc chỉ có một nơi.
-- Cấu hình tập trung trong `config.py` (Pydantic Settings, đọc `.env`).
+Notable rules:
+- Do not import the repository of one module into another; use a service or a port.
+- Do not create a default `utility.py` . A function used in only one module is placed near its use; a shared function is placed in `common/` with a clear scope.
+- Agent tools do not access the DB directly: each tool builds the same service that the HTTP endpoint uses, so the rule exists in one place.
+- Configuration is centralized in `config.py` (Pydantic Settings, reads `.env`).
 
-**Liên hệ với HRM:** cấu trúc này tương ứng với ADR-023…028 (module có Domain, Interfaces, Common, Infrastructure, Features). Khác biệt: P-146 không có khái niệm SharedKernel và không có Mapper tách riêng.
+**Relation to HRM:** this structure corresponds to ADR-023…028 (a module has Domain, Interfaces, Common, Infrastructure, Features). Difference: P-146 has no SharedKernel concept and no separate mappers.
 
 ## 3. Transactional outbox
 
-Nguồn: `backend/guide/outbox.md`, `docs/technology/README.md`, `docs/architecture.md` mục 5.10.
+Source: `backend/guide/outbox.md`, `docs/technology/README.md`, `docs/architecture.md` section 5.10.
 
-### 3.1 Thiết kế
+### 3.1 Design
 
-- Event được ghi vào bảng `outbox_event` **trong cùng transaction** với dữ liệu nghiệp vụ (`publish(session, event)` không commit).
-- Sau commit, một wakeup đánh thức `outbox.dispatch`; Celery beat quét mỗi 10 giây làm lưới an toàn.
-- Dispatcher claim một event bằng `FOR UPDATE SKIP LOCKED`, đặt `lease`, commit, rồi gọi handler đăng ký theo `event_type`.
-- Kết quả: `succeeded`; lỗi thường → `pending` với backoff luỹ thừa và jitter; `PermanentError` hoặc hết lượt → `dead`; `RetryableError(retry_after)` → `pending` theo thời gian chỉ định.
-- Bảo đảm **at-least-once**. Handler phải idempotent; khoá chống trùng là `ctx.event_id` hoặc `dedup_key`.
+- An event is written to the table `outbox_event` **in the same transaction** as the business data (`publish(session, event)` does not commit).
+- After the commit, a wakeup starts the `outbox.dispatch`; Celery beat scans every 10 seconds as a safety net.
+- The dispatcher claims an event with `FOR UPDATE SKIP LOCKED`, sets `lease`, commits, and then calls the handler registered by `event_type`.
+- Result: `succeeded`; ordinary error → `pending` with exponential backoff and jitter; `PermanentError` or attempts exhausted → `dead`; `RetryableError(retry_after)` → `pending` at a specified time.
+- Guarantees **at-least-once**. Handlers must be idempotent; the deduplication key is `ctx.event_id` or `dedup_key`.
 
-### 3.2 Quy tắc đặt tên và payload
+### 3.2 Rules for names and payloads
 
-- `event_type` duy nhất, không đổi sau khi đã có dữ liệu.
-- Payload chỉ chứa id và dữ liệu tối thiểu; handler tự đọc lại dữ liệu mới nhất từ DB.
-- Không đưa số điện thoại, email, VIN hay nội dung chat vào payload.
-- Đổi cấu trúc payload thì tăng `schema_version` và viết `upcast`. Event có version mới hơn code hiện tại được retry tới khi worker được deploy bản mới.
+- `event_type` is unique and does not change once data exists.
+- The payload contains only ids and minimal data; the handler reads the latest data from the DB itself.
+- Never put phone numbers, emails, VINs, or chat content in the payload.
+- When the payload structure changes, increase `schema_version` and write an `upcast`. An event with a newer version than the current code is retried until a worker with the new version is deployed.
 
-### 3.3 Vận hành
+### 3.3 Operations
 
-- `last_error` chỉ lưu tên lớp lỗi, không lưu message (tránh PII và credential).
-- Event `dead` được giữ; có lệnh `requeue_dead(event_id)` sau khi sửa nguyên nhân.
-- `outbox.purge` lúc 03:30 xoá event `succeeded` cũ hơn `OUTBOX_RETENTION_DAYS` (mặc định 7).
-- Log có `outbox.event.succeeded|retry|dead|lease_lost` kèm `event_id`, `event_type`, `attempt`.
-- Span `outbox.handle` mang `outbox.producer_trace_id` để nối về request đã publish.
+- `last_error` stores only the error class name, not the message (avoids PII and credentials).
+- Event `dead` are kept; there is a command `requeue_dead(event_id)` after the cause is fixed.
+- `outbox.purge` at 03:30 deletes events `succeeded` older than `OUTBOX_RETENTION_DAYS` (default 7).
+- The log has `outbox.event.succeeded|retry|dead|lease_lost` and `event_id`, `event_type`, `attempt`.
+- Span `outbox.handle` mang `outbox.producer_trace_id` to link back to the request that published the event.
 
-### 3.4 Cấu hình mặc định (tham khảo cho HRM)
+### 3.4 Default configuration (reference for HRM)
 
-| Biến | Mặc định | Ý nghĩa |
+| Variable | Default | Meaning |
 |---|---|---|
-| dispatch interval | 10 giây | Chu kỳ quét của beat |
-| batch size | 50 | Event tối đa mỗi lần dispatch |
-| handler timeout | 30 giây | Timeout mặc định |
-| lease | 120 giây | Phải lớn hơn timeout của handler |
-| max attempts | 10 | Số lần thử |
-| backoff | base 5 giây, max 3600 giây, jitter 50–100% | Chờ `base × 2^(n-1)` |
-| retention | 7 ngày | Giữ `succeeded` |
+| dispatch interval | 10 seconds | Scan interval of beat |
+| batch size | 50 | Maximum events per dispatch |
+| handler timeout | 30 seconds | Default timeout |
+| lease | 120 seconds | Must be longer than the handler timeout |
+| max attempts | 10 | Number of attempts |
+| backoff | base 5 seconds, max 3600 seconds, jitter 50–100% | Wait `base × 2^(n-1)` |
+| retention | 7 days | Keep `succeeded` |
 
-### 3.5 Hiện trạng đáng lưu ý
+### 3.5 Current state worth noting
 
-Hạ tầng, test và hướng dẫn đã xong, nhưng danh sách handler module (`OUTBOX_HANDLER_MODULES`) còn rỗng: **chưa có luồng nghiệp vụ nào publish event**. Đây là bài học: hạ tầng xong trước không có nghĩa là đã được dùng. HRM nên gắn outbox với các use case cụ thể ngay khi làm.
+The infrastructure, tests, and guide are finished, but the list of handler modules (`OUTBOX_HANDLER_MODULES`) is empty: **no business flow publishes an event yet**. The lesson: infrastructure that is finished first is not necessarily used. HRM should attach the outbox to specific use cases as soon as it is built.
 
 ## 4. Redis toolkit
 
-Nguồn: `backend/guide/redis.md`. Toolkit là một facade tổng, toàn bộ async, chỉ một package được import thư viện `redis`.
+Source: `backend/guide/redis.md`. The toolkit is one overall facade, fully async; only one package may import the library `redis`.
 
-| Thành phần | Nội dung |
+| Element | Content |
 |---|---|
-| Cache | Năm chiến lược: `cache_aside`, `read_through`, `write_through`, `write_around`, `write_back` (buffer trong Redis). Decorator cho repository với `ttl_jitter` (chống avalanche), `cache_none` (chống penetration), `stampede_lock` (chống breakdown) |
-| Distributed lock | Acquire nhiều key trong một Lua script (all-or-nothing, không deadlock do thứ tự); token ngẫu nhiên; **fencing token** tăng dần để chặn ghi muộn ở DB; `auto_renew` gia hạn TTL; không re-entrant |
-| Pub/Sub | Topic có kiểu; fire-and-forget: subscriber offline mất message. Tài liệu ghi rõ: cần đảm bảo xử lý thì dùng queue |
-| Queue | Redis Streams + consumer group; at-least-once; reclaim khi worker chết; retry/nack có delay; dead-letter sau `max_attempts` |
-| Khác | Bloom filter, sorted set, GEO (tìm xưởng gần vị trí) |
+| Cache | Five strategies: `cache_aside`, `read_through`, `write_through`, `write_around`, `write_back` (buffer in Redis). Decorators for repositories with `ttl_jitter` (against avalanche), `cache_none` (against penetration), `stampede_lock` (against breakdown) |
+| Distributed lock | Acquires several keys in one Lua script (all-or-nothing, no deadlock caused by order); random token; increasing **fencing token** to block late writes in the DB; `auto_renew` renews the TTL; not re-entrant |
+| Pub/Sub | Typed topics; fire-and-forget: an offline subscriber loses messages. The document states: use a queue when processing must be guaranteed |
+| Queue | Redis Streams + consumer group; at-least-once; reclaim when a worker dies; retry/nack with delay; dead-letter after `max_attempts` |
+| Other | Bloom filter, sorted set, GEO (find workshops near a position) |
 
-**Nguyên tắc** (`docs/architecture.md`): PostgreSQL là nguồn chuẩn; Redis chỉ là phụ trợ. Pub/sub, cache, GEO lỗi không làm mất dữ liệu; tìm kiếm quay về quét DB; client đồng bộ lại qua REST.
+**Principle** (`docs/architecture.md`): PostgreSQL is the source of truth; Redis is only an aid. Failures of pub/sub, cache, or GEO lose no data; search falls back to a DB scan; the client synchronizes through REST.
 
-**Liên hệ với HRM:** tương ứng ADR-021 (Redis) và ADR-030 (pub/sub). Điểm cần học: fencing token cho khoá, quy định pub/sub không phải kênh bảo đảm giao nhận.
+**Relation to HRM:** corresponds to ADR-021 (Redis) and ADR-030 (pub/sub). Points to learn: fencing tokens for locks, and the rule that pub/sub is not a channel with guaranteed delivery.
 
-## 5. Truy cập dữ liệu (data access)
+## 5. Data access
 
-Nguồn: `backend/guide/data-access.md`.
+Source: `backend/guide/data-access.md`.
 
-- Repository chung `SQLModelRepository[Model, Id]` với CRUD, tìm kiếm theo filter và ba kiểu phân trang (offset, keyset, cursor).
-- Filter là value object; tên cột được kiểm với model trước khi sinh SQL.
-- **Repository không bao giờ commit.** Service sở hữu transaction và commit một lần cho mỗi unit of work.
-- Khoá chính luôn được nối vào sort như tie-breaker.
+- A shared repository `SQLModelRepository[Model, Id]` with CRUD, search by filter, and three kinds of paging (offset, keyset, cursor).
+- A filter is a value object; column names are checked against the model before SQL is generated.
+- **A repository never commits.** The service owns the transaction and commits once per unit of work.
+- The primary key is always appended to the sort as a tie-breaker.
 
-**Liên hệ với HRM:** tương ứng ADR-029 (một use case, một transaction, mở và commit ở pipeline). Điểm khác: HRM có `TransactionBehavior` trong MediatR; P-146 để service tự quản lý.
+**Relation to HRM:** corresponds to ADR-029 (one use case, one transaction, opened and committed in the pipeline). Difference: HRM has a `TransactionBehavior` in MediatR; P-146 lets the service manage it.
 
-## 6. Tác vụ nền (background job)
+## 6. Background jobs
 
-Nguồn: `docs/technology/celery-background-jobs.md`.
+Source: `docs/technology/celery-background-jobs.md`.
 
-| Nhóm | Ví dụ |
+| Group | Examples |
 |---|---|
-| OEM | Đồng bộ toàn bộ xe và từng xe, retry 30 → 120 → 600 giây |
-| Nhắc bảo dưỡng | Gửi lúc 08:00, dispatch đến hạn, retry email |
-| Lịch hẹn | Huỷ lịch chưa xác nhận, nhắc lịch |
-| CRM | Gửi hỏi thăm đến hạn, đóng hỏi thăm hết hạn |
+| OEM | Synchronize all vehicles and single vehicles, retry 30 → 120 → 600 seconds |
+| Maintenance reminders | Send at 08:00, dispatch due items, retry emails |
+| Appointments | Cancel unconfirmed appointments, send appointment reminders |
+| CRM | Send due follow-ups, close expired follow-ups |
 | Outbox | `outbox.dispatch`, `outbox.purge` |
 
-Quy tắc tài liệu nêu:
-- Task có side effect dùng `acks_late=True` và `max_retries` hữu hạn.
-- Task phải **idempotent**; chỉ chạy **một** beat để tránh gửi trùng.
-- Việc phụ gắn với thay đổi nghiệp vụ và không được mất thì dùng outbox, không enqueue trực tiếp sau commit.
-- `FAIL_FAST_PUBLISH`: ép retry ngắn khi enqueue từ request, để Redis chết không làm request treo.
+Rules stated in the document:
+- Tasks with side effects use a finite `acks_late=True` and `max_retries` .
+- Tasks must be **idempotent**; run only **one** beat to avoid duplicate sending.
+- Side work that belongs to a business change and must not be lost uses the outbox, not a direct enqueue after commit.
+- `FAIL_FAST_PUBLISH`: forces a short retry when enqueuing from a request, so that a dead Redis does not make the request hang.
 
-**Liên hệ với HRM:** tương ứng ADR-027. HRM chọn `BackgroundService` thay vì Celery vì chỉ có .NET và một tiến trình.
+**Relation to HRM:** corresponds to ADR-027. HRM chooses `BackgroundService` instead of Celery because it has only .NET and one process.
 
-## 7. Quan sát và AI (tham khảo, không ảnh hưởng V1 HRM)
+## 7. Observability and AI (reference, no effect on HRM V1)
 
-- **OpenTelemetry**: API và worker xuất OTLP tới OTel Collector; collector lọc, che và chuyển sang Grafana Cloud (Tempo, Prometheus, Loki). Trace LLM đầy đủ gửi LangSmith. Đối chiếu HRM: ADR-020.
-- **Che PII**: log, trace và output agent đi qua bộ che PII trước khi xuất. Đối chiếu HRM: ADR-007 (che dữ liệu trước AI).
-- **Định tuyến LLM**: chọn model theo giai đoạn (điều phối, viết lại câu hỏi, RAG, duyệt tool), fallback chỉ trước token đầu.
-- **Prompt có phiên bản**: prompt là file `.txt` trong code, có lock sinh tự động và test bắt quên tăng version.
-- **Xác thực OEM**: OAuth2 client_credentials với private_key_jwt; webhook ký JWT gắn body, chống replay.
+- **OpenTelemetry**: the API and worker export OTLP to the OTel Collector; the collector filters, masks, and forwards to Grafana Cloud (Tempo, Prometheus, Loki). Full LLM traces go to LangSmith. In HRM: ADR-020.
+- **PII masking**: logs, traces, and agent output pass a PII masker before export. In HRM: ADR-007 (mask data before AI).
+- **LLM routing**: chooses a model by phase (coordination, question rewriting, RAG, tool approval); fallback only before the first token.
+- **Versioned prompts**: a prompt is a file `.txt` in the code, with a generated lock and a test that catches a forgotten version increase.
+- **OEM authentication**: OAuth2 client_credentials with private_key_jwt; webhooks are signed with a JWT bound to the body, with replay protection.
 
-## 8. Bài học và hiện trạng
+## 8. Lessons and current state
 
-1. Hạ tầng xong không có nghĩa là đã được dùng (outbox chưa có handler). HRM cần gắn outbox với use case đầu tiên ngay.
-2. Tài liệu từng công nghệ (`docs/technology/`) giúp người mới vào nhanh. HRM có thể dùng cùng cách, nhưng cần ghi trạng thái thật (đã nối, chưa nối).
-3. Repository không commit và service sở hữu transaction là mẫu rõ ràng; HRM đã chọn cùng hướng qua ADR-029.
-4. Ranh giới theo thư mục (`domain`, `ports`, `service`, `route`) được ghi là quy tắc, chưa có kiểm tra tự động trong repo. HRM đã đặt `HRM.ArchitectureTests` vào kế hoạch (xem `discussions/architecture-enforcement.md`).
+1. Finished infrastructure is not necessarily used (the outbox has no handler). HRM must attach the outbox to its first use case at once.
+2. Documents per technology (`docs/technology/`) help newcomers start quickly. HRM can do the same but must record the real status (connected, not connected).
+3. A repository that does not commit and a service that owns the transaction form a clear pattern; HRM chose the same direction in ADR-029.
+4. Folder boundaries (`domain`, `ports`, `service`, `route`) are written down as rules but have no automatic check in the repo. HRM has put `HRM.ArchitectureTests` in its plan (see `discussions/architecture-enforcement.md`).
 
-## 9. Ánh xạ sang HRM (.NET)
+## 9. Mapping to HRM (.NET)
 
-| Thành phần P-146 | Tương đương HRM | Ghi chú |
+| P-146 element | HRM equivalent | Notes |
 |---|---|---|
 | `outbox_event` + dispatcher | `shared_outbox_message` + `OutboxDispatcher` (BackgroundService) | ADR-026 |
-| `SKIP LOCKED` + lease | Cùng cách với PostgreSQL và EF Core (`FromSqlRaw`) | Giữ nguyên |
-| `OutboxHandler`, registry | `IOutboxHandler<TEvent>` với DI | Một handler cho mỗi `event_type` |
+| `SKIP LOCKED` + lease | Same method with PostgreSQL and EF Core (`FromSqlRaw`) | Unchanged |
+| `OutboxHandler`, registry | `IOutboxHandler<TEvent>` with DI | One handler for each `event_type` |
 | Celery beat | `BackgroundService` + `IJob` | ADR-027 |
-| Redis lock fencing | `IDistributedLock` (StackExchange.Redis) | Cân nhắc fencing token cho ghi DB |
-| Redis pub/sub | Kênh realtime sau outbox | ADR-030 |
-| Repository không commit | `IUnitOfWork` mở ở pipeline | ADR-029 |
-| `domain.py` thuần | `Domain/` không tham chiếu EF Core | ADR-028 |
-| `models.py` (schema) | Request và Response DTO | Mapper trong `Common/Mappers/` (ADR-028) |
-| `ports.py` | `Interfaces/` (cross-module) và `HRM.Platform.Abstractions` (hạ tầng) | ADR-023, ADR-024 |
-| Prompt có version | Chưa có trong HRM V1 | Áp dụng khi triển khai AI (ADR-019) |
+| Redis lock fencing | `IDistributedLock` (StackExchange.Redis) | Consider a fencing token for DB writes |
+| Redis pub/sub | Real-time channel after the outbox | ADR-030 |
+| Repository does not commit | `IUnitOfWork` opened in the pipeline | ADR-029 |
+| `domain.py` pure | `Domain/` does not reference EF Core | ADR-028 |
+| `models.py` (schema) | Request and Response DTOs | Mapper in `Common/Mappers/` (ADR-028) |
+| `ports.py` | `Interfaces/` (cross-module) and `HRM.Platform.Abstractions` (infrastructure) | ADR-023, ADR-024 |
+| Versioned prompts | Not in HRM V1 | Apply when AI is implemented (ADR-019) |

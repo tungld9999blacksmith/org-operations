@@ -5,7 +5,7 @@ import { NativeSelect } from "@/shared/components/ui/field"
 import type { ProcessConfig } from "@/shared/process-engine/config"
 import type { Process } from "@/shared/process-engine/types"
 
-/** Danh sách người/bên có thể được giao: nhóm người của process, phòng ban, thành viên, quản lý. */
+/** People/parties that can be assigned: the process people group, departments, members, managers. */
 export function WhoSelect({
   cfg,
   process,
@@ -30,23 +30,23 @@ export function WhoSelect({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn("h-8 w-auto max-w-[200px] text-[13px]", className)}>
+      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn("w-auto max-w-[200px] text-[13px]", className)}>
         {!all.includes(value) && <option>{value}</option>}
         <optgroup label={cfg.peopleLabel}>
           <option>{cfg.peopleLabel}</option>
         </optgroup>
-        <optgroup label="Phòng ban">
+        <optgroup label="Department">
           {cfg.ownerDepts.map((d) => (
             <option key={d}>{d}</option>
           ))}
         </optgroup>
-        <optgroup label="Thành viên hỗ trợ">
+        <optgroup label="Supporting members">
           {cfg.members.map((m) => (
             <option key={m.name}>{m.name}</option>
           ))}
         </optgroup>
         {managers.length > 0 && (
-          <optgroup label={`Quản lý của ${cfg.personNoun}`}>
+          <optgroup label={`Manager of ${cfg.personNoun}`}>
             {managers.map((m) => (
               <option key={m}>{m}</option>
             ))}
@@ -57,13 +57,13 @@ export function WhoSelect({
   )
 }
 
-/** Nhãn người thực hiện: sapphire cho người/phòng hỗ trợ, violet cho nhóm người của process. */
+/** Assignee label: sapphire for supporting people/departments, violet for the process people group. */
 export function WhoTag({ who, cfg }: { who: string; cfg: ProcessConfig }) {
   const group = who === cfg.peopleLabel
   const Icon = group || cfg.ownerDepts.includes(who) ? Users : User
   return (
     <span
-      title={`Người thực hiện: ${who}`}
+      title={`Assignee: ${who}`}
       className={cn(
         "inline-flex h-5 items-center gap-1 rounded-full px-2 text-[12px] leading-4 font-semibold",
         group ? "bg-brand-bg2 text-brand-fg" : "bg-sapphire-tint text-sapphire-fg",

@@ -1,4 +1,4 @@
-# Dashboard đặt dạng JSON trong thư mục ./json (thêm dần: HRM API, job nền, AI).
+# Dashboards are JSON files in the ./json folder (added over time: HRM API, background jobs, AI).
 apiVersion: 1
 
 providers:

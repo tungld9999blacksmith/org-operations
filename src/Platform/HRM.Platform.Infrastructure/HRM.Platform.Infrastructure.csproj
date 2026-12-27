@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Adapter cho port ở HRM.Platform.Abstractions: đồng hồ, khoá Redis, email (Microsoft Graph), kho tệp,
-    pipeline MediatR (Logging, Authorization, Validation, Transaction + Outbox), OutboxDispatcher và job nền.
-    Redis (IConnectionMultiplexer, IDistributedCache) do host đăng ký qua Aspire: AddRedisDistributedCache("redis").
+    Adapters for the ports in HRM.Platform.Abstractions: clock, Redis lock, email (Microsoft Graph), file storage,
+    MediatR pipeline (Logging, Authorization, Validation, Transaction + Outbox), OutboxDispatcher and background jobs.
+    Redis (IConnectionMultiplexer, IDistributedCache) is registered by the host through Aspire: AddRedisDistributedCache("redis").
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

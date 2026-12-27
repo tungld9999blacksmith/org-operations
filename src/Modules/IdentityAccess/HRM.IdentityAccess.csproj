@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module IdentityAccess: Người dùng, vai trò, phạm vi dữ liệu, ánh xạ OIDC, tài khoản tạm (OTP). -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- IdentityAccess module: users, roles, data scope, OIDC mapping, temporary accounts (OTP). -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

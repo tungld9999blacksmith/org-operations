@@ -18,5 +18,6 @@ internal sealed class PublishProcessEndpoint : IEndpoint
                 })
             .WithName("publishProcess")
             .WithTags("Processes")
+            .Produces<ProcessDetailResponse>()
             .RequireAuthorization();
 }

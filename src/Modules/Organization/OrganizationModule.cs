@@ -1,3 +1,5 @@
+using HRM.Organization.Infrastructure;
+using HRM.Organization.Interfaces;
 using HRM.Platform.Abstractions.Endpoints;
 using HRM.Platform.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -15,8 +17,8 @@ public static class OrganizationModule
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddModelAssembly(assembly);
 
-        // Register the module's port → adapter here, for example:
-        // services.AddScoped<IProcessRepository, ProcessRepository>();
+        services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+        services.AddHostedService<DemoOrganizationSeeder>();
         return services;
     }
 

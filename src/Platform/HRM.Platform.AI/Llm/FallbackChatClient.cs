@@ -34,6 +34,6 @@ internal sealed partial class FallbackChatClient(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Model chính lỗi ({ErrorType}); chuyển sang model dự phòng")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Primary model failed ({ErrorType}); switching to the fallback model")]
     private static partial void LogFallback(ILogger<FallbackChatClient> logger, string errorType);
 }

@@ -20,5 +20,6 @@ internal sealed class ChangeProcessStartDateEndpoint : IEndpoint
                 })
             .WithName("changeProcessStartDate")
             .WithTags("Processes")
+            .Produces<StartDateChangeResponse>()
             .RequireAuthorization();
 }

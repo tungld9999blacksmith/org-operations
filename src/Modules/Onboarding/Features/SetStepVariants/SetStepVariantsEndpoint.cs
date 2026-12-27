@@ -20,5 +20,6 @@ internal sealed class SetStepVariantsEndpoint : IEndpoint
                 })
             .WithName("setStepVariants")
             .WithTags("Processes")
+            .Produces<StepResponse>()
             .RequireAuthorization();
 }

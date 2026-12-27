@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Hàm dùng chung cho các script compose local của HRM.
-# Được source từ infra-stack.sh, dev-stack.sh, compose-build.sh.
-# Chạy trên Git Bash (Windows) hoặc Linux/macOS.
+# Shared functions for the HRM local compose scripts.
+# Sourced from infra-stack.sh, dev-stack.sh, compose-build.sh.
+# Runs on Git Bash (Windows) or Linux/macOS.
 
 info() { printf '\033[36m[INFO]\033[0m  %s\n' "$*"; }
 ok()   { printf '\033[32m[OK]\033[0m    %s\n' "$*"; }
@@ -9,11 +9,11 @@ warn() { printf '\033[33m[WARN]\033[0m  %s\n' "$*"; }
 die()  { printf '\033[31m[ERROR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 assert_docker() {
-  command -v docker >/dev/null 2>&1 || die "Chưa cài Docker. Xem https://docs.docker.com/get-docker/"
-  docker info >/dev/null 2>&1 || die "Docker daemon chưa chạy. Mở Docker Desktop, chờ engine sẵn sàng, rồi thử lại."
+  command -v docker >/dev/null 2>&1 || die "Docker is not installed. See https://docs.docker.com/get-docker/"
+  docker info >/dev/null 2>&1 || die "The Docker daemon is not running. Open Docker Desktop, wait until the engine is ready, then try again."
 }
 
-# Chạy "docker compose" với các file trong mảng COMPOSE_FILES (đặt trước khi gọi).
+# Runs "docker compose" with the files in the COMPOSE_FILES array (set before calling).
 #   COMPOSE_FILES=(docker-compose.infra.yml)
 #   dc up -d
 dc() {
@@ -22,12 +22,12 @@ dc() {
   docker compose "${args[@]}" "$@"
 }
 
-# Id container của một service trong COMPOSE_FILES. Chuỗi rỗng nếu chưa chạy.
+# Container id of a service in COMPOSE_FILES. Empty string if it is not running.
 service_container() {
   dc ps -q "$1" 2>/dev/null | head -n 1
 }
 
-# Chờ container healthy (hoặc running nếu không có healthcheck). Trả 0 nếu sẵn sàng.
+# Waits for a container to be healthy (or running if it has no healthcheck). Returns 0 when ready.
 wait_container_ready() {
   local id="$1" timeout="${2:-120}" start status
   [[ -n "$id" ]] || return 1
@@ -40,7 +40,7 @@ wait_container_ready() {
   done
 }
 
-# Chờ một URL trả về 2xx. Trả 0 nếu OK.
+# Waits for a URL to return 2xx. Returns 0 if OK.
 wait_http_ok() {
   local url="$1" timeout="${2:-120}" start
   start=$(date +%s)
@@ -51,7 +51,7 @@ wait_http_ok() {
   done
 }
 
-# Cảnh báo nếu cổng đang được tiến trình không phải Docker giữ (Git Bash có netstat).
+# Warns if a port is held by a non-Docker process (Git Bash has netstat).
 check_port_free() {
   local port="$1" line pid name
   command -v netstat >/dev/null 2>&1 || return 0
@@ -60,6 +60,6 @@ check_port_free() {
   pid=$(awk '{print $NF}' <<<"$line")
   name=$(tasklist //FI "PID eq ${pid}" //FO CSV //NH 2>/dev/null | head -n 1 | cut -d, -f1 | tr -d '"' || true)
   if [[ ! "$name" =~ [Dd]ocker|vpnkit ]]; then
-    warn "Cổng ${port} đang được '${name:-pid ${pid}}' giữ. Container có thể không publish được cổng này."
+    warn "Port ${port} is held by '${name:-pid ${pid}}' . The container may not be able to publish this port."
   fi
 }

@@ -33,6 +33,7 @@ public static class AiHostingExtensions
         var options = section.Get<AiOptions>() ?? new AiOptions();
 
         builder.Services.AddSingleton<IDataMasker, RegexDataMasker>();
+        builder.Services.AddSingleton<ITextGenerator, ChatClientTextGenerator>();
 
         if (!options.Enabled)
         {

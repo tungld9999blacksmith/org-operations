@@ -19,5 +19,6 @@ internal sealed class UpdateProcessEndpoint : IEndpoint
                 })
             .WithName("updateProcess")
             .WithTags("Processes")
+            .Produces<ProcessDetailResponse>()
             .RequireAuthorization();
 }

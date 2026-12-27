@@ -32,7 +32,7 @@ internal sealed partial class OutboxDispatcher(
     {
         if (!_options.Enabled)
         {
-            logger.LogInformation("Outbox dispatcher tắt (Outbox:Enabled = false).");
+            logger.LogInformation("Outbox dispatcher is off (Outbox:Enabled = false).");
             return;
         }
 
@@ -226,10 +226,10 @@ internal sealed partial class OutboxDispatcher(
         _lastCleanup = now;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox: lô xử lý lỗi, thử lại sau ({ErrorType})")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox: batch processing failed, retrying in ({ErrorType})")]
     private static partial void LogBatchFailed(ILogger logger, string errorType);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox: event {EventId} ({EventType}) lần {Attempt} lỗi {ErrorType}; DEAD={Dead}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox: event {EventId} ({EventType}) times {Attempt} failed {ErrorType}; DEAD={Dead}")]
     private static partial void LogHandlerFailed(ILogger logger, Guid eventId, string eventType, int attempt, string errorType, bool dead);
 
     private sealed record ClaimedMessage(
@@ -241,5 +241,5 @@ internal sealed partial class OutboxDispatcher(
         string? CorrelationId);
 
     private sealed class UnknownEventTypeException(string eventType)
-        : Exception($"Không có handler cho event_type {eventType}");
+        : Exception($"No handler for event_type {eventType}");
 }

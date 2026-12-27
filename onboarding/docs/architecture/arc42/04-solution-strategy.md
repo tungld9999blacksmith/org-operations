@@ -2,19 +2,19 @@
 
 ## 4.1 Strategy in One Sentence
 
-Một backend ASP.NET Core dạng modular monolith là ranh giới tin cậy duy nhất: nó phân quyền theo vai trò và phạm vi, tính hạn và trạng thái thời gian, điều phối ticket qua nền tảng M3, và chỉ dùng AI qua một gateway che dữ liệu; frontend chỉ hiển thị.
+One ASP.NET Core backend, a modular monolith, is the only trust boundary: it authorizes by role and scope, calculates deadlines and time status, coordinates tickets through the M3 platform, and uses AI only through a gateway that masks data; the frontend only displays.
 
 ## 4.2 Goal-to-Solution Mapping
 
 | Goal | Strategy |
 |---|---|
-| QG-1 Đúng hạn | Component Due & Time Status duy nhất; lưu `dueAt` khi lập/đổi D0, tính `timeStatus` theo đồng hồ máy chủ; Worker chạy nhắc có lưu trạng thái (ADR-006) |
-| QG-2 Bảo mật | Chính sách phân quyền ở API (vai trò + phạm vi); tài khoản tạm cho người mới; mã hoá tệp; log mỗi lượt xem ảnh |
-| QG-3 Truy vết | Audit log chỉ thêm cho mọi lệnh ghi; tài liệu export ghi người tạo, cờ AI |
-| QG-4 AI an toàn | AI Gateway: che dữ liệu, lưu gợi ý, chỉ ghi dữ liệu khi người Áp dụng; fallback nhập tay (ADR-007) |
-| QG-5 Dễ dùng | Một app shell, màn theo vai trò; design system `hrm-`; cổng người mới responsive |
-| G1, G7 | Ticket có hạn chấp nhận, nhắc, leo thang; bảng sẵn sàng D-1 |
-| G8 | Process nhiều người, sinh chặng từ mẫu, biến thể theo người |
+| QG-1 On time | A single Due & Time Status component; stores `dueAt` when D0 is set/changed, calculates `timeStatus` by the server clock; the Worker runs reminders with stored state (ADR-006) |
+| QG-2 Security | Authorization policies in the API (role + scope); temporary accounts for new hires; encrypted files; a log entry for each photo view |
+| QG-3 Traceability | Append-only audit log for every write command; exported documents record the creator and an AI flag |
+| QG-4 Safe AI | AI Gateway: masks data, stores suggestions, writes data only when a person clicks Apply; manual entry as fallback (ADR-007) |
+| QG-5 Easy to use | One app shell, screens by role; design system `hrm-`; responsive new hire portal |
+| G1, G7 | Tickets with an acceptance deadline, reminders, escalation; D-1 readiness board |
+| G8 | Process for several people, steps generated from a template, variants per person |
 
 ## 4.3 Dependency Direction
 
@@ -30,28 +30,28 @@ flowchart LR
     style domain fill:#1168bd,color:#fff
 ```
 
-Frontend không giữ quy tắc nghiệp vụ hay tính hạn; HTTP API không truy vấn database trực tiếp; component nghiệp vụ không biết HTTP; Persistence không chứa quy tắc.
+The frontend holds no business rules and calculates no deadlines; the HTTP API does not query the database directly; business components do not know HTTP; Persistence contains no rules.
 
 ## 4.4 Technology Decisions
 
-| Lớp | Công nghệ | ADR |
+| Layer | Technology | ADR |
 |---|---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind v4, shadcn, React Router 7, TanStack Query | ADR-001 |
 | API | ASP.NET Core .NET 10, controller, `ProblemDetails`, OpenAPI | ADR-002, 003 |
-| Ứng dụng | MediatR 15 (request theo `operationId`), FluentValidation 12 | ADR-014 |
-| Dữ liệu | PostgreSQL 18.7, EF Core 10 + Npgsql, migration có phiên bản | ADR-004, 013 |
-| Cache, khoá | Redis 8.10.3 | ADR-015 |
-| Job nền | `BackgroundService` trong `hrm-api` | ADR-015 |
-| Xác thực | OIDC + JWT bearer; tài khoản tạm cho người mới | ADR-016 |
-| Kiểm thử | xUnit, Testcontainers, NetArchTest, Vitest, Playwright | ADR-017 |
-| Dev, triển khai | .NET Aspire (dev), Docker Compose (production) | ADR-015 |
+| Application | MediatR 15 (requests by `operationId`), FluentValidation 12 | ADR-014 |
+| Data | PostgreSQL 18.7, EF Core 10 + Npgsql, versioned migrations | ADR-004, 013 |
+| Cache, locks | Redis 8.10.3 | ADR-015 |
+| Background jobs | `BackgroundService` in `hrm-api` | ADR-015 |
+| Authentication | OIDC + JWT bearer; temporary accounts for new hires | ADR-016 |
+| Testing | xUnit, Testcontainers, NetArchTest, Vitest, Playwright | ADR-017 |
+| Development, deployment | .NET Aspire (dev), Docker Compose (production) | ADR-015 |
 
-Ticket qua M3 (ADR-005); trạng thái thời gian tính ở backend (ADR-006); AI Gateway (ADR-007); object storage mã hoá (ADR-008). Xem [09-architecture-decisions.md](09-architecture-decisions.md).
+Tickets through M3 (ADR-005); time status calculated in the backend (ADR-006); AI Gateway (ADR-007); encrypted object storage (ADR-008). See [09-architecture-decisions.md](09-architecture-decisions.md).
 
-## 4.5 Chiến lược cho một người phát triển
+## 4.5 Strategy for a single developer
 
-- **Ít đơn vị triển khai:** một container `hrm-api` gồm API, SPA tĩnh và job nền (ADR-015).
-- **Hợp đồng sinh mã:** kiểu TypeScript sinh từ `openapi.yaml`; tên request MediatR trùng `operationId` (ADR-014).
-- **Engine dùng chung:** Onboarding làm trước; Offboarding dùng lại engine process, màn soạn, màn theo dõi (ADR-009), chỉ thêm cấu hình mốc LWD.
-- **Tự động hoá kiểm tra:** test tích hợp với PostgreSQL thật, architecture test, CI trên mỗi push (ADR-017).
-- **Làm theo lát dọc:** mỗi sprint xong trọn một nhóm story từ DB → API → UI, xem [09-step-7-readiness](../../09-step-7-readiness.md).
+- **Few deployment units:** one container `hrm-api` holds the API, the static SPA, and the background jobs (ADR-015).
+- **Contract that generates code:** TypeScript types are generated from `openapi.yaml`; MediatR request names equal `operationId` (ADR-014).
+- **Shared engine:** Onboarding is built first; Offboarding reuses the process engine, the editor screen, and the tracking screen (ADR-009) and adds only the LWD configuration.
+- **Automated checks:** integration tests with a real PostgreSQL, architecture tests, CI on every push (ADR-017).
+- **Vertical slices:** each sprint finishes one group of stories from DB → API → UI, see [09-step-7-readiness](../../09-step-7-readiness.md).

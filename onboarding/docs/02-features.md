@@ -1,127 +1,131 @@
 # Feature Catalog
 
 > Design status: TARGET V1 with CURRENT PROTOTYPE status recorded separately
+>
+> Backend status (2026-12-27): every feature below has its API, except F-ONB-12 (signature tracking) and F-ONB-25 (questions and answers, waiting for Q-27). OCR (F-ONB-06) uses a fake adapter. The screens are not connected yet. See [api/README](./api/README.md#implementation-status).
 
-The status column describes the current prototype. Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
+The status column describes the current implementation as of 2026-12-27: the React prototype (`src/hrm-web`, mock data, not wired to the API) and the backend (`src/Modules/Onboarding`). Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
+
+Status values: **Implemented Mock** = screen works on sample data only · **Partial** = part of the behavior exists · **Backend implemented** = API slices built and tested, UI still on mock data · **Backend partial** = some API slices built · **Not Started**.
 
 UI product: **HRM · Onboarding**.
 
-Mã feature giữ theo hệ mã của dự án (`F-ONB-xx`) để khớp với tài liệu cũ và các module khác. Giai đoạn phát hành: P1 → P2 → P3 trong V1.
+Feature codes follow the code system of the project (`F-ONB-xx`) to match older documents and the other modules. Release phases: P1 → P2 → P3 within V1.
 
 | ID | Name | V1 | Phase | Status |
 |---|---|---|---|---|
-| F-ONB-01 | Mẫu onboarding | Yes | P1 | Implemented Mock |
-| F-ONB-02 | Khởi tạo hồ sơ onboarding (qua process) | Yes | P1 | Partial (process tạo hồ sơ khi phát hành, mock) |
-| F-ONB-03 | Checklist chuẩn bị đa bên | Yes | P1 | Implemented Mock |
-| F-ONB-04 | Ticket back-office tự sinh | Yes | P1 | Partial (sinh khi phát hành, mock) |
-| F-ONB-05 | Cổng người mới | Yes | P2 | Implemented Mock |
-| F-ONB-06 | OCR và AI kiểm tra hồ sơ | Yes | P2 | Implemented Mock (kết quả giả lập) |
-| F-ONB-07 | Đối chiếu bản cứng – bản mềm | Yes | P2 | Implemented Mock |
-| F-ONB-08 | Thư và nhắc lịch | Yes | P1 | Partial (soạn thư, không gửi) |
-| F-ONB-09 | Định hướng, đào tạo hội nhập | Yes | P3 | Implemented Mock |
-| F-ONB-10 | Bài thu hoạch, bài test | Yes | P3 | Partial |
-| F-ONB-11 | Kế hoạch hội nhập phòng ban | Yes | P3 | Not Started |
-| F-ONB-12 | Theo dõi ký giấy tờ | Yes | P3 | Partial (danh sách trên cổng) |
-| F-ONB-13 | Bảng theo dõi của HR | Yes | P1 | Implemented Mock |
-| F-ONB-14 | Đổi ngày đi làm, no-show | Yes | P1 (đổi D0) · P3 (no-show) | Partial (đổi D0) |
-| F-ONB-15 | Đóng hồ sơ, chuyển thử việc | Yes | P3 | Not Started |
-| F-ONB-16 | Process onboarding một / nhiều người | Yes | P1 | Implemented Mock |
-| F-ONB-17 | Timeline chặng (stepper) | Yes | P1 | Implemented Mock |
-| F-ONB-18 | Chỉ định phụ trách, chấp nhận/từ chối | Yes | P1 | Implemented Mock (lịch rảnh mẫu) |
-| F-ONB-19 | Khác nhau theo người | Yes | P1 | Implemented Mock |
-| F-ONB-20 | Kết quả cần đạt | Yes | P1 | Implemented Mock |
-| F-ONB-21 | Tạo ticket tuỳ chỉnh | Yes | P1 | Implemented Mock |
-| F-ONB-22 | Tài liệu import / export | Yes | P2 | Implemented Mock |
-| F-ONB-23 | Trợ lý nhập liệu và kế hoạch | OPEN (Q-27) | P2 | Implemented Mock |
-| F-ONB-24 | Màn theo dõi chung | Yes | P2 | Implemented Mock |
-| F-ONB-25 | Hỏi đáp trên cổng người mới | No (Q-27) | — | Implemented Mock (sẽ gỡ nếu Q-27 giữ BR-COM-04) |
-| F-ONB-26 | Agent trong việc checklist | Yes | P1 | Implemented Mock |
-| F-ONB-27 | Trạng thái thời gian, quá hạn | Yes | P1 | Implemented Mock |
-| F-ONB-28 | Hộp ticket thực hiện (back-office, người hỗ trợ) | Yes | P1 | Implemented Mock |
-| F-ONB-29 | Việc tiếp theo trên cổng người mới | OPEN | P2 | Implemented Mock |
+| F-ONB-01 | Onboarding templates | Yes | P1 | Backend implemented (`listTemplates`, `createTemplate`, `updateTemplate`; `createProcess` generates steps from the version in force — FEAT-ONB-006) · UI connected to the API in `VITE_API_MODE=http` |
+| F-ONB-02 | Create onboarding cases (through a process) | Yes | P1 | Backend implemented (`publishProcess` opens one case per person; `getCase` follows it to `CLOSED`) · UI mock |
+| F-ONB-03 | Multi-party preparation checklist | Yes | P1 | Backend implemented (`createPrepTask`, `updatePrepTask`) · UI mock |
+| F-ONB-04 | Automatically created back-office tickets | Yes | P1 | Backend implemented (tickets are created when publishing, `createStepTicket`; asset codes go to the Assets ledger) · UI mock |
+| F-ONB-05 | New hire portal | Yes | P2 | Backend implemented (`getMyPortal`, `recordConsent`, `uploadDocument`, `submitDocuments`, `acknowledgePolicy`) · portal accounts are a stand-in · UI mock |
+| F-ONB-06 | OCR and AI document checks | Yes | P2 | Backend partial (threshold, checks, and review are implemented; **the OCR engine is a fake adapter**, see [ocr-integration](../../technical-notebook/backend/guide/ocr-integration.md)) · UI mock |
+| F-ONB-07 | Compare originals with digital copies | Yes | P2 | Backend implemented (`verifyOriginalDocument`) · UI mock |
+| F-ONB-08 | Letters and reminders | Yes | P1 | Backend implemented (`createMailDraft`, `sendMail`, reminder job; SMTP not tested against a real server) · UI mock |
+| F-ONB-09 | Orientation and integration training | Yes | P3 | Backend implemented (`createSession`, `listSessions`, `recordAttendance`) · UI mock |
+| F-ONB-10 | Quiz and tests | Yes | P3 | Backend partial (scores and attempts in `recordAttendance`; no online test) · UI mock |
+| F-ONB-11 | Department integration plan | Yes | P3 | Backend implemented (`getIntegrationPlan`, `updateIntegrationPlan`) |
+| F-ONB-12 | Signature tracking | Yes | P3 | Partial (list on the portal, mock only; no API operation) |
+| F-ONB-13 | HR tracking board | Yes | P1 | Backend implemented (`getReadinessBoard`) · UI mock |
+| F-ONB-14 | Change of start date, no-show | Yes | P1 (change of D0) · P3 (no-show) | Backend implemented (`changeProcessStartDate` moves deadlines and tickets and reports busy people; `removeProcessPerson` closes tickets and creates recovery tickets) · UI mock |
+| F-ONB-15 | Close the case, hand over to probation | Yes | P3 | Backend implemented (`closeCase`, reminder for the probation review) |
+| F-ONB-16 | Onboarding process for one / several people | Yes | P1 | Backend implemented (FEAT-ONB-001: `createProcess`, `updateProcess`, `getProcess`, `listProcesses`, `publishProcess`, add/edit new hires) · UI mock |
+| F-ONB-17 | Step timeline (stepper) | Yes | P1 | Backend implemented (`createStep`, `updateStep`, `deleteStep`; the step shows the owner status) · UI mock |
+| F-ONB-18 | Assign people in charge, accept/decline | Yes | P1 | Backend implemented (`listAssigneeAvailability`, `assignStep`; busy times come from HRM steps and tickets only — Q-28) · UI mock |
+| F-ONB-19 | Values per person | Yes | P1 | Backend implemented (`setStepVariants`) · UI mock |
+| F-ONB-20 | Expected results | Yes | P1 | Backend implemented (`createOutcome`, `completeOutcome`, `reopenOutcome`, `acknowledgeOutcome`) · UI mock |
+| F-ONB-21 | Create custom tickets | Yes | P1 | Backend implemented (`createStepTicket`) · UI mock |
+| F-ONB-22 | Import / export documents | Yes | P2 | Backend implemented (`uploadLibraryItem`, `listLibraryItems`, `listExportedDocuments`) · UI mock |
+| F-ONB-23 | Assistant for data entry and planning | OPEN (Q-27) | P2 | Backend partial (`importProcessPeople`, `planCheck`; not tested with a real model) · UI mock |
+| F-ONB-24 | Shared tracking screen | Yes | P2 | Backend implemented (`listTrackMessages`, `postTrackMessage`, `pinTrackMessage`) · UI mock |
+| F-ONB-25 | Questions and answers on the new hire portal | No (Q-27) | — | Implemented Mock (removed if Q-27 keeps BR-COM-04) |
+| F-ONB-26 | Agent in checklist tasks | Yes | P1 | Backend partial (`requestAiSuggestion`, `applyAiSuggestion`; not tested with a real model) · UI mock |
+| F-ONB-27 | Time status, overdue | Yes | P1 | Backend implemented (steps, results, preparation tasks, tickets, cases) · UI mock |
+| F-ONB-28 | Execution ticket inbox (back office, support people) | Yes | P1 | Backend implemented (ticket operations of `TicketManagement`) · UI mock |
+| F-ONB-29 | Next task on the new hire portal | OPEN | P2 | Backend implemented (`nextStep` in `getMyPortal`) · UI mock |
 
-## L1 Lập kế hoạch
+## L1 Planning
 
-### F-ONB-01 Mẫu onboarding
+### F-ONB-01 Onboarding templates
 
-**Current prototype:** màn mẫu ở bản HR v1, chưa chuyển sang bố cục v2.
+**Current prototype:** template screen in HR version v1, not moved to the v2 layout yet.
 
-**Target V1:** bộ chặng và đầu việc chuẩn theo vị trí, phòng ban, địa điểm, loại hợp đồng; có phiên bản và ngày hiệu lực; process mới sinh chặng từ mẫu có hiệu lực tại ngày tạo (BR-ONB-02).
+**Target V1:** standard steps and tasks by position, department, location, and contract type; versioned with an effective date; a new process generates steps from the template in force on the creation date (BR-ONB-02).
 
 ### F-ONB-16 Process onboarding
 
-**Current prototype:** danh sách process (Tất cả, Nháp, Đang chạy, Hoàn tất); tạo kiểu một người hoặc nhiều người; màn soạn.
+**Current prototype:** process list (All, Draft, Running, Completed); create for one person or several people; editor screen.
 
-**Target V1:** một process cho một người hoặc một đợt cùng D0. Trạng thái Nháp → Đang chạy → Hoàn tất. Phát hành chỉ khi qua kiểm tra BR-ONB-16; phát hành sinh một hồ sơ cho mỗi người (F-ONB-02), gửi ticket còn lại (F-ONB-04), mở cổng.
+**Target V1:** one process for one person or for a batch with the same D0. Status Draft → Running → Completed. Publishing is possible only after the BR-ONB-16 check; publishing creates one case per person (F-ONB-02), sends the remaining tickets (F-ONB-04), and opens the portal.
 
-- F-ONB-16.1 Danh sách: cột process, loại, ngày đi làm, người mới, số chặng, ticket đã nhận, quá hạn, trạng thái, cập nhật.
-- F-ONB-16.2 Màn soạn: checklist chuẩn bị (dropdown) trên timeline chặng; cột phải gồm tài liệu import/export và trợ lý.
-- F-ONB-16.3 Xem như người mới; Lưu nháp; Phát hành / Cập nhật kế hoạch.
+- F-ONB-16.1 List: columns process, type, start date, new hires, number of steps, tickets accepted, overdue, status, updated.
+- F-ONB-16.2 Editor: preparation checklist (dropdown) above the step timeline; the right column has import/export documents and the assistant.
+- F-ONB-16.3 View as new hire; Save draft; Publish / Update plan.
 
-### F-ONB-17 Timeline chặng
+### F-ONB-17 Step timeline
 
-**Target V1:** stepper ngang đánh số, nhóm Trước ngày đầu / Ngày đầu / Tuần đầu; bấm số mở nội dung chặng (cuộn riêng). Mỗi số thể hiện phụ trách (đã có người nhận, chờ phản hồi, cần xử lý) và trạng thái thời gian (dấu "!" khi quá hạn).
+**Target V1:** horizontal numbered stepper, groups Before day one / Day one / First week; clicking a number opens the step content (scrolls separately). Each number shows the person in charge (accepted, waiting for a response, needs action) and the time status (mark "!" when overdue).
 
-### F-ONB-19 Khác nhau theo người
+### F-ONB-19 Values per person
 
-**Target V1:** chặng bật "khác nhau theo người" có bảng giá trị riêng (thiết bị, hậu cần, giấy tờ, phòng ban); ticket của chặng luôn kèm bảng này (BR-ONB-18).
+**Target V1:** a step with "differs per person" switched on has its own value table (equipment, logistics, documents, department); the ticket of the step always includes this table (BR-ONB-18).
 
-### F-ONB-03 Checklist chuẩn bị
+### F-ONB-03 Preparation checklist
 
-**Target V1:** việc chuẩn bị của HR trước phát hành; mỗi việc có người thực hiện (HR, bên hỗ trợ hoặc người mới), hạn theo D0, ghi chú, tài liệu, gắn chặng. Đầu checklist hiện số việc quá hạn.
+**Target V1:** HR preparation tasks before publishing; each task has an assignee (HR, a support party, or a new hire), a deadline by D0, notes, documents, and a linked step. The checklist header shows the number of overdue tasks.
 
-## L2 Điều phối
+## L2 Coordination
 
-### F-ONB-18 Chỉ định phụ trách
+### F-ONB-18 Assign people in charge
 
-**Target V1:** gửi ticket tới phòng ban (trưởng bộ phận phân công) hoặc người cụ thể theo lịch rảnh; cảnh báo khi người đang bận; người nhận chấp nhận hoặc từ chối kèm lý do; hạn chấp nhận mặc định 17:00 ngày làm việc kế tiếp (BR-ONB-17).
+**Target V1:** send a ticket to a department (the department lead assigns it) or to a named person by availability; warn when the person is busy; the recipient accepts, or declines with a reason; the default acceptance deadline is 17:00 on the next working day (BR-ONB-17).
 
-### F-ONB-21 Tạo ticket tuỳ chỉnh
+### F-ONB-21 Create custom tickets
 
-**Target V1:** drawer gồm người nhận, hạn chấp nhận, cách gửi (chỉ ticket / ticket kèm email), mô tả theo mẫu hoặc AI tổng hợp (có nhãn, HR sửa), đính kèm kết quả cần đạt, bảng theo người, tài liệu. Email chỉ gửi khi HR bấm (BR-ONB-10).
+**Target V1:** drawer with recipient, acceptance deadline, delivery (ticket only / ticket with email), description from a template or an AI summary (labelled, edited by HR), attached expected results, table per person, documents. Email is sent only when HR clicks (BR-ONB-10).
 
-### F-ONB-20 Kết quả cần đạt
+### F-ONB-20 Expected results
 
-**Target V1:** mỗi chặng có danh sách kết quả, mỗi kết quả giao cho một bên; bên được giao, HR hoặc người mới (việc đã nhận) đánh done; ghi người, vai trò, thời điểm; việc giao cho "Người mới" theo dõi từng người (BR-ONB-15).
+**Target V1:** each step has a list of results, each assigned to one party; the assigned party, HR, or the new hire (for received items) marks it as done; person, role, and time are recorded; work assigned to "New hire" is tracked per person (BR-ONB-15).
 
-### F-ONB-04 Ticket back-office và F-ONB-28 Hộp ticket thực hiện
+### F-ONB-04 Back-office tickets and F-ONB-28 Execution ticket inbox
 
-**Current prototype:** hộp ticket theo vai trò IT, Hành chính, C&B, L&D; tab Của tôi / Của phòng; lọc Cần phản hồi, Đang làm, Đã xong.
+**Current prototype:** ticket inbox by role IT, Administration, C&B, L&D; tabs Mine / Department; filters Needs response, In progress, Done.
 
-**Target V1:** ticket thực hiện chạy trên nền tảng ticket M3. Người nhận chấp nhận/từ chối; trưởng bộ phận phân công trong phòng; đánh done từng kết quả; ticket cấp phát bắt buộc mã tài sản trước khi hoàn thành (BR-ONB-05); kết quả ghi Sổ cấp phát.
+**Target V1:** execution tickets run on the M3 ticket platform. The recipient accepts/declines; the department lead assigns within the department; each result is marked as done; an equipment ticket needs an asset code before completion (BR-ONB-05); the result is written to the Asset ledger.
 
-### F-ONB-14 Đổi ngày đi làm, no-show
+### F-ONB-14 Change of start date, no-show
 
-**Target V1:** đổi D0 thì mọi hạn chưa xong dời theo, người phụ trách được báo, người bận ở lịch mới được cảnh báo (BR-ONB-03). No-show: gỡ người, đóng ticket mở, sinh ticket thu hồi (BR-ONB-12).
+**Target V1:** when D0 changes, every open deadline moves with it, people in charge are notified, and people who are busy at the new time are flagged (BR-ONB-03). No-show: remove the person, close open tickets, create recovery tickets (BR-ONB-12).
 
-### F-ONB-27 Trạng thái thời gian, quá hạn
+### F-ONB-27 Time status, overdue
 
-**Current prototype:** badge trên stepper, chặng, kết quả, checklist, danh sách process, theo dõi chung, hộp ticket.
+**Current prototype:** badges on the stepper, step, result, checklist, process list, shared tracking, ticket inbox.
 
-**Target V1:** hệ thống tính trạng thái cho chặng, kết quả cần đạt, việc chuẩn bị, ticket: Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ. Trạng thái cuộn lên chặng → process. Ngưỡng "Sắp đến hạn" là cấu hình (BR-ONB-20).
+**Target V1:** the system calculates the status of steps, expected results, preparation tasks, and tickets: On time, Due soon, Overdue, Done on time, Done late. The status rolls up from step to process. The threshold for "Due soon" is configurable (BR-ONB-20).
 
-## L3 Hồ sơ, giấy tờ
+## L3 Case and documents
 
-- **F-ONB-06 OCR, AI kiểm tra:** trích xuất có độ tin cậy từng trường; dưới ngưỡng không tự điền; chỉ ra bất nhất, thiếu, hết hạn (BR-DOC-02…04).
-- **F-ONB-07 Đối chiếu bản cứng:** HR Admin đánh dấu "Đã đối chiếu bản gốc", ghi "Đã trả bản gốc" (BR-DOC-05, 06).
-- **F-ONB-08 Thư, nhắc lịch:** thư chào mừng, thông tin ngày đầu; AI soạn nháp, HR bấm gửi.
-- **F-ONB-12 Theo dõi ký:** danh sách giấy tờ phải ký, trạng thái, bản quét.
+- **F-ONB-06 OCR, AI checks:** extraction with a confidence per field; nothing is filled in below the threshold; mismatches, missing, and expired documents are flagged (BR-DOC-02…04).
+- **F-ONB-07 Verify originals:** HR Admin marks "Original verified", record "Original returned" (BR-DOC-05, 06).
+- **F-ONB-08 Letters, reminders:** welcome letter, day-one information; AI drafts, HR clicks send.
+- **F-ONB-12 Signature tracking:** list of documents to sign, status, scan.
 
-## L4 Trải nghiệm các bên
+## L4 Experience of the parties
 
-- **F-ONB-05 Cổng người mới:** việc cần làm, nộp hồ sơ, thông tin cá nhân, policy, lịch, người liên hệ, hợp đồng, bài thu hoạch. Tài khoản tạm (NFR-SEC-04).
-- **F-ONB-29 Việc tiếp theo:** thẻ cho biết giờ, nơi, gặp ai, mang gì, việc kế tiếp; lấy từ timeline, do code chọn. **Status:** OPEN — chưa được chốt là yêu cầu; prototype tự thêm.
-- **F-ONB-24 Màn theo dõi chung:** 6 giai đoạn, việc theo bên, thông tin chính được ghim, kênh chung / nội bộ; người mới không thấy kênh nội bộ.
-- **F-ONB-25 Hỏi đáp trên cổng:** trái BR-COM-04; chờ Q-27. Thay thế đề xuất: FAQ có tìm kiếm.
-- **F-ONB-09, 10, 11:** định hướng (lịch buổi, điểm danh), bài thu hoạch (ngưỡng đạt), kế hoạch hội nhập phòng ban 30-60-90.
+- **F-ONB-05 New hire portal:** to-dos, document submission, personal information, policies, schedule, contacts, contract, quiz. Temporary account (NFR-SEC-04).
+- **F-ONB-29 Next task:** card with the time, place, whom to meet, what to bring, and the task after that; taken from the timeline and chosen by code. **Status:** OPEN — not confirmed as a requirement; added by the prototype.
+- **F-ONB-24 Shared tracking screen:** 6 stages, work by party, pinned key information, shared / internal channel; the new hire does not see the internal channel.
+- **F-ONB-25 Questions and answers on the portal:** contradicts BR-COM-04; waiting for Q-27. Proposed replacement: searchable FAQ.
+- **F-ONB-09, 10, 11:** orientation (session schedule, attendance), quiz (passing score), department 30-60-90 integration plan.
 
-## L5 AI hỗ trợ
+## L5 AI support
 
-- **F-ONB-26 Agent trong việc checklist:** `/soan`, `/tomtat`, `/viecnho`, `/email`; kết quả có nút Áp dụng.
-- **F-ONB-23 Trợ lý nhập liệu và kế hoạch:** nhập người mới từ eHiring, Excel, OCR, dán danh sách; kiểm tra xung đột lịch; mọi thay đổi chờ HR bấm Áp dụng. **Status:** OPEN (Q-27).
+- **F-ONB-26 Agent in checklist tasks:** `/soan`, `/tomtat`, `/viecnho`, `/email`; results have an Apply button.
+- **F-ONB-23 Assistant for data entry and planning:** import new hires from eHiring, Excel, OCR, or a pasted list; check schedule conflicts; every change waits until HR clicks Apply. **Status:** OPEN (Q-27).
 
-## L6 Kiểm soát, truy vết
+## L6 Control and traceability
 
-- **F-ONB-13 Bảng theo dõi:** tiến độ theo hồ sơ, theo bên; việc trễ; mức sẵn sàng D-1.
-- **F-ONB-22 Tài liệu import / export:** Đã import (nguồn, dùng ở chặng nào); Đã export (ticket, email, nội dung AI; người tạo, cờ có AI) (BR-ONB-19).
-- **F-ONB-15 Đóng hồ sơ:** kiểm tra điều kiện, tạo nhắc đánh giá thử việc (BR-ONB-14).
+- **F-ONB-13 Tracking board:** progress by case and by party; late work; D-1 readiness.
+- **F-ONB-22 Import / export documents:** Imported (source, used in which step); Exported (tickets, emails, AI content; creator, AI flag) (BR-ONB-19).
+- **F-ONB-15 Close the case:** check the conditions, create a reminder for the probation review (BR-ONB-14).

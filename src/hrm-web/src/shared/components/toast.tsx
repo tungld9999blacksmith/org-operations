@@ -7,7 +7,7 @@ type ToastFn = (text: string, kind?: ToastKind) => void
 
 const ToastContext = React.createContext<ToastFn>(() => {})
 
-/** Thông báo ngắn góc dưới phải; tự ẩn sau 4 giây; vùng aria-live cho trình đọc màn hình. */
+/** Short notification in the top-right corner; hides after 4 seconds; aria-live region for screen readers. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<ToastItem[]>([])
   const push = React.useCallback<ToastFn>((text, kind = "success") => {
@@ -18,7 +18,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-2">
+      <div aria-live="polite" className="pointer-events-none fixed top-16 right-4 z-[60] flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-2">
         {items.map((t) => {
           const Icon = t.kind === "success" ? CheckCircle2 : t.kind === "error" ? XCircle : Info
           return (

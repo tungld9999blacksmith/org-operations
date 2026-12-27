@@ -1,14 +1,14 @@
 import { addWorkingDays } from "@/shared/lib/dates"
 
 /**
- * Trạng thái thời gian (BR-ONB-20, BR-OFB-17). Ở mục tiêu V1 do backend tính và trả về `timeStatus`;
- * prototype tính ở client theo đồng hồ demo để mô phỏng.
+ * Time status (BR-ONB-20, BR-OFB-17). In the V1 target the backend calculates and returns it; `timeStatus`;
+ * the prototype calculates it on the client with the demo clock as a simulation.
  */
 export type TimeStatus = "ON_TRACK" | "DUE_SOON" | "OVERDUE" | "DONE_ON_TIME" | "DONE_LATE"
 
 export type TimeInfo = { status: TimeStatus; dueAt: Date; remainingMs: number }
 
-/** Ngưỡng "Sắp đến hạn" đề xuất, chờ HR chốt: 1 ngày làm việc (việc có hạn) hoặc 2 giờ (việc có giờ). */
+/** Threshold for "Due soon" proposed, waiting for HR: 1 working day (deadline tasks) or 2 hours (timed tasks). */
 export const SOON_WORKING_DAYS = 1
 export const SOON_HOURS = 2
 
@@ -27,18 +27,18 @@ export function computeTimeStatus(dueAt: Date, now: Date, opts: { done: boolean;
   return { status: soon ? "DUE_SOON" : "ON_TRACK", dueAt, remainingMs }
 }
 
-/** "45 phút", "3 giờ", "2 ngày". */
+/** "45 minutes", "3 hours", "2 days". */
 export function durationText(ms: number): string {
   const h = Math.abs(ms) / 36e5
-  if (h < 1) return `${Math.max(1, Math.round(h * 60))} phút`
-  if (h < 20) return `${Math.round(h)} giờ`
-  return `${Math.max(1, Math.round(h / 24))} ngày`
+  if (h < 1) return `${Math.max(1, Math.round(h * 60))} minutes`
+  if (h < 20) return `${Math.round(h)} hours`
+  return `${Math.max(1, Math.round(h / 24))} days`
 }
 
 export const TIME_STATUS_LABEL: Record<TimeStatus, string> = {
-  ON_TRACK: "Đúng hạn",
-  DUE_SOON: "Sắp đến hạn",
-  OVERDUE: "Quá hạn",
-  DONE_ON_TIME: "Xong đúng hạn",
-  DONE_LATE: "Xong trễ",
+  ON_TRACK: "On time",
+  DUE_SOON: "Due soon",
+  OVERDUE: "Overdue",
+  DONE_ON_TIME: "Done on time",
+  DONE_LATE: "Done late",
 }

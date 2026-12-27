@@ -13,22 +13,22 @@ public class OnboardingProcessTests
 
     private static OnboardingProcess NewDraft()
     {
-        var created = OnboardingProcess.Create("PRC-2611-001", "Đợt 01/12/2026 · Khối Công nghệ",
+        var created = OnboardingProcess.Create("PRC-2611-001", "Batch 01/12/2026 · Technology Division",
             ProcessType.Batch, Start, Today, actorId: 7, Now);
         Assert.True(created.IsSuccess);
         return created.Value;
     }
 
-    private static PersonDraft Person(string name, string? email = null, string? title = "Kỹ sư phần mềm", long? department = 31) =>
+    private static PersonDraft Person(string name, string? email = null, string? title = "Software Engineer", long? department = 31) =>
         new(name, email, title, department, ManagerId: null, PersonSource.Manual);
 
-    private static StepDraft Step(string title, string? location = "Tầng 5 · Quầy IT", int dayOffset = 0) =>
+    private static StepDraft Step(string title, string? location = "Floor 5 · IT desk", int dayOffset = 0) =>
         new(title, StepPhase.Day1, dayOffset, new TimeOnly(11, 0), new TimeOnly(11, 30), false, location, null);
 
     [Fact]
     public void Create_rejects_start_date_that_is_not_after_today()
     {
-        var result = OnboardingProcess.Create("PRC-2611-001", "Đợt", ProcessType.Batch, Today, Today, 7, Now);
+        var result = OnboardingProcess.Create("PRC-2611-001", "Batch", ProcessType.Batch, Today, Today, 7, Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorCodes.ValidationFailed, result.ErrorCode);
@@ -40,15 +40,15 @@ public class OnboardingProcessTests
     {
         var process = NewDraft();
         process.AddPeople([Person("Nguyễn Hoàng Nam", department: null)], 7, Now);
-        process.AddStep(Step("Nhận máy tính", location: null), Schedule, 7, Now);
-        process.AddStep(Step("Ký hợp đồng", location: " "), Schedule, 7, Now);
+        process.AddStep(Step("Receive laptop", location: null), Schedule, 7, Now);
+        process.AddStep(Step("Sign contract", location: " "), Schedule, 7, Now);
 
         var violations = process.PublishViolations();
 
         Assert.Equal(3, violations.Count);
         Assert.All(violations, v => Assert.Equal(OnboardingProcess.PublishRule, v.Code));
-        Assert.Contains(violations, v => v.Message.Contains("Nhận máy tính"));
-        Assert.Contains(violations, v => v.Message.Contains("Ký hợp đồng"));
+        Assert.Contains(violations, v => v.Message.Contains("Receive laptop"));
+        Assert.Contains(violations, v => v.Message.Contains("Sign contract"));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class OnboardingProcessTests
     {
         var process = NewDraft();
         process.AddPeople([Person("Nguyễn Hoàng Nam", "nam@example.vn"), Person("Trần Thu Hà", "ha@example.vn")], 7, Now);
-        process.AddStep(Step("Nhận máy tính", dayOffset: 0), Schedule, 7, Now);
+        process.AddStep(Step("Receive laptop", dayOffset: 0), Schedule, 7, Now);
 
         var result = process.Publish(Schedule, 7, Now);
 
@@ -73,7 +73,7 @@ public class OnboardingProcessTests
     {
         var process = NewDraft();
         process.AddPeople([Person("Nguyễn Hoàng Nam")], 7, Now);
-        process.AddStep(Step("Nhận máy tính"), Schedule, 7, Now);
+        process.AddStep(Step("Receive laptop"), Schedule, 7, Now);
         Assert.True(process.Publish(Schedule, 7, Now).IsSuccess);
 
         var second = process.Publish(Schedule, 7, Now);
@@ -86,7 +86,7 @@ public class OnboardingProcessTests
     public void Changing_start_date_moves_every_unfinished_due_date()
     {
         var process = NewDraft();
-        process.AddStep(Step("Nhận máy tính", dayOffset: 1), Schedule, 7, Now);
+        process.AddStep(Step("Receive laptop", dayOffset: 1), Schedule, 7, Now);
         var before = process.ActiveSteps.Single().DueAt;
 
         var changed = process.ChangeStartDate(new DateOnly(2026, 12, 7), Today, Schedule, 7, Now);
@@ -103,7 +103,7 @@ public class OnboardingProcessTests
     {
         var process = NewDraft();
         process.AddPeople([Person("Nguyễn Hoàng Nam")], 7, Now);
-        process.AddStep(Step("Nhận máy tính"), Schedule, 7, Now);
+        process.AddStep(Step("Receive laptop"), Schedule, 7, Now);
         Assert.True(process.Publish(Schedule, 7, Now).IsSuccess);
 
         var result = process.AddPeople([Person("Lê Minh Khang")], 7, Now);
@@ -129,7 +129,7 @@ public class OnboardingProcessTests
     public void Not_applicable_prep_task_requires_a_reason()
     {
         var process = NewDraft();
-        var created = process.AddPrepTask(new PrepTaskDraft("Chuẩn bị laptop", PrepAssigneeType.Hr, null, 0, null), Schedule, 7, Now);
+        var created = process.AddPrepTask(new PrepTaskDraft("Prepare laptop", PrepAssigneeType.Hr, null, 0, null), Schedule, 7, Now);
         Assert.True(created.IsSuccess);
 
         var withoutReason = process.UpdatePrepTask(created.Value.Id,

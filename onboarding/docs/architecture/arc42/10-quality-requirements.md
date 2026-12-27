@@ -4,57 +4,57 @@ Mapped to [QG-1 … QG-5](01-introduction-and-goals.md) and the measurable [NFR 
 
 Structure: ID, Quality Attribute, Scenario, Environment, Expected Response, Measurement.
 
-## QR-01 Chặng quá hạn hiện đúng lúc
+## QR-01 An overdue step shows in time
 
 |                       |         |
 | --------------------- | ------- |
 | **ID**                | QR-01   |
 | **Quality Attribute** | Time correctness (QG-1) |
-| **Scenario**          | Kết quả "Bàn giao laptop" hạn 17:00 chưa done; đồng hồ máy chủ qua 17:00 |
-| **Environment**       | Vận hành bình thường |
-| **Expected Response** | Trong ≤ 1 phút, API trả `timeStatus = OVERDUE` cho kết quả, chặng hiện "!", process tăng số chặng quá hạn; sau 24 giờ người giữ nhận nhắc |
-| **Measurement**       | `TIME-ONB-001` với đồng hồ giả (NFR-TIME-01) |
+| **Scenario**          | The result "Hand over the laptop" is due at 17:00 and not done; the server clock passes 17:00 |
+| **Environment**       | Normal operation |
+| **Expected Response** | Within ≤ 1 minute, the API returns `timeStatus = OVERDUE` for the result, the step shows "!", the process increases its count of overdue steps; after 24 hours the holder is reminded |
+| **Measurement**       | `TIME-ONB-001` with a fake clock (NFR-TIME-01) |
 
-## QR-02 Người ngoài phạm vi không xem được giấy tờ
+## QR-02 A person outside the scope cannot see documents
 
 |                       |         |
 | --------------------- | ------- |
 | **ID**                | QR-02   |
 | **Quality Attribute** | Security (QG-2) |
-| **Scenario**          | Quản lý trực tiếp gọi API xem ảnh CCCD của người mới trong team |
-| **Environment**       | Token hợp lệ của quản lý |
-| **Expected Response** | `403`; lượt thử ghi log |
+| **Scenario**          | A direct manager calls the API to view the Citizen ID photo of a new hire in the team |
+| **Environment**       | Valid token of the manager |
+| **Expected Response** | `403`; the attempt is logged |
 | **Measurement**       | `SEC-ONB-002` |
 
-## QR-03 Truy vết tài liệu do AI soạn
+## QR-03 Traceability of documents written by AI
 
 |                       |         |
 | --------------------- | ------- |
 | **ID**                | QR-03   |
 | **Quality Attribute** | Auditability (QG-3) |
-| **Scenario**          | HR nhờ AI tổng hợp mô tả ticket, sửa, bấm Tạo |
-| **Environment**       | Vận hành bình thường |
-| **Expected Response** | Mục Đã export có người tạo, cờ AI; log AI có model, đầu vào đã che, đầu ra; audit ghi tạo ticket |
+| **Scenario**          | HR asks AI to summarize a ticket description, edits it, and clicks Create |
+| **Environment**       | Normal operation |
+| **Expected Response** | The entry in Exported has the creator and the AI flag; the AI log has the model, masked input, and output; the audit records the ticket creation |
 | **Measurement**       | `AUD-ONB-002`, `AI-ONB-001` |
 
-## QR-04 AI lỗi, HR vẫn làm việc
+## QR-04 AI fails, HR keeps working
 
 |                       |         |
 | --------------------- | ------- |
 | **ID**                | QR-04   |
 | **Quality Attribute** | AI safety, availability (QG-4) |
-| **Scenario**          | Dịch vụ OCR không phản hồi khi người mới tải CCCD |
-| **Environment**       | OCR lỗi |
-| **Expected Response** | Tệp vẫn lưu; trả `202`, trường để trống cho nhập tay; HR Admin thấy "Chưa có kết quả OCR" |
+| **Scenario**          | The OCR service does not respond when a new hire uploads a Citizen ID card |
+| **Environment**       | OCR failure |
+| **Expected Response** | The file is still stored; the API returns `202`, the fields are empty for manual entry; HR Admin sees "No OCR result yet" |
 | **Measurement**       | `AI-ONB-005` |
 
-## QR-05 Người mới nộp hồ sơ trên điện thoại
+## QR-05 A new hire submits documents on a phone
 
 |                       |         |
 | --------------------- | ------- |
 | **ID**                | QR-05   |
 | **Quality Attribute** | Usability (QG-5) |
-| **Scenario**          | Người mới chụp và tải 4 giấy tờ trên điện thoại 360 px |
+| **Scenario**          | A new hire photographs and uploads 4 documents on a 360 px phone |
 | **Environment**       | 4G |
-| **Expected Response** | Hoàn thành không cần cuộn ngang; mỗi giấy tờ có kết quả OCR ≤ 15 giây hoặc thông báo xử lý nền |
+| **Expected Response** | Completed without horizontal scrolling; each document has an OCR result in ≤ 15 seconds or a message about background processing |
 | **Measurement**       | `A11Y-ONB-002`, `PERF-ONB-001` |

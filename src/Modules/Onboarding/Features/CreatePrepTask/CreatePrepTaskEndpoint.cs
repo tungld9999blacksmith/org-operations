@@ -20,5 +20,6 @@ internal sealed class CreatePrepTaskEndpoint : IEndpoint
                 })
             .WithName("createPrepTask")
             .WithTags("Processes")
+            .Produces<PrepTaskResponse>(StatusCodes.Status201Created)
             .RequireAuthorization();
 }

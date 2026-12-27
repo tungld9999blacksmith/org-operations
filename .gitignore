@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# deployments: keep the logs folder README (its own .gitignore ignores the rest); never commit env files with secrets
+!deployments/logs/
+deployments/compose/.env*
+!deployments/compose/.env.example

@@ -1,3 +1,6 @@
+using HRM.Notifications.Domain;
+using HRM.Notifications.Infrastructure;
+using HRM.Notifications.Interfaces;
 using HRM.Platform.Abstractions.Endpoints;
 using HRM.Platform.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -15,8 +18,9 @@ public static class NotificationsModule
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddModelAssembly(assembly);
 
-        // Register the module's port → adapter here, for example:
-        // services.AddScoped<IProcessRepository, ProcessRepository>();
+        services.AddScoped<NotificationStore>();
+        services.AddScoped<INotifier>(sp => sp.GetRequiredService<NotificationStore>());
+        services.AddScoped<INotificationRepository>(sp => sp.GetRequiredService<NotificationStore>());
         return services;
     }
 

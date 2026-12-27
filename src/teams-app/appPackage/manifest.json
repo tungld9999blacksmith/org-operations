@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "HRM Ticket",
-    "full": "HRM — tạo và theo dõi ticket"
+    "full": "HRM — create and track tickets"
   },
   "description": {
-    "short": "Tạo, theo dõi, xử lý ticket HRM ngay trong Teams.",
-    "full": "Chat với bot để tạo ticket, nhận và xử lý ticket bằng Adaptive Card, tìm ticket bằng message extension, xem ticket của tôi trong tab."
+    "short": "Create, track and handle HRM tickets right in Teams.",
+    "full": "Chat with the bot to create tickets, receive and handle tickets with Adaptive Cards, find tickets with the message extension, and view my tickets in the tab."
   },
   "icons": {
     "color": "color.png",
@@ -40,11 +40,11 @@
           "commands": [
             {
               "title": "tao ticket",
-              "description": "Tạo ticket mới"
+              "description": "Create a new ticket"
             },
             {
               "title": "ticket cua toi",
-              "description": "Ticket đang chờ tôi xử lý"
+              "description": "Tickets waiting for me"
             }
           ]
         }
@@ -58,7 +58,7 @@
         {
           "id": "searchTickets",
           "type": "query",
-          "title": "Tìm ticket",
+          "title": "Find tickets",
           "context": [
             "compose",
             "commandBox"
@@ -66,14 +66,14 @@
           "parameters": [
             {
               "name": "query",
-              "title": "Mã hoặc tiêu đề"
+              "title": "Code or title"
             }
           ]
         },
         {
           "id": "createTicketFromMessage",
           "type": "action",
-          "title": "Tạo ticket từ tin nhắn",
+          "title": "Create ticket from message",
           "context": [
             "message"
           ],
@@ -95,7 +95,7 @@
   "staticTabs": [
     {
       "entityId": "my-tickets",
-      "name": "Ticket của tôi",
+      "name": "My tickets",
       "contentUrl": "${{HRM_PUBLIC_URL}}/teams/tickets",
       "scopes": [
         "personal"
@@ -103,7 +103,7 @@
     },
     {
       "entityId": "new-ticket",
-      "name": "Tạo ticket",
+      "name": "Create ticket",
       "contentUrl": "${{HRM_PUBLIC_URL}}/teams/tickets/new",
       "scopes": [
         "personal"

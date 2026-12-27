@@ -2,23 +2,24 @@
 
 > Design status: TARGET V1
 >
-> Implementation status: PARTIAL — backend has the 15 process-setup operations (sprint 2, FEAT-ONB-001) in `hrm/src/Modules/Onboarding`; all other operations are contract only. See `hrm/src/RUNNING_LOCAL_BACKEND.MD` §8.
+> Implementation status: IMPLEMENTED in the backend (`src/Modules/Onboarding`, `src/Modules/TicketManagement`, `src/Modules/Notifications`, `src/Modules/Organization`) with the limits listed in [Implementation status](#implementation-status). The frontend is not connected to the new operations.
 
 ## Overview
 
 This is the API contract for HRM · Onboarding. The contract is defined in `openapi.yaml` and is the source of truth for HTTP paths, methods, request and response bodies, authentication, errors, and role access.
 
-`openapi.yaml` được sinh từ một mô tả gọn để giữ nhất quán (61 operation, 54 path); sửa ở mô tả rồi sinh lại, không sửa tay từng dòng.
+The contract has 67 operations. After a change, regenerate [permissions.md](../permissions.md) with `tools/docs/gen-permissions.mjs`.
 
 ## API scope
 
-- Templates — mẫu onboarding
-- Processes, Steps — process, người mới, chặng, khác nhau theo người, phát hành, đổi D0
-- Assignment, Outcomes, Preparation — chỉ định, lịch rảnh, ticket tuỳ chỉnh, kết quả cần đạt, checklist chuẩn bị
-- Execution tickets — phần nền tảng ticket M3 mà Onboarding dùng
-- Tracking — bảng theo dõi, hồ sơ, trạng thái thời gian, kênh theo dõi chung, đóng hồ sơ
-- Documents review, Portal — giấy tờ, OCR, đối chiếu; cổng người mới
+- Templates — onboarding templates
+- Processes, Steps — processes, new hires, steps, values per person, publishing, change of D0
+- Assignment, Outcomes, Preparation — assignment, availability, custom tickets, expected results, preparation checklist
+- Execution tickets — the part of the M3 ticket platform that Onboarding uses
+- Tracking — tracking board, cases, time status, shared tracking channel, closing a case
+- Documents review, Portal — documents, OCR, verification; new hire portal
 - Mail, Library, Integration, AI
+- Organization, Notifications — departments and in-app notifications the screens need
 
 ## Base URLs
 
@@ -32,19 +33,19 @@ This is the API contract for HRM · Onboarding. The contract is defined in `open
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-Nhân viên lấy token từ SSO công ty (OIDC). Người mới dùng tài khoản tạm của cổng; token chỉ có vai trò `NEW_HIRE` và một `caseId`, hết hiệu lực khi có tài khoản chính thức hoặc hồ sơ huỷ (NFR-SEC-04). Không có operation public. Thời hạn token, refresh theo cấu hình SSO.
+Employees get a token from the company SSO (OIDC). New hires use a temporary portal account; the token has only the role `NEW_HIRE` and one `caseId`and is valid until the official account exists or the case is cancelled (NFR-SEC-04). There are no public operations. Token lifetime and refresh follow the SSO configuration.
 
 ## Content types
 
-- `application/json` — request/response thông thường
+- `application/json` — normal request/response
 - `application/problem+json` — error responses
-- `multipart/form-data` — tải giấy tờ, nhập danh sách người mới, tài liệu import
+- `multipart/form-data` — uploading documents, importing the list of new hires, imported documents
 
 ## Dates, times and time status
 
-- Dates use `YYYY-MM-DD`; date-times use ISO 8601 UTC; client hiển thị theo `Asia/Ho_Chi_Minh`.
-- Mọi chặng, kết quả cần đạt, việc chuẩn bị, ticket trả `dueAt` và `timeStatus` (`ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE`). Hai trường này **chỉ đọc**, do backend tính (ADR-006, BR-ONB-20). Lọc bằng `?timeStatus=OVERDUE`.
-- `dayOffset` là số ngày làm việc so với D0, theo lịch làm việc của công ty.
+- Dates use `YYYY-MM-DD`; date-times use ISO 8601 UTC; the client shows them in `Asia/Ho_Chi_Minh`.
+- Every step, expected result, preparation task, and ticket returns `dueAt` and `timeStatus` (`ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE`). Both fields are **read-only** and calculated by the backend (ADR-006, BR-ONB-20). Filter with `?timeStatus=OVERDUE`.
+- `dayOffset` is the number of working days relative to D0, by the working calendar of the company.
 
 ## Pagination
 
@@ -56,13 +57,13 @@ Nhân viên lấy token từ SSO công ty (OIDC). Người mới dùng tài kho�
 
 - `ONB_HR` — HR Onboarding
 - `ONB_HR_ADMIN` — HR Admin
-- `NEW_HIRE` — Người mới
-- `LINE_MANAGER` — Quản lý trực tiếp
+- `NEW_HIRE` — New hire
+- `LINE_MANAGER` — Direct manager
 - `BUDDY` — Buddy
-- `SUPPORT_STAFF` — IT, Hành chính, An ninh, C&B, L&D
-- `SUPPORT_LEAD` — Trưởng bộ phận
+- `SUPPORT_STAFF` — IT, Administration, Security, C&B, L&D
+- `SUPPORT_LEAD` — Department lead
 
-`x-roles` liệt kê vai trò được gọi operation. `x-scope` ghi phạm vi dữ liệu: `own` (của chính mình), `team`, `mentee`, `assigned` (được giao), `dept`, `all`. Đối tượng ngoài phạm vi trả `404` để không lộ sự tồn tại.
+`x-roles` lists the roles that may call the operation. `x-scope` states the data scope: `own` (own data), `team`, `mentee`, `assigned` (assigned), `dept`, `all`. An object outside the scope returns `404` so that its existence is not revealed.
 
 ## Errors
 
@@ -88,11 +89,11 @@ Primary `errorCode` values:
   "title": "Process cannot be published",
   "status": 422,
   "errorCode": "PUBLISH_VALIDATION_FAILED",
-  "detail": "2 lỗi cần sửa trước khi phát hành",
+  "detail": "2 errors must be fixed before publishing",
   "traceId": "00-4bf92f35-01",
   "violations": [
-    { "rule": "BR-ONB-16", "target": "step:812", "message": "Chặng chưa có địa điểm" },
-    { "rule": "BR-ONB-16", "target": "step:815", "message": "Chặng đang bị từ chối" }
+    { "rule": "BR-ONB-16", "target": "step:812", "message": "The step has no location" },
+    { "rule": "BR-ONB-16", "target": "step:815", "message": "The step is declined" }
   ]
 }
 ```
@@ -110,8 +111,8 @@ curl "http://localhost:5000/api/v1/onboarding/processes?status=RUNNING&timeStatu
 curl -X POST http://localhost:5000/api/v1/onboarding/processes \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"type":"BATCH","name":"Đợt 01/12/2026 · Khối Công nghệ","startDate":"2026-12-01","templateId":12,
-       "people":[{"fullName":"Nguyễn Hoàng Nam","jobTitle":"Kỹ sư phần mềm","departmentId":31,"source":"MANUAL"}]}'
+  -d '{"type":"BATCH","name":"Batch 01/12/2026 · Technology Division","startDate":"2026-12-01","templateId":12,
+       "people":[{"fullName":"Nguyễn Hoàng Nam","jobTitle":"Software Engineer","departmentId":31,"source":"MANUAL"}]}'
 ```
 
 ## Sample cURL: decline an execution ticket
@@ -120,7 +121,7 @@ curl -X POST http://localhost:5000/api/v1/onboarding/processes \
 curl -X POST http://localhost:5000/api/v1/tickets/execution/4097/decline \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"reason":"Nghỉ phép ngày 01/12/2026"}'
+  -d '{"reason":"On leave on 01/12/2026"}'
 ```
 
 ## View and validate
@@ -134,17 +135,28 @@ npx @redocly/cli bundle docs/api/openapi.yaml
 
 **Status:** ACCEPTED
 
-- `requestAiSuggestion` chỉ tạo gợi ý `PENDING`; không đổi dữ liệu nghiệp vụ.
-- `applyAiSuggestion` ghi dữ liệu qua component sở hữu, với quyền người gọi; ghi log AI và audit.
-- Nội dung AI trong ticket, email mang `aiGenerated=true` và vào Đã export khi người dùng tạo/gửi (BR-ONB-19).
+- `requestAiSuggestion` only creates suggestions `PENDING`; it does not change business data.
+- `applyAiSuggestion` writes data through the owning component with the permissions of the caller; it writes the AI log and the audit.
+- AI content in tickets and emails carries `aiGenerated=true` and enters Exported when the user creates or sends it (BR-ONB-19).
 
 ## Assignment policy
 
-**Status:** ACCEPTED (nguồn lịch rảnh OPEN — Q-28)
+**Status:** ACCEPTED (source of availability OPEN — Q-28)
 
-- `assignStep` với người đang bận trả `409 ASSIGNEE_BUSY` trừ khi `confirmBusy=true`.
-- Hạn chấp nhận mặc định 17:00 ngày làm việc kế tiếp; quá hạn thì nhắc, sau đó báo HR (BR-ONB-17).
+- `assignStep` for a busy person returns `409 ASSIGNEE_BUSY` unless `confirmBusy=true`.
+- The default acceptance deadline is 17:00 on the next working day; when it passes, a reminder is sent, then HR is informed (BR-ONB-17).
 
 ## Implementation status
 
-Partial. Backend có 15 operation process setup (createProcess … publishProcess); 46 operation còn lại chỉ có contract. Chưa lint bằng Redocly trong CI; đã kiểm tra nội bộ: mọi `$ref` phân giải được, `operationId` không trùng, tham số path khớp.
+All 67 operations exist in the backend. The paths, query parameters, and body fields of the contract were compared with the OpenAPI document of the running API on 2026-12-27.
+
+Limits:
+
+- **OCR is a fake adapter in Development and switched off elsewhere.** See [ocr-integration.md](../../../technical-notebook/backend/guide/ocr-integration.md).
+- AI operations return `500` until `Ai:Enabled` and a model are configured.
+- `ProcessUpdate.notes` and the `note` of `importProcessPeople` are accepted but not stored.
+- `submitDocuments` returns `400 VALIDATION_FAILED` for missing documents, because no error code exists for the `422` (API-ONB-004-Q4).
+- `sendMail` does not stop a second letter (API-ONB-003-Q1).
+- Departments and employees come from demo data until the organization source is connected.
+
+Redocly lint does not run in CI yet.

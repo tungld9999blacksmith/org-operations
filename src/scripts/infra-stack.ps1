@@ -1,25 +1,25 @@
 ﻿<#
 .SYNOPSIS
-    Quản lý hạ tầng local của HRM bằng Docker: PostgreSQL, Redis, RedisInsight, Qdrant.
+    Manages the HRM local infrastructure with Docker: PostgreSQL, Redis, RedisInsight, Qdrant.
 
 .DESCRIPTION
-    Dùng docker-compose.infra.yml. Đây là stack phải chạy đầu tiên: file này tạo network
-    "hrm-net" để backend, observability và frontend nối vào. Volume có tên cố định nên dữ liệu
-    được giữ khi down. Chỉ "clean" mới xoá volume.
+    Uses docker-compose.infra.yml. This stack must run first: the file creates the network
+    "hrm-net" that backend, observability and frontend join. Volumes have fixed names, so data
+    is kept on down. Only "clean" deletes the volumes.
 
 .PARAMETER Action
-    up     : khởi động (mặc định), chờ PostgreSQL và Redis healthy
-    wait   : chỉ chờ PostgreSQL và Redis healthy, không khởi động
-    down   : dừng và xoá container, GIỮ volume
-    ps     : trạng thái container
-    logs   : log realtime (Ctrl+C để thoát)
-    clean  : down + xoá volume. MẤT DỮ LIỆU. Hỏi xác nhận, trừ khi có -Force
+    up     : start (default), wait until PostgreSQL and Redis are healthy
+    wait   : only wait until PostgreSQL and Redis are healthy, do not start
+    down   : stop and remove containers, KEEP volumes
+    ps     : container status
+    logs   : realtime log (Ctrl+C to exit)
+    clean  : down + delete volumes. DATA IS LOST. Asks for confirmation unless -Force is set
 
 .PARAMETER TimeoutSec
-    Thời gian tối đa chờ healthy, tính bằng giây. Mặc định 120.
+    Maximum time to wait for healthy, in seconds. Default 120.
 
 .PARAMETER Force
-    Bỏ qua hỏi xác nhận khi clean.
+    Skips the confirmation for clean.
 
 .EXAMPLE
     .\scripts\infra-stack.ps1 up
@@ -44,49 +44,49 @@ Assert-Docker
 
 switch ($Action) {
     "up" {
-        Write-Info "Khởi động hạ tầng (postgres, redis, redisinsight, qdrant)..."
+        Write-Info "Starting infrastructure (postgres, redis, redisinsight, qdrant)..."
         Test-PortFree 5432
         Test-PortFree 6379
-        if ((Invoke-Compose $Files @("up", "-d")) -ne 0) { Write-Err "Khởi động thất bại."; exit 1 }
+        if ((Invoke-Compose $Files @("up", "-d")) -ne 0) { Write-Err "Startup failed."; exit 1 }
 
         $pg = Get-ServiceContainer $Files "postgres"
         $rd = Get-ServiceContainer $Files "redis"
-        if (-not (Wait-ContainerReady $pg $TimeoutSec)) { Write-Err "PostgreSQL chưa healthy sau $TimeoutSec giây. Xem: .\scripts\infra-stack.ps1 logs"; exit 1 }
-        if (-not (Wait-ContainerReady $rd $TimeoutSec)) { Write-Err "Redis chưa healthy sau $TimeoutSec giây."; exit 1 }
+        if (-not (Wait-ContainerReady $pg $TimeoutSec)) { Write-Err "PostgreSQL is not healthy after $TimeoutSec seconds. See: .\scripts\infra-stack.ps1 logs"; exit 1 }
+        if (-not (Wait-ContainerReady $rd $TimeoutSec)) { Write-Err "Redis is not healthy after $TimeoutSec seconds."; exit 1 }
 
         Invoke-Compose $Files @("ps") | Out-Null
         Write-Ok "PostgreSQL : localhost:5432  (database hrm, user hrm)"
         Write-Ok "Redis      : localhost:6379"
         Write-Ok "RedisInsight: http://localhost:5540"
         Write-Ok "Qdrant     : http://localhost:6333"
-        Write-Info "Bước tiếp theo: chạy backend. Xem technical-notebook/RUN_LOCAL_DEBUG_BACKEND_VS2026.md"
+        Write-Info "Next step: run the backend. See technical-notebook/RUN_LOCAL_DEBUG_BACKEND_VS2026.md"
     }
     "wait" {
         $pg = Get-ServiceContainer $Files "postgres"
         $rd = Get-ServiceContainer $Files "redis"
-        if (-not $pg -or -not $rd) { Write-Err "Hạ tầng chưa chạy. Chạy: .\scripts\infra-stack.ps1 up"; exit 1 }
-        if (Wait-ContainerReady $pg $TimeoutSec) { Write-Ok "PostgreSQL sẵn sàng." } else { Write-Err "PostgreSQL chưa sẵn sàng."; exit 1 }
-        if (Wait-ContainerReady $rd $TimeoutSec) { Write-Ok "Redis sẵn sàng." } else { Write-Err "Redis chưa sẵn sàng."; exit 1 }
+        if (-not $pg -or -not $rd) { Write-Err "The infrastructure is not running. Run: .\scripts\infra-stack.ps1 up"; exit 1 }
+        if (Wait-ContainerReady $pg $TimeoutSec) { Write-Ok "PostgreSQL is ready." } else { Write-Err "PostgreSQL is not ready."; exit 1 }
+        if (Wait-ContainerReady $rd $TimeoutSec) { Write-Ok "Redis is ready." } else { Write-Err "Redis is not ready."; exit 1 }
     }
     "down" {
-        Write-Info "Dừng và xoá container hạ tầng (giữ volume)..."
+        Write-Info "Stopping and removing infrastructure containers (volumes are kept)..."
         if ((Invoke-Compose $Files @("down")) -ne 0) { exit 1 }
-        Write-Ok "Đã dừng. Dữ liệu còn trong volume hrm_*."
+        Write-Ok "Stopped. Data remains in the hrm_* volumes."
     }
     "ps" {
         Invoke-Compose $Files @("ps") | Out-Null
     }
     "logs" {
-        Write-Info "Log realtime (Ctrl+C để thoát)..."
+        Write-Info "Realtime log (Ctrl+C to exit)..."
         Invoke-Compose $Files @("logs", "-f", "--tail=100") | Out-Null
     }
     "clean" {
-        Write-Warn "Thao tác này xoá volume hrm_postgres-data, hrm_redis-data, hrm_qdrant-data và các volume khác của hạ tầng."
+        Write-Warn "This deletes the volumes hrm_postgres-data, hrm_redis-data, hrm_qdrant-data and the other infrastructure volumes."
         if (-not $Force) {
-            $answer = Read-Host "Gõ YES để xác nhận"
-            if ($answer -ne "YES") { Write-Info "Đã huỷ."; exit 0 }
+            $answer = Read-Host "Type YES to confirm"
+            if ($answer -ne "YES") { Write-Info "Cancelled."; exit 0 }
         }
         if ((Invoke-Compose $Files @("down", "-v")) -ne 0) { exit 1 }
-        Write-Ok "Đã xoá container và volume hạ tầng."
+        Write-Ok "Infrastructure containers and volumes deleted."
     }
 }

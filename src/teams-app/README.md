@@ -1,17 +1,17 @@
-# Gói ứng dụng Teams — HRM Ticket
+# Teams application package — HRM Ticket
 
-Gói cài Teams cho kênh ticket (ADR-022). Biến `${{...}}` được Microsoft 365 Agents Toolkit (trước là Teams Toolkit) thay khi đóng gói.
+Teams installation package for the ticket channel (ADR-022). Variables `${{...}}` are replaced by the Microsoft 365 Agents Toolkit (formerly Teams Toolkit) when packaging.
 
-| Thành phần | Ở đâu trong hệ thống |
+| Component | Where in the system |
 |---|---|
-| Chat Bot | `hrm-api` endpoint `/api/messages` (module `TeamsIntegration`, Microsoft 365 Agents SDK), đăng ký qua Azure Bot Service |
-| Message Extension (tìm, tạo từ tin nhắn, unfurl link) | Cùng bot, slice `SearchTickets`, `CreateTicketFromMessage`, `LinkUnfurl` |
-| Adaptive Card (Universal Actions `Action.Execute`) | Mẫu ở `TeamsIntegration/Common/Cards`, xử lý ở slice `SubmitTicketCard` |
-| Tab cá nhân | Trang React `hrm-web` route `/teams/tickets`, SSO bằng `@microsoft/teams-js` + token on-behalf-of |
+| Chat Bot | `hrm-api` endpoint `/api/messages` (module `TeamsIntegration`, Microsoft 365 Agents SDK), registered through Azure Bot Service |
+| Message Extension (search, create from message, unfurl link) | Same bot, slice `SearchTickets`, `CreateTicketFromMessage`, `LinkUnfurl` |
+| Adaptive Card (Universal Actions `Action.Execute`) | Templates in `TeamsIntegration/Common/Cards`, handled in slice `SubmitTicketCard` |
+| Personal tab | React page `hrm-web` route `/teams/tickets`, SSO with `@microsoft/teams-js` + token on-behalf-of |
 
-Cần chuẩn bị (thuộc IT, cùng quyết định IdP ADR-016):
+To prepare (owned by IT, together with the IdP decision ADR-016):
 
-1. App registration Entra ID cho Tab SSO (`AAD_APP_CLIENT_ID`) và cho Bot (`BOT_ID`), cùng tenant với IdP của HRM.
-2. Azure Bot resource trỏ tới `https://<host>/api/messages`, bật kênh Microsoft Teams.
-3. Icon `color.png` (192×192) và `outline.png` (32×32, trong suốt) đặt cạnh `manifest.json`.
-4. Dev: Dev Tunnels để Teams gọi được máy cục bộ.
+1. App registration Entra ID cho Tab SSO (`AAD_APP_CLIENT_ID`) and for the Bot (`BOT_ID`), in the same tenant as the HRM IdP.
+2. Azure Bot resource pointing to `https://<host>/api/messages`, with the Microsoft Teams channel enabled.
+3. Icon `color.png` (192×192) and `outline.png` (32×32, transparent) placed next to `manifest.json`.
+4. Development: Dev Tunnels so Teams can call the local machine.

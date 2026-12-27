@@ -6,13 +6,13 @@ internal sealed class UpdatePrepTaskValidator : AbstractValidator<UpdatePrepTask
 {
     public UpdatePrepTaskValidator()
     {
-        RuleFor(x => x.PrepTaskId).GreaterThan(0).WithMessage("Mã việc chuẩn bị không hợp lệ.");
+        RuleFor(x => x.PrepTaskId).GreaterThan(0).WithMessage("The prep task ID is not valid.");
         RuleFor(x => x.Patch.AssigneeRef)
-            .MaximumLength(100).WithMessage("Mã bên thực hiện tối đa 100 ký tự.");
+            .MaximumLength(100).WithMessage("The performing party ID can have at most 100 characters.");
         RuleFor(x => x.Patch.NotApplicableReason)
-            .MaximumLength(1000).WithMessage("Lý do không áp dụng tối đa 1000 ký tự.");
+            .MaximumLength(1000).WithMessage("The not-applicable reason can have at most 1000 characters.");
         RuleFor(x => x.Patch.AssigneeType)
-            .IsInEnum().WithMessage("Bên thực hiện không hợp lệ.")
+            .IsInEnum().WithMessage("The performing party is not valid.")
             .When(x => x.Patch.AssigneeType is not null);
     }
 }

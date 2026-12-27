@@ -1,106 +1,106 @@
-# M1 — Onboarding: OCR và AI kiểm tra hồ sơ
+# M1 — Onboarding: OCR and AI document check
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md) · [Requirements](01-requirements.md) · Feature: F-ONB-06, F-ONB-07 · Rule: `BR-DOC-*` trong [business-rules.md](../requirements/business-rules.md)
+[← Back to README](../README.md) · [Requirements](01-requirements.md) · Feature: F-ONB-06, F-ONB-07 · Rule: `BR-DOC-*` in [business-rules.md](../requirements/business-rules.md)
 
-Nguồn: mindmap nhánh **Thủ tục** (Nhập liệu và trích xuất; Đối chiếu và xác minh), biên bản họp 15/11 mục 5.
+Source: mind map branch **Procedures** (Data entry and extraction; Comparison and verification), minutes of the meeting of 15/11, section 5.
 
-## 1. Mục tiêu
+## 1. Goals
 
-1. Nhân viên mới nộp giấy tờ một lần, không phải gõ lại thông tin.
-2. HR Admin chỉ rà chỗ hệ thống không chắc, không nhập tay toàn bộ.
-3. Phát hiện sớm hồ sơ thiếu, hết hạn, bất nhất, hoặc bản cứng khác bản mềm.
+1. The new hire submits documents once and does not retype information.
+2. HR Admin reviews only what the system is not sure about and does not enter everything by hand.
+3. Detect missing, expired, or mismatched documents early, and paper copies that differ from the digital ones.
 
-Hệ thống **không** kết luận giấy tờ là giả. Hệ thống chỉ nêu dấu hiệu cần người kiểm tra.
+The system does **not** conclude that a document is forged. It only names signs that a person must check.
 
-## 2. Danh mục giấy tờ
+## 2. Document catalog
 
-Danh mục đề xuất, cần HR và Pháp chế chốt (Q-04). "Giữ bản gốc: Không" theo BR-DOC-06.
+Proposed catalog; HR and Legal must confirm it (Q-04). "Keep the original: No" by BR-DOC-06.
 
-| Mã | Giấy tờ | Bắt buộc | Được nợ | Trường trích xuất chính | Giữ bản gốc |
+| ID | Document | Required | May be deferred | Main extracted fields | Keep the original |
 |---|---|---|---|---|---|
-| DOC-01 | CCCD / Căn cước | Có | Không | Số, họ tên, ngày sinh, giới tính, quê quán, nơi thường trú, ngày cấp, ngày hết hạn | Không |
-| DOC-02 | Sơ yếu lý lịch | Có | Có | Họ tên, ngày sinh, địa chỉ, quá trình học tập, công tác, thân nhân | Có (bản nộp) |
-| DOC-03 | Bằng cấp cao nhất | Có | Có | Họ tên, ngày sinh, trường, ngành, xếp loại, năm tốt nghiệp, số hiệu bằng | Không |
-| DOC-04 | Chứng chỉ theo yêu cầu vị trí | Theo vị trí | Có | Tên chứng chỉ, nơi cấp, ngày cấp, ngày hết hạn | Không |
-| DOC-05 | Giấy khai sinh | Có | Có | Họ tên, ngày sinh, nơi sinh, cha, mẹ | Không |
-| DOC-06 | Giấy khám sức khoẻ | Có | Có | Ngày khám, nơi khám, kết luận đủ sức khoẻ (**không** trích chi tiết bệnh lý) | Có (bản nộp) |
-| DOC-07 | Ảnh thẻ | Có | Không | — (kiểm tra kích thước, nền) | — |
-| DOC-08 | Sổ BHXH / mã số BHXH | Nếu đã có | Có | Mã số BHXH, họ tên | Theo quy định BHXH |
-| DOC-09 | Mã số thuế cá nhân | Nếu đã có | Có | Mã số thuế | — |
-| DOC-10 | Thông tin tài khoản ngân hàng | Có | Có | Số tài khoản, ngân hàng, chủ tài khoản | — |
-| DOC-11 | Quyết định thôi việc nơi cũ | Theo vị trí | Có | Đơn vị, ngày thôi việc | Không |
-| DOC-12 | Giấy tờ người phụ thuộc | Nếu đăng ký giảm trừ | Có | Họ tên, quan hệ, ngày sinh, số định danh | Không |
+| DOC-01 | Citizen ID card | Yes | No | Number, full name, date of birth, gender, place of origin, permanent address, issue date, expiry date | No |
+| DOC-02 | Personal résumé | Yes | Yes | Full name, date of birth, address, education, work history, relatives | Yes (submitted copy) |
+| DOC-03 | Highest degree | Yes | Yes | Full name, date of birth, school, major, grade, graduation year, degree number | No |
+| DOC-04 | Certificates required by the position | By position | Yes | Certificate name, issuer, issue date, expiry date | No |
+| DOC-05 | Birth certificate | Yes | Yes | Full name, date of birth, place of birth, father, mother | No |
+| DOC-06 | Health certificate | Yes | Yes | Examination date, place, conclusion of fitness (medical details are **not** extracted) | Yes (submitted copy) |
+| DOC-07 | ID photo | Yes | No | — (size and background check) | — |
+| DOC-08 | Social insurance book / number | If available | Yes | Social insurance number, full name | By social insurance rules |
+| DOC-09 | Personal tax code | If available | Yes | Tax code | — |
+| DOC-10 | Bank account information | Yes | Yes | Account number, bank, account holder | — |
+| DOC-11 | Termination decision of the previous employer | By position | Yes | Company, termination date | No |
+| DOC-12 | Documents of dependants | If registering a deduction | Yes | Full name, relationship, date of birth, identity number | No |
 
-## 3. Luồng xử lý
+## 3. Processing flow
 
 ```mermaid
 flowchart TD
-    A["Nhân viên tải ảnh / PDF"] --> B{"Chất lượng ảnh đạt?"}
-    B -- "Không" --> A1["Yêu cầu chụp lại, nêu lý do"]
-    B -- "Đạt" --> C["AI phân loại giấy tờ"]
-    C --> D{"Đúng loại đang yêu cầu?"}
-    D -- "Không" --> D1["Hỏi lại nhân viên:<br/>chuyển sang đúng mục?"]
-    D -- "Đúng" --> E["OCR trích xuất trường<br/>+ độ tin cậy từng trường"]
-    E --> F{"Độ tin cậy ≥ ngưỡng?"}
-    F -- "Có" --> G["Tự điền, nhãn 'AI gợi ý'"]
-    F -- "Không" --> H["Để trống, hiện gợi ý<br/>+ ảnh vùng tương ứng"]
-    G --> I["Nhân viên xem, sửa, gửi"]
+    A["Employee uploads a photo / PDF"] --> B{"Image quality sufficient?"}
+    B -- "No" --> A1["Ask for a new photo, give the reason"]
+    B -- "Sufficient" --> C["AI classifies the document"]
+    C --> D{"The requested type?"}
+    D -- "No" --> D1["Ask the employee:<br/>move to the right item?"]
+    D -- "Correct" --> E["OCR extracts the fields<br/>+ confidence per field"]
+    E --> F{"Confidence ≥ threshold?"}
+    F -- "Yes" --> G["Fill in, label 'AI suggestion'"]
+    F -- "No" --> H["Leave empty, show the suggestion<br/>+ image area"]
+    G --> I["Employee checks, corrects, submits"]
     H --> I
-    I --> J["Code: kiểm tra đầy đủ,<br/>hạn, định dạng, so khớp chéo"]
-    J --> K["AI: tóm tắt các điểm<br/>cần HR xem"]
-    K --> L["HR Admin rà, xác nhận<br/>từng trường dưới ngưỡng"]
-    L --> M{"Chấp nhận?"}
-    M -- "Cần bổ sung" --> A
-    M -- "Chấp nhận" --> N["Ghi vào hồ sơ nhân sự"]
-    N --> O["D0: đối chiếu bản cứng"]
-    O --> P{"Khớp?"}
-    P -- "Khớp" --> Q["Đã đối chiếu bản gốc"]
-    P -- "Lệch" --> R["Quét lại bản cứng,<br/>ghi chênh lệch, HR quyết"]
+    I --> J["Code: check completeness,<br/>expiry, format, cross-match"]
+    J --> K["AI: summarize the points<br/>HR needs to see"]
+    K --> L["HR Admin reviews and confirms<br/>each field below the threshold"]
+    L --> M{"Accept?"}
+    M -- "More information needed" --> A
+    M -- "Accepted" --> N["Write to the employee record"]
+    N --> O["D0: check the paper copy"]
+    O --> P{"Match?"}
+    P -- "Match" --> Q["Original verified"]
+    P -- "Different" --> R["Scan the paper copy again,<br/>record the difference, HR decides"]
 ```
 
-## 4. Các lớp kiểm tra
+## 4. Layers of checks
 
-| # | Kiểm tra | Ai làm | Ví dụ | Kết quả |
+| # | Check | Done by | Example | Result |
 |---|---|---|---|---|
-| C1 | Chất lượng ảnh: mờ, loá, cắt góc, nghiêng | AI | Ảnh CCCD mất góc phải | Yêu cầu chụp lại |
-| C2 | Phân loại giấy tờ | AI | Tải bằng lái vào mục CCCD | Hỏi lại nhân viên |
-| C3 | Trích xuất trường | AI (OCR) | Số CCCD, ngày sinh | Giá trị + độ tin cậy |
-| C4 | Định dạng | Code | Số CCCD 12 chữ số; ngày hợp lệ | Lỗi định dạng |
-| C5 | Hạn hiệu lực | Code | CCCD hết hạn trong 60 ngày; giấy khám sức khoẻ quá 6 tháng | Cờ "Sắp/đã hết hạn" |
-| C6 | Đầy đủ | Code | Thiếu bằng cấp, chưa chọn "bổ sung sau" | Cờ "Thiếu" |
-| C7 | Nhất quán giữa các giấy tờ | Code so khớp, AI giải thích | Ngày sinh trên CCCD ≠ trên bằng; tên khác dấu | Cờ "Bất nhất", chỉ rõ hai nguồn |
-| C8 | Nhất quán với dữ liệu tuyển dụng | Code | Trường, năm tốt nghiệp khác CV đã nộp | Cờ "Khác hồ sơ ứng tuyển" |
-| C9 | Dấu hiệu bất thường trên ảnh | AI | Vùng chữ khác phông, có dấu chỉnh sửa | Cờ "Cần kiểm tra bản gốc" — **không** ghi "giả mạo" |
-| C10 | Đối chiếu bản cứng – bản mềm | HR Admin; AI hỗ trợ so bản quét lại | Bản gốc có ngày cấp khác bản đã nộp | "Đã đối chiếu" hoặc ghi chênh lệch |
-| C11 | Thay đổi thông tin về sau | Code + HR | Nhân viên đổi CCCD, đổi địa chỉ | Rà trước khi cập nhật, lưu lịch sử |
+| C1 | Image quality: blur, glare, cut corners, skew | AI | Citizen ID photo without the right corner | Ask for a new photo |
+| C2 | Document classification | AI | Driving licence uploaded under Citizen ID | Ask the employee |
+| C3 | Field extraction | AI (OCR) | Citizen ID number, date of birth | Value + confidence |
+| C4 | Format | Code | Citizen ID number has 12 digits; valid date | Format error |
+| C5 | Validity period | Code | Citizen ID expires within 60 days; health certificate older than 6 months | Flag "Expiring/expired" |
+| C6 | Completeness | Code | Degree missing, not marked "submit later" | Flag "Missing" |
+| C7 | Consistency between documents | Code matches, AI explains | Date of birth on the Citizen ID ≠ on the degree; name with different diacritics | Flag "Mismatch", names both sources |
+| C8 | Consistency with recruitment data | Code | School or graduation year differs from the submitted CV | Flag "Differs from the application" |
+| C9 | Unusual signs in the photo | AI | Text area in a different font, signs of editing | Flag "Check against the original" — **never** writes "forged" |
+| C10 | Compare paper and digital copies | HR Admin; AI helps to compare the new scan | The original has an issue date that differs from the submitted copy | "Verified" or the difference is recorded |
+| C11 | Later changes of information | Code + HR | The employee changes the Citizen ID or address | Review before the update, keep the history |
 
-## 5. Ngưỡng tin cậy
+## 5. Confidence thresholds
 
-Ngưỡng là tham số cấu hình, giá trị cần chốt sau khi thử trên mẫu giấy tờ thật (Q-06).
+The thresholds are configuration parameters; values are decided after a trial on real document samples (Q-06).
 
-| Nhóm trường | Ví dụ | Xử lý |
+| Field group | Example | Handling |
 |---|---|---|
-| **Định danh** | Số CCCD, họ tên, ngày sinh, số tài khoản, mã số thuế, mã BHXH | Dù độ tin cậy cao, **HR Admin vẫn phải xác nhận** (BR-DOC-03) |
-| **Thông thường** | Địa chỉ, trường, ngành, nơi cấp | ≥ ngưỡng: tự điền · dưới ngưỡng: để trống kèm gợi ý |
-| **Văn bản tự do** | Quá trình công tác trong sơ yếu lý lịch | Không tự điền; lưu kèm ảnh để tra cứu |
+| **Identity** | Citizen ID number, full name, date of birth, account number, tax code, social insurance number | Even with high confidence, **HR Admin must confirm** (BR-DOC-03) |
+| **Ordinary** | Address, school, major, issuer | ≥ threshold: filled in · below the threshold: empty with a suggestion |
+| **Free text** | Work history in the personal résumé | Not filled in; stored with the image for reference |
 
-## 6. Màn hình cần có (đầu vào cho bước 2 — IA)
+## 6. Screens needed (input for step 2 — IA)
 
-| Màn hình | Người dùng | Nội dung chính |
+| Screen | User | Main content |
 |---|---|---|
-| Nộp hồ sơ | Nhân viên mới | Danh sách giấy tờ, trạng thái từng loại, tải lên, xem và sửa thông tin trích xuất |
-| Kiểm tra hồ sơ | HR Admin | Trái: ảnh giấy tờ, tô vùng trường đang chọn · Phải: trường, giá trị, độ tin cậy, nút Xác nhận/Sửa · Trên: bảng cờ |
-| Đối chiếu bản gốc | HR Admin | Danh sách giấy tờ cần đối chiếu D0, đánh dấu từng loại, ghi "đã trả bản gốc" |
-| Bảng hồ sơ thiếu | HR | Nhân viên còn nợ giấy tờ, hạn, số lần đã nhắc |
+| Submit documents | New hire | List of documents, status of each type, upload, view and correct the extracted data |
+| Document review | HR Admin | Left: document photo, selected field highlighted · Right: field, value, confidence, Confirm/Edit buttons · Top: flag table |
+| Original verification | HR Admin | List of documents to verify on D0, mark each type, record "original returned" |
+| Missing documents board | HR | Employees with deferred documents, deadlines, number of reminders |
 
-AI panel theo rule [CLAUDE.md](../../CLAUDE.md) mục 6: viền `accent-blue`, ghi "Gợi ý của AI", có Áp dụng / Bỏ qua.
+AI panel theo rule [CLAUDE.md](../CLAUDE.md) mục 7: nền sapphire tint, viền `--hrm-sapphire-stroke`, ghi "Gợi ý của AI", có Áp dụng / Bỏ qua.
 
-## 7. Dữ liệu và bảo mật
+## 7. Data and security
 
-- Ảnh giấy tờ lưu mã hoá; chỉ nhân viên đó, HR Admin, và C&B (giấy tờ C&B cần) xem được.
-- Giấy khám sức khoẻ: chỉ trích ngày khám, nơi khám, kết luận đủ/không đủ sức khoẻ. Không gửi phần bệnh lý cho AI (AI-5).
-- Lưu vết: ai tải, ai xem, ai sửa trường nào, giá trị OCR ban đầu và giá trị cuối.
-- Ứng viên không nhận việc: xoá hoặc lưu theo thời hạn quy định (Q-07).
-- Chi tiết: `NFR-SEC-*`, `NFR-PDP-*`, `NFR-AI-*` trong [non-functional-requirements.md](../requirements/non-functional-requirements.md).
+- Document photos are stored encrypted; only the employee, HR Admin, and C&B (documents C&B needs) can view them.
+- Health certificate: only the examination date, place, and conclusion fit/not fit are extracted. The medical part is not sent to AI (AI-5).
+- Audit trail: who uploaded, who viewed, who edited which field, the original OCR value, and the final value.
+- Candidate who does not join: data is deleted or kept by the required period (Q-07).
+- Details: `NFR-SEC-*`, `NFR-PDP-*`, `NFR-AI-*` in [non-functional-requirements.md](../requirements/non-functional-requirements.md).

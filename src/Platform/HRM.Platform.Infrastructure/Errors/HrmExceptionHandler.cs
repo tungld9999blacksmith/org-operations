@@ -18,18 +18,18 @@ internal sealed class HrmExceptionHandler(ILogger<HrmExceptionHandler> logger) :
         var problem = exception switch
         {
             ValidationException validation => Build(
-                StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ", "validation", "VALIDATION_FAILED",
-                "Kiểm tra các trường được báo lỗi và gửi lại.", httpContext,
+                StatusCodes.Status400BadRequest, "Invalid data", "validation", "VALIDATION_FAILED",
+                "Check the fields with errors and submit again.", httpContext,
                 validation.Errors
                     .GroupBy(e => e.PropertyName)
                     .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray())),
 
             ConcurrencyException => Build(
-                StatusCodes.Status409Conflict, "Dữ liệu đã thay đổi", "conflict", "BUSINESS_CONFLICT",
-                "Dữ liệu đã được người khác cập nhật. Tải lại trang và thử lại.", httpContext),
+                StatusCodes.Status409Conflict, "The data has changed", "conflict", "BUSINESS_CONFLICT",
+                "Someone else has updated the data. Reload the page and try again.", httpContext),
 
             BadHttpRequestException bad => Build(
-                StatusCodes.Status400BadRequest, "Yêu cầu không hợp lệ", "validation", "VALIDATION_FAILED",
+                StatusCodes.Status400BadRequest, "Invalid request", "validation", "VALIDATION_FAILED",
                 bad.Message, httpContext),
 
             _ => LogAndBuildInternal(exception, httpContext),
@@ -42,10 +42,10 @@ internal sealed class HrmExceptionHandler(ILogger<HrmExceptionHandler> logger) :
 
     private ProblemDetails LogAndBuildInternal(Exception exception, HttpContext httpContext)
     {
-        logger.LogError(exception, "Lỗi không xử lý khi gọi {Path}", httpContext.Request.Path);
+        logger.LogError(exception, "Unhandled error when calling {Path}", httpContext.Request.Path);
         return Build(
-            StatusCodes.Status500InternalServerError, "Lỗi hệ thống", "internal", "INTERNAL_SERVER_ERROR",
-            "Lỗi hệ thống. Gửi mã traceId cho quản trị viên để tra cứu.", httpContext);
+            StatusCodes.Status500InternalServerError, "System error", "internal", "INTERNAL_SERVER_ERROR",
+            "System error. Send the traceId to an administrator to look it up.", httpContext);
     }
 
     private static ProblemDetails Build(

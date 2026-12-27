@@ -2,25 +2,25 @@ using HRM.SharedKernel;
 
 namespace HRM.Onboarding.Common;
 
-/// <summary>Shared errors for the slices. Messages are in Vietnamese and state what to do.</summary>
+/// <summary>Shared errors for the slices. Messages state what to do.</summary>
 internal static class OnboardingErrors
 {
     public static Error ProcessNotFound(long processId) =>
-        new(ErrorCodes.ResourceNotFound, $"Không tìm thấy process {processId}.", null);
+        new(ErrorCodes.ResourceNotFound, $"Process not found: {processId}.", null);
 
     public static Error PersonNotFound(long personId) =>
-        new(ErrorCodes.ResourceNotFound, $"Không tìm thấy người mới {personId} trong process.", null);
+        new(ErrorCodes.ResourceNotFound, $"New hire not found: {personId} in the process.", null);
 
     public static Error StepNotFound(long stepId) =>
-        new(ErrorCodes.ResourceNotFound, $"Không tìm thấy chặng {stepId} trong process.", null);
+        new(ErrorCodes.ResourceNotFound, $"Step not found: {stepId} in the process.", null);
 
     public static Error PrepTaskNotFound(long prepTaskId) =>
-        new(ErrorCodes.ResourceNotFound, $"Không tìm thấy việc chuẩn bị {prepTaskId}.", null);
+        new(ErrorCodes.ResourceNotFound, $"Prep task not found: {prepTaskId}.", null);
 
     /// <summary>Optimistic lock: the client sends the old <c>version</c> (ADR-013).</summary>
     public static Error VersionChanged(int expected, int actual) =>
         new(ErrorCodes.BusinessConflict,
-            $"Dữ liệu đã thay đổi (version gửi {expected}, hiện tại {actual}). Tải lại trang và thử lại.",
+            $"The data has changed (version sent {expected}, current {actual}). Reload the page and try again.",
             "version");
 
     /// <summary>Converts the error of one Result into another Result type, keeping the code and message.</summary>

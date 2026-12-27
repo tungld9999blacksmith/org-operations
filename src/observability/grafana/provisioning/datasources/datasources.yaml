@@ -1,4 +1,4 @@
-# Nguồn dữ liệu Grafana, liên kết chéo: metric → trace (exemplar), trace → log (trace_id), log → trace.
+# Grafana data sources, cross-linked: metric → trace (exemplar), trace → log (trace_id), log → trace.
 apiVersion: 1
 
 datasources:
