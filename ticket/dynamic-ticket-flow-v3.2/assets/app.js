@@ -1,4 +1,4 @@
-// Prototype: tương tác nhỏ, không gọi máy chủ.
+// Prototype: small interactions, no server calls.
 (function () {
   var root = document.documentElement;
   try { var t = localStorage.getItem('hrm-theme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
@@ -9,7 +9,7 @@
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('hrm-theme', next); } catch (e) {}
   });
-  // Nút phân đoạn: chỉ một nút được chọn trong nhóm
+  // Segmented buttons: only one button selected per group
   document.querySelectorAll('.seg').forEach(function (g) {
     g.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
@@ -21,18 +21,18 @@
       }
     });
   });
-  // Chọn trường trong form builder
+  // Select a field in the form builder
   var cards = document.querySelectorAll('.fcard');
   var title = document.getElementById('prop-title');
   cards.forEach(function (c) {
     c.addEventListener('click', function () {
       cards.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-      if (title) title.textContent = 'Thuộc tính: ' + c.dataset.name;
+      if (title) title.textContent = 'Properties: ' + c.dataset.name;
     });
   });
 })();
 
-/* v3: thu nhỏ đồ thị cho vừa khung, không phải cuộn ngang */
+/* v3: shrink the graph to fit the frame, no horizontal scrolling */
 (function(){
   function fit(){document.querySelectorAll('.graph-wrap').forEach(function(w){var g=w.querySelector('.graph');if(!g)return;
     g.style.zoom=1;var s=Math.min(1,(w.clientWidth-2)/816);g.style.zoom=s;g.dataset.scale=s;});}
