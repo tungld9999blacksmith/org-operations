@@ -4,29 +4,29 @@
 
 | ID | Risk | Consequence | Direction |
 | -- | ---- | ----------- | --------- |
-| R-01 | Bảy quyết định D-OFB-01…07 chưa chốt | Làm lại bàn giao, quyết toán, cổng nghỉ việc | Chốt trước khi viết code các story liên quan; giữ ngoài backlog |
-| R-02 | Payroll API (D-OFB-05) trái NFR-INT-01 | Đổi phạm vi V1 | ADR-011: interface xuất, V1 dùng file |
-| R-03 | Sổ cấp phát trống cho nhân viên vào trước khi có hệ thống | Thu hồi sót | Kê khai bổ sung, ghi người thêm (BR-OFB-05) |
-| R-04 | Người nghỉ không truy cập được sau LWD | Không nhận giấy tờ, quyết toán | Tài khoản tạm qua email cá nhân (NFR-SEC-06) |
-| R-05 | Rò dữ liệu riêng tư qua tin nhắn, thông báo | Vi phạm BR-OFB-16 | Privacy Filter (ADR-010), test theo vai trò |
-| R-06 | Phụ thuộc engine và M3 dùng chung với Onboarding | Thay đổi lan sang module khác | Test hồi quy chung (ADR-009) |
+| R-01 | Seven decisions D-OFB-01…07 are not confirmed | Rework of handover, settlement, leaver portal | Confirm before coding the related stories; keep them outside the backlog |
+| R-02 | The Payroll API (D-OFB-05) conflicts with NFR-INT-01 | Changes the V1 scope | ADR-011: export interface, V1 uses a file |
+| R-03 | The asset ledger is empty for employees who joined before the system | Missed recovery | Declare by hand, record who added it (BR-OFB-05) |
+| R-04 | The leaver has no access after the LWD | Does not receive documents or settlement | Temporary account by personal email (NFR-SEC-06) |
+| R-05 | Private data leaks through messages or notifications | Violates BR-OFB-16 | Privacy Filter (ADR-010), tests by role |
+| R-06 | Depends on the engine and M3 shared with Onboarding | Changes spread to the other module | Shared regression tests (ADR-009) |
 
-| R-08 | Một người làm cả hai module | Offboarding trễ nếu Onboarding kéo dài | Dùng lại engine, màn soạn, màn theo dõi (ADR-009); chỉ code phần riêng (LWD, bàn giao, thu hồi, clearance) |
+| R-08 | One person builds both modules | Offboarding is late if Onboarding takes longer | Reuse the engine, editor, and tracking screen (ADR-009); code only the specific parts (LWD, handover, recovery, clearance) |
 
 ## 11.2 Technical Debt
 
 | ID | Debt | Notes |
 | -- | ---- | ----- |
-| TD-01 | Prototype dùng đồng hồ giả khác nhau giữa các màn; dữ liệu không liên thông | Chỉ demo |
-| TD-02 | Màn nhận bàn giao có link và gợi ý từ Jira/Teams/Outlook | Có thể trái D-OFB-04 |
-| TD-03 | Chưa có màn đơn nghỉ việc, exit interview, quyết toán, hộp ticket offboarding | Target only |
+| TD-01 | The prototype uses different fake clocks between screens; data is not connected | Demo only |
+| TD-02 | The handover screen has links and suggestions from Jira/Teams/Outlook | May conflict with D-OFB-04 |
+| TD-03 | No screens for resignation requests, exit interview, settlement, or the offboarding ticket inbox | Target only |
 
 ## 11.3 Decision Status
 
 | Topic | Status |
 | ----- | ------ |
-| Engine, Sổ cấp phát dùng chung | Accepted |
+| Shared engine and asset ledger | Accepted |
 | Privacy Filter | Accepted |
 | Payroll file / API | Proposed — OPEN |
-| Lưu nội dung bàn giao | OPEN |
-| Ngưỡng Sắp đến hạn; quá hạn có chặn đóng không | OPEN |
+| Storing handover content | OPEN |
+| Due soon threshold; does overdue block closing | OPEN |

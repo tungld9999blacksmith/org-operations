@@ -1,54 +1,54 @@
 # 1. Introduction and Goals
 
-Tóm tắt; chi tiết ở [01-scope.md](../../01-scope.md).
+Summary; details in [01-scope.md](../../01-scope.md).
 
 ## 1.1 Requirements Overview
 
 ### Problem
 
-Offboarding đang chạy bằng Excel và email: LWD tính tay, tài khoản còn mở sau ngày cuối, clearance im lặng bị hiểu là "không tồn", bàn giao không có xác nhận, hạn thanh toán 14 ngày làm việc dễ trễ.
+Offboarding currently runs on Excel and email: the LWD is calculated by hand, accounts stay open after the last day, a silent clearance is understood as "none outstanding", handover has no confirmation, and the payment deadline of 14 working days is easily missed.
 
 ### Business goal (V1)
 
-- GO1 Không còn quyền truy cập sau LWD; GO2 thu hồi đủ theo Sổ cấp phát.
-- GO3 Đầu vào quyết toán gửi trong hạn luật định; GO4 bàn giao có xác nhận của quản lý.
-- GO5 Việc, kết quả cần đạt xong đúng hạn; quá hạn hiện ngay ở từng bước.
+- GO1 No access remains after the LWD; GO2 complete recovery according to the asset ledger.
+- GO3 Settlement input sent within the legal deadline; GO4 handover confirmed by the manager.
+- GO5 Tasks and expected results done on time; overdue marks appear at each step.
 
 ### Functional scope (mapped to feature catalog)
 
 | ID | Capability |
 | -- | ---------- |
-| F-OFB-01 | Đơn nghỉ việc, LWD sớm nhất, duyệt, rút đơn |
-| F-OFB-02, 13, 14, 15 | Hồ sơ theo LWD, chặng, chỉ định, ticket, kết quả, checklist |
-| F-OFB-03, 17 | Bàn giao, màn nhận bàn giao |
-| F-OFB-04, 05 | Thu hồi tài sản, khoá tài khoản |
-| F-OFB-06, 07, 08 | Clearance, đầu vào quyết toán, giấy tờ |
-| F-OFB-09, 10, 11 | Exit interview, thông báo, bảng theo dõi |
-| F-OFB-16, 18, 19, 20 | Cổng nghỉ việc, tiến độ chung, trạng thái thời gian, tài liệu |
-| F-OFB-12 | AI hỗ trợ (không tính số, không xác nhận) |
+| F-OFB-01 | Resignation request, earliest LWD, approval, withdrawal |
+| F-OFB-02, 13, 14, 15 | LWD-based case, steps, assignment, tickets, results, checklist |
+| F-OFB-03, 17 | Handover, handover screen |
+| F-OFB-04, 05 | Asset recovery, account locking |
+| F-OFB-06, 07, 08 | Clearance, settlement input, documents |
+| F-OFB-09, 10, 11 | Exit interview, notifications, tracking board |
+| F-OFB-16, 18, 19, 20 | Leaver portal, shared progress, time statuses, documents |
+| F-OFB-12 | AI support (no calculation, no confirmation) |
 
 ### Non-goals (V1)
 
-Tính lương, nộp BHXH, kỷ luật sa thải, khoá tài khoản tự động, chữ ký số; F-OFB-21…23 chờ quyết định.
+Payroll, social insurance filing, disciplinary dismissal, automatic account locking, digital signatures; F-OFB-21…23 wait for decisions.
 
 ## 1.2 Quality Goals
 
 | ID | Quality Goal | Why it matters |
 | -- | ------------ | -------------- |
-| QG-1 | Đúng hạn theo LWD và luật | LWD, giờ khoá, hạn thanh toán sai gây rủi ro pháp lý và an ninh |
-| QG-2 | Bảo mật, quyền riêng tư | Công nợ, quyết toán, exit interview, nội dung dự án không lộ cho người không có quyền |
-| QG-3 | Truy vết | Ai xác nhận bàn giao, thu tài sản, clearance, lúc nào |
-| QG-4 | Không mặc định an toàn giả | Clearance, khoá tài khoản không được tự coi là xong |
-| QG-5 | Dễ dùng cho người nghỉ, người nhận | Người nghỉ biết việc của mình, người nhận biết phải nhận gì |
+| QG-1 | On time by LWD and law | A wrong LWD, locking time, or payment deadline creates legal and security risk |
+| QG-2 | Security, privacy | Debts, settlement, exit interview, and project content are not exposed to people without permission |
+| QG-3 | Traceability | Who confirmed the handover, received the asset, gave clearance, and when |
+| QG-4 | No false sense of safety | Clearance and account locking are never assumed to be done |
+| QG-5 | Easy to use for the leaver and the recipient | The leaver knows their tasks, the recipient knows what to receive |
 
 ## 1.3 Stakeholders
 
 | Stakeholder | Concerns |
 | ----------- | -------- |
-| HR / HRBP (`OFB_HR`) | LWD đúng, không trễ hạn, đóng hồ sơ sạch |
-| Người nghỉ (`LEAVER`) | Biết việc phải làm, nhận đủ quyết toán, giấy tờ |
-| Quản lý (`LINE_MANAGER`), Approver | Bàn giao đủ, không mất người nắm việc |
-| Người nhận (`HANDOVER_RECEIVER`) | Nhận đủ, có quyền hệ thống đúng lúc |
-| C&B, Kế toán | Số có căn cứ, không thất thoát |
-| IT, An ninh | Khoá đúng giờ, không sót quyền |
-| Pháp chế | Thời hạn báo trước, thanh toán, giấy tờ gốc |
+| HR / HRBP (`OFB_HR`) | Correct LWD, no late deadlines, cleanly closed cases |
+| Leaver (`LEAVER`) | Know what to do, receive full settlement and documents |
+| Manager (`LINE_MANAGER`), Approver | Complete handover, no work without an owner |
+| Recipient (`HANDOVER_RECEIVER`) | Receive everything, have system access at the right time |
+| C&B, Accounting | Figures with a basis, no losses |
+| IT, Security | Lock on time, miss no access |
+| Legal | Notice period, payment, original documents |

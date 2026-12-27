@@ -1,18 +1,18 @@
 # 8. Cross-cutting Concepts
 
-Các khái niệm dùng chung (xác thực, validate, xử lý lỗi, log và audit, transaction, xoá mềm, múi giờ, bảo mật, tệp, AI) giống Onboarding — xem [Onboarding mục 8](../../../../onboarding/docs/architecture/arc42/08-crosscutting-concepts.md). Dưới đây chỉ ghi điểm riêng.
+The shared concepts (authentication, validation, error handling, logs and audit, transactions, soft delete, time zone, security, files, AI) are the same as in Onboarding — see [Onboarding section 8](../../../../onboarding/docs/architecture/arc42/08-crosscutting-concepts.md). Only the specific points are listed below.
 
 ## 8.1 Authentication
 
-Người nghỉ dùng SSO tới hết ngày LWD. Sau LWD tài khoản công ty bị khoá; truy cập cổng để nhận giấy tờ, quyết toán dùng tài khoản tạm qua email cá nhân — OPEN (NFR-SEC-06).
+Leavers use SSO until the end of the LWD. After the LWD the company account is locked; to receive documents and settlement on the portal they use a temporary account by personal email — OPEN (NFR-SEC-06).
 
 ## 8.2 Authorization
 
-Vai trò + phạm vi như Onboarding; thêm Privacy Filter cho dữ liệu nhạy cảm: công nợ, quyết toán (chỉ C&B, HR, người nghỉ sau khi chốt), exit interview (chỉ HR, chỉ tổng hợp), kênh nội bộ.
+Role + scope as in Onboarding; plus the Privacy Filter for sensitive data: debts, settlement (only C&B, HR, and the leaver after it is finalized), exit interview (only HR, only as a summary), internal channel.
 
 ## 8.3 Validation
 
-Thời hạn báo trước kiểm ở backend; ngày mong muốn sớm hơn cần `agreedEarlier` và bằng chứng thoả thuận.
+The notice period is checked in the backend; an earlier desired date needs `agreedEarlier` and evidence of the agreement.
 
 ## 8.4 Error Handling
 
@@ -21,43 +21,43 @@ Thời hạn báo trước kiểm ở backend; ngày mong muốn sớm hơn cầ
 | Unauthenticated | 401 |
 | Forbidden | 403 |
 | Invalid input | 400 |
-| Not found / ngoài phạm vi | 404 |
+| Not found / outside the scope | 404 |
 | Conflict | 409 |
-| Business rule violation | 422 với mã BR |
+| Business rule violation | 422 with the BR code |
 | Unexpected | 500 with trace ID |
 
 ## 8.5 Logging vs Audit
 
-Audit ghi mọi xác nhận bàn giao, thu hồi, clearance, gửi quyết toán, phát hành giấy tờ. Log kỹ thuật không chứa số tiền, lý do nghỉ, câu trả lời exit interview.
+Audit records every handover, recovery, and clearance confirmation, settlement submission, and issued document. Technical logs do not contain amounts, reasons for leaving, or exit interview answers.
 
 ## 8.6 Database Transactions
 
-Đổi LWD: hạn, giờ khoá, hạn thanh toán trong một transaction. Trả tài sản: hạng mục thu hồi + Sổ cấp phát. Rút đơn: đơn + hồ sơ + ticket thu hồi.
+LWD change: due dates, locking time, and payment deadline in one transaction. Asset return: recovery item + asset ledger. Withdrawal: request + case + recovery tickets.
 
 ## 8.7 Soft Delete
 
-Không xoá cứng; hồ sơ rút đơn là `CANCELLED`.
+No hard deletes; a withdrawn case is `CANCELLED`.
 
-## 8.8 LWD và lịch làm việc
+## 8.8 LWD and the working calendar
 
-LWD là mốc của mọi hạn: `dueAt = LWD ± n ngày làm việc` (giờ theo chặng, mặc định 17:30); khoá tài khoản cuối ngày LWD (23:59, cấu hình); hạn thanh toán LWD + 14 ngày làm việc. Trạng thái thời gian tính khi đọc như Onboarding (ADR-006, BR-OFB-17).
+The LWD is the anchor of every due date: `dueAt = LWD ± n working days` (time by step, default 17:30); account locking at the end of the LWD (23:59, configurable); payment deadline LWD + 14 working days. Time statuses are calculated on read as in Onboarding (ADR-006, BR-OFB-17).
 
 ## 8.9 Time / Timezone
 
-Lưu UTC; nghiệp vụ theo `Asia/Ho_Chi_Minh`.
+Stored in UTC; business logic uses `Asia/Ho_Chi_Minh`.
 
 ## 8.10 Security
 
-Bằng chứng (ảnh tài sản, bản đã ký) mã hoá khi lưu; xem có log. Nếu D-OFB-04 chốt, HRM không nhận link và mô tả chi tiết của hạng mục bàn giao dự án.
+Evidence (asset photos, signed copies) is encrypted at rest; views are logged. If D-OFB-04 is confirmed, HRM does not accept links or detailed descriptions of project handover items.
 
 ## 8.11 File Handling
 
-Như Onboarding; thêm xuất file quyết toán (CSV/XLSX theo định dạng Payroll — OPEN).
+As in Onboarding; plus the settlement file export (CSV/XLSX in the Payroll format — OPEN).
 
 ## 8.12 Data Integrity
 
-Một hồ sơ mở cho mỗi người nghỉ; một bản ghi trả cho mỗi hạng mục Sổ cấp phát; clearance mỗi bộ phận một bản ghi.
+One open case per leaver; one return record per asset ledger item; one clearance record per department.
 
-## 8.13 Số tiền
+## 8.13 Amounts
 
-Lưu số nguyên VND; không làm tròn ở frontend; mỗi số trong đầu vào quyết toán có nguồn (bảng công, số phép, chứng từ).
+Stored as integers in VND; not rounded in the frontend; every figure in the settlement input has a source (attendance sheet, leave balance, supporting document).
