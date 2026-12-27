@@ -2,108 +2,108 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.2 · 18/11/2026
 
-[← Về README](../README.md) · [Scope](scope.md) · [PRD](onboarding-prd.md) · [User stories](user-stories.md) · [Information architecture](information-architecture.md)
+[← Back to README](../README.md) · [Scope](scope.md) · [PRD](onboarding-prd.md) · [User stories](user-stories.md) · [Information architecture](information-architecture.md)
 
-Backlog gồm **34 user story**: 17 kế thừa từ [01-requirements.md](01-requirements.md) và 17 bổ sung từ prototype v2. Mỗi story phải qua kiểm tra INVEST trước khi vào sprint; câu chuyện và tiêu chí chấp nhận ở [user-stories.md](user-stories.md).
+The backlog has **34 user stories**: 17 inherited from [01-requirements.md](01-requirements.md) and 17 added from prototype v2. Each story must pass the INVEST check before it enters a sprint; stories and acceptance criteria are in [user-stories.md](user-stories.md).
 
-## 1. Tiêu chí INVEST áp dụng cho M1
+## 1. INVEST criteria for M1
 
-| Tiêu chí | Ý nghĩa trong onboarding |
+| Criterion | Meaning in onboarding |
 |---|---|
-| **I**ndependent | Giao được giá trị riêng. Phụ thuộc chỉ khi bắt buộc (cần process đã có, cần màn ticket M3, cần cổng người mới) và ghi ở cột Phụ thuộc |
-| **N**egotiable | Bố cục, cách chọn người, mẫu ticket, mô hình AI đổi được, miễn giữ: người quyết định, AI chỉ soạn nháp (AI-1…AI-5), mọi thao tác có log |
-| **V**aluable | Có giá trị cho HR (ít điều phối tay), cho bên phụ trách (đủ thông tin, rõ việc), cho người mới (biết trước, không chờ), hoặc cho kiểm soát (truy vết) |
-| **E**stimable | Rõ vai trò, màn hình, trạng thái, rule, trường hợp lỗi, phân quyền. Story phụ thuộc câu hỏi mở mức **Chặn** thì đánh ⚠ |
-| **S**mall | Một năng lực, tách được task UI / logic / test trong ≤ 1 sprint (2 tuần). Story 8 SP phải có phương án tách; 13 SP bắt buộc tách |
-| **T**estable | Có tiêu chí Given–When–Then quan sát được, gồm trường hợp thiếu dữ liệu, bị từ chối, quá hạn, vượt quyền |
+| **I**ndependent | Delivers its own value. A dependency exists only when it is mandatory (needs an existing process, the M3 ticket screen, the new hire portal) and is listed in the Dependencies column |
+| **N**egotiable | Layout, the way to choose people, ticket templates, and the AI model can change, as long as people decide, AI only drafts (AI-1…AI-5), and every action is logged |
+| **V**aluable | Has value for HR (less manual coordination), for the party in charge (complete information, clear work), for the new hire (knows in advance, no waiting), or for control (traceability) |
+| **E**stimable | Clear role, screen, states, rules, error cases, and permissions. A story that depends on a **Blocking** open question is marked ⚠ |
+| **S**mall | One capability that splits into UI / logic / test tasks within ≤ 1 sprint (2 weeks). An 8 SP story needs a proposed split; 13 SP must be split |
+| **T**estable | Has observable Given–When–Then criteria, including missing data, declined, overdue, and unauthorized cases |
 
 ## 2. Backlog
 
-MoSCoW: **Must** = cần cho P1 (lập kế hoạch, điều phối); **Should** = cần cho V1 nhưng sau lõi; **Could** = bổ trợ; **Won't (V1)** = chờ quyết định. SP theo Fibonacci. Giai đoạn theo [PRD tổng](../01-prd.md#6-lộ-trình-đề-xuất).
+MoSCoW: **Must** = needed for P1 (planning, coordination); **Should** = needed for V1 but after the core; **Could** = supporting; **Won't (V1)** = waits for a decision. SP by Fibonacci. Phases follow the [overall PRD](../01-prd.md#6-proposed-roadmap).
 
-| ID | User story (rút gọn) | Ưu tiên | SP | Giai đoạn | Phụ thuộc |
+| ID | User story (short) | Priority | SP | Phase | Dependencies |
 |---|---|---|---|---|---|
-| US-ONB-01 | HR: hồ sơ tạo từ mẫu theo vị trí | Must | 5 | P1 | — |
-| US-ONB-02 | HR: ticket back-office tự sinh khi phát hành | Must | 5 | P1 | 18 |
-| US-ONB-03 | IT: ghi mã tài sản khi hoàn thành | Must | 3 | P1 | 02 |
-| US-ONB-04 | HR: mức sẵn sàng D-1 | Must | 5 | P1 | 02, 25 |
-| US-ONB-05 | Người mới: thông tin ngày đầu trên cổng | Should | 3 | P2 | 29 |
-| US-ONB-06 | Người mới: nộp bản mềm hồ sơ | Should | 8 | P2 | 05 |
-| US-ONB-07 | HR Admin: điền sẵn từ OCR | Should | 8 | P2 | 06 |
-| US-ONB-08 | HR Admin: cảnh báo bất nhất | Should | 5 | P2 | 07 |
-| US-ONB-09 | HR Admin: đối chiếu bản gốc | Should | 3 | P2 | 06 |
-| US-ONB-10 | HR: thư soạn sẵn, HR bấm gửi | Must | 5 | P1 | 01 |
-| US-ONB-11 | Quản lý: mẫu kế hoạch hội nhập | Could | 5 | P3 | — |
-| US-ONB-12 | Người mới: thấy lộ trình | Could | 3 | P3 | 11, 05 |
-| US-ONB-13 | HR/L&D: điểm danh, gán bài thu hoạch | Could | 5 | P3 | — |
-| US-ONB-14 | Người mới: làm bài thu hoạch | Could | 5 | P3 | 13 |
-| US-ONB-15 | HR: nhắc, leo thang việc trễ | Must | 5 | P1 | 02 |
-| US-ONB-16 | HR: gỡ người không nhận việc | Should | 5 | P3 | 02 |
-| US-ONB-17 | Người mới: đọc, xác nhận policy | Should | 3 | P2 | 05 |
-| US-ONB-18 | HR: process nhiều người | Must | 5 | P1 | — |
-| US-ONB-19 | HR: nhập người mới từ nguồn | Should | 8 | P2 | 18 |
-| US-ONB-20 | HR: chặng khác nhau theo người | Must | 5 | P1 | 18 |
-| US-ONB-21 | HR: chỉ định người theo lịch rảnh | Must | 8 | P1 | 18 |
-| US-ONB-22 | Người hỗ trợ: chấp nhận / từ chối ticket | Must | 5 | P1 | 21, M3 |
-| US-ONB-23 | Trưởng bộ phận: nhận ticket phòng, phân công | Must | 3 | P1 | 18, M3 |
-| US-ONB-24 | HR: tạo ticket tuỳ chỉnh (mẫu, AI, email) | Must | 8 | P1 | 21 hoặc 23 |
-| US-ONB-25 | Bên được giao: đánh done kết quả cần đạt | Must | 5 | P1 | 18 |
-| US-ONB-26 | Người mới: xác nhận phần của mình | Should | 3 | P2 | 25, 05 |
-| US-ONB-27 | HR: giao việc checklist chuẩn bị | Must | 3 | P1 | 18 |
-| US-ONB-28 | HR: tài liệu đã export, người tạo | Should | 3 | P2 | 24 |
-| US-ONB-29 | HR: phát hành có kiểm tra | Must | 5 | P1 | 18, 21 |
-| US-ONB-30 | HR: trợ lý kiểm tra xung đột, đề xuất | Could | 5 | P2 | 18, Q-27 |
-| US-ONB-31 | Các bên: trao đổi trên màn theo dõi chung | Should | 5 | P2 | 29 |
-| US-ONB-32 | Người mới: hỏi đáp trên cổng | Won't (V1) | 5 | — | 05, Q-27 |
-| US-ONB-33 | HR: agent trong việc checklist | Should | 3 | P1 | 27 |
-| US-ONB-34 | HR: đổi D0 của process | Must | 3 | P1 | 18 |
+| US-ONB-01 | HR: case created from a template by position | Must | 5 | P1 | — |
+| US-ONB-02 | HR: automatic back-office tickets on publish | Must | 5 | P1 | 18 |
+| US-ONB-03 | IT: record the asset code on completion | Must | 3 | P1 | 02 |
+| US-ONB-04 | HR: D-1 readiness | Must | 5 | P1 | 02, 25 |
+| US-ONB-05 | New hire: day-one information on the portal | Should | 3 | P2 | 29 |
+| US-ONB-06 | New hire: submit digital copies | Should | 8 | P2 | 05 |
+| US-ONB-07 | HR Admin: prefill from OCR | Should | 8 | P2 | 06 |
+| US-ONB-08 | HR Admin: mismatch warnings | Should | 5 | P2 | 07 |
+| US-ONB-09 | HR Admin: verify originals | Should | 3 | P2 | 06 |
+| US-ONB-10 | HR: prepared letters, HR clicks send | Must | 5 | P1 | 01 |
+| US-ONB-11 | Manager: integration plan template | Could | 5 | P3 | — |
+| US-ONB-12 | New hire: see the plan | Could | 3 | P3 | 11, 05 |
+| US-ONB-13 | HR/L&D: attendance, assign the quiz | Could | 5 | P3 | — |
+| US-ONB-14 | New hire: take the quiz | Could | 5 | P3 | 13 |
+| US-ONB-15 | HR: remind and escalate late tasks | Must | 5 | P1 | 02 |
+| US-ONB-16 | HR: remove a person who does not join | Should | 5 | P3 | 02 |
+| US-ONB-17 | New hire: read and confirm policies | Should | 3 | P2 | 05 |
+| US-ONB-18 | HR: process for several people | Must | 5 | P1 | — |
+| US-ONB-19 | HR: import new hires from a source | Should | 8 | P2 | 18 |
+| US-ONB-20 | HR: steps with values per person | Must | 5 | P1 | 18 |
+| US-ONB-21 | HR: assign a person by availability | Must | 8 | P1 | 18 |
+| US-ONB-22 | Support person: accept / decline a ticket | Must | 5 | P1 | 21, M3 |
+| US-ONB-23 | Department lead: receive department tickets, assign | Must | 3 | P1 | 18, M3 |
+| US-ONB-24 | HR: create a custom ticket (template, AI, email) | Must | 8 | P1 | 21 or 23 |
+| US-ONB-25 | Assigned party: mark expected results as done | Must | 5 | P1 | 18 |
+| US-ONB-26 | New hire: confirm own part | Should | 3 | P2 | 25, 05 |
+| US-ONB-27 | HR: assign preparation checklist tasks | Must | 3 | P1 | 18 |
+| US-ONB-28 | HR: exported documents, creator | Should | 3 | P2 | 24 |
+| US-ONB-29 | HR: publish with a check | Must | 5 | P1 | 18, 21 |
+| US-ONB-30 | HR: assistant checks conflicts, proposes | Could | 5 | P2 | 18, Q-27 |
+| US-ONB-31 | Parties: discuss on the shared tracking screen | Should | 5 | P2 | 29 |
+| US-ONB-32 | New hire: Q&A on the portal | Won't (V1) | 5 | — | 05, Q-27 |
+| US-ONB-33 | HR: agent in checklist tasks | Should | 3 | P1 | 27 |
+| US-ONB-34 | HR: change D0 of a process | Must | 3 | P1 | 18 |
 
-**Tổng:** Must 16 story / 78 SP · Should 12 / 57 SP · Could 5 / 23 SP · Won't 1 / 5 SP.
+**Total:** Must 16 stories / 78 SP · Should 12 / 57 SP · Could 5 / 23 SP · Won't 1 / 5 SP.
 
-## 3. Kiểm tra INVEST chi tiết
+## 3. Detailed INVEST check
 
-| ID | I | N | V | E | S | T | Ghi chú, rủi ro, phương án tách |
+| ID | I | N | V | E | S | T | Notes, risks, proposed split |
 |---|---|---|---|---|---|---|---|
-| US-ONB-01 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Mẫu có thể seed tay ở P1 |
-| US-ONB-02 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần process (18) |
-| US-ONB-03 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần ticket (02); Sổ cấp phát là nguồn chính (Q-09) |
-| US-ONB-04 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần 02, 25; danh sách điều kiện D-1 ở [checklist mục 7](02-checklist-catalog.md#7-điều-kiện-sẵn-sàng-ngày-đầu-kiểm-tra-tại-d-1) |
-| US-ONB-05 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần process đã phát hành; tài khoản tạm (NFR-SEC-04) |
-| US-ONB-06 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Tách: (a) đồng ý xử lý dữ liệu + tải giấy tờ, (b) xem, sửa kết quả trích xuất. E ⚠ vì Q-04, Q-15 mức Chặn |
-| US-ONB-07 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Tách: (a) điền trường tin cậy cao, (b) rà trường dưới ngưỡng kèm ảnh vùng. Ngưỡng chờ Q-06 |
-| US-ONB-08 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần 07 |
+| US-ONB-01 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Templates may be seeded by hand in P1 |
+| US-ONB-02 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs the process (18) |
+| US-ONB-03 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs tickets (02); the Asset ledger is the main source (Q-09) |
+| US-ONB-04 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs 02, 25; the list of D-1 conditions is in [checklist section 7](02-checklist-catalog.md#7-conditions-for-ready-for-day-one-checked-at-d-1) |
+| US-ONB-05 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs a published process; temporary account (NFR-SEC-04) |
+| US-ONB-06 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Split: (a) data consent + document upload, (b) view and correct extraction results. E ⚠ because Q-04 and Q-15 are Blocking |
+| US-ONB-07 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Split: (a) fill in high-confidence fields, (b) review fields below the threshold with the image area. The threshold waits for Q-06 |
+| US-ONB-08 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs 07 |
 | US-ONB-09 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | US-ONB-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | US-ONB-11 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| US-ONB-12 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Cần 11 |
-| US-ONB-13 | ✅ | ✅ | ✅ | ⚠ | ✅ | ✅ | LMS chưa chốt (Q-16); có thể ghi nhận thủ công |
-| US-ONB-14 | ⚠ | ✅ | ✅ | ⚠ | ✅ | ✅ | Như 13 |
-| US-ONB-15 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Ngưỡng giờ là cấu hình |
+| US-ONB-12 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Needs 11 |
+| US-ONB-13 | ✅ | ✅ | ✅ | ⚠ | ✅ | ✅ | LMS not decided (Q-16); manual recording is possible |
+| US-ONB-14 | ⚠ | ✅ | ✅ | ⚠ | ✅ | ✅ | Same as 13 |
+| US-ONB-15 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | The hour thresholds are configuration |
 | US-ONB-16 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | US-ONB-17 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| US-ONB-18 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Đã có prototype v2 |
-| US-ONB-19 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Tách: (a) dán danh sách, Excel; (b) eHiring (chờ Q-02); (c) OCR CV (chờ Q-15) |
-| US-ONB-20 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Danh sách loại biến thể (thiết bị, hậu cần, giấy tờ, phòng ban) cần HR xác nhận |
-| US-ONB-21 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Tách: (a) gửi phòng ban, (b) tìm người + lịch rảnh + cảnh báo bận, (c) xử lý từ chối. Nguồn lịch rảnh chờ Q-28 |
-| US-ONB-22 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Màn nhận ticket thuộc M3 ([ticket](../ticket/README.md)) |
-| US-ONB-23 | ⚠ | ✅ | ✅ | ⚠ | ✅ | ✅ | Hàng đợi theo phòng ở từng công ty con chờ Q-18 |
-| US-ONB-24 | ⚠ | ✅ | ✅ | ✅ | ⚠ | ✅ | 8 SP. Tách: (a) drawer + mẫu + chỉ ticket, (b) AI tổng hợp mô tả, (c) kèm email |
+| US-ONB-18 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Prototype v2 exists |
+| US-ONB-19 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Split: (a) pasted list, Excel; (b) eHiring (waits for Q-02); (c) OCR of CVs (waits for Q-15) |
+| US-ONB-20 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | HR must confirm the kinds of variants (equipment, logistics, documents, department) |
+| US-ONB-21 | ⚠ | ✅ | ✅ | ⚠ | ⚠ | ✅ | 8 SP. Split: (a) send to a department, (b) find a person + availability + busy warning, (c) handle a decline. The source of availability waits for Q-28 |
+| US-ONB-22 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | The screen for receiving tickets belongs to M3 ([ticket](../ticket/README.md)) |
+| US-ONB-23 | ⚠ | ✅ | ✅ | ⚠ | ✅ | ✅ | The department queue in each subsidiary waits for Q-18 |
+| US-ONB-24 | ⚠ | ✅ | ✅ | ✅ | ⚠ | ✅ | 8 SP. Split: (a) drawer + template + ticket only, (b) AI summarizes the description, (c) with email |
 | US-ONB-25 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| US-ONB-26 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | N ⚠: phạm vi người mới được xác nhận chờ Q-29 |
+| US-ONB-26 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | N ⚠: what a new hire may confirm waits for Q-29 |
 | US-ONB-27 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | US-ONB-28 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| US-ONB-29 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Rule kiểm tra ở BR-ONB-16 (đề xuất) |
-| US-ONB-30 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | V, N phụ thuộc Q-27; nếu bỏ chat thì giữ nút "Kiểm tra kế hoạch" thay thế |
-| US-ONB-31 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | Quyền ghi của back-office vào kênh chung chưa chốt |
-| US-ONB-32 | ⚠ | ⚠ | ⚠ | ⚠ | ✅ | ✅ | Trái BR-COM-04 nếu giữ quyết định họp 15/11; thay thế: FAQ có tìm kiếm |
+| US-ONB-29 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | Check rules in BR-ONB-16 (proposed) |
+| US-ONB-30 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | V and N depend on Q-27; without a chat, keep the button "Check the plan" as a replacement |
+| US-ONB-31 | ⚠ | ⚠ | ✅ | ✅ | ✅ | ✅ | Write permission of the back office in the shared channel is not decided |
+| US-ONB-32 | ⚠ | ⚠ | ⚠ | ⚠ | ✅ | ✅ | Contradicts BR-COM-04 if the decision of the meeting of 15/11 stands; replacement: a searchable FAQ |
 | US-ONB-33 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | US-ONB-34 | ⚠ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 
-**Tổng hợp:** 5 story 8 SP đều có phương án tách (06, 07, 19, 21, 24). 4 story ⚠ ở N hoặc V (26, 30, 31, 32) do Q-27, Q-29 và quyền ghi kênh chung. Không story nào 13 SP.
+**Summary:** all 5 stories with 8 SP have a proposed split (06, 07, 19, 21, 24). 4 stories have ⚠ in N or V (26, 30, 31, 32) because of Q-27, Q-29, and write permission in the shared channel. No story has 13 SP.
 
-## 4. Ma trận truy vết
+## 4. Traceability matrix
 
-Trang `P-ONB-*`, drawer `D-ONB-*`, modal `M-ONB-*` định nghĩa ở [information-architecture.md](information-architecture.md#2-sitemap).
+Trang `P-ONB-*`, drawer `D-ONB-*`, modal `M-ONB-*` are defined in [information-architecture.md](information-architecture.md#2-sitemap).
 
 | US | Feature | UC | AC | BR | Trang |
 |---|---|---|---|---|---|
@@ -142,21 +142,21 @@ Trang `P-ONB-*`, drawer `D-ONB-*`, modal `M-ONB-*` định nghĩa ở [informati
 | US-ONB-33 | F-ONB-26 | UC-ONB-13 | AC-ONB-33.1–3 | BR-COM-02 | D-ONB-01 |
 | US-ONB-34 | F-ONB-14, 17 | UC-ONB-11 | AC-ONB-34.1–3 | BR-ONB-03 | P-ONB-03 |
 
-**Độ phủ:** F-ONB-01…26 đều có ít nhất một story, trừ F-ONB-12 (theo dõi ký, P3) và F-ONB-15 (đóng hồ sơ, P3), sẽ bổ sung story khi vào P3. UC-ONB-01…18 đều có story. BR-ONB-15…19 là đề xuất trong [PRD mục 6](onboarding-prd.md#6-business-rules-bổ-sung-đề-xuất).
+**Coverage:** F-ONB-01…26 each have at least one story, except F-ONB-12 (signing tracking, P3) and F-ONB-15 (close the case, P3), which get stories when P3 starts. UC-ONB-01…18 all have stories. BR-ONB-15…19 are proposals in [PRD section 6](onboarding-prd.md#6-additional-business-rules-proposed).
 
 ## 5. Definition of Ready / Done
 
-| | Điều kiện |
+| | Condition |
 |---|---|
-| **Ready** | INVEST không còn ⚠ ở E, S (hoặc đã tách) · câu hỏi mở mức Chặn liên quan đã trả lời · có AC Given–When–Then gồm trường hợp lỗi và quyền · có trang/drawer trong IA · trạng thái và màu badge đã có trong [state contract](information-architecture.md#7-uiux-state-contract) |
-| **Done** | Đạt mọi AC · có log cho thao tác trên hồ sơ, ticket, tài liệu (BR-COM-03) · nội dung AI có nhãn và nút Áp dụng / Bỏ qua (BR-COM-02) · đủ trạng thái rỗng, đang tải, lỗi · bàn phím và trình đọc màn hình dùng được · HR xác nhận trên dữ liệu mẫu |
+| **Ready** | INVEST has no ⚠ in E and S (or the story is split) · related Blocking open questions are answered · Given–When–Then acceptance criteria exist, including errors and permissions · the page/drawer is in the IA · states and badge colors are in the [state contract](information-architecture.md#7-uiux-state-contract) |
+| **Done** | All acceptance criteria pass · actions on cases, tickets, and documents are logged (BR-COM-03) · AI content has a label and Apply / Skip buttons (BR-COM-02) · empty, loading, and error states exist · keyboard and screen reader work · HR confirmed with sample data |
 
-## 6. Icebox (sau V1)
+## 6. Icebox (after V1)
 
 | ID | Story |
 |---|---|
-| US-ONB-35 | Là HR, tôi muốn lịch rảnh lấy trực tiếp từ Outlook/Teams, để không phải cập nhật lịch trong HRM. |
-| US-ONB-36 | Là trưởng bộ phận back-office, tôi muốn phân công và đánh done trên Teams, để không phải mở web. |
-| US-ONB-37 | Là người mới, tôi muốn ký hợp đồng bằng chữ ký số trên cổng, để không cần ký giấy ngày đầu. |
-| US-ONB-38 | Là trưởng phòng HR, tôi muốn xem xu hướng thời gian chuẩn bị theo bộ phận, để cải thiện quy trình. |
-| US-ONB-39 | Là HR, tôi muốn process tự sinh từ danh sách offer đã ký theo tuần, để không phải tạo đợt thủ công. |
+| US-ONB-35 | As HR, I want availability read directly from Outlook/Teams, so that calendars do not have to be updated in HRM. |
+| US-ONB-36 | As a back-office lead, I want to assign and mark as done in Teams, so that I do not have to open the web app. |
+| US-ONB-37 | As a new hire, I want to sign the contract with a digital signature on the portal, so that no paper signing is needed on day one. |
+| US-ONB-38 | As the head of HR, I want to see the trend of preparation time by department, so that I can improve the process. |
+| US-ONB-39 | As HR, I want processes generated from the weekly list of signed offers, so that I do not create batches by hand. |
