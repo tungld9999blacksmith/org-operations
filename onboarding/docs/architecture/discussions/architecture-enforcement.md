@@ -1,66 +1,66 @@
-# Thảo luận: cơ chế kiểm soát kiến trúc
+# Discussion: how to enforce the architecture
 
-> Trạng thái: **Draft — để thảo luận, chưa quyết định.** Các quyết định liên quan đã ghi ở [ADR-023…030](../arc42/09-architecture-decisions.md). Tài liệu này trả lời câu hỏi: làm sao để các quy tắc đó được giữ lâu dài, không chỉ nằm trên giấy.
+> Status: **Draft — for discussion, not decided.** The related decisions are recorded in [ADR-023…030](../arc42/09-architecture-decisions.md). This document answers the question: how can these rules be kept in the long run, and not only on paper?
 
-## 1. Vấn đề
+## 1. Problem
 
-ADR-023…029 đặt nhiều quy tắc ranh giới: module không đọc bảng của module khác, Domain không phụ thuộc EF Core, SDK chỉ nằm trong `HRM.Platform.*`, và các slice không gọi nhau. Nếu chỉ dựa vào quy ước và review, các quy tắc sẽ bị vi phạm dần khi code lớn lên. Với một người phát triển, không có người review thứ hai để bắt lỗi.
+ADR-023…029 set many boundary rules: a module does not read the tables of another module, the Domain does not depend on EF Core, SDKs exist only in `HRM.Platform.*`, and slices do not call each other. If these rules rely only on conventions and reviews, they will gradually be broken as the code grows. With one developer, there is no second reviewer to catch mistakes.
 
-## 2. Các quy tắc cần kiểm soát
+## 2. Rules to enforce
 
-| Mã | Quy tắc | Nguồn | Compiler chặn được? |
+| ID | Rule | Source | Can the compiler block it? |
 |---|---|---|---|
-| R1 | `Domain` không tham chiếu EF Core, ASP.NET, MediatR, Redis hay SDK | ADR-028 | Không (cần kiểm tra phụ thuộc) |
-| R2 | Module A chỉ tham chiếu `Interfaces` của module B, không tham chiếu `Domain`, `Features`, `Infrastructure` của B | ADR-023, ADR-025 | Một phần (nhờ `internal`) |
-| R3 | Chỉ `Interfaces` của module là `public` | ADR-023 | Có (`internal` mặc định) |
-| R4 | `Features` không tham chiếu `Features` khác | src/README mục 3 | Không |
-| R5 | SDK (AWS, StackExchange.Redis, Graph) chỉ tham chiếu trong `HRM.Platform.*` | ADR-024 | Có (phụ thuộc project) — nếu tách project; không nếu cùng project |
-| R6 | Module không truy cập bảng của module khác (không khai báo cấu hình hoặc `DbSet` của bảng khác) | ADR-023 | Không |
-| R7 | Repository của aggregate nội bộ là `internal` | ADR-023 | Có |
-| R8 | Job chỉ gửi command qua `ISender`, không chứa nghiệp vụ | ADR-027 | Không |
-| R9 | Frontend: feature không import feature khác; module không import module khác | `07-folder-structure` mục 1 | Không (cần ESLint) |
-| R10 | Mỗi `operationId` có đúng một request và handler, tên khớp hợp đồng | ADR-014 | Không |
+| R1 | `Domain` does not reference EF Core, ASP.NET, MediatR, Redis, or SDKs | ADR-028 | No (needs a dependency check) |
+| R2 | Module A references only `Interfaces` of module B, not `Domain`, `Features`, `Infrastructure` of B | ADR-023, ADR-025 | Partly (through `internal`) |
+| R3 | Only `Interfaces` of a module is `public` | ADR-023 | Yes (`internal` by default) |
+| R4 | `Features` does not reference another `Features` | src/README section 3 | No |
+| R5 | SDKs (AWS, StackExchange.Redis, Graph) are referenced only in `HRM.Platform.*` | ADR-024 | Yes (project dependency) if projects are split; no if they share a project |
+| R6 | A module does not access the tables of another module (does not declare the configuration or `DbSet` of another table) | ADR-023 | No |
+| R7 | The repository of an internal aggregate is `internal` | ADR-023 | Yes |
+| R8 | A job only sends a command through `ISender`and contains no business logic | ADR-027 | No |
+| R9 | Frontend: a feature does not import another feature; a module does not import another module | `07-folder-structure` section 1 | No (needs ESLint) |
+| R10 | Each `operationId` has exactly one request and handler, with names that match the contract | ADR-014 | No |
 
-## 3. Các phương án
+## 3. Options
 
-**A. Quy ước và review thủ công.** Chi phí thấp, không bảo đảm. Chỉ đủ cho giai đoạn rất đầu.
+**A. Conventions and manual review.** Low cost, no guarantee. Enough only for the very early phase.
 
-**B. `internal` mặc định cho mọi type ngoài `Interfaces`.** Mỗi module là một assembly, nên compiler chặn R2, R3, R7 mà không cần công cụ thêm. Vướng mắc: `Host/HRM.Api` phải gọi `Add<Module>Module()` và `Map<Module>Endpoints()`. Hai phương thức này nằm ngoài `Interfaces`, nên cần quyết định (xem câu hỏi Q1).
+**B. `internal` by default for every type outside `Interfaces`.** Each module is one assembly, so the compiler blocks R2, R3, and R7 without additional tools. Difficulty: `Host/HRM.Api` must call `Add<Module>Module()` and `Map<Module>Endpoints()`. These two methods are outside `Interfaces`, so a decision is needed (see question Q1).
 
-**C. Test kiến trúc bằng NetArchTest trong `HRM.ArchitectureTests`, chạy trong CI.** Kiểm được R1, R4, R5, R6 (theo heuristic), R7, R10. Là test thường nên dễ viết, dễ đọc, và có thể mở rộng khi có quy tắc mới.
+**C. Architecture tests with NetArchTest in `HRM.ArchitectureTests`, run in CI.** Can check R1, R4, R5, R6 (heuristically), R7, R10. They are normal tests, so they are easy to write and read and can be extended for new rules.
 
-**D. Roslyn analyzer tự viết.** Chính xác nhất, nhưng chi phí phát triển và bảo trì cao. Không phù hợp với V1.
+**D. A custom Roslyn analyzer.** Most precise, but expensive to develop and maintain. Not suitable for V1.
 
-**E. Tách project theo từng lớp (`Domain.csproj`, `Application.csproj`, …).** Compiler chặn được R1 và R5 ngay lập tức. Đổi lại là số project tăng nhiều, và ADR-018 đã chọn cách tổ chức theo thư mục. Nếu cân nhắc lại, phải sửa ADR-018.
+**E. Split a project per layer (`Domain.csproj`, `Application.csproj`, …).** The compiler blocks R1 and R5 at once. In exchange the number of projects grows a lot, and ADR-018 chose organization by folders. Reconsidering this means changing ADR-018.
 
-**F. Frontend: ESLint `no-restricted-imports` hoặc `eslint-plugin-boundaries`.** Kiểm R9, rẻ và đủ dùng.
+**F. Frontend: ESLint `no-restricted-imports` or `eslint-plugin-boundaries`.** Checks R9; cheap and sufficient.
 
-**G. Cổng CI bắt buộc.** `dotnet test` (gồm `HRM.ArchitectureTests`) và `npm run lint` phải đạt trước khi merge. Không có cổng này thì các phương án trên không có tác dụng.
+**G. A mandatory CI gate.** `dotnet test` (including `HRM.ArchitectureTests`) and `npm run lint` must pass before a merge. Without this gate, the options above have no effect.
 
-## 4. Đề xuất để thảo luận
+## 4. Proposal for discussion
 
-Kết hợp **B + C + F + G**, không làm D và E ở V1.
+Combine **B + C + F + G**; no D or E in V1.
 
-- B chặn sớm các vi phạm rẻ nhất (truy cập chéo, public thừa).
-- C kiểm các quy tắc compiler không chặn được (SDK, Domain, bảng chéo heuristic).
-- F kiểm ranh giới frontend.
-- G biến quy tắc thành điều kiện bắt buộc.
+- B blocks the cheapest violations early (cross access, unnecessary public types).
+- C checks rules that the compiler cannot block (SDKs, Domain, cross-table heuristics).
+- F checks the frontend boundaries.
+- G turns the rules into a mandatory condition.
 
-Không có ngoại lệ (allowlist) trong test. Nếu cần ngoại lệ, phải viết ADR mới giải thích lý do.
+The tests have no exceptions (allowlist). If an exception is needed, a new ADR must explain why.
 
-## 5. Các câu hỏi cần chốt
+## 5. Questions to decide
 
-- **Q1.** Đăng ký module (`Add<Module>Module()`, `Map<Module>Endpoints()`) là điểm public nằm ngoài `Interfaces` có được chấp nhận không? Đề xuất: cho phép đúng một class đăng ký công khai mỗi module (`<Module>Registration`), không lộ type nghiệp vụ nào.
-- **Q2.** Mapper (ADR-028) viết tay hay dùng source generator (ví dụ Riok.Mapperly)? Viết tay tường minh và dễ truy vết; source generator giảm mã lặp nhưng thêm một công cụ. Cần chọn một cách cho toàn dự án.
-- **Q3.** R6 (không truy cập bảng chéo) có kiểm bằng test được không? Đề xuất: test liệt kê các `IEntityTypeConfiguration` và `DbSet` của mỗi module, rồi kiểm mỗi bảng có đúng tiền tố và chỉ module chủ đăng ký. Truy cập qua SQL thô vẫn cần review.
-- **Q4.** ADR-025 (2): interface của module B có bắt buộc gọi qua Handler (`ISender`), hay được phép gọi repository của B? Đề xuất: bắt buộc qua Handler, để quyền và quy tắc nghiệp vụ chỉ có một chỗ.
-- **Q5.** Có chấp nhận ngoại lệ trong test kiến trúc không? Đề xuất: không; mỗi ngoại lệ là một ADR.
-- **Q6.** Danh sách bảng dùng chung và module chủ (`shared_asset_ledger`, `shared_reminder_log`, `shared_outbox_message`, `shared_work_calendar`, `shared_audit_log`, `shared_file_object`, `shared_ai_suggestion`) đã đúng chưa? Đặc biệt `shared_reminder_log` và `shared_outbox_message` không thuộc riêng module nào.
-- **Q7.** Có cần cổng CI nào khác (phân tích tĩnh, kiểm tra OpenAPI khớp contract) trước khi merge không?
+- **Q1.** Is it acceptable that module registration (`Add<Module>Module()`, `Map<Module>Endpoints()`) is a public entry point outside `Interfaces` ? Proposal: allow exactly one public registration class per module (`<Module>Registration`) that exposes no business type.
+- **Q2.** Are mappers (ADR-028) handwritten or generated by a source generator (for example Riok.Mapperly)? Handwritten code is explicit and easy to trace; a source generator reduces repetition but adds a tool. One way must be chosen for the whole project.
+- **Q3.** Can R6 (no cross-table access) be tested? Proposal: a test lists the `IEntityTypeConfiguration` and `DbSet` of each module and then checks that each table has the right prefix and is registered only by its owner module. Access through raw SQL still needs a review.
+- **Q4.** ADR-025 (2): must the interface of module B go through a Handler (`ISender`), or may it call the repository of B? Proposal: it must go through a Handler, so that permissions and business rules exist in one place only.
+- **Q5.** Are exceptions in the architecture tests acceptable? Proposal: no; every exception is an ADR.
+- **Q6.** Is the list of shared tables and owner modules (`shared_asset_ledger`, `shared_reminder_log`, `shared_outbox_message`, `shared_work_calendar`, `shared_audit_log`, `shared_file_object`, `shared_ai_suggestion`) correct? In particular, `shared_reminder_log` and `shared_outbox_message` does not belong to any single module.
+- **Q7.** Is any other CI gate (static analysis, a check that OpenAPI matches the contract) needed before a merge?
 
-## 6. Bước tiếp theo sau khi chốt
+## 6. Next steps after the decision
 
-1. Tạo project `HRM.ArchitectureTests` (đã có trong `Tests/` theo ADR-018) và viết các test R1…R10 đã chốt.
-2. Thêm ESLint boundaries cho `hrm-web`.
-3. Thêm cổng CI.
-4. Mỗi quy tắc mới được thêm vào bảng mục 2 và có test đi kèm.
+1. Create the project `HRM.ArchitectureTests` (already in `Tests/` by ADR-018) and write the tests R1…R10 that were decided.
+2. Add ESLint boundaries for `hrm-web`.
+3. Add the CI gate.
+4. Every new rule is added to the table in section 2 with a matching test.
