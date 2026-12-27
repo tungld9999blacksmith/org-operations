@@ -1,27 +1,27 @@
-# Runbook: sao lưu, khôi phục và rollback
+# Runbook: backup, restore, and rollback
 
-Tài liệu này thay thế runbook "load, SLO, rollback, backup" của EV Care. Phần tải và SLO được giữ lại dưới dạng mục tiêu; số liệu đo chưa có.
+This document replaces the runbook "load, SLO, rollback, backup" of EV Care. The load and SLO parts are kept as targets; there are no measurements yet.
 
-> Phạm vi: một tiến trình API, một PostgreSQL, một Redis, một Qdrant. Các lệnh dưới đây chạy trên máy có Docker (local hoặc máy chủ đơn lẻ). Môi trường đám mây thì thay bằng dịch vụ tương ứng.
+> Scope: one API process, one PostgreSQL, one Redis, one Qdrant. The commands below run on a machine with Docker (local or a single server). In a cloud environment, use the equivalent services.
 
-## 1. Mục tiêu dịch vụ (SLO)
+## 1. Service level objectives (SLO)
 
-Mục tiêu lấy từ đặc tả, chưa đo được trong môi trường thật:
+The targets come from the specifications and are not measured in a real environment yet:
 
-| Chỉ tiêu | Mục tiêu | Nguồn |
+| Indicator | Target | Source |
 |---|---|---|
-| Phát hành process (10 người, 12 chặng) | tối đa 5 giây; mục tiêu thực tế dưới 1 giây | NFR-PERF-03, [us-001.api.md](../../onboarding/docs/specs/process-setup-and-publish/us-001.api.md) mục 17 |
-| Timeout request | 30 giây (Kestrel); command database 15 giây | us-001.api.md mục 18 |
+| Publish a process (10 people, 12 steps) | at most 5 seconds; practical target under 1 second | NFR-PERF-03, [us-001.api.md](../../onboarding/docs/specs/process-setup-and-publish/us-001.api.md) section 17 |
+| Request timeout | 30 seconds (Kestrel); database command 15 seconds | us-001.api.md section 18 |
 | 5xx error rate | not yet settled | — |
 | Availability | not settled | — |
 
-Cách đo: trace trong Tempo (`duration`), metric `http_server_request_duration_seconds` trong Prometheus ([observability](../observability/observability-usage.md)).
+How to measure: traces in Tempo (`duration`), the metric `http_server_request_duration_seconds` in Prometheus ([observability](../observability/observability-usage.md)).
 
-## 2. Sao lưu PostgreSQL
+## 2. Back up PostgreSQL
 
-Dữ liệu quan trọng nhất là PostgreSQL. Sao lưu hằng ngày ở mức tối thiểu; trước mỗi migration có thay đổi dữ liệu thì sao lưu thủ công.
+PostgreSQL holds the most important data. Back up daily at a minimum; before each migration that changes data, make a manual backup.
 
-### 2.1 Sao lưu logic
+### 2.1 Logical backup
 
 ```powershell
 $stamp = Get-Date -Format "yyyyMMdd-HHmm"
@@ -29,12 +29,12 @@ docker exec hrm-infra-postgres-1 pg_dump -U hrm -d hrm -Fc -f /tmp/hrm.dump
 docker cp hrm-infra-postgres-1:/tmp/hrm.dump ".\backup-hrm-$stamp.dump"
 ```
 
-- `-Fc`: định dạng nén của `pg_dump`, khôi phục được bằng `pg_restore`.
-- File sao lưu chứa dữ liệu cá nhân. Lưu ở nơi có quyền truy cập hạn chế, mã hoá khi lưu trữ, không đưa lên thư mục đồng bộ chung.
+- `-Fc`: the compressed format of `pg_dump`, which can be restored with `pg_restore`.
+- Backup files contain personal data. Store them where access is restricted, encrypt them at rest, and do not upload them to a shared sync folder.
 
-### 2.2 Kiểm tra bản sao lưu
+### 2.2 Check the backup
 
-Sao lưu chưa được kiểm tra thì chưa đáng tin. Định kỳ khôi phục vào một database tạm:
+A backup that has not been tested cannot be trusted. Restore it regularly into a temporary database:
 
 ```powershell
 docker exec hrm-infra-postgres-1 psql -U hrm -d postgres -c "CREATE DATABASE hrm_restore_test;"
@@ -44,89 +44,89 @@ docker exec hrm-infra-postgres-1 psql -U hrm -d hrm_restore_test -c "select coun
 docker exec hrm-infra-postgres-1 psql -U hrm -d postgres -c "DROP DATABASE hrm_restore_test;"
 ```
 
-Số lượng dòng phải khớp với database gốc tại thời điểm sao lưu.
+The row counts must match the original database at the time of the backup.
 
-## 3. Khôi phục PostgreSQL
+## 3. Restore PostgreSQL
 
-Chỉ khôi phục khi đã xác định nguyên nhân và đã sao lưu trạng thái hiện tại (kể cả trạng thái lỗi).
+Restore only after you know the cause and have backed up the current state (even a broken one).
 
 ```powershell
-# 1. dừng API để không ghi thêm
-docker compose -f docker-compose.yml stop hrm.api    # từ hrm/src
+# 1. stop the API so that nothing else is written
+docker compose -f docker-compose.yml stop hrm.api    # from hrm/src
 
-# 2. khôi phục vào database đích (ghi đè)
+# 2. restore into the target database (overwrites)
 docker cp ".\backup-hrm-<stamp>.dump" hrm-infra-postgres-1:/tmp/restore.dump
 docker exec hrm-infra-postgres-1 pg_restore -U hrm -d hrm --clean --if-exists /tmp/restore.dump
 
-# 3. bật lại API
+# 3. start the API again
 docker compose -f docker-compose.yml start hrm.api
 ```
 
-Sau khôi phục, chạy `dotnet ef migrations list` (hoặc xem `__ef_migrations_history`) để đảm bảo phiên bản schema khớp với mã nguồn đang chạy.
+After restoring, run `dotnet ef migrations list` (or look at `__ef_migrations_history`) to make sure that the schema version matches the running source code.
 
-Nếu bản sao lưu cũ hơn migration mới nhất, cần rollback mã nguồn về phiên bản tương ứng trước khi khởi động API.
+If the backup is older than the latest migration, roll the source code back to the matching version before starting the API.
 
 ## 4. Rollback migration
 
-EF Core không có lệnh rollback tự động an toàn. Cách làm:
+EF Core has no safe automatic rollback command. Do this:
 
-1. Xác định migration đích (migration ngay trước migration có lỗi):
+1. Find the target migration (the one right before the faulty migration):
 
    ```powershell
    dotnet ef migrations list --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api
    ```
 
-2. Viết `Down()` của migration có lỗi đã kiểm tra. Migration sinh tự động thường có `Down()` đúng, nhưng với thay đổi dữ liệu thì không.
-3. Áp dụng xuống:
+2. Write a tested `Down()` for the faulty migration. A generated migration usually has a correct `Down()` , but not when data was changed.
+3. Apply it downwards:
 
    ```powershell
-   dotnet ef database update <TênMigrationĐích> --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api
+   dotnet ef database update <TargetMigrationName> --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api
    ```
 
-4. Rollback mã nguồn về commit tương ứng, rồi build và triển khai lại API.
+4. Roll the source code back to the matching commit, then build and deploy the API again.
 
 Note:
 
-- Không sửa migration đã áp dụng trên môi trường dùng chung (xem [database.md](../backend/guide/database.md)). Tạo migration sửa mới.
-- Thao tác này xoá cột hoặc bảng nếu `Down()` làm vậy; kiểm tra dữ liệu trước.
-- Trên production, ưu tiên "roll forward": sửa bằng migration mới thay vì quay lại.
+- Do not edit a migration that is applied on a shared environment (see [database.md](../backend/guide/database.md)). Create a new corrective migration.
+- This deletes columns or tables if `Down()` does so; check the data first.
+- In production, prefer "roll forward": fix with a new migration instead of going back.
 
 ## 5. Rollback image
 
-Image được gắn tag phiên bản (xem [deployment.md](deployment.md) mục 3).
+Images have version tags (see [deployment.md](deployment.md) section 3).
 
 ```powershell
-# chạy lại image trước đó
-docker tag hrm.api:<phiên-bản-trước> hrm.api:dev
+# run the previous image again
+docker tag hrm.api:<previous-version> hrm.api:dev
 docker compose -f docker-compose.yml up -d --no-build hrm.api
 ```
 
-Trước khi rollback image, kiểm tra migration: nếu bản cũ không hiểu schema mới thì phải rollback migration trước (mục 4). Ngược lại, bản cũ có thể lỗi khi đọc cột mới.
+Before rolling back an image, check the migrations: if the old version does not understand the new schema, roll the migration back first (section 4). Otherwise, the old version can fail when it reads new columns.
 
 ## 6. Redis
 
-Redis chỉ giữ dữ liệu tạm (ADR-030). Khi Redis mất dữ liệu:
+Redis only holds temporary data (ADR-030). When Redis loses data:
 
-- Khoá job còn hiệu lực sẽ hết hạn theo TTL; job chạy lại ở lượt tiếp theo.
-- Cache đọc lại từ nguồn khi miss.
+- Active job locks expire by their TTL; the job runs again on the next turn.
+- The cache is read again from the source on a miss.
 
-Không cần sao lưu Redis cho nghiệp vụ. Volume `hrm_redis-data` có AOF bật, chỉ để tiện debug.
+Redis needs no backup for business purposes. The volume `hrm_redis-data` has AOF on, only for easier debugging.
 
-## 7. Qdrant (khi bật AI)
+## 7. Qdrant (when AI is on)
 
-Qdrant chỉ chứa chỉ mục từ tài liệu đã duyệt, có thể nạp lại từ nguồn. Sao lưu không bắt buộc. Nếu cần giữ collector nhanh: dùng cơ chế snapshot của Qdrant ([tài liệu Qdrant](https://qdrant.tech/documentation/concepts/snapshots/)).
+Qdrant only contains the index of approved documents, which can be loaded again from the source. A backup is optional. To keep a collection quickly, use Qdrant snapshots ([Qdrant documentation](https://qdrant.tech/documentation/concepts/snapshots/)).
 
-Khi đổi model embedding, phải nạp lại toàn bộ collector (xem [vector-store.md](../backend/guide/vector-store.md)).
+When the embedding model changes, the whole collection must be loaded again (see [vector-store.md](../backend/guide/vector-store.md)).
 
-## 8. Sự cố thường gặp
+## 8. Common incidents
 
-| Triệu chứng | Nguyên nhân | Việc cần làm |
+| Symptom | Cause | What to do |
 |---|---|---|
-| API không lên sau migration | Migration lỗi giữa chừng | Đọc log; kiểm `__ef_migrations_history`; nếu bảng dở dang, khôi phục bản sao lưu (mục 3) |
+| The API does not start after a migration | The migration failed midway | Read the log; check `__ef_migrations_history`; if a table is half done, restore the backup (section 3) |
 | `password authentication failed` after changing the password | Old connection string | Update the secret and restart the API |
-| Dữ liệu trùng sau khi retry | Command không idempotent | Ghi nhận; sửa command hoặc thêm khoá chống trùng |
-| Outbox có bản ghi `DEAD` | Handler lỗi vĩnh viễn | Xử lý dữ liệu nguồn; chuyển lại `PENDING` sau khi kiểm tra |
+| Duplicate data after a retry | The command is not idempotent | Record it; fix the command or add an idempotency key |
+| The outbox has records in `DEAD` | Permanent handler error | Fix the source data; set them back to `PENDING` after checking |
 
-## 9. Ghi nhận sau sự cố
+## 9. Record after an incident
 
-Ghi lại: thời điểm, triệu chứng, nguyên nhân, việc đã làm, thời gian khôi phục, và việc cần sửa để không lặp lại. Lưu trong thư mục `technical-notebook/operations/` (một file cho mỗi sự cố, đặt tên theo ngày).
+Record: the time, symptoms, cause, actions taken, recovery time, and what must be fixed to prevent it from happening again. Store it in the folder `technical-notebook/operations/` (one file per incident, named by date).

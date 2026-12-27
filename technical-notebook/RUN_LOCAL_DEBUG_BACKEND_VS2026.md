@@ -1,46 +1,46 @@
-# Debug backend HRM.Api bằng Visual Studio 2026
+# Debug the HRM.Api backend with Visual Studio 2026
 
-Hướng dẫn chạy và debug API (`HRM.Api`) trong Visual Studio 2026, với hạ tầng chạy bằng Docker. Breakpoint, hot reload và Edit and Continue hoạt động như mọi ứng dụng .NET. Cũng có phần chạy API bằng container để kiểm tra gần môi trường staging.
+How to run and debug the API (`HRM.Api`) in Visual Studio 2026, with the infrastructure running in Docker. Breakpoints, hot reload, and Edit and Continue work as in any .NET application. There is also a part on running the API in a container for checks close to staging.
 
-Trước khi làm: [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) đã chạy (`postgres` và `redis` healthy).
+Before you start: [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) is running (`postgres` and `redis` healthy).
 
-## 1. Cách A — debug trong Visual Studio (khuyến nghị)
+## 1. Option A — debug in Visual Studio (recommended)
 
-### 1.1. Mở solution
+### 1.1. Open the solution
 
-Mở `hrm\src\HRM.slnx` bằng Visual Studio 2026. Đặt `HRM.Api` làm startup project (chuột phải → **Set as Startup Project**).
+Open `hrm\src\HRM.slnx` with Visual Studio 2026. Set `HRM.Api` as the startup project (right-click → **Set as Startup Project**).
 
-### 1.2. Chọn profile
+### 1.2. Choose a profile
 
-Trên thanh công cụ, chọn profile trong ô danh sách cạnh nút Start:
+On the toolbar, choose the profile in the list next to the Start button:
 
-| Profile | Khi nào | Biến môi trường chính |
+| Profile | When | Main environment variables |
 |---|---|---|
 | `http-infra` | Normal debugging, no telemetry sent | `ConnectionStrings__hrm`, `ConnectionStrings__redis`, `ASPNETCORE_ENVIRONMENT=Development` |
 | `http-infra-otel` | Debugging and viewing traces in Grafana (needs [observability](RUN_LOCAL_DEBUG_OBSERVABILITY.md)) | same as above, plus `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` |
 | `http` | Runs without infrastructure (checks `/health` or connection errors) | only `ASPNETCORE_ENVIRONMENT` |
 | `https` | Requires local HTTPS | same as `http` |
 
-Profile `http-infra` và `http-infra-otel` đã khai báo chuỗi kết nối trỏ về `localhost` (xem `Properties/launchSettings.json`). Không cần user-secrets.
+Profile `http-infra` and `http-infra-otel` already declares the connection strings pointing to `localhost` (xem `Properties/launchSettings.json`). No user-secrets are needed.
 
-### 1.3. Chạy và đặt breakpoint
+### 1.3. Run and set breakpoints
 
-Nhấn **F5** (hoặc **Ctrl+F5** để không debug). Lần đầu chạy ở Development, API tự áp migration EF Core lên database `hrm` (`Database:MigrateOnStartup = true`). Log có các lệnh `CREATE TABLE` / `INSERT INTO hrm.__ef_migrations_history` khi migration được áp, và không có lỗi `Npgsql` là đúng.
+Press **F5** (or **Ctrl+F5** without debugging). On the first run in Development, the API applies EF Core migrations to the database `hrm` (`Database:MigrateOnStartup = true`). If the log shows the statements `CREATE TABLE` / `INSERT INTO hrm.__ef_migrations_history` when migrations are applied, and no error `Npgsql` , it is correct.
 
-Mở trình duyệt hoặc PowerShell:
+Open a browser or PowerShell:
 
 ```powershell
 curl http://localhost:5145/health
 ```
 
-`/health` trả `200` khi PostgreSQL và Redis kết nối được. Nếu `503`, kiểm tra hạ tầng.
+`/health` returns `200` when PostgreSQL and Redis are reachable. If `503`, check the infrastructure.
 
 Set a breakpoint in `Modules\Onboarding\Features\...\Handler.cs`. Call the API (see section 3), and the breakpoint will stop.
 
-### 1.4. Dữ liệu và migration
+### 1.4. Data and migrations
 
-- Migration nằm trong `Platform\HRM.Platform.Persistence\Migrations`.
-- Tạo migration mới sau khi đổi entity:
+- Migrations are in `Platform\HRM.Platform.Persistence\Migrations`.
+- Create a new migration after changing an entity:
 
   ```powershell
   cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
@@ -49,22 +49,22 @@ Set a breakpoint in `Modules\Onboarding\Features\...\Handler.cs`. Call the API (
   dotnet ef migrations add <TenMigration> --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api --output-dir Migrations --context HrmDbContext
   ```
 
-  Cần `dotnet-ef` 10.0.15 (`dotnet tool install --global dotnet-ef --version 10.0.15`).
+  Requires `dotnet-ef` 10.0.15 (`dotnet tool install --global dotnet-ef --version 10.0.15`).
 
-## 2. Cách B — chạy bằng dotnet CLI (không cần Visual Studio)
+## 2. Option B — run with the dotnet CLI (no Visual Studio needed)
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
 dotnet run --project Host\HRM.Api --launch-profile http-infra
 ```
 
-Phù hợp khi debug bằng VS Code hoặc khi chỉ cần kiểm tra nhanh.
+Suitable when you debug with VS Code or only need a quick check.
 
-## 3. Thử API
+## 3. Try the API
 
-Header giả lập đăng nhập (chỉ có khi `ASPNETCORE_ENVIRONMENT=Development`):
+Simulated sign-in headers (only when `ASPNETCORE_ENVIRONMENT=Development`):
 
-| Header | Ví dụ | Ý nghĩa |
+| Header | Example | Meaning |
 |---|---|---|
 | `X-Dev-User-Id` | `1` | User id (required) |
 | `X-Dev-Roles` | `ONB_HR` | `ONB_HR` writes and reads; `ONB_HR_ADMIN` reads only |
@@ -74,11 +74,11 @@ $hr = @{ "X-Dev-User-Id" = "1"; "X-Dev-Roles" = "ONB_HR" }
 Invoke-RestMethod -Uri "http://localhost:5145/api/v1/onboarding/processes?page=1&pageSize=20" -Headers $hr
 ```
 
-Tạo process và luồng đầy đủ: xem `hrm/src/RUNNING_LOCAL_BACKEND.MD` mục 7.
+Creating a process and the full flow: see `hrm/src/RUNNING_LOCAL_BACKEND.MD` section 7.
 
-## 4. Cách C — debug API trong container (kiểm tra gần staging)
+## 4. Option C — debug the API in a container (check close to staging)
 
-Khi cần chạy đúng image sẽ triển khai, dùng `hrm/src/docker-compose.yml` (cùng `docker-compose.override.yml`, môi trường Development):
+When you need to run the exact image that will be deployed, use `hrm/src/docker-compose.yml` (same `docker-compose.override.yml`, Development environment):
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
@@ -86,26 +86,26 @@ docker compose up -d --build
 ```
 
 - API: http://localhost:5145.
-- Container gọi hạ tầng qua `postgres`, `redis`, `qdrant`, và gửi telemetry tới `otel-collector` nếu stack observability đang chạy.
-- Xem log: `docker compose logs -f hrm.api`.
-- Restart sau khi sửa code: `docker compose up -d --build hrm.api`.
+- The container calls the infrastructure through `postgres`, `redis`, `qdrant`, and sends telemetry to `otel-collector` if the observability stack is running.
+- View logs: `docker compose logs -f hrm.api`.
+- Restart after code changes: `docker compose up -d --build hrm.api`.
 
-Lưu ý: container không attach debugger. Muốn breakpoint, dùng cách A hoặc B. Visual Studio có thể debug container (profile **Docker**) khi `docker-compose.dcproj` là startup project, nhưng vẫn cần `docker-compose.infra.yml` chạy trước.
+Note: the debugger is not attached to the container. For breakpoints, use option A or B. Visual Studio can debug a container (profile **Docker**) when `docker-compose.dcproj` is the startup project, but still needs `docker-compose.infra.yml` to run first.
 
-## 5. Dừng
+## 5. Stop
 
-- Visual Studio: **Shift+F5** hoặc nút Stop.
-- Container: `docker compose down` (trong `hrm\src`).
-- Hạ tầng: xem [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) mục 6.
+- Visual Studio: **Shift+F5** or the Stop button.
+- Container: `docker compose down` (in `hrm\src`).
+- Infrastructure: see [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) section 6.
 
 ## 6. Incidents
 
 | Symptom | Cause | How to handle |
 |---|---|---|
 | `/health` returns `503` | PostgreSQL or Redis cannot be reached | `docker compose -f docker-compose.infra.yml ps`; check the connection string in the profile |
-| Khởi động lỗi `Npgsql` hoặc `password authentication failed` | Chuỗi kết nối không khớp với container | So `Password` với `POSTGRES_PASSWORD` (mặc định `hrm_dev_password`) |
-| Mọi API trả `401` | Thiếu `X-Dev-User-Id`, hoặc không ở Development | Xem mục 3; `ASPNETCORE_ENVIRONMENT` phải là `Development` |
+| Startup error `Npgsql` or `password authentication failed` | The connection string does not match the container | Compare `Password` with `POSTGRES_PASSWORD` (default `hrm_dev_password`) |
+| Every API returns `401` | Missing `X-Dev-User-Id`, or not in Development | See section 3; `ASPNETCORE_ENVIRONMENT` must be `Development` |
 | `403 ACCESS_DENIED` | The role is not enough | Use `X-Dev-Roles: ONB_HR` for write operations |
-| Trace không hiện trên Grafana | Chạy profile `http-infra` (không có OTel) | Dùng `http-infra-otel` và bật observability |
-| Log cảnh báo `Failed to export` | Collector không chạy | Bình thường khi không bật observability; bật stack hoặc bỏ `OTEL_EXPORTER_OTLP_ENDPOINT` |
-| Sửa `Program.cs` không có tác dụng | Chạy bản cũ | Dừng và chạy lại, hoặc dùng Hot Reload |
+| Traces do not appear in Grafana | Running the profile `http-infra` (without OTel) | Use `http-infra-otel` and turn on observability |
+| The log warns `Failed to export` | The collector is not running | Normal when observability is off; turn on the stack or remove `OTEL_EXPORTER_OTLP_ENDPOINT` |
+| Editing `Program.cs` has no effect | An old build is running | Stop and run again, or use Hot Reload |

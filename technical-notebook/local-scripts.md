@@ -1,8 +1,8 @@
-# Script điều khiển compose local
+# Scripts for the local compose stacks
 
-Thư mục `hrm/src/scripts/` có ba script, mỗi script có hai bản: PowerShell (`.ps1`, chạy trên Windows PowerShell 5.1 và PowerShell 7) và shell (`.sh`, chạy trên Git Bash). Hai bản có cùng tham số và cùng hành vi. Script này dựa trên `infra-stack` và `dev-stack` của EV Care, bỏ phần Railway, phần git hook và phần ghi log AI.
+The folder `hrm/src/scripts/` has three scripts, each in two versions: PowerShell (`.ps1`, runs on Windows PowerShell 5.1 and PowerShell 7) and shell (`.sh`, runs in Git Bash). Both versions have the same parameters and behavior. The scripts are based on `infra-stack` and `dev-stack` of EV Care, without the Railway, git hook, and AI logging parts.
 
-| Script | Việc làm | Chi tiết |
+| Script | What it does | Details |
 |---|---|---|
 | `infra-stack` | Infrastructure: PostgreSQL, Redis, RedisInsight, Qdrant | Section 2 |
 | `dev-stack` | Whole stack: infrastructure, backend, optional observability and frontend | Section 3 |
@@ -11,23 +11,23 @@ Thư mục `hrm/src/scripts/` có ba script, mỗi script có hai bản: PowerSh
 
 ## 1. Preparation
 
-- Docker Desktop đang chạy. Các script kiểm tra trước và báo lỗi nếu daemon chưa sẵn sàng.
-- Chạy từ `hrm\src` (PowerShell) hoặc `hrm/src` (Git Bash). Các script tự chuyển về thư mục của chúng, nên đường dẫn tương đối luôn đúng.
-- PowerShell: nếu bị chặn khi chạy script, dùng `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-stack.ps1 up` hoặc đặt policy cho người dùng: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- Git Bash: cấp quyền thực thi nếu cần: `chmod +x scripts/*.sh`.
+- Docker Desktop is running. The scripts check this first and report an error if the daemon is not ready.
+- Run from `hrm\src` (PowerShell) or `hrm/src` (Git Bash). The scripts change to their own folder, so relative paths are always correct.
+- PowerShell: if the script is blocked, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\dev-stack.ps1 up` or set the policy for the user: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- Git Bash: grant execute permission if needed: `chmod +x scripts/*.sh`.
 
-Cú pháp:
+Syntax:
 
 | | PowerShell | Git Bash |
 |---|---|---|
-| Hành động | `.\scripts\dev-stack.ps1 up` | `./scripts/dev-stack.sh up` |
-| Tham số có tên | `-WithObservability -WithWeb -Build` | `--with-observability --with-web --build` |
-| Bỏ xác nhận | `-Force` | `-f` hoặc `--force` |
+| Action | `.\scripts\dev-stack.ps1 up` | `./scripts/dev-stack.sh up` |
+| Named parameters | `-WithObservability -WithWeb -Build` | `--with-observability --with-web --build` |
+| Skip confirmation | `-Force` | `-f` or `--force` |
 | Help | `Get-Help .\scripts\dev-stack.ps1 -Full` | `./scripts/compose-build.sh --help` |
 
-## 2. infra-stack: hạ tầng
+## 2. infra-stack: infrastructure
 
-Hạ tầng phải chạy đầu tiên: file `docker-compose.infra.yml` tạo network `hrm-net` mà các stack khác nối vào.
+The infrastructure must run first: the file `docker-compose.infra.yml` creates the network `hrm-net` that the other stacks join.
 
 | Action | What to do |
 |---|---|
@@ -38,7 +38,7 @@ Hạ tầng phải chạy đầu tiên: file `docker-compose.infra.yml` tạo ne
 | `logs` | Log realtime |
 | `clean` | Deletes volumes as well. Asks for confirmation: type `YES`. Without confirmation nothing is deleted |
 
-Tham số bổ sung: `-TimeoutSec` (PowerShell) hoặc `--timeout` (sh), mặc định 120 giây.
+Extra parameters: `-TimeoutSec` (PowerShell) or `--timeout` (sh), default 120 seconds.
 
 ```powershell
 .\scripts\infra-stack.ps1 up
@@ -47,12 +47,12 @@ Tham số bổ sung: `-TimeoutSec` (PowerShell) hoặc `--timeout` (sh), mặc �
 
 ```bash
 ./scripts/infra-stack.sh up
-./scripts/infra-stack.sh clean --force   # MẤT DỮ LIỆU
+./scripts/infra-stack.sh clean --force   # DATA LOSS
 ```
 
-## 3. dev-stack: toàn bộ stack
+## 3. dev-stack: the whole stack
 
-Thứ tự khi `up`: hạ tầng, backend (`docker-compose.yml` cộng `docker-compose.override.yml`), observability (nếu có cờ), frontend (nếu có cờ). Cuối cùng script chờ `http://127.0.0.1:5145/health` trả 200, tối đa 180 giây.
+Order for `up`: infrastructure, backend (`docker-compose.yml` plus `docker-compose.override.yml`), observability (with the flag), frontend (with the flag). Finally the script waits until `http://127.0.0.1:5145/health` returns 200, at most 180 seconds.
 
 | Action | What to do |
 |---|---|
@@ -64,7 +64,7 @@ Thứ tự khi `up`: hạ tầng, backend (`docker-compose.yml` cộng `docker-c
 | `clean` | Deletes volumes of every stack, asks for confirmation |
 
 ```powershell
-.\scripts\dev-stack.ps1 up                              # hạ tầng + backend
+.\scripts\dev-stack.ps1 up                              # infrastructure + backend
 .\scripts\dev-stack.ps1 up -WithObservability -WithWeb -Build
 .\scripts\dev-stack.ps1 down -WithObservability -WithWeb
 ```
@@ -76,19 +76,19 @@ Thứ tự khi `up`: hạ tầng, backend (`docker-compose.yml` cộng `docker-c
 
 Note:
 
-- Frontend trong container và `npm run dev` dùng cùng cổng 5173. Chỉ bật một trong hai.
-- Backend tự áp migration khi khởi động ở Development. Xem [backend/guide/migrations.md](backend/guide/migrations.md).
-- Nếu backend khởi động trước khi PostgreSQL sẵn sàng, container tự khởi động lại (`restart: on-failure`). Script chờ `/health` nên không cần làm gì thêm.
+- The frontend container and `npm run dev` use the same port 5173. Turn on only one of them.
+- The backend applies migrations at startup in Development. See [backend/guide/migrations.md](backend/guide/migrations.md).
+- If the backend starts before PostgreSQL is ready, the container restarts by itself (`restart: on-failure`). The script waits for `/health` , so you do not need to do anything else.
 
-## 4. compose-build: kiểm tra và build
+## 4. compose-build: check and build
 
-Mặc định chỉ kiểm tra (dry-run): validate cú pháp compose và in danh sách service sẽ build. Thêm `-Build` (hoặc `--build`) để build thật. Log build luôn được ghi vào `src/logs/compose-build-<thời gian>.log` (thư mục này đã nằm trong `.gitignore`).
+By default it only checks (dry-run): validates the compose syntax and prints the services that would be built. Add `-Build` (or `--build`) to really build. The build log is always written to `src/logs/compose-build-<time>.log` (this folder is already in `.gitignore`).
 
 | Target | Validate | Build |
 |---|---|---|
 | `backend` (default) | `docker-compose.yml` | `hrm.api` |
 | `web` | `hrm-web/docker-compose.yml` | `hrm-web` |
-| `all` | backend và web | backend và web |
+| `all` | backend and web | backend and web |
 | `infra` | `docker-compose.infra.yml` | none (validation only) |
 | `observability` | `observability/docker-compose.yml` | none (validation only) |
 
@@ -104,25 +104,25 @@ Mặc định chỉ kiểm tra (dry-run): validate cú pháp compose và in danh
 ./scripts/compose-build.sh --target backend --build --no-cache --pull
 ```
 
-Khi build lỗi, script in 50 dòng log cuối và thoát với mã lỗi của docker. Xem đầy đủ trong file log được in ra.
+When a build fails, the script prints the last 50 log lines and exits with the docker error code. The full log is in the printed log file.
 
-Cache: `.dockerignore` của `hrm/src` loại `scripts/`, `logs/`, `hrm-web/`, `Tests/` nên sửa script không làm vô hiệu cache của backend. Build backend khi không đổi code mất vài giây.
+Cache: `.dockerignore` of `hrm/src` excludes `scripts/`, `logs/`, `hrm-web/`, `Tests/` , so editing a script does not invalidate the backend cache. A backend build without code changes takes a few seconds.
 
-## 5. Thứ tự thường dùng
+## 5. Common sequences
 
 ```text
-Lần đầu / sau khi đổi Dockerfile:
+First time / after changing a Dockerfile:
   compose-build -Target all -Build
   infra-stack up
   dev-stack up -WithObservability -WithWeb
 
-Hằng ngày:
-  infra-stack up          (nếu chưa chạy)
+Every day:
+  infra-stack up          (if not running)
   dev-stack up
-  ... debug trong Visual Studio 2026 (profile http-infra) hoặc dùng container ...
+  ... debug in Visual Studio 2026 (http-infra profile) or use the container ...
   dev-stack down
 
-Dọn dẹp (MẤT DỮ LIỆU):
+Clean up (DATA LOSS):
   dev-stack clean
 ```
 
@@ -133,13 +133,13 @@ Dọn dẹp (MẤT DỮ LIỆU):
 | `Docker daemon is not running` | Docker Desktop is not open or the engine is not ready | Open Docker Desktop, wait for the engine, try again |
 | `Port 5432 is held by 'postgres'` | PostgreSQL installed on Windows is running | Stop that service in `services.msc` |
 | `Backend does not return 200 at /health after 180 seconds` | PostgreSQL or Redis is not healthy, or a migration failed | `dev-stack logs`; check `infra-stack ps` |
-| Cảnh báo `volume ... was created for project "hrm"` | Volume tạo từ khi chỉ có một project `hrm`. Compose vẫn dùng đúng volume | Có thể bỏ qua |
-| Script PowerShell báo `running scripts is disabled` | Execution policy | Xem mục 1 |
-| Build `THẤT BẠI` | Lỗi trong Dockerfile hoặc code | Đọc 50 dòng cuối, hoặc mở file log |
-| `Target không hợp lệ` (PowerShell) | `ValidateSet` rejects the value | Use one of the targets in section 4 |
+| Warning `volume ... was created for project "hrm"` | The volume was created when there was only one project `hrm`. Compose still uses the right volume | Can be ignored |
+| The PowerShell script reports `running scripts is disabled` | Execution policy | See section 1 |
+| Build `FAILED` | Error in the Dockerfile or code | Read the last 50 lines, or open the log file |
+| `Invalid target` (PowerShell) | `ValidateSet` rejects the value | Use one of the targets in section 4 |
 
-## 7. Liên quan
+## 7. Related
 
-- [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md): hạ tầng và kết nối.
+- [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md): infrastructure and connections.
 - [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md): debug backend.
-- [README.md](README.md): bốn môi trường và thứ tự khởi động.
+- [README.md](README.md): the four environments and the startup order.

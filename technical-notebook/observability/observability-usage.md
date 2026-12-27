@@ -1,8 +1,8 @@
-# Đọc trace, log và metric của HRM
+# Read HRM traces, logs, and metrics
 
-Tài liệu này thay thế hai bài "Observability usage" và "Grafana guide" của EV Care. Cách dựng stack nằm ở [../RUN_LOCAL_DEBUG_OBSERVABILITY.md](../RUN_LOCAL_DEBUG_OBSERVABILITY.md). Kiến trúc và quyết định: [ADR-020](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và [observability/README.md](../../src/observability/README.md).
+This document replaces two articles "Observability usage" and "Grafana guide" of EV Care. How to set up the stack is in [../RUN_LOCAL_DEBUG_OBSERVABILITY.md](../RUN_LOCAL_DEBUG_OBSERVABILITY.md). Architecture and decisions: [ADR-020](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and [observability/README.md](../../src/observability/README.md).
 
-## 1. Tín hiệu đi đâu
+## 1. Where the signals go
 
 ```text
 hrm-api (OpenTelemetry SDK, ServiceDefaults)
@@ -11,100 +11,100 @@ hrm-api (OpenTelemetry SDK, ServiceDefaults)
 otel-collector ──► Tempo        (trace)     datasource "Tempo"
                ├─► Prometheus   (metric)    datasource "Prometheus"
                ├─► Loki         (log)       datasource "Loki"
-               └─► aspire-dashboard          (giao diện Aspire, cổng 18888)
-postgres, redis ──(receiver của collector: metric hạ tầng)──► Prometheus
-Grafana (3000) đọc cả ba datasource
+               └─► aspire-dashboard          (Aspire UI, port 18888)
+postgres, redis ──(collector receivers: infrastructure metrics)──► Prometheus
+Grafana (3000) reads all three datasources
 ```
 
-Tên dịch vụ trong dữ liệu là `hrm-api`, đặt bằng `OTEL_SERVICE_NAME`. Profile `http-infra-otel` và container `hrm.api` đã đặt biến này.
+The service name in the data is `hrm-api`, set with `OTEL_SERVICE_NAME`. Profile `http-infra-otel` and the container `hrm.api` already sets this variable.
 
-Các nguồn đo được thu: `HRM.*` (ActivitySource và Meter của module), `Experimental.Microsoft.Extensions.AI`, `Microsoft.SemanticKernel*`, `Experimental.ModelContextProtocol`, cùng ASP.NET Core, HttpClient, runtime .NET.
+The collected sources are: `HRM.*` (ActivitySource and Meter of the module), `Experimental.Microsoft.Extensions.AI`, `Microsoft.SemanticKernel*`, `Experimental.ModelContextProtocol`, plus ASP.NET Core, HttpClient, and the .NET runtime.
 
-Health check (`/health`, `/alive`) không được ghi trace.
+Health check (`/health`, `/alive`) are not traced.
 
-## 2. Ba nơi xem
+## 2. Three places to look
 
-| Nơi | Dùng khi | Địa chỉ local |
+| Place | Use when | Local address |
 |---|---|---|
-| Grafana → Explore | Tìm trace theo tên, truy vấn log, vẽ metric | http://localhost:3000 |
-| Aspire dashboard | Xem nhanh trace của một lượt chạy, dễ hơn khi debug | http://localhost:18888 |
+| Grafana → Explore | Find traces by name, query logs, plot metrics | http://localhost:3000 |
+| Aspire dashboard | A quick look at the traces of one run, easier while debugging | http://localhost:18888 |
 | Visual Studio 2026 | Step-by-step debugging; traces do not need a browser | — |
 
-Grafana chạy ẩn danh với quyền Admin (chỉ dùng local). Không mở cổng này ra mạng.
+Grafana runs anonymously with the Admin role (local use only). Do not open this port to the network.
 
-## 3. Tìm trace
+## 3. Find a trace
 
-Trong Grafana: **Explore** → datasource **Tempo**.
+In Grafana: **Explore** → datasource **Tempo**.
 
-| Mục đích | TraceQL |
+| Purpose | TraceQL |
 |---|---|
-| Mọi trace của API | `{ resource.service.name = "hrm-api" }` |
+| All API traces | `{ resource.service.name = "hrm-api" }` |
 | Requests slower than 500 ms | `{ resource.service.name = "hrm-api" && duration > 500ms }` |
 | Server error requests | `{ resource.service.name = "hrm-api" && span.http.response.status_code >= 500 }` |
-| Một endpoint | `{ resource.service.name = "hrm-api" && name = "POST /api/v1/onboarding/processes/{processId}/publish" }` |
+| One endpoint | `{ resource.service.name = "hrm-api" && name = "POST /api/v1/onboarding/processes/{processId}/publish" }` |
 
-Mỗi trace có span gốc là route HTTP và các span con của `HttpClient`, EF Core nếu được thu.
+Each trace has a root span named after the HTTP route and child spans of `HttpClient`, and of EF Core if it is collected.
 
-Tìm nhanh theo `traceId` từ phản hồi lỗi: dán giá trị vào ô Trace ID của Tempo.
+Search quickly by the `traceId` in an error response: paste the value into the Trace ID box of Tempo.
 
-## 4. Tìm log
+## 4. Find logs
 
-Datasource **Loki**. Log từ `ILogger` đi qua OpenTelemetry, có `trace_id` và `span_id`:
+Datasource **Loki**. Logs from `ILogger` go through OpenTelemetry and have `trace_id` and `span_id`:
 
-| Mục đích | LogQL |
+| Purpose | LogQL |
 |---|---|
-| Mọi log của API | `{service_name="hrm-api"}` |
-| Lỗi | `{service_name="hrm-api"} \|= "Error"` |
-| Một yêu cầu | `{service_name="hrm-api"} \|= "<traceId>"` |
-| Log của một module | `{service_name="hrm-api"} \|= "HRM.Onboarding"` |
+| All API logs | `{service_name="hrm-api"}` |
+| Error | `{service_name="hrm-api"} \|= "Error"` |
+| One request | `{service_name="hrm-api"} \|= "<traceId>"` |
+| Logs of one module | `{service_name="hrm-api"} \|= "HRM.Onboarding"` |
 
-Bấm giá trị `trace_id` trong một dòng log để mở trace tương ứng trong Tempo (datasource Loki đã nối sẵn với Tempo bằng trường `TraceID`).
+Click the value `trace_id` in a log line to open the matching trace in Tempo (the Loki datasource is linked to Tempo by the field `TraceID`).
 
-Không có email, họ tên, CCCD trong log (xem [security-pii.md](../backend/guide/security-pii.md)). Nếu thấy dữ liệu cá nhân trong log, báo lỗi và sửa nguồn ghi log.
+There are no emails, full names, or Citizen IDs in the logs (see [security-pii.md](../backend/guide/security-pii.md)). If you see personal data in a log, report it and fix the source that writes it.
 
-## 5. Xem metric
+## 5. View metrics
 
-Datasource **Prometheus**. Vài truy vấn để kiểm tra:
+Datasource **Prometheus**. A few queries to check:
 
-| Mục đích | PromQL |
+| Purpose | PromQL |
 |---|---|
-| API còn sống | `up` |
-| Số request theo giây | `sum(rate(http_server_request_duration_seconds_count[1m]))` |
+| The API is alive | `up` |
+| Requests per second | `sum(rate(http_server_request_duration_seconds_count[1m]))` |
 | p95 latency | `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))` |
-| Metric PostgreSQL (receiver) | `{__name__=~"postgresql.*"}` (tên tuỳ phiên bản receiver; chưa kiểm chứng tên cụ thể) |
+| Metric PostgreSQL (receiver) | `{__name__=~"postgresql.*"}` (the name depends on the receiver version; the exact name is not verified) |
 | Metric Redis (receiver) | `{__name__=~"redis.*"}` |
 
-Tên metric HTTP theo quy ước OpenTelemetry. Nếu một tên không có kết quả, mở Explore và dùng `{__name__=~"http.*"}` hoặc `{__name__=~"postgresql.*"}` để tìm đúng tên.
+HTTP metric names follow the OpenTelemetry convention. If a name returns nothing, open Explore and use `{__name__=~"http.*"}` or `{__name__=~"postgresql.*"}` to find the right name.
 
-Metric từ span của Tempo (service graph) được ghi vào Prometheus qua remote write.
+Metrics from Tempo spans (service graph) are written to Prometheus through remote write.
 
-## 6. Liên kết trace – log – metric
+## 6. Links between traces, logs, and metrics
 
-- Trace → log: trong màn trace của Tempo, chọn **Logs for this span** (datasource Loki). Tuỳ chọn này chỉ hiện khi datasource Tempo có cấu hình liên kết tới Loki; kiểm tra trong `observability/grafana/provisioning/datasources/datasources.yaml` nếu không thấy.
-- Log → trace: bấm `trace_id` trong dòng log.
-- Metric → trace: exemplar được bật (`--enable-feature=exemplar-storage`); bấm điểm exemplar trên biểu đồ.
+- Trace → log: on the Tempo trace screen, choose **Logs for this span** (Loki datasource). This option appears only when the Tempo datasource is configured to link to Loki; check `observability/grafana/provisioning/datasources/datasources.yaml` if you do not see it.
+- Log → trace: click `trace_id` in the log line.
+- Metric → trace: exemplars are on (`--enable-feature=exemplar-storage`); click an exemplar point on the chart.
 
-## 7. Dashboard và cảnh báo
+## 7. Dashboards and alerts
 
-- Dashboard: thư mục `observability/grafana/provisioning/dashboards/json/` đang trống. Chưa có dashboard HRM.
-- Cảnh báo: chưa cấu hình. Không có contact point, không có rule.
+- Dashboards: the folder `observability/grafana/provisioning/dashboards/json/` is empty. There is no HRM dashboard yet.
+- Alerts: not configured. There is no contact point and no rule.
 
-Khi thêm dashboard: tạo trong Grafana, xuất JSON, đặt vào thư mục trên và commit. Cấu hình provisioning đọc lại khi Grafana khởi động.
+To add a dashboard: create it in Grafana, export the JSON, put it in the folder above, and commit. The provisioning configuration is read again when Grafana starts.
 
-## 8. Khi không thấy dữ liệu
+## 8. When there is no data
 
-| Triệu chứng | Kiểm tra |
+| Symptom | Check |
 |---|---|
-| Tempo trống | `docker logs hrm-observability-otel-collector-1` có `Exporting failed`? Biến `OTEL_EXPORTER_OTLP_ENDPOINT` của API có đúng không? |
-| API không gửi | Profile đang chạy có `http-infra-otel`? Container có `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317`? |
-| Collector không lên | `docker compose -f observability/docker-compose.yml ps`; cổng 4317 có bị chiếm? |
-| Log trống | Loki cần ít nhất một dòng log có nhãn; gọi API vài lần rồi thử lại |
-| Receiver postgres/redis báo lỗi | Infra không chạy trên `hrm-net`; receiver bỏ qua được, không ảnh hưởng trace |
-| Dữ liệu cũ biến mất | Volume observability đổi tên khi tách project (`hrm-observability_*`); dữ liệu telemetry cũ không được chuyển |
+| Tempo is empty | `docker logs hrm-observability-otel-collector-1` has `Exporting failed`? Is the variable `OTEL_EXPORTER_OTLP_ENDPOINT` of the API correct? |
+| The API does not send | Does the running profile have `http-infra-otel`? Does the container have `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317`? |
+| The collector does not start | `docker compose -f observability/docker-compose.yml ps`; is port 4317 in use? |
+| Logs are empty | Loki needs at least one log line with labels; call the API a few times, then try again |
+| The postgres/redis receiver reports errors | Infra is not running on `hrm-net`; the receiver can be ignored, traces are not affected |
+| Old data is gone | The observability volumes were renamed when the projects were split (`hrm-observability_*`); old telemetry data was not moved |
 
-## 9. Quy tắc khi thêm telemetry
+## 9. Rules for adding telemetry
 
-- Dùng `ActivitySource` và `Meter` với tên `HRM.<Module>` để ServiceDefaults thu được.
-- Không đặt dữ liệu cá nhân vào tên span, nhãn metric hay thuộc tính span.
-- Nhãn metric chỉ dùng giá trị có số lượng nhỏ, cố định (mã trạng thái, tên endpoint). Không dùng `ProcessId`.
-- Log dùng `ILogger` với message template: `_logger.LogInformation("ProcessPublished {ProcessId}", id)`. Không nội suy chuỗi.
+- Use `ActivitySource` and `Meter` with the name `HRM.<Module>` so that ServiceDefaults collects it.
+- Do not put personal data in span names, metric labels, or span attributes.
+- Metric labels only use small, fixed sets of values (status code, endpoint name). Do not use `ProcessId`.
+- Logs use `ILogger` with a message template: `_logger.LogInformation("ProcessPublished {ProcessId}", id)`. Do not interpolate strings.
