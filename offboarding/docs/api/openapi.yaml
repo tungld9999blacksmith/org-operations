@@ -1,4 +1,4 @@
-# HRM API contract (draft) — sinh từ spec_ofb.py. Mỗi operation: operationId ổn định, tags, x-roles, x-scope, lỗi Problem Details.
+# HRM API contract (draft) — generated from spec_ofb.py. Each operation has a stable operationId, tags, x-roles, x-scope, Problem Details errors.
 openapi: 3.0.4
 info:
   title: HRM · Offboarding API
@@ -23,27 +23,27 @@ servers:
   description: Local development server
 tags:
 - name: Resignations
-  description: Đơn nghỉ việc, LWD sớm nhất, duyệt, rút đơn (F-OFB-01)
+  description: Resignation requests, earliest LWD, approval, withdrawal (F-OFB-01)
 - name: Cases
-  description: Hồ sơ offboarding theo LWD, phát hành, đổi LWD, đóng (F-OFB-02, 11, 13)
+  description: LWD-based offboarding cases, publishing, LWD change, closing (F-OFB-02, 11, 13)
 - name: Steps
-  description: Chặng, chỉ định, ticket tuỳ chỉnh (F-OFB-13, 14)
+  description: Steps, assignment, custom tickets (F-OFB-13, 14)
 - name: Outcomes
-  description: Kết quả cần đạt, checklist chuẩn bị (F-OFB-14, 15)
+  description: Expected results, preparation checklist (F-OFB-14, 15)
 - name: Handover
-  description: Bàn giao, người nhận, buổi chuyển giao (F-OFB-03, 17)
+  description: Handover, recipients, transfer sessions (F-OFB-03, 17)
 - name: Recovery
-  description: Thu hồi tài sản, khoá tài khoản (F-OFB-04, 05)
+  description: Asset recovery, account locking (F-OFB-04, 05)
 - name: Clearance & Settlement
-  description: Clearance, đầu vào quyết toán, giấy tờ (F-OFB-06, 07, 08)
+  description: Clearance, settlement input, documents (F-OFB-06, 07, 08)
 - name: Exit interview
   description: Exit interview (F-OFB-09)
 - name: Tracking
-  description: Tiến độ chung, tin nhắn, trạng thái thời gian (F-OFB-18, 19)
+  description: Shared progress, messages, time statuses (F-OFB-18, 19)
 - name: Portal
-  description: Cổng nghỉ việc, hộp nhận bàn giao (F-OFB-16, 17)
+  description: Leaver portal, handover inbox (F-OFB-16, 17)
 - name: Library
-  description: Tài liệu import / export (F-OFB-20)
+  description: Document import / export (F-OFB-20)
 security:
 - bearerAuth: []
 paths:
@@ -1269,7 +1269,7 @@ paths:
       - Clearance & Settlement
       summary: Lock and export to Payroll (file in V1)
       operationId: sendSettlementInput
-      description: 422 CLEARANCE_INCOMPLETE khi còn clearance NO_RESPONSE.
+      description: 422 CLEARANCE_INCOMPLETE while a clearance is NO_RESPONSE.
       x-roles:
       - CB_STAFF
       parameters:
@@ -1844,7 +1844,7 @@ components:
       - OVERDUE
       - DONE_ON_TIME
       - DONE_LATE
-      description: Do backend tính từ dueAt, completedAt và đồng hồ máy chủ (ADR-006). Không gửi từ client.
+      description: Calculated by the backend from dueAt, completedAt, and the server clock (ADR-006). Not sent by the client.
     TimeInfo:
       type: object
       required:
@@ -1894,7 +1894,7 @@ components:
       properties:
         feature:
           type: string
-          description: Tính năng AI, ví dụ ticketSummary, prepTaskSplit, planCheck
+          description: AI feature, for example ticketSummary, prepTaskSplit, planCheck
         targetRef:
           type: string
         prompt:
@@ -1919,7 +1919,7 @@ components:
           - DISMISSED
         label:
           type: string
-          example: Gợi ý của AI
+          example: AI suggestion
         output:
           type: string
         model:
@@ -2008,7 +2008,7 @@ components:
         employeeId:
           type: integer
           format: int64
-          description: Bắt buộc khi HR tạo thay
+          description: Required when HR creates it on behalf
         reasonCode: &id004
           type: string
           enum:
@@ -2066,7 +2066,7 @@ components:
               type: integer
             aiSummary:
               type: string
-              description: Gợi ý của AI, có nhãn
+              description: AI suggestion, labelled
       required:
       - id
       - status
@@ -2524,11 +2524,11 @@ components:
         details:
           type: string
           nullable: true
-          description: Có thể bị bỏ nếu D-OFB-04 chốt bảo mật
+          description: May be removed if D-OFB-04 confirms confidentiality
         link:
           type: string
           nullable: true
-          description: Như trên
+          description: As above
         dueDate: *id002
       required:
       - kind
@@ -2600,7 +2600,7 @@ components:
           - RETURN
         text:
           type: string
-          description: Bắt buộc với QUESTION, RETURN
+          description: Required with QUESTION, RETURN
       required:
       - action
     SessionWrite:
@@ -2688,7 +2688,7 @@ components:
         evidenceFileIds:
           type: array
           items: *id003
-          description: Bằng chứng hai bên — chờ D-OFB-06
+          description: Evidence from both parties — waits for D-OFB-06
       required:
       - condition
     AccessRevocation:
@@ -2813,7 +2813,7 @@ components:
               unit: *id005
               source:
                 type: string
-                description: Bảng công, số phép, chứng từ
+                description: Attendance sheet, leave balance, supporting document
             required:
             - kind
             - value
@@ -2948,7 +2948,7 @@ components:
           result: *id005
           displayLabel:
             type: string
-            description: '"Đang chậm" thay "Quá hạn" với người nghỉ, việc của bên khác'
+            description: '"Behind schedule" thay "Overdue" for the leaver, tasks of other parties'
         required:
         - code
         - title
