@@ -18,7 +18,7 @@ Conventions as in Onboarding: `bigint id`, `timestamptz` UTC, prefix `ofb_`; bus
 | `ofb_template`, `ofb_template_step` | Template by reason for leaving; template steps by `lwd_offset` |
 | `ofb_process` | Case: `code`, `name`, `type` (SINGLE, BATCH), `reason_code`, `last_working_day`, `status`, `payment_due_date`, `published_at`, `closed_outstanding_owner_id`, `closed_note` |
 | `ofb_leaver` | Leaver: `process_id`, `employee_id`, `resignation_id`, `contract_type`, `submitted_at`, `earliest_lwd`, `manager_id`, `source` (APPROVED_REQUEST, MANAGER_PROPOSAL, EXCEL, MANUAL), `status` |
-| `ofb_step` | Step: like `onb_step` but `lwd_offset` thay `day_offset`; `phase` (BEFORE_LWD, LWD, AFTER_LWD) |
+| `ofb_step` | Step: like `onb_step` but `lwd_offset` replaces `day_offset`; `phase` (BEFORE_LWD, LWD, AFTER_LWD) |
 | `ofb_step_variant` | Values per person |
 | `ofb_outcome`, `ofb_outcome_ack` | Expected results; confirmation by the leaver |
 | `ofb_prep_task` | Prep tasks |

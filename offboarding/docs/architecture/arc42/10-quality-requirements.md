@@ -34,7 +34,7 @@ Structure: ID, Quality Attribute, Scenario, Environment, Expected Response, Meas
 | **Quality Attribute** | Correctness (QG-4) |
 | **Scenario**          | Accounting does not answer the clearance by LWD-3 |
 | **Environment**       | Normal operation |
-| **Expected Response** | The clearance keeps `NO_RESPONSE`, leo thang; `sendSettlementInput` returns `422 CLEARANCE_INCOMPLETE` |
+| **Expected Response** | The clearance keeps `NO_RESPONSE`, escalated; `sendSettlementInput` returns `422 CLEARANCE_INCOMPLETE` |
 | **Measurement**       | Test BR-OFB-08 |
 
 ## QR-04 An LWD change updates every schedule

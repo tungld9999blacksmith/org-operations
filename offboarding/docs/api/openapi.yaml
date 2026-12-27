@@ -2948,7 +2948,7 @@ components:
           result: *id005
           displayLabel:
             type: string
-            description: '"Behind schedule" thay "Overdue" for the leaver, tasks of other parties'
+            description: '"Behind schedule" replaces "Overdue" for the leaver, tasks of other parties'
         required:
         - code
         - title

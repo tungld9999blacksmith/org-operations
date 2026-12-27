@@ -46,8 +46,8 @@ Screen codes: `P` page · `D` drawer · `M` modal.
 |---|---|
 | P-OFB-01, 02, 03, 05 | `OFB_HR`; P-OFB-03 also `LINE_MANAGER`, `APPROVER` (own step) |
 | P-OFB-04 | `OFB_HR` (summary only) |
-| P-OFB-06 | `LEAVER` (own); `OFB_HR` xem thay (log) |
-| P-OFB-07 | `HANDOVER_RECEIVER` (own items); `LINE_MANAGER` xem |
+| P-OFB-06 | `LEAVER` (own); `OFB_HR` views on behalf (logged) |
+| P-OFB-07 | `HANDOVER_RECEIVER` (own items); `LINE_MANAGER` view |
 | P-OFB-08 | Every party of the case; the debts, settlement, and exit interview blocks are hidden from people without permission |
 | P-OFB-09 | `SUPPORT_STAFF`, `SUPPORT_LEAD`, `CB_STAFF` |
 | P-OFB-10 | `CB_STAFF`, `OFB_HR`; `LEAVER` sees their own part after it is finalized (on P-OFB-06) |
