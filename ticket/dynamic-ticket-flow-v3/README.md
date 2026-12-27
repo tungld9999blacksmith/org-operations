@@ -1,8 +1,8 @@
 # Dynamic ticket flow · UI prototype v3
 
-Theo đặc tả `dynamic-ticket-config-v3-spec.md`. Mở `00-ticket-types.html`.
+Based on the specification `dynamic-ticket-config-v3-spec.md`. Open `00-ticket-types.html`.
 
-| File | Màn hình |
+| File | Screen |
 |---|---|
 | `00-ticket-types.html` | List of ticket types |
 | `01-versions.html` | Version list: Draft, Running, Old, Archived. Only the Draft can be edited |
