@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HRM · Cổng nghỉ việc (prototype)</title>
+<title>HRM · Leaver portal (prototype)</title>
 <style>
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutrals (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* primary text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* labels, captions */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* dividers, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -39,7 +39,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -48,24 +48,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog and drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -75,33 +75,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* buttons, inputs, badges */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Borders ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasized items */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadows (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* interactive card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Sizes ---------- */
+  --hrm-control-h:36px;   /* buttons, inputs (Fluent default 32px) */
+  --hrm-control-h-lg:40px;/* full-width buttons on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -111,11 +111,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
@@ -136,10 +136,10 @@
 
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -147,7 +147,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -164,7 +164,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -250,7 +250,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -279,7 +279,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -316,7 +316,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -342,7 +342,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -372,7 +372,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
@@ -405,7 +405,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   .hrm-drawer__meta{grid-template-columns:1fr 1fr}
 }
 
-/* ---- Riêng cho cổng nhân viên mới ---- */
+/* ---- New hire portal only ---- */
 .wrap{max-width:1120px;margin:0 auto;padding:var(--hrm-space-6) var(--hrm-space-4) 120px;display:flex;flex-direction:column;gap:var(--hrm-space-6)}
 .v{display:none;flex-direction:column;gap:var(--hrm-space-5)}.v.is-on{display:flex}
 .row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
@@ -475,7 +475,7 @@ h1[tabindex="-1"]:focus{outline:none}
 @media (max-width:900px){.cols{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
 @media (max-width:639px){.chat{inset:0;width:auto;height:auto;border-radius:0}.fab{right:16px;bottom:16px}.wrap{padding:var(--hrm-space-4) var(--hrm-space-3) 96px}}
 
-/* ---- Riêng cho cổng nghỉ việc ---- */
+/* ---- Leaver portal only ---- */
 .hero{border-left-color:var(--hrm-sapphire)}
 .count{background:var(--hrm-sapphire-tint)}.count b{color:var(--hrm-sapphire-fg)}
 .ho{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--hrm-space-3);padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2);align-items:start}
@@ -501,9 +501,9 @@ h1[tabindex="-1"]:focus{outline:none}
 </head>
 <body class="hrm">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
-       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
-       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, painted with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular line style of Fluent System Icons; replace this file when the official icon set is used. -->
   <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -537,148 +537,148 @@ h1[tabindex="-1"]:focus{outline:none}
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
 
 <header class="hrm-header" style="position:sticky;top:0;z-index:10">
-  <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Cổng nghỉ việc · prototype</span>
+  <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Leaver portal · prototype</span>
   <span class="hrm-header__spacer"></span>
-  <a class="hrm-btn hrm-btn--subtle" href="offboarding-tracker.html" style="text-decoration:none"><svg class="hrm-icon hrm-icon--sm"><use href="#i-filter"/></svg>Tiến độ chung</a>
-  <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+  <a class="hrm-btn hrm-btn--subtle" href="offboarding-tracker.html" style="text-decoration:none"><svg class="hrm-icon hrm-icon--sm"><use href="#i-filter"/></svg>Shared progress</a>
+  <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Switch light or dark mode" title="Switch light or dark mode"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
   <span class="hrm-avatar" title="Lê Văn Đức">LĐ</span>
 </header>
 
 <div class="wrap" id="wrap">
 
-<!-- ============ TRANG CHỦ ============ -->
+<!-- ============ HOME ============ -->
 <section class="v" id="v-home" aria-labelledby="h-home">
   <div class="hrm-card hero">
     <div class="stack-sm">
-      <h1 class="hrm-title2" id="h-home">Chào Đức, ngày làm việc cuối của bạn là Thứ Ba 15/12/2026</h1>
-      <p style="margin:0;color:var(--fg2)">Kỹ sư phần mềm · Phòng Phát triển phần mềm · Quản lý Trần Thị Bình. Đây là những việc bạn cần làm trước khi nghỉ và những gì công ty sẽ làm cho bạn sau đó.</p>
+      <h1 class="hrm-title2" id="h-home">Hello Đức, your last working day is Tuesday 15/12/2026</h1>
+      <p style="margin:0;color:var(--fg2)">Software engineer · Software Development · Manager Trần Thị Bình. This is what you need to do before you leave and what the company will do for you afterwards.</p>
       <div class="row" style="margin-top:4px"><div class="hrm-progress grow" style="max-width:360px" role="img" id="homeProgA"><i id="homeProg"></i></div><span class="hrm-caption hrm-num" id="homeProgTx"></span></div>
     </div>
-    <div class="count" aria-label="Còn 19 ngày làm việc đến ngày làm việc cuối"><b>19</b><span class="hrm-caption">ngày làm việc nữa</span></div>
+    <div class="count" aria-label="19 working days left until the last working day"><b>19</b><span class="hrm-caption">working days left</span></div>
   </div>
   <div id="homeAi"></div>
   <div class="cols">
     <div class="stack">
       <section class="hrm-card" aria-labelledby="h-todo">
-        <div class="row" style="margin-bottom:4px"><h2 class="hrm-subtitle2 grow" id="h-todo">Việc cần làm</h2><span class="hrm-caption" id="todoCnt"></span></div>
+        <div class="row" style="margin-bottom:4px"><h2 class="hrm-subtitle2 grow" id="h-todo">To do</h2><span class="hrm-caption" id="todoCnt"></span></div>
         <div id="todo"></div>
       </section>
       <section aria-labelledby="h-nav" class="stack-sm">
-        <h2 class="hrm-subtitle2" id="h-nav">Đi tới</h2>
+        <h2 class="hrm-subtitle2" id="h-nav">Go to</h2>
         <div class="navgrid" id="navgrid"></div>
       </section>
     </div>
     <aside class="stack">
       <section class="hrm-card stack-sm" aria-labelledby="h-key" style="border-left:4px solid var(--hrm-sapphire)">
-        <h2 class="hrm-subtitle2" id="h-key">Ngày làm việc cuối · 15/12/2026</h2>
+        <h2 class="hrm-subtitle2" id="h-key">Last working day · 15/12/2026</h2>
         <dl class="kv" id="keyInfo"></dl>
-        <div class="hrm-caption">Phòng Nhân sự cập nhật 17/11/2026 16:40</div>
+        <div class="hrm-caption">Human Resources updated 17/11/2026 16:40</div>
         <div id="ackBox"></div>
       </section>
       <section class="hrm-card stack-sm" aria-labelledby="h-qc">
-        <div class="row"><h2 class="hrm-subtitle2 grow" id="h-qc">Người liên hệ</h2><button class="back" data-go="contacts" style="text-decoration:none">Xem tất cả</button></div>
+        <div class="row"><h2 class="hrm-subtitle2 grow" id="h-qc">Contacts</h2><button class="back" data-go="contacts" style="text-decoration:none">View all</button></div>
         <div id="quickContacts" class="stack-sm"></div>
       </section>
     </aside>
   </div>
 </section>
 
-<!-- ============ BÀN GIAO ============ -->
+<!-- ============ HANDOVER ============ -->
 <section class="v" id="v-handover" aria-labelledby="h-handover">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-handover">Bàn giao công việc</h1><p class="hrm-muted" style="margin:4px 0 0">Liệt kê việc đang làm, kho mã, tài liệu, đầu mối, tài khoản dùng chung. Người nhận xác nhận từng hạng mục; quản lý xác nhận hoàn tất trước 14/12/2026. Hạn lập danh mục 03/12/2026.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-handover">Work handover</h1><p class="hrm-muted" style="margin:4px 0 0">List your current work, repositories, documents, contacts, and shared accounts. The recipient confirms each item; the manager confirms completion before 14/12/2026. The list is due 03/12/2026.</p></div>
   <div class="row"><div class="hrm-progress grow" style="max-width:360px" role="img" id="hoProgA"><i id="hoProg"></i></div><span class="hrm-caption hrm-num" id="hoCnt"></span><span class="grow"></span>
-    <button class="hrm-btn" id="hoAdd"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Thêm hạng mục</button>
-    <button class="hrm-btn hrm-btn--primary" id="hoSend"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Gửi cho người nhận</button></div>
+    <button class="hrm-btn" id="hoAdd"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Add item</button>
+    <button class="hrm-btn hrm-btn--primary" id="hoSend"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Send to recipients</button></div>
   <div id="hoAi"></div>
   <div class="hrm-card" id="hoList"></div>
 </section>
 
-<!-- ============ TÀI SẢN, TÀI KHOẢN ============ -->
+<!-- ============ ASSETS, ACCOUNTS ============ -->
 <section class="v" id="v-assets" aria-labelledby="h-assets">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-assets">Tài sản và tài khoản cần trả</h1><p class="hrm-muted" style="margin:4px 0 0">Lấy từ Sổ cấp phát của bạn. Bên nhận ghi tình trạng khi nhận lại. Thiếu hoặc hỏng được ghi nhận; mức bồi thường (nếu có) do Kế toán xác định theo quy chế, hệ thống không tự tính.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-assets">Assets and accounts to return</h1><p class="hrm-muted" style="margin:4px 0 0">Taken from your Asset ledger. The receiving side records the condition on return. Missing or damaged items are recorded; compensation (if any) is determined by Accounting under the policy, and the system does not calculate it.</p></div>
   <div class="cols">
     <div class="stack">
-      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:4px">Thiết bị, đồ dùng</h2><div id="assetList"></div></section>
-      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:4px">Tài khoản, quyền truy cập</h2><div id="accList"></div></section>
+      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:4px">Devices, items</h2><div id="assetList"></div></section>
+      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:4px">Accounts, access</h2><div id="accList"></div></section>
     </div>
     <aside class="stack">
-      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Trước khi trả máy</h2><div id="prepList"></div></section>
-      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Báo mất, hỏng</h2><p style="margin:0" class="hrm-caption">Nếu một tài sản bị mất hoặc hỏng, báo trước để IT, Hành chính chuẩn bị biên bản.</p><button class="hrm-btn" id="lossBtn"><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Báo mất hoặc hỏng</button></section>
+      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Before you return the laptop</h2><div id="prepList"></div></section>
+      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Report loss or damage</h2><p style="margin:0" class="hrm-caption">If an asset is lost or damaged, report it early so that IT and Administration can prepare the minutes.</p><button class="hrm-btn" id="lossBtn"><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Report loss or damage</button></section>
     </aside>
   </div>
 </section>
 
 <!-- ============ CLEARANCE ============ -->
 <section class="v" id="v-clear" aria-labelledby="h-clear">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-clear">Công nợ, cam kết (clearance)</h1><p class="hrm-muted" style="margin:4px 0 0">Mỗi bộ phận xác nhận "không còn khoản tồn" hoặc ghi khoản tồn kèm căn cứ. Bạn xem được từng khoản và căn cứ. Hạn 10/12/2026.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-clear">Debts, commitments (clearance)</h1><p class="hrm-muted" style="margin:4px 0 0">Each department confirms "nothing outstanding" or records an outstanding item with evidence. You can see each item and its evidence. Due 10/12/2026.</p></div>
   <div class="hrm-card" id="clrList"></div>
 </section>
 
 <!-- ============ EXIT INTERVIEW ============ -->
 <section class="v" id="v-exit" aria-labelledby="h-exit">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-exit">Exit interview</h1><p class="hrm-muted" style="margin:4px 0 0">Không bắt buộc. Từ chối không ảnh hưởng thủ tục nghỉ việc.</p></div>
-  <div class="hrm-msg hrm-msg--info"><svg class="hrm-icon"><use href="#i-lock"/></svg><div>Câu trả lời chỉ Phòng Nhân sự đọc và chỉ báo cáo ở mức tổng hợp ẩn danh; nhóm dưới 5 người không hiện riêng. Quản lý trực tiếp của bạn không xem được.</div></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-exit">Exit interview</h1><p class="hrm-muted" style="margin:4px 0 0">Optional. Declining does not affect your leaving procedure.</p></div>
+  <div class="hrm-msg hrm-msg--info"><svg class="hrm-icon"><use href="#i-lock"/></svg><div>Only Human Resources reads your answers, and reports are anonymous aggregates only; groups under 5 people are not shown separately. Your direct manager cannot see them.</div></div>
   <div class="cols">
     <form class="hrm-card stack" id="exitForm" novalidate>
-      <h2 class="hrm-subtitle2">Lịch trao đổi</h2>
-      <div class="hrm-field"><span class="hrm-field__label">Bạn muốn</span><div class="hrm-seg" role="group" aria-label="Lựa chọn exit interview" id="exSeg" style="align-self:flex-start"><button type="button" data-ex="yes" aria-pressed="true">Tham gia theo lịch</button><button type="button" data-ex="other" aria-pressed="false">Đề xuất giờ khác</button><button type="button" data-ex="no" aria-pressed="false">Từ chối</button></div></div>
+      <h2 class="hrm-subtitle2">Interview schedule</h2>
+      <div class="hrm-field"><span class="hrm-field__label">You want to</span><div class="hrm-seg" role="group" aria-label="Exit interview options" id="exSeg" style="align-self:flex-start"><button type="button" data-ex="yes" aria-pressed="true">Attend as scheduled</button><button type="button" data-ex="other" aria-pressed="false">Propose another time</button><button type="button" data-ex="no" aria-pressed="false">Decline</button></div></div>
       <div id="exBody"></div>
-      <h2 class="hrm-subtitle2">Khảo sát ngắn trước buổi trao đổi</h2>
-      <div class="hrm-field"><label class="hrm-field__label" for="exReason">Lý do chính bạn nghỉ</label><select class="hrm-input" id="exReason"><option value="">Chọn lý do</option><option>Cơ hội phát triển</option><option>Thu nhập, phúc lợi</option><option>Quản lý, đồng nghiệp</option><option>Khối lượng công việc</option><option>Lý do cá nhân, gia đình</option><option>Khác</option></select></div>
-      <div class="hrm-field"><span class="hrm-field__label" id="exRateL">Bạn sẵn sàng giới thiệu công ty cho người quen ở mức nào?</span><div class="rate" role="radiogroup" aria-labelledby="exRateL"></div><span class="hrm-field__hint">1 là không bao giờ, 5 là chắc chắn.</span></div>
-      <div class="hrm-field"><label class="hrm-field__label" for="exNote">Góp ý cho công ty (không bắt buộc)</label><textarea class="hrm-input" id="exNote" style="min-height:80px"></textarea></div>
-      <div class="hrm-form-actions"><button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Gửi</button></div>
+      <h2 class="hrm-subtitle2">Short survey before the interview</h2>
+      <div class="hrm-field"><label class="hrm-field__label" for="exReason">Main reason for leaving</label><select class="hrm-input" id="exReason"><option value="">Choose a reason</option><option>Growth opportunities</option><option>Income, benefits</option><option>Management, colleagues</option><option>Workload</option><option>Personal or family reasons</option><option>Other</option></select></div>
+      <div class="hrm-field"><span class="hrm-field__label" id="exRateL">How likely are you to recommend the company to someone you know?</span><div class="rate" role="radiogroup" aria-labelledby="exRateL"></div><span class="hrm-field__hint">1 is never, 5 is definitely.</span></div>
+      <div class="hrm-field"><label class="hrm-field__label" for="exNote">Feedback for the company (optional)</label><textarea class="hrm-input" id="exNote" style="min-height:80px"></textarea></div>
+      <div class="hrm-form-actions"><button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Send</button></div>
     </form>
-    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Buổi trao đổi</h2><dl class="kv"><dt>Thời gian</dt><dd>14:00–14:45, Thứ Sáu 11/12/2026</dd><dt>Địa điểm</dt><dd>Phòng Lan, tầng 3 Toà A</dd><dt>Với</dt><dd>Mai Phương · HRBP</dd></dl><div id="exState"></div></aside>
+    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Interview</h2><dl class="kv"><dt>Time</dt><dd>14:00–14:45, Friday 11/12/2026</dd><dt>Place</dt><dd>Lan Room, 3rd floor, Building A</dd><dt>With</dt><dd>Mai Phương · HRBP</dd></dl><div id="exState"></div></aside>
   </div>
 </section>
 
-<!-- ============ NGÀY CUỐI ============ -->
+<!-- ============ LAST DAY ============ -->
 <section class="v" id="v-lastday" aria-labelledby="h-lastday">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-lastday">Lịch ngày làm việc cuối</h1><p class="hrm-muted" style="margin:4px 0 0">Thứ Ba 15/12/2026. Đổi ngày làm việc cuối thì lịch này và giờ khoá tài khoản đổi theo.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-lastday">Last working day schedule</h1><p class="hrm-muted" style="margin:4px 0 0">Tuesday 15/12/2026. When the last working day changes, this schedule and the account locking time change with it.</p></div>
   <div class="cols">
     <section class="hrm-card"><ol class="sched" id="ldSched"></ol></section>
     <aside class="stack">
-      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Trước ngày cuối</h2><ol class="sched"><li><time>11/12</time><div>Exit interview 14:00 (không bắt buộc)</div></li><li><time>10/12</time><div>Hạn hoàn ứng, nộp chứng từ cho Kế toán</div></li><li><time>11/12</time><div>Hạn người nhận xác nhận hạng mục bàn giao</div></li><li><time>14/12</time><div>Quản lý xác nhận bàn giao hoàn tất</div></li></ol></section>
-      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Sau ngày cuối</h2><ol class="sched"><li><time>22/12</time><div>C&amp;B gom đầu vào quyết toán, chốt BHXH; bạn xem bảng trên cổng</div></li><li><time>04/01</time><div>Hạn thanh toán, trả sổ BHXH và giấy tờ (14 ngày làm việc sau ngày cuối)</div></li></ol></section>
+      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Before the last day</h2><ol class="sched"><li><time>11/12</time><div>Exit interview 14:00 (optional)</div></li><li><time>10/12</time><div>Deadline to repay the advance or submit receipts to Accounting</div></li><li><time>11/12</time><div>Deadline for recipients to confirm handover items</div></li><li><time>14/12</time><div>The manager confirms that the handover is complete</div></li></ol></section>
+      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">After the last day</h2><ol class="sched"><li><time>22/12</time><div>C&amp;B collects settlement inputs and finalizes social insurance; you view the table on the portal</div></li><li><time>04/01</time><div>Deadline for payment and return of the social insurance book and documents (14 working days after the last day)</div></li></ol></section>
     </aside>
   </div>
 </section>
 
-<!-- ============ GIẤY TỜ ============ -->
+<!-- ============ DOCUMENTS ============ -->
 <section class="v" id="v-papers" aria-labelledby="h-papers">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-papers">Giấy tờ nghỉ việc</h1><p class="hrm-muted" style="margin:4px 0 0">Bạn ký biên bản bàn giao và nhận quyết định lúc 15:00 ngày 15/12/2026 tại Phòng Nhân sự, tầng 4 Toà A.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-papers">Leaving documents</h1><p class="hrm-muted" style="margin:4px 0 0">You sign the handover minutes and receive the decision at 15:00 on 15/12/2026 at Human Resources, 4th floor, Building A.</p></div>
   <div class="cols">
     <div class="hrm-card" id="paperList"></div>
-    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Nhận giấy tờ sau khi nghỉ</h2><p style="margin:0">Sổ BHXH đã xác nhận và giấy tờ gốc được trả trước 04/01/2027. Thông báo gửi về email cá nhân của bạn.</p><dl class="kv"><dt>Email cá nhân</dt><dd id="pEmail"></dd></dl><button class="hrm-btn" data-act="email"><svg class="hrm-icon hrm-icon--sm"><use href="#i-edit"/></svg>Cập nhật email cá nhân</button></aside>
+    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Receive documents after you leave</h2><p style="margin:0">The confirmed social insurance book and original documents are returned before 04/01/2027. Notifications go to your personal email.</p><dl class="kv"><dt>Personal email</dt><dd id="pEmail"></dd></dl><button class="hrm-btn" data-act="email"><svg class="hrm-icon hrm-icon--sm"><use href="#i-edit"/></svg>Update personal email</button></aside>
   </div>
 </section>
 
-<!-- ============ QUYẾT TOÁN ============ -->
+<!-- ============ SETTLEMENT ============ -->
 <section class="v" id="v-settle" aria-labelledby="h-settle">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-settle">Quyết toán và phép năm</h1><p class="hrm-muted" style="margin:4px 0 0">Mọi con số do hệ thống và C&amp;B tính; mỗi số có nguồn. Trợ lý chỉ giải thích, không tính.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-settle">Settlement and annual leave</h1><p class="hrm-muted" style="margin:4px 0 0">All figures are calculated by the system and C&amp;B; each figure has a source. The assistant only explains, it does not calculate.</p></div>
   <div class="cols">
-    <div class="hrm-card"><div class="hrm-table-wrap" style="border:0"><table class="hrm-table" aria-label="Đầu vào quyết toán"><thead><tr><th>Khoản</th><th>Giá trị</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody id="setBody"></tbody></table></div></div>
-    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Hạn thanh toán</h2><p style="margin:0"><b>04/01/2027</b>, tức 14 ngày làm việc sau ngày làm việc cuối.</p><p class="hrm-caption" style="margin:0">Khoản đang có ý kiến khác được tách riêng, không chặn phần còn lại.</p><button class="hrm-btn" id="disputeBtn"><svg class="hrm-icon hrm-icon--sm"><use href="#i-edit"/></svg>Phản hồi sai lệch</button></aside>
+    <div class="hrm-card"><div class="hrm-table-wrap" style="border:0"><table class="hrm-table" aria-label="Settlement inputs"><thead><tr><th>Item</th><th>Value</th><th>Source</th><th>Status</th></tr></thead><tbody id="setBody"></tbody></table></div></div>
+    <aside class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Payment deadline</h2><p style="margin:0"><b>04/01/2027</b>, that is 14 working days after the last working day.</p><p class="hrm-caption" style="margin:0">A disputed item is separated and does not block the rest.</p><button class="hrm-btn" id="disputeBtn"><svg class="hrm-icon hrm-icon--sm"><use href="#i-edit"/></svg>Report a discrepancy</button></aside>
   </div>
 </section>
 
-<!-- ============ LIÊN HỆ ============ -->
+<!-- ============ CONTACTS ============ -->
 <section class="v" id="v-contacts" aria-labelledby="h-contacts">
-  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Trang chủ</button><h1 class="hrm-title2" id="h-contacts">Người liên hệ</h1><p class="hrm-muted" style="margin:4px 0 0">Chọn đúng người theo việc bạn cần hỏi.</p></div>
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-contacts">Contacts</h1><p class="hrm-muted" style="margin:4px 0 0">Choose the right person for your question.</p></div>
   <div class="navgrid" id="contactList" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
 </section>
 
 </div>
 
-<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="chat"><svg class="hrm-icon"><use href="#i-ai"/></svg>Trợ lý nghỉ việc</button>
+<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="chat"><svg class="hrm-icon"><use href="#i-ai"/></svg>Offboarding assistant</button>
 <section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
-  <div class="chat-h"><div class="ttl"><div class="hrm-body-strong" id="chatTitle">Trợ lý nghỉ việc</div><div class="hrm-caption">Trả lời từ hồ sơ offboarding của bạn, soạn nháp giúp bạn. Không gửi, không xác nhận thay bạn; số liệu do hệ thống tính.</div></div>
-    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="chatClose" aria-label="Đóng trợ lý"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
+  <div class="chat-h"><div class="ttl"><div class="hrm-body-strong" id="chatTitle">Offboarding assistant</div><div class="hrm-caption">Answers from your offboarding case and drafts for you. It does not send or confirm on your behalf; figures are calculated by the system.</div></div>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="chatClose" aria-label="Close assistant"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
   <div class="chat-b" id="chatBody" aria-live="polite"></div>
   <form class="chat-f" id="chatForm" novalidate>
     <div class="sugg" id="sugg"></div>
-    <div class="row" style="flex-wrap:nowrap"><label class="hrm-sr" for="chatIn">Câu hỏi hoặc yêu cầu</label><input class="hrm-input" id="chatIn" placeholder="Ví dụ: gợi ý hạng mục bàn giao" autocomplete="off"><button class="hrm-btn hrm-btn--icon" type="submit" aria-label="Gửi" style="background:var(--hrm-sapphire);color:var(--white);border-color:transparent"><svg class="hrm-icon"><use href="#i-up"/></svg></button></div>
+    <div class="row" style="flex-wrap:nowrap"><label class="hrm-sr" for="chatIn">Question or request</label><input class="hrm-input" id="chatIn" placeholder="Example: suggest handover items" autocomplete="off"><button class="hrm-btn hrm-btn--icon" type="submit" aria-label="Send" style="background:var(--hrm-sapphire);color:var(--white);border-color:transparent"><svg class="hrm-icon"><use href="#i-up"/></svg></button></div>
   </form>
 </section>
 
@@ -699,65 +699,65 @@ function toast(msg,kind='ok'){const t=document.createElement('div');t.className=
 let mm=9*60+10;const now=()=>{mm+=1;return `18/11/2026 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 
-/* ---------- Dữ liệu ---------- */
+/* ---------- Data ---------- */
 const ME={name:'Lê Văn Đức',email:'duc.levan@gmail.com'};
 let ack=null;
 const CONTACTS=[
- {k:'hr',ini:'MP',name:'Mai Phương',role:'HRBP',phone:'0912 345 678',mail:'phuong.mai@congty.vn',when:'Thủ tục nghỉ việc, lịch, exit interview, mọi việc chưa rõ hỏi ai'},
- {k:'ql',ini:'TB',name:'Trần Thị Bình',role:'Quản lý trực tiếp',phone:'0903 118 552',mail:'binh.tt@congty.vn',when:'Bàn giao, người nhận, giữ chuyển tiếp email'},
- {k:'nb',ini:'LC',name:'Lê Minh Châu',role:'Người nhận bàn giao chính',phone:'0936 220 417',mail:'chau.lm@congty.vn',when:'Câu hỏi về hạng mục đã bàn giao'},
- {k:'it',ini:'VH',name:'Vũ Thị Hằng',role:'IT · quản trị hệ thống',phone:'Máy lẻ 1900',mail:'it-helpdesk@congty.vn',when:'Trả máy, khoá tài khoản, chuyển quyền kho mã'},
- {k:'kt',ini:'ĐT',name:'Đỗ Thị Thanh',role:'Kế toán công nợ',phone:'0904 552 118',mail:'thanh.dt@congty.vn',when:'Tạm ứng, hoàn ứng, chứng từ'},
- {k:'cb',ini:'HL',name:'Hoàng Mỹ Linh',role:'C&B',phone:'0904 776 231',mail:'linh.hm@congty.vn',when:'Phép năm, quyết toán, BHXH, giấy tờ'},
- {k:'hc',ini:'NH',name:'Nguyễn Thị Hoa',role:'Hành chính',phone:'024 3888 0102',mail:'hanhchinh@congty.vn',when:'Thẻ, vé xe, đồng phục, tủ cá nhân'}];
-const HST={draft:['draft','edit','Nháp, chưa gửi'],sent:['pending','clock','Chờ người nhận'],accepted:['approved','check','Đã nhận'],returned:['returned','back','Bị trả lại'],ask:['new','info','Người nhận hỏi lại']};
+ {k:'hr',ini:'MP',name:'Mai Phương',role:'HRBP',phone:'0912 345 678',mail:'phuong.mai@congty.vn',when:'Leaving procedure, schedule, exit interview, and anything you do not know who to ask about'},
+ {k:'ql',ini:'TB',name:'Trần Thị Bình',role:'Direct manager',phone:'0903 118 552',mail:'binh.tt@congty.vn',when:'Handover, recipients, keeping email forwarding'},
+ {k:'nb',ini:'LC',name:'Lê Minh Châu',role:'Main handover recipient',phone:'0936 220 417',mail:'chau.lm@congty.vn',when:'Questions about items already handed over'},
+ {k:'it',ini:'VH',name:'Vũ Thị Hằng',role:'IT · system administrator',phone:'Extension 1900',mail:'it-helpdesk@congty.vn',when:'Laptop return, account locking, repository ownership transfer'},
+ {k:'kt',ini:'ĐT',name:'Đỗ Thị Thanh',role:'Debt accountant',phone:'0904 552 118',mail:'thanh.dt@congty.vn',when:'Advances, repayments, receipts'},
+ {k:'cb',ini:'HL',name:'Hoàng Mỹ Linh',role:'C&B',phone:'0904 776 231',mail:'linh.hm@congty.vn',when:'Annual leave, settlement, social insurance, documents'},
+ {k:'hc',ini:'NH',name:'Nguyễn Thị Hoa',role:'Administration',phone:'024 3888 0102',mail:'hanhchinh@congty.vn',when:'Badge, parking pass, uniform, locker'}];
+const HST={draft:['draft','edit','Draft, not sent'],sent:['pending','clock','Waiting for recipient'],accepted:['approved','check','Accepted'],returned:['returned','back','Returned'],ask:['new','info','Recipient has a question']};
 let HO=[
- {k:'h1',type:'Dự án',name:'Cổng thanh toán v2 (payment-api)',desc:'Sprint 14, release 20/12. Còn 3 ticket mở: PAY-412, PAY-418, PAY-421.',links:'Jira PAY · Confluence "Payment v2 – kiến trúc"',recv:'Lê Minh Châu',st:'sent'},
- {k:'h2',type:'Dự án',name:'Đồng bộ dữ liệu khách hàng (CRM sync)',desc:'Bảo trì. Job chạy 02:00 hằng ngày; lỗi thường gặp và cách xử lý ở runbook.',links:'Runbook CRM-sync',recv:'Lê Minh Châu',st:'accepted',at:'17/11/2026 16:20'},
- {k:'h3',type:'Dự án',name:'Báo cáo nội bộ Q4',desc:'Xong 80%. Còn 2 dashboard doanh thu.',links:'Jira REP-77',recv:'Nguyễn Tuấn Anh',st:'returned',reason:'Tôi chưa có quyền vào kho dữ liệu doanh thu; cần IT cấp trước 10/12.'},
- {k:'h4',type:'Kho mã',name:'Kho mã payment-api (GitLab, maintainer)',desc:'Chuyển quyền maintainer cho người nhận. Bạn giữ quyền đến 17:30 ngày 15/12.',links:'gitlab/payment/payment-api',recv:'Lê Minh Châu',st:'draft'},
- {k:'h5',type:'Kho mã',name:'Kho mã crm-sync',desc:'',links:'gitlab/data/crm-sync',recv:'Lê Minh Châu',st:'draft'},
- {k:'h6',type:'Tài khoản dùng chung',name:'Tài khoản dịch vụ CI (ci-bot)',desc:'Giao qua kho mật khẩu, không ghi mật khẩu ở đây. Người nhận đổi mật khẩu sau ngày 15/12.',links:'Vault team-dev/ci-bot',recv:'Lê Minh Châu',st:'draft'},
- {k:'h7',type:'Đầu mối',name:'Đầu mối với đối tác VNPay',desc:'Anh Hoàng (VNPay). Họp hai tuần một lần, chiều thứ Năm.',links:'',recv:'',st:'draft'},
- {k:'h8',type:'Tài liệu',name:'Thư mục làm việc trên OneDrive',desc:'Chuyển sang thư mục chung của team trước 14/12.',links:'OneDrive/Duc/Work',recv:'Trần Thị Bình',st:'draft'}];
+ {k:'h1',type:'Project',name:'Payment gateway v2 (payment-api)',desc:'Sprint 14, release 20/12. 3 tickets still open: PAY-412, PAY-418, PAY-421.',links:'Jira PAY · Confluence "Payment v2 – architecture"',recv:'Lê Minh Châu',st:'sent'},
+ {k:'h2',type:'Project',name:'Customer data sync (CRM sync)',desc:'Maintenance. The job runs at 02:00 daily; common errors and fixes are in the runbook.',links:'Runbook CRM-sync',recv:'Lê Minh Châu',st:'accepted',at:'17/11/2026 16:20'},
+ {k:'h3',type:'Project',name:'Internal report Q4',desc:'80% done. 2 revenue dashboards left.',links:'Jira REP-77',recv:'Nguyễn Tuấn Anh',st:'returned',reason:'I do not have access to the revenue data warehouse; IT needs to grant it before 10/12.'},
+ {k:'h4',type:'Repository',name:'Repository payment-api (GitLab, maintainer)',desc:'Transfer the maintainer role to the recipient. You keep access until 17:30 on 15/12.',links:'gitlab/payment/payment-api',recv:'Lê Minh Châu',st:'draft'},
+ {k:'h5',type:'Repository',name:'Repository crm-sync',desc:'',links:'gitlab/data/crm-sync',recv:'Lê Minh Châu',st:'draft'},
+ {k:'h6',type:'Shared account',name:'CI service account (ci-bot)',desc:'Hand over through the password vault; do not write the password here. The recipient changes the password after 15/12.',links:'Vault team-dev/ci-bot',recv:'Lê Minh Châu',st:'draft'},
+ {k:'h7',type:'Contact',name:'Contact for the partner VNPay',desc:'Mr. Hoàng (VNPay). Meeting every two weeks, Thursday afternoon.',links:'',recv:'',st:'draft'},
+ {k:'h8',type:'Documents',name:'Working folder on OneDrive',desc:'Move to the team shared folder before 14/12.',links:'OneDrive/Duc/Work',recv:'Trần Thị Bình',st:'draft'}];
 const SUGGEST=[
- {type:'Dự án',name:'Ticket PAY-421 · Hoàn tiền một phần',desc:'Đang giao cho bạn, trạng thái In progress, hạn 18/12 (sau ngày cuối).',links:'Jira PAY-421',src:'Jira'},
- {type:'Đầu mối',name:'Kênh Teams "payment-oncall"',desc:'Bạn là chủ sở hữu duy nhất của kênh; cần chuyển chủ sở hữu.',links:'Teams · payment-oncall',src:'Microsoft Teams'},
- {type:'Đầu mối',name:'Lịch họp định kỳ "VNPay sync"',desc:'Bạn là người tổ chức; cuộc họp sẽ mất người tổ chức khi tài khoản bị khoá.',links:'Outlook · VNPay sync',src:'Outlook'}];
+ {type:'Project',name:'Ticket PAY-421 · Partial refund',desc:'Assigned to you, status In progress, due 18/12 (after your last day).',links:'Jira PAY-421',src:'Jira'},
+ {type:'Contact',name:'Teams channel "payment-oncall"',desc:'You are the only owner of the channel; ownership must be transferred.',links:'Teams · payment-oncall',src:'Microsoft Teams'},
+ {type:'Contact',name:'Recurring meeting "VNPay sync"',desc:'You are the organizer; the meeting will lose its organizer when your account is locked.',links:'Outlook · VNPay sync',src:'Outlook'}];
 let sugDone=new Set();
 const RECV=['Lê Minh Châu','Nguyễn Tuấn Anh','Trần Thị Bình','Phạm Quang Huy'];
-const ASSETS=[{n:'Laptop kỹ sư 32GB',code:'TS-0412',where:'Phòng IT, tầng 5 · 10:00 ngày 15/12',to:'IT · Đinh Công Sơn'},{n:'Màn hình 27"',code:'TS-0977',where:'Phòng IT, tầng 5 · 10:00 ngày 15/12',to:'IT · Đinh Công Sơn'},{n:'Thẻ nhân viên, thẻ ra vào',code:'NV-2019-0331',where:'Hành chính, tầng 1 · 11:00 ngày 15/12',to:'Hành chính'},{n:'Vé xe máy tháng',code:'29B1-123.45',where:'Hành chính, tầng 1 · 11:00 ngày 15/12',to:'Hành chính'},{n:'2 áo đồng phục, tủ số 14',code:'—',where:'Hành chính, tầng 1 · 11:00 ngày 15/12',to:'Hành chính'}];
-const ACCS=[{n:'Email công ty',what:'Khoá 17:30 ngày 15/12. Chuyển tiếp 30 ngày về hộp thư quản lý (quản lý đề nghị, có log).'},{n:'GitLab (maintainer payment-api, crm-sync)',what:'Chuyển quyền cho người nhận, khoá 17:30 ngày 15/12.'},{n:'Jira, Confluence',what:'Khoá 17:30 ngày 15/12. Ticket đang giao cho bạn cần chuyển trước.'},{n:'VPN',what:'Khoá 17:30 ngày 15/12.'},{n:'Tài khoản dịch vụ ci-bot',what:'IT phát hiện qua ticket cũ, chưa có trong Sổ cấp phát. Đổi mật khẩu sau bàn giao.'}];
-let PREP=[{t:'Sao lưu ảnh, tài liệu cá nhân ra thiết bị riêng',d:false},{t:'Chuyển tài liệu công việc lên thư mục chung',d:false},{t:'Đăng xuất tài khoản cá nhân trên máy công ty',d:false},{t:'Mang theo sạc, chuột, túi chống sốc',d:false}];
+const ASSETS=[{n:'Engineer laptop 32GB',code:'TS-0412',where:'IT, 5th floor · 10:00 on 15/12',to:'IT · Đinh Công Sơn'},{n:'27-inch monitor"',code:'TS-0977',where:'IT, 5th floor · 10:00 on 15/12',to:'IT · Đinh Công Sơn'},{n:'Employee badge, access card',code:'NV-2019-0331',where:'Administration, 1st floor · 11:00 on 15/12',to:'Administration'},{n:'Monthly motorbike parking pass',code:'29B1-123.45',where:'Administration, 1st floor · 11:00 on 15/12',to:'Administration'},{n:'2 uniform shirts, locker 14',code:'—',where:'Administration, 1st floor · 11:00 on 15/12',to:'Administration'}];
+const ACCS=[{n:'Company email',what:'Locked at 17:30 on 15/12. Forwarded to the manager’s mailbox for 30 days (requested by the manager, logged).'},{n:'GitLab (maintainer payment-api, crm-sync)',what:'Ownership goes to the recipient, locked at 17:30 on 15/12.'},{n:'Jira, Confluence',what:'Locked at 17:30 on 15/12. Tickets assigned to you must be reassigned first.'},{n:'VPN',what:'Locked at 17:30 on 15/12.'},{n:'Service account ci-bot',what:'Found by IT in old tickets, not in the Asset ledger yet. Change the password after the handover.'}];
+let PREP=[{t:'Back up personal photos and documents to your own device',d:false},{t:'Move work documents to the shared folder',d:false},{t:'Sign out of personal accounts on the company laptop',d:false},{t:'Bring the charger, mouse, and sleeve',d:false}];
 let CLR=[
- {dept:'Kế toán',who:'Đỗ Thị Thanh',st:'debt',txt:'Còn tạm ứng công tác 3.000.000 đ',basis:'Phiếu tạm ứng TU-1123 ngày 02/10/2026',at:'16/11/2026 11:05'},
- {dept:'L&D',who:'Trần Quốc Việt',st:'ok',txt:'Không có cam kết đào tạo còn hiệu lực',basis:'',at:'16/11/2026 14:30'},
- {dept:'Hành chính',who:'Nguyễn Thị Hoa',st:'wait',txt:'Xác nhận khi thu hồi thẻ, vé xe, đồng phục ngày 15/12',basis:''},
- {dept:'IT',who:'Vũ Thị Hằng',st:'wait',txt:'Xác nhận khi nhận lại thiết bị và khoá tài khoản ngày 15/12',basis:''}];
+ {dept:'Accounting',who:'Đỗ Thị Thanh',st:'debt',txt:'Outstanding travel advance 3,000,000 VND',basis:'Advance voucher TU-1123 dated 02/10/2026',at:'16/11/2026 11:05'},
+ {dept:'L&D',who:'Trần Quốc Việt',st:'ok',txt:'No training commitment in effect',basis:'',at:'16/11/2026 14:30'},
+ {dept:'Administration',who:'Nguyễn Thị Hoa',st:'wait',txt:'Confirmed when the badge, parking pass, and uniform are recovered on 15/12',basis:''},
+ {dept:'IT',who:'Vũ Thị Hằng',st:'wait',txt:'Confirmed when the devices are returned and accounts are locked on 15/12',basis:''}];
 let refund=null,exitCh={mode:'yes',done:null},email=ME.email,emailOk=false;
-const PAPERS=[['Quyết định chấm dứt hợp đồng lao động','C&B soạn, phát hành 15/12/2026','pending','clock','Đang soạn'],['Biên bản bàn giao công việc','Lập từ danh mục bàn giao, ký 15/12/2026','pending','clock','Chờ ký 15/12'],['Biên bản hoàn trả tài sản','IT, Hành chính lập khi nhận lại','draft','dot','Chưa có'],['Xác nhận thời gian đóng BHXH, sổ BHXH','Trả trước 04/01/2027','draft','dot','Sau ngày cuối'],['Giấy tờ gốc công ty đang giữ','Công ty không giữ bản gốc giấy tờ của bạn','done','check','Không có']];
+const PAPERS=[['Labor contract termination decision','Drafted by C&B, issued 15/12/2026','pending','clock','Drafting'],['Work handover minutes','Created from the handover list, signed 15/12/2026','pending','clock','To be signed 15/12'],['Asset return minutes','Created by IT and Administration on return','draft','dot','Not yet'],['Confirmation of the social insurance period, social insurance book','Returned before 04/01/2027','draft','dot','After the last day'],['Original documents held by the company','The company does not hold any of your original documents','done','check','None']];
 let workCert=null;
 
-/* ---------- Điều hướng ---------- */
+/* ---------- Navigation ---------- */
 const NAV=[
- {go:'handover',icon:'people',t:'Bàn giao công việc',d:'Danh mục, người nhận, xác nhận từng hạng mục'},
- {go:'assets',icon:'box',t:'Tài sản, tài khoản',d:'Thiết bị, thẻ, vé xe, tài khoản cần trả hoặc khoá'},
- {go:'clear',icon:'shield',t:'Công nợ, cam kết',d:'Kế toán, L&D, Hành chính, IT xác nhận'},
- {go:'exit',icon:'edit',t:'Exit interview',d:'Không bắt buộc · 11/12 14:00'},
- {go:'lastday',icon:'cal',t:'Lịch ngày cuối',d:'15/12: trả máy, trả thẻ, ký giấy tờ, khoá tài khoản'},
- {go:'papers',icon:'doc',t:'Giấy tờ nghỉ việc',d:'Quyết định, biên bản, sổ BHXH'},
- {go:'settle',icon:'time',t:'Quyết toán, phép năm',d:'Đầu vào quyết toán, hạn thanh toán'},
- {go:'contacts',icon:'person',t:'Người liên hệ',d:'HR, quản lý, người nhận, IT, Kế toán, C&B'}];
+ {go:'handover',icon:'people',t:'Work handover',d:'List, recipients, confirmation of each item'},
+ {go:'assets',icon:'box',t:'Assets, accounts',d:'Devices, badge, parking pass, accounts to return or lock'},
+ {go:'clear',icon:'shield',t:'Debts, commitments',d:'Accounting, L&D, Administration, IT confirm'},
+ {go:'exit',icon:'edit',t:'Exit interview',d:'Optional · 11/12 14:00'},
+ {go:'lastday',icon:'cal',t:'Last day schedule',d:'15/12: return laptop, return badge, sign documents, accounts locked'},
+ {go:'papers',icon:'doc',t:'Leaving documents',d:'Decision, minutes, social insurance book'},
+ {go:'settle',icon:'time',t:'Settlement, annual leave',d:'Settlement inputs, payment deadline'},
+ {go:'contacts',icon:'person',t:'Contacts',d:'HR, manager, recipients, IT, Accounting, C&B'}];
 const hoStat=()=>{const n=HO.length,acc=HO.filter(h=>h.st==='accepted').length,dr=HO.filter(h=>h.st==='draft').length,rt=HO.filter(h=>['returned','ask'].includes(h.st)).length;return {n,acc,dr,rt}};
 function navStatus(k){const h=hoStat();
- if(k==='handover')return h.rt?badge('returned','back',`${h.rt} hạng mục cần xử lý`):h.dr?badge('draft','edit',`${h.dr} hạng mục chưa gửi`):badge('processing','sync',`${h.acc}/${h.n} đã nhận`);
- if(k==='assets'){const n=PREP.filter(p=>p.d).length;return badge('pending','clock',`Trả 15/12 · chuẩn bị ${n}/${PREP.length}`)}
- if(k==='clear'){const d=CLR.find(c=>c.st==='debt');return d?badge('returned','warn','1 khoản tồn'):refund?badge('pending','clock','Chờ Kế toán xác nhận'):badge('processing','sync','Đang xác nhận')}
- if(k==='exit')return exitCh.done?badge('done','check',exitCh.mode==='no'?'Đã từ chối':'Đã phản hồi'):badge('new','clock','Chờ bạn phản hồi');
- if(k==='lastday')return badge('processing','cal','Thứ Ba 15/12');
- if(k==='papers')return badge('pending','clock','Ký 15/12 15:00');
- if(k==='settle')return badge('draft','dot','Sau ngày cuối');
- if(k==='contacts')return `<span class="hrm-caption">${CONTACTS.length} người</span>`}
+ if(k==='handover')return h.rt?badge('returned','back',`${h.rt} items need action`):h.dr?badge('draft','edit',`${h.dr} items not sent`):badge('processing','sync',`${h.acc}/${h.n} accepted`);
+ if(k==='assets'){const n=PREP.filter(p=>p.d).length;return badge('pending','clock',`Return 15/12 · prepared ${n}/${PREP.length}`)}
+ if(k==='clear'){const d=CLR.find(c=>c.st==='debt');return d?badge('returned','warn','1 outstanding item'):refund?badge('pending','clock','Waiting for Accounting to confirm'):badge('processing','sync','Being confirmed')}
+ if(k==='exit')return exitCh.done?badge('done','check',exitCh.mode==='no'?'Declined':'Answered'):badge('new','clock','Waiting for your answer');
+ if(k==='lastday')return badge('processing','cal','Tuesday 15/12');
+ if(k==='papers')return badge('pending','clock','Sign 15/12 15:00');
+ if(k==='settle')return badge('draft','dot','After the last day');
+ if(k==='contacts')return `<span class="hrm-caption">${CONTACTS.length} people</span>`}
 const RENDER={home:renderHome,handover:renderHandover,assets:renderAssets,clear:renderClear,exit:renderExit,lastday:renderLastday,papers:renderPapers,settle:renderSettle,contacts:renderContacts};
 let cur='home';
 function go(v){cur=v;$$('.v').forEach(x=>x.classList.toggle('is-on',x.id==='v-'+v));window.scrollTo(0,0);RENDER[v]();
@@ -765,104 +765,104 @@ function go(v){cur=v;$$('.v').forEach(x=>x.classList.toggle('is-on',x.id==='v-'+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);if(window.innerWidth<640)closeChat()}
  const a=e.target.closest('[data-act]');if(a)doAct(a.dataset.act,a)});
 
-/* ---------- Trang chủ ---------- */
+/* ---------- Home ---------- */
 function todos(){const h=hoStat();return [
- {t:'Xác nhận đã đọc lịch ngày làm việc cuối',done:!!ack,when:'hôm nay',act:'ack'},
- {t:`Lập và gửi danh mục bàn giao (${h.n-h.dr}/${h.n} đã gửi)`,done:h.dr===0,when:'03/12',go:'handover'},
- {t:'Xử lý hạng mục bị trả lại hoặc được hỏi lại',done:h.rt===0,when:'11/12',go:'handover'},
- {t:'Phản hồi lịch exit interview',done:!!exitCh.done,when:'04/12',go:'exit'},
- {t:'Hoàn ứng hoặc nộp chứng từ tạm ứng',done:!!refund||!CLR.some(c=>c.st==='debt'),when:'10/12',go:'clear'},
- {t:'Cập nhật email cá nhân để nhận giấy tờ sau khi nghỉ',done:emailOk,when:'14/12',act:'email'},
- {t:`Chuẩn bị trước khi trả máy (${PREP.filter(p=>p.d).length}/${PREP.length})`,done:PREP.every(p=>p.d),when:'14/12',go:'assets'},
- {t:'Trả thiết bị 10:00, thẻ và đồng phục 11:00',done:false,when:'15/12',go:'lastday'},
- {t:'Ký biên bản bàn giao, nhận quyết định 15:00',done:false,when:'15/12',go:'papers'},
- {t:'Xem bảng quyết toán, phản hồi nếu sai',done:false,when:'22/12',go:'settle'}]}
+ {t:'Confirm that you have read the last working day schedule',done:!!ack,when:'today',act:'ack'},
+ {t:`Prepare and send the handover list (${h.n-h.dr}/${h.n} sent)`,done:h.dr===0,when:'03/12',go:'handover'},
+ {t:'Handle items that were returned or questioned',done:h.rt===0,when:'11/12',go:'handover'},
+ {t:'Respond to the exit interview schedule',done:!!exitCh.done,when:'04/12',go:'exit'},
+ {t:'Repay the advance or submit receipts',done:!!refund||!CLR.some(c=>c.st==='debt'),when:'10/12',go:'clear'},
+ {t:'Update your personal email to receive documents after you leave',done:emailOk,when:'14/12',act:'email'},
+ {t:`Prepare before returning the laptop (${PREP.filter(p=>p.d).length}/${PREP.length})`,done:PREP.every(p=>p.d),when:'14/12',go:'assets'},
+ {t:'Return devices 10:00, badge and uniform 11:00',done:false,when:'15/12',go:'lastday'},
+ {t:'Sign the handover minutes, receive the decision 15:00',done:false,when:'15/12',go:'papers'},
+ {t:'View the settlement table, report errors',done:false,when:'22/12',go:'settle'}]}
 function renderHome(){const T=todos();const d=T.filter(x=>x.done).length;const pct=Math.round(d/T.length*100);
- $('#homeProg').style.width=pct+'%';$('#homeProgA').setAttribute('aria-label',`${d} trên ${T.length} việc xong`);$('#homeProgTx').textContent=`${d}/${T.length} việc xong`;
- $('#todoCnt').textContent=`Còn ${T.length-d} việc`;const first=T.findIndex(x=>!x.done);
- $('#todo').innerHTML=T.map((x,i)=>`<div class="todo ${x.done?'is-done':''}"><span class="mk">${x.done?ic('check'):''}</span><div class="tx"><div>${x.t}</div><div class="hrm-caption">${x.done?'Đã xong':'Hạn '+x.when}</div></div>
-  <div>${x.done?'':x.act?`<button class="hrm-btn ${i===first?'hrm-btn--primary':''}" data-act="${x.act}">${x.act==='ack'?ic('check')+'Xác nhận':ic('edit')+'Cập nhật'}</button>`:`<button class="hrm-btn hrm-btn--subtle" data-go="${x.go}">Mở ${ic('chevron')}</button>`}</div></div>`).join('');
+ $('#homeProg').style.width=pct+'%';$('#homeProgA').setAttribute('aria-label',`${d} of ${T.length} tasks done`);$('#homeProgTx').textContent=`${d}/${T.length} tasks done`;
+ $('#todoCnt').textContent=`Remaining: ${T.length-d} tasks`;const first=T.findIndex(x=>!x.done);
+ $('#todo').innerHTML=T.map((x,i)=>`<div class="todo ${x.done?'is-done':''}"><span class="mk">${x.done?ic('check'):''}</span><div class="tx"><div>${x.t}</div><div class="hrm-caption">${x.done?'Done':'Due '+x.when}</div></div>
+  <div>${x.done?'':x.act?`<button class="hrm-btn ${i===first?'hrm-btn--primary':''}" data-act="${x.act}">${x.act==='ack'?ic('check')+'Confirm':ic('edit')+'Update'}</button>`:`<button class="hrm-btn hrm-btn--subtle" data-go="${x.go}">Open ${ic('chevron')}</button>`}</div></div>`).join('');
  $('#navgrid').innerHTML=NAV.map(n=>`<button class="navc" data-go="${n.go}"><span class="ico">${ic(n.icon,false)}</span><span><span class="t">${n.t}</span><span class="d" style="display:block">${n.d}</span><span class="s" style="display:block">${navStatus(n.go)}</span></span><span class="chev">${ic('chevron')}</span></button>`).join('');
- $('#keyInfo').innerHTML=[['10:00','Trả laptop, màn hình · Phòng IT, tầng 5'],['11:00','Trả thẻ, vé xe, đồng phục, dọn tủ · Hành chính, tầng 1'],['15:00','Ký biên bản bàn giao, nhận quyết định · Phòng Nhân sự, tầng 4'],['17:00','Hạn chuyển tài liệu cá nhân'],['17:30','Khoá email và tài khoản']].map(([k,v])=>`<dt class="hrm-num">${k}</dt><dd>${v}</dd>`).join('');
- $('#ackBox').innerHTML=ack?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Bạn đã xác nhận đã đọc lúc ${ack}.</div></div>`:'';
+ $('#keyInfo').innerHTML=[['10:00','Return laptop, monitor · IT, 5th floor'],['11:00','Return badge, parking pass, uniform, clear locker · Administration, 1st floor'],['15:00','Sign the handover minutes, receive the decision · Human Resources, 4th floor'],['17:00','Deadline to move personal documents'],['17:30','Email and accounts locked']].map(([k,v])=>`<dt class="hrm-num">${k}</dt><dd>${v}</dd>`).join('');
+ $('#ackBox').innerHTML=ack?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>You confirmed that you read it at ${ack}.</div></div>`:'';
  const h=hoStat();const ret=HO.find(x=>x.st==='returned');
- $('#homeAi').innerHTML=`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · việc nên làm tiếp</div><div class="hrm-ai__body">${ret?`<b>${esc(ret.recv)}</b> trả lại hạng mục "${esc(ret.name)}": ${esc(ret.reason)} `:''}${h.dr?`Còn ${h.dr} hạng mục bàn giao chưa gửi. `:''}Mình tìm thấy ${SUGGEST.filter(s=>!sugDone.has(s.name)).length} việc bạn đang giữ trên Jira, Teams, Outlook chưa có trong danh mục.</div><div class="hrm-ai__actions"><button class="hrm-btn" data-go="handover">Mở bàn giao</button><button class="hrm-btn hrm-btn--subtle" data-act="askAgent">Hỏi trợ lý</button></div></div>`;
+ $('#homeAi').innerHTML=`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion · next steps</div><div class="hrm-ai__body">${ret?`<b>${esc(ret.recv)}</b> returned the item "${esc(ret.name)}": ${esc(ret.reason)} `:''}${h.dr?`Remaining: ${h.dr} handover items not sent yet. `:''}I found ${SUGGEST.filter(s=>!sugDone.has(s.name)).length} tasks you hold in Jira, Teams, and Outlook that are not in the list.</div><div class="hrm-ai__actions"><button class="hrm-btn" data-go="handover">Open handover</button><button class="hrm-btn hrm-btn--subtle" data-act="askAgent">Ask the assistant</button></div></div>`;
  $('#quickContacts').innerHTML=CONTACTS.slice(0,3).map(c=>`<div class="person"><span class="hrm-avatar">${c.ini}</span><div><b>${c.name}</b><div class="hrm-caption">${c.role} · ${c.phone}</div></div></div>`).join('')}
 
-/* ---------- Bàn giao ---------- */
-function renderHandover(){const h=hoStat();$('#hoProg').style.width=(h.acc/h.n*100)+'%';$('#hoProgA').setAttribute('aria-label',`${h.acc} trên ${h.n} hạng mục đã nhận`);$('#hoCnt').textContent=`${h.acc}/${h.n} hạng mục đã được nhận`;
+/* ---------- Handover ---------- */
+function renderHandover(){const h=hoStat();$('#hoProg').style.width=(h.acc/h.n*100)+'%';$('#hoProgA').setAttribute('aria-label',`${h.acc} of ${h.n} items accepted`);$('#hoCnt').textContent=`${h.acc}/${h.n} items accepted`;
  $('#hoSend').disabled=!h.dr;
  const left=SUGGEST.filter(s=>!sugDone.has(s.name));
- $('#hoAi').innerHTML=left.length?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · việc bạn đang giữ chưa có trong danh mục</div><div class="hrm-ai__body">${left.map(s=>`<div class="sgl"><div><b>${esc(s.name)}</b><div class="hrm-caption">${esc(s.desc)} · nguồn ${s.src}</div></div><button class="hrm-btn" data-addsug="${esc(s.name)}">${ic('plus')}Thêm</button></div>`).join('')}</div><div class="hrm-ai__meta">Chỉ đọc dữ liệu bạn có quyền. Bạn chọn thêm hạng mục nào; AI không tự thêm.</div></div>`:'';
+ $('#hoAi').innerHTML=left.length?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion · work you hold that is not in the list</div><div class="hrm-ai__body">${left.map(s=>`<div class="sgl"><div><b>${esc(s.name)}</b><div class="hrm-caption">${esc(s.desc)} · source ${s.src}</div></div><button class="hrm-btn" data-addsug="${esc(s.name)}">${ic('plus')}Add</button></div>`).join('')}</div><div class="hrm-ai__meta">Only reads data you have access to. You choose which items to add; AI does not add anything itself.</div></div>`:'';
  $$('[data-addsug]').forEach(b=>b.onclick=()=>addSug(b.dataset.addsug));
  const types=[...new Set(HO.map(x=>x.type))];
  $('#hoList').innerHTML=types.map(t=>`<div class="grp" style="font:600 12px/16px var(--hrm-font);color:var(--fg3);margin-top:8px">${t}</div>`+HO.filter(x=>x.type===t).map(x=>{const s=HST[x.st];
-  return `<div class="ho"><div><div><b>${esc(x.name)}</b></div><div class="meta">${x.desc?esc(x.desc):'<span style="color:var(--warn-fg)">Chưa có mô tả</span>'}</div><div class="meta">${x.links?ic('doc')+' '+esc(x.links)+' · ':''}Người nhận: ${x.recv?esc(x.recv):'<span style="color:var(--warn-fg)">chưa chọn</span>'}${x.at?' · nhận lúc '+x.at:''}</div></div>
-  <div class="acts">${badge(s[0],s[1],s[2])}${x.st!=='accepted'?`<button class="hrm-btn hrm-btn--subtle" data-edit="${x.k}">${ic('edit')}Sửa</button>`:''}</div>
-  ${x.st==='returned'?`<div class="why hrm-msg hrm-msg--warning">${ic('warn',false)}<div class="grow"><b>${esc(x.recv)}</b> trả lại: ${esc(x.reason)}<div class="row" style="margin-top:6px"><button class="hrm-btn" data-fix="${x.k}">Sửa và gửi lại</button><button class="hrm-btn hrm-btn--subtle" data-act="draftIT">${ic('ai')}Nhờ trợ lý soạn đề nghị cấp quyền</button></div></div></div>`:''}</div>`}).join('')).join('');
+  return `<div class="ho"><div><div><b>${esc(x.name)}</b></div><div class="meta">${x.desc?esc(x.desc):'<span style="color:var(--warn-fg)">No description yet</span>'}</div><div class="meta">${x.links?ic('doc')+' '+esc(x.links)+' · ':''}Recipient: ${x.recv?esc(x.recv):'<span style="color:var(--warn-fg)">not chosen</span>'}${x.at?' · accepted at '+x.at:''}</div></div>
+  <div class="acts">${badge(s[0],s[1],s[2])}${x.st!=='accepted'?`<button class="hrm-btn hrm-btn--subtle" data-edit="${x.k}">${ic('edit')}Edit</button>`:''}</div>
+  ${x.st==='returned'?`<div class="why hrm-msg hrm-msg--warning">${ic('warn',false)}<div class="grow"><b>${esc(x.recv)}</b> returned it: ${esc(x.reason)}<div class="row" style="margin-top:6px"><button class="hrm-btn" data-fix="${x.k}">Edit and resend</button><button class="hrm-btn hrm-btn--subtle" data-act="draftIT">${ic('ai')}Ask the assistant to draft an access request</button></div></div></div>`:''}</div>`}).join('')).join('');
  $$('[data-edit],[data-fix]').forEach(b=>b.onclick=()=>editItem(b.dataset.edit||b.dataset.fix))}
-function addSug(name){const s=SUGGEST.find(x=>x.name===name);sugDone.add(name);HO.push({k:'h'+(HO.length+1)+Date.now()%1000,type:s.type,name:s.name,desc:s.desc,links:s.links,recv:'Lê Minh Châu',st:'draft'});if(cur==='handover')renderHandover();toast(`Đã thêm "${s.name}" vào danh mục (nháp).`)}
-function editItem(k){const x=k?HO.find(h=>h.k===k):{k:'h'+Date.now()%100000,type:'Dự án',name:'',desc:'',links:'',recv:'',st:'draft',isNew:true};
- openModal(x.isNew?'Thêm hạng mục bàn giao':'Sửa hạng mục',`<div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="eType">Loại</label><select class="hrm-input" id="eType">${['Dự án','Kho mã','Tài liệu','Đầu mối','Tài khoản dùng chung','Quyền quản trị'].map(t=>`<option ${t===x.type?'selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="hrm-field"><label class="hrm-field__label" for="eRecv">Người nhận <span class="hrm-field__req">*</span></label><select class="hrm-input" id="eRecv"><option value="">Chọn người nhận</option>${RECV.map(r=>`<option ${r===x.recv?'selected':''}>${r}</option>`).join('')}</select><span class="hrm-field__hint">Quản lý đã chỉ định Lê Minh Châu là người nhận chính.</span></div></div>
-  <div class="hrm-field"><label class="hrm-field__label" for="eName">Tên hạng mục <span class="hrm-field__req">*</span></label><input class="hrm-input" id="eName" value="${esc(x.name)}"></div>
-  <div class="hrm-field"><div class="row"><label class="hrm-field__label grow" for="eDesc">Mô tả, việc còn dở, lưu ý</label><button type="button" class="lk2" id="eAi">${ic('ai')} Nhờ AI soạn mô tả</button></div><textarea class="hrm-input" id="eDesc" style="min-height:90px">${esc(x.desc)}</textarea><span class="hrm-field__hint">Không ghi mật khẩu; giao mật khẩu qua kho mật khẩu.</span></div>
-  <div class="hrm-field"><label class="hrm-field__label" for="eLinks">Liên kết, tài liệu</label><input class="hrm-input" id="eLinks" value="${esc(x.links)}"></div>`,
-  `${x.isNew?'':`<button class="hrm-btn hrm-btn--danger" id="mDel">${ic('x')}Xoá</button><span class="grow"></span>`}<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">${ic('check')}Lưu</button>`);
- $('#eAi').onclick=()=>{const n=norm($('#eName').value);$('#eDesc').value=/crm/.test(n)?'Kho mã job đồng bộ CRM. Nhánh chính: main; triển khai qua pipeline CI tự động lúc merge. Cấu hình kết nối CRM đọc từ Vault team-dev/crm. Việc còn dở: nâng phiên bản thư viện kết nối (ticket CRM-88).':/payment|pay-/.test(n)?'Phần hoàn tiền một phần đang làm dở (PAY-421): đã xong API, còn kiểm thử tích hợp với VNPay. Lưu ý: cấu hình sandbox VNPay ở Vault team-dev/vnpay.':'Mô tả hiện trạng, việc còn dở, người liên quan và nơi lưu tài liệu.';
-  if(!$('#eDesc').nextElementSibling.classList.contains('hrm-ai-flag'))$('#eDesc').insertAdjacentHTML('afterend',`<span class="hrm-ai-flag">${ic('ai')}AI soạn từ kho mã, ticket bạn có quyền. Kiểm tra trước khi lưu.</span>`)};
- const d=$('#mDel');if(d)d.onclick=()=>{HO=HO.filter(h=>h!==x);closeModal();renderHandover();toast('Đã xoá hạng mục.','info')};
+function addSug(name){const s=SUGGEST.find(x=>x.name===name);sugDone.add(name);HO.push({k:'h'+(HO.length+1)+Date.now()%1000,type:s.type,name:s.name,desc:s.desc,links:s.links,recv:'Lê Minh Châu',st:'draft'});if(cur==='handover')renderHandover();toast(`Added "${s.name}" to the list (draft).`)}
+function editItem(k){const x=k?HO.find(h=>h.k===k):{k:'h'+Date.now()%100000,type:'Project',name:'',desc:'',links:'',recv:'',st:'draft',isNew:true};
+ openModal(x.isNew?'Add handover item':'Edit item',`<div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="eType">Type</label><select class="hrm-input" id="eType">${['Project','Repository','Documents','Contact','Shared account','Admin rights'].map(t=>`<option ${t===x.type?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="hrm-field"><label class="hrm-field__label" for="eRecv">Recipient <span class="hrm-field__req">*</span></label><select class="hrm-input" id="eRecv"><option value="">Choose recipient</option>${RECV.map(r=>`<option ${r===x.recv?'selected':''}>${r}</option>`).join('')}</select><span class="hrm-field__hint">The manager assigned Lê Minh Châu as the main recipient.</span></div></div>
+  <div class="hrm-field"><label class="hrm-field__label" for="eName">Item name <span class="hrm-field__req">*</span></label><input class="hrm-input" id="eName" value="${esc(x.name)}"></div>
+  <div class="hrm-field"><div class="row"><label class="hrm-field__label grow" for="eDesc">Description, unfinished work, notes</label><button type="button" class="lk2" id="eAi">${ic('ai')} Ask AI to draft a description</button></div><textarea class="hrm-input" id="eDesc" style="min-height:90px">${esc(x.desc)}</textarea><span class="hrm-field__hint">Do not write passwords; hand them over through the password vault.</span></div>
+  <div class="hrm-field"><label class="hrm-field__label" for="eLinks">Links, documents</label><input class="hrm-input" id="eLinks" value="${esc(x.links)}"></div>`,
+  `${x.isNew?'':`<button class="hrm-btn hrm-btn--danger" id="mDel">${ic('x')}Delete</button><span class="grow"></span>`}<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">${ic('check')}Save</button>`);
+ $('#eAi').onclick=()=>{const n=norm($('#eName').value);$('#eDesc').value=/crm/.test(n)?'Repository of the CRM sync job. Main branch: main; deployed by the CI pipeline automatically on merge. The CRM connection configuration is read from Vault team-dev/crm. Unfinished: upgrade the connector library version (ticket CRM-88).':/payment|pay-/.test(n)?'Partial refund is in progress (PAY-421): the API is done, integration testing with VNPay remains. Note: the VNPay sandbox configuration is in Vault team-dev/vnpay.':'Describe the current state, unfinished work, people involved, and where the documents are stored.';
+  if(!$('#eDesc').nextElementSibling.classList.contains('hrm-ai-flag'))$('#eDesc').insertAdjacentHTML('afterend',`<span class="hrm-ai-flag">${ic('ai')}Drafted by AI from repositories and tickets you have access to. Check before you save.</span>`)};
+ const d=$('#mDel');if(d)d.onclick=()=>{HO=HO.filter(h=>h!==x);closeModal();renderHandover();toast('Item deleted.','info')};
  $('#mClose').onclick=closeModal;
- $('#mOk').onclick=()=>{if(!$('#eName').value.trim())return fErr('#eName','Nhập tên hạng mục.');if(!$('#eRecv').value)return fErr('#eRecv','Chọn người nhận.');
+ $('#mOk').onclick=()=>{if(!$('#eName').value.trim())return fErr('#eName','Enter the item name.');if(!$('#eRecv').value)return fErr('#eRecv','Choose a recipient.');
   Object.assign(x,{type:$('#eType').value,name:$('#eName').value.trim(),desc:$('#eDesc').value.trim(),links:$('#eLinks').value.trim(),recv:$('#eRecv').value});
-  if(x.st==='returned'||x.st==='ask'){x.st='sent';delete x.reason;toast(`Đã gửi lại cho ${x.recv}.`)}else toast(x.isNew?'Đã thêm hạng mục (nháp).':'Đã lưu.');
+  if(x.st==='returned'||x.st==='ask'){x.st='sent';delete x.reason;toast(`Resent to ${x.recv}.`)}else toast(x.isNew?'Item added (draft).':'Saved.');
   if(x.isNew){delete x.isNew;HO.push(x)}closeModal();renderHandover()}}
 $('#hoAdd').onclick=()=>editItem(null);
 $('#hoSend').onclick=()=>{const dr=HO.filter(h=>h.st==='draft');const noR=dr.filter(h=>!h.recv);
- if(noR.length){openModal('Chưa gửi được',`<p style="margin:0">Các hạng mục sau chưa có người nhận:</p><ul style="margin:0;padding-left:20px">${noR.map(h=>`<li>${esc(h.name)}</li>`).join('')}</ul>`,`<button class="hrm-btn hrm-btn--primary" id="mClose">Đã hiểu</button>`);$('#mClose').onclick=closeModal;return}
+ if(noR.length){openModal('Cannot send yet',`<p style="margin:0">These items have no recipient yet:</p><ul style="margin:0;padding-left:20px">${noR.map(h=>`<li>${esc(h.name)}</li>`).join('')}</ul>`,`<button class="hrm-btn hrm-btn--primary" id="mClose">Got it</button>`);$('#mClose').onclick=closeModal;return}
  const by={};dr.forEach(h=>(by[h.recv]=by[h.recv]||[]).push(h));
- openModal('Gửi danh mục bàn giao',`<p style="margin:0">Gửi ${dr.length} hạng mục. Mỗi người nhận xác nhận từng hạng mục trên màn Nhận bàn giao; quản lý thấy tiến độ.</p><ul style="margin:0;padding-left:20px">${Object.entries(by).map(([r,l])=>`<li><b>${esc(r)}</b>: ${l.length} hạng mục</li>`).join('')}</ul>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">${ic('up')}Gửi</button>`);
- $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{dr.forEach(h=>h.st='sent');closeModal();renderHandover();toast(`Đã gửi ${dr.length} hạng mục cho ${Object.keys(by).length} người nhận.`)}};
+ openModal('Send the handover list',`<p style="margin:0">Send ${dr.length} items. Each recipient confirms every item on the Receive handover screen; the manager sees the progress.</p><ul style="margin:0;padding-left:20px">${Object.entries(by).map(([r,l])=>`<li><b>${esc(r)}</b>: ${l.length} items</li>`).join('')}</ul>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">${ic('up')}Send</button>`);
+ $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{dr.forEach(h=>h.st='sent');closeModal();renderHandover();toast(`Sent ${dr.length} items to ${Object.keys(by).length} recipients.`)}};
 
-/* ---------- Tài sản ---------- */
-function renderAssets(){$('#assetList').innerHTML=ASSETS.map(a=>`<div class="doc"><div><div class="hrm-body-strong">${a.n}</div><div class="hrm-caption">Mã ${a.code} · trả tại ${a.where}</div></div><div class="row">${badge(a.lost?'violation':'pending',a.lost?'warn':'clock',a.lost?'Đã báo '+a.lost:'Trả 15/12')}</div></div>`).join('');
- $('#accList').innerHTML=ACCS.map(a=>`<div class="doc"><div><div class="hrm-body-strong">${a.n}</div><div class="hrm-caption">${a.what}</div></div><div class="row">${badge('draft','lock','Khoá 15/12 17:30')}</div></div>`).join('');
+/* ---------- Assets ---------- */
+function renderAssets(){$('#assetList').innerHTML=ASSETS.map(a=>`<div class="doc"><div><div class="hrm-body-strong">${a.n}</div><div class="hrm-caption">Code ${a.code} · return at ${a.where}</div></div><div class="row">${badge(a.lost?'violation':'pending',a.lost?'warn':'clock',a.lost?'Reported '+a.lost:'Return 15/12')}</div></div>`).join('');
+ $('#accList').innerHTML=ACCS.map(a=>`<div class="doc"><div><div class="hrm-body-strong">${a.n}</div><div class="hrm-caption">${a.what}</div></div><div class="row">${badge('draft','lock','Locked 15/12 17:30')}</div></div>`).join('');
  $('#prepList').innerHTML=PREP.map((p,i)=>`<label class="hrm-check"><input type="checkbox" data-prep="${i}" ${p.d?'checked':''}><span>${p.t}</span></label>`).join('');
  $$('[data-prep]').forEach(c=>c.onchange=()=>{PREP[+c.dataset.prep].d=c.checked})}
-$('#lossBtn').onclick=()=>{openModal('Báo mất hoặc hỏng tài sản',`<div class="hrm-field"><label class="hrm-field__label" for="lA">Tài sản</label><select class="hrm-input" id="lA">${ASSETS.map((a,i)=>`<option value="${i}">${a.n} · ${a.code}</option>`).join('')}</select></div><div class="hrm-field"><label class="hrm-field__label" for="lK">Tình trạng</label><select class="hrm-input" id="lK"><option>Hỏng</option><option>Mất</option></select></div><div class="hrm-field"><label class="hrm-field__label" for="lN">Mô tả <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="lN"></textarea></div><p class="hrm-caption" style="margin:0">Hệ thống chỉ ghi nhận. Mức bồi thường (nếu có) do Kế toán và người có thẩm quyền xác định theo quy chế.</p>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi</button>`);
- $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#lN').value.trim())return fErr('#lN','Mô tả tình trạng.');const a=ASSETS[+$('#lA').value];a.lost=$('#lK').value.toLowerCase();closeModal();renderAssets();toast(`Đã báo ${a.lost} ${a.n}. IT, Hành chính và Kế toán nhận thông báo.`,'info')}};
+$('#lossBtn').onclick=()=>{openModal('Report a lost or damaged asset',`<div class="hrm-field"><label class="hrm-field__label" for="lA">Asset</label><select class="hrm-input" id="lA">${ASSETS.map((a,i)=>`<option value="${i}">${a.n} · ${a.code}</option>`).join('')}</select></div><div class="hrm-field"><label class="hrm-field__label" for="lK">Condition</label><select class="hrm-input" id="lK"><option>Damaged</option><option>Lost</option></select></div><div class="hrm-field"><label class="hrm-field__label" for="lN">Description <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="lN"></textarea></div><p class="hrm-caption" style="margin:0">The system only records the report. Compensation (if any) is determined by Accounting and the authorized person under the policy.</p>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send</button>`);
+ $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#lN').value.trim())return fErr('#lN','Describe the condition.');const a=ASSETS[+$('#lA').value];a.lost=$('#lK').value.toLowerCase();closeModal();renderAssets();toast(`Reported ${a.lost} ${a.n}. IT, Administration, and Accounting are notified.`,'info')}};
 
 /* ---------- Clearance ---------- */
-function renderClear(){$('#clrList').innerHTML=CLR.map((c,i)=>{const s=c.st==='ok'?['done','check','Không còn khoản tồn']:c.st==='debt'?(refund?['pending','clock','Đã nộp, chờ xác nhận']:['returned','warn','Còn khoản tồn']):['draft','clock','Xác nhận 15/12'];
- return `<div class="doc"><div><div class="hrm-body-strong">${c.dept} · ${c.who}</div><div>${c.st==='debt'?`<span class="money">${esc(c.txt)}</span>`:esc(c.txt)}</div>${c.basis?`<div class="hrm-caption">Căn cứ: ${esc(c.basis)}${c.at?' · ghi '+c.at:''}</div>`:c.at?`<div class="hrm-caption">Xác nhận ${c.at}</div>`:''}
-  ${c.st==='debt'&&refund?`<div class="hrm-caption">${ic('check')} Bạn đã nộp ${esc(refund.how)} lúc ${refund.at}</div>`:''}</div>
-  <div class="row">${badge(...s)}${c.st==='debt'&&!refund?`<button class="hrm-btn hrm-btn--primary" data-refund="${i}">Hoàn ứng, nộp chứng từ</button><button class="hrm-btn hrm-btn--subtle" data-object="${i}">Có ý kiến khác</button>`:''}</div></div>`}).join('');
- $$('[data-refund]').forEach(b=>b.onclick=()=>{openModal('Hoàn ứng hoặc nộp chứng từ',`<div class="hrm-field"><span class="hrm-field__label">Cách xử lý</span><label class="hrm-check"><input type="radio" name="rf" value="chứng từ quyết toán tạm ứng" checked><span>Nộp chứng từ quyết toán tạm ứng (hoá đơn, đề nghị thanh toán)</span></label><label class="hrm-check"><input type="radio" name="rf" value="xác nhận đã chuyển khoản hoàn ứng"><span>Đã chuyển khoản hoàn ứng</span></label><label class="hrm-check"><input type="radio" name="rf" value="đề nghị trừ vào quyết toán"><span>Đề nghị trừ vào khoản quyết toán</span></label></div><div class="hrm-field"><label class="hrm-field__label" for="rfF">Tệp đính kèm</label><input type="file" class="hrm-input" id="rfF"></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi cho Kế toán</button>`);
-  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{refund={how:document.querySelector('input[name=rf]:checked').value,at:now()};closeModal();renderClear();toast('Đã gửi cho Kế toán · Đỗ Thị Thanh. Kế toán xác nhận sẽ cập nhật ở đây.')}});
- $$('[data-object]').forEach(b=>b.onclick=()=>{openModal('Có ý kiến khác về khoản tồn',`<div class="hrm-field"><label class="hrm-field__label" for="ob">Nội dung <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="ob"></textarea></div><p class="hrm-caption" style="margin:0">Khoản đang có ý kiến khác được tách riêng, không chặn phần quyết toán còn lại.</p>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi</button>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#ob').value.trim())return fErr('#ob','Nhập nội dung.');closeModal();toast('Đã gửi ý kiến cho Kế toán và Phòng Nhân sự.','info')}})}
+function renderClear(){$('#clrList').innerHTML=CLR.map((c,i)=>{const s=c.st==='ok'?['done','check','Nothing outstanding']:c.st==='debt'?(refund?['pending','clock','Submitted, waiting for confirmation']:['returned','warn','Item outstanding']):['draft','clock','Confirmed 15/12'];
+ return `<div class="doc"><div><div class="hrm-body-strong">${c.dept} · ${c.who}</div><div>${c.st==='debt'?`<span class="money">${esc(c.txt)}</span>`:esc(c.txt)}</div>${c.basis?`<div class="hrm-caption">Evidence: ${esc(c.basis)}${c.at?' · recorded '+c.at:''}</div>`:c.at?`<div class="hrm-caption">Confirmed ${c.at}</div>`:''}
+  ${c.st==='debt'&&refund?`<div class="hrm-caption">${ic('check')} You submitted: ${esc(refund.how)} at ${refund.at}</div>`:''}</div>
+  <div class="row">${badge(...s)}${c.st==='debt'&&!refund?`<button class="hrm-btn hrm-btn--primary" data-refund="${i}">Repay, submit receipts</button><button class="hrm-btn hrm-btn--subtle" data-object="${i}">I disagree</button>`:''}</div></div>`}).join('');
+ $$('[data-refund]').forEach(b=>b.onclick=()=>{openModal('Repay the advance or submit receipts',`<div class="hrm-field"><span class="hrm-field__label">How to resolve</span><label class="hrm-check"><input type="radio" name="rf" value="advance settlement receipts" checked><span>Submit advance settlement receipts (invoices, payment request)</span></label><label class="hrm-check"><input type="radio" name="rf" value="confirmation of the repayment transfer"><span>The advance was repaid by bank transfer</span></label><label class="hrm-check"><input type="radio" name="rf" value="request to deduct from the settlement"><span>Request a deduction from the settlement</span></label></div><div class="hrm-field"><label class="hrm-field__label" for="rfF">Attachment</label><input type="file" class="hrm-input" id="rfF"></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send to Accounting</button>`);
+  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{refund={how:document.querySelector('input[name=rf]:checked').value,at:now()};closeModal();renderClear();toast('Sent to Accounting · Đỗ Thị Thanh. The confirmation from Accounting will appear here.')}});
+ $$('[data-object]').forEach(b=>b.onclick=()=>{openModal('Disagree with the outstanding item',`<div class="hrm-field"><label class="hrm-field__label" for="ob">Content <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="ob"></textarea></div><p class="hrm-caption" style="margin:0">A disputed item is separated and does not block the rest of the settlement.</p>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send</button>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#ob').value.trim())return fErr('#ob','Enter the content.');closeModal();toast('Your comment was sent to Accounting and Human Resources.','info')}})}
 
 /* ---------- Exit interview ---------- */
 function renderExit(){$('.rate').innerHTML=[1,2,3,4,5].map(n=>`<label><input type="radio" name="rate" value="${n}" aria-label="${n}"><span>${n}</span></label>`).join('');
  $$('#exSeg [data-ex]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.ex===exitCh.mode);b.onclick=()=>{exitCh.mode=b.dataset.ex;renderExitBody();$$('#exSeg [data-ex]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});renderExitBody()}
-function renderExitBody(){const m=exitCh.mode;$('#exBody').innerHTML=m==='other'?`<div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="exD">Ngày</label><input type="date" class="hrm-input" id="exD" value="2026-12-10"></div><div class="hrm-field"><label class="hrm-field__label" for="exT">Giờ</label><input type="time" class="hrm-input" id="exT" value="10:00"></div></div>`:m==='no'?`<p class="hrm-caption" style="margin:0">Bạn vẫn có thể gửi khảo sát ngắn bên dưới nếu muốn, hoặc bỏ trống.</p>`:`<p style="margin:0">14:00–14:45, Thứ Sáu 11/12/2026 · Phòng Lan, tầng 3 Toà A.</p>`;
- $('#exState').innerHTML=exitCh.done?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Đã gửi lúc ${exitCh.done}.</div></div>`:''}
-$('#exitForm').onsubmit=e=>{e.preventDefault();exitCh.done=now();renderExitBody();toast(exitCh.mode==='no'?'Đã ghi nhận bạn từ chối exit interview. Thủ tục không bị ảnh hưởng.':exitCh.mode==='other'?'Đã gửi đề xuất giờ khác cho Mai Phương.':'Đã xác nhận lịch exit interview.')};
+function renderExitBody(){const m=exitCh.mode;$('#exBody').innerHTML=m==='other'?`<div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="exD">Date</label><input type="date" class="hrm-input" id="exD" value="2026-12-10"></div><div class="hrm-field"><label class="hrm-field__label" for="exT">Time</label><input type="time" class="hrm-input" id="exT" value="10:00"></div></div>`:m==='no'?`<p class="hrm-caption" style="margin:0">You can still send the short survey below if you want, or leave it empty.</p>`:`<p style="margin:0">14:00–14:45, Friday 11/12/2026 · Lan Room, 3rd floor, Building A.</p>`;
+ $('#exState').innerHTML=exitCh.done?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Sent at ${exitCh.done}.</div></div>`:''}
+$('#exitForm').onsubmit=e=>{e.preventDefault();exitCh.done=now();renderExitBody();toast(exitCh.mode==='no'?'Recorded that you declined the exit interview. The procedure is not affected.':exitCh.mode==='other'?'Your proposed time was sent to Mai Phương.':'Exit interview schedule confirmed.')};
 
-/* ---------- Ngày cuối, giấy tờ, quyết toán ---------- */
-function renderLastday(){$('#ldSched').innerHTML=[['10:00','Trả laptop, màn hình','Phòng IT, tầng 5 · IT ghi tình trạng, cập nhật Sổ cấp phát'],['11:00','Trả thẻ, vé xe, đồng phục; dọn tủ số 14','Hành chính, tầng 1'],['15:00','Ký biên bản bàn giao, nhận quyết định chấm dứt','Phòng Nhân sự, tầng 4 · C&B Hoàng Mỹ Linh'],['17:00','Hạn chuyển tài liệu cá nhân','Sau giờ này không còn truy cập máy công ty'],['17:30','Khoá email, GitLab, Jira, VPN','Email chuyển tiếp 30 ngày về hộp thư quản lý']].map(r=>`<li><time>${r[0]}</time><div><b>${r[1]}</b><div class="hrm-caption">${r[2]}</div></div></li>`).join('')}
-function renderPapers(){$('#paperList').innerHTML=PAPERS.map(p=>`<div class="doc"><div><div class="hrm-body-strong">${p[0]}</div><div class="hrm-caption">${p[1]}</div></div><div class="row">${badge(p[2],p[3],p[4])}</div></div>`).join('')+`<div class="doc"><div><div class="hrm-body-strong">Giấy xác nhận quá trình công tác</div><div class="hrm-caption">Cấp khi bạn yêu cầu</div></div><div class="row">${workCert?badge('pending','clock','Đã yêu cầu '+workCert):`<button class="hrm-btn" id="wcBtn">Yêu cầu</button>`}</div></div>`;
- $('#pEmail').textContent=email+(emailOk?' · đã xác nhận':' · chưa xác nhận');
- const w=$('#wcBtn');if(w)w.onclick=()=>{workCert=now().slice(0,10);renderPapers();toast('Đã gửi yêu cầu cho C&B.','info')}}
-function renderSettle(){$('#setBody').innerHTML=[['Công đến ngày làm việc cuối','Tính sau 15/12','Chấm công','draft','dot','Chưa tính'],['Phép năm chưa nghỉ','4,5 ngày','C&B tính đến 15/12 theo quy chế nghỉ phép','processing','sync','Tạm tính'],['Khấu trừ tạm ứng','3.000.000 đ','Kế toán · TU-1123',refund?'pending':'returned',refund?'clock':'warn',refund?'Chờ Kế toán xác nhận chứng từ':'Áp dụng nếu chưa hoàn ứng'],['Hạn thanh toán','04/01/2027','LWD + 14 ngày làm việc','draft','cal','Theo luật']].map(r=>`<tr><td>${r[0]}</td><td class="money">${r[1]}</td><td class="hrm-caption">${r[2]}</td><td>${badge(r[3],r[4],r[5])}</td></tr>`).join('')}
-$('#disputeBtn').onclick=()=>{openModal('Phản hồi sai lệch quyết toán',`<div class="hrm-field"><label class="hrm-field__label" for="dp">Khoản và lý do <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="dp" placeholder="Ví dụ: phép năm của tôi còn 5 ngày, đã trừ nhầm ngày 02/10."></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi C&amp;B</button>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#dp').value.trim())return fErr('#dp','Nhập khoản và lý do.');closeModal();toast('Đã gửi C&B · Hoàng Mỹ Linh.','info')}};
-function renderContacts(){$('#contactList').innerHTML=CONTACTS.map(c=>`<div class="hrm-card stack-sm"><div class="person"><span class="hrm-avatar">${c.ini}</span><div><b>${c.name}</b><div class="hrm-caption">${c.role}</div></div></div><div><span class="hrm-caption">Hỏi khi cần:</span> ${c.when}</div><dl class="kv"><dt>Điện thoại</dt><dd class="hrm-num">${c.phone}</dd><dt>Email</dt><dd>${c.mail}</dd></dl></div>`).join('')}
+/* ---------- Last day, documents, settlement ---------- */
+function renderLastday(){$('#ldSched').innerHTML=[['10:00','Return laptop, monitor','IT, 5th floor · IT records the condition and updates the Asset ledger'],['11:00','Return badge, parking pass, uniform; clear locker 14','Administration, 1st floor'],['15:00','Sign the handover minutes, receive the termination decision','Human Resources, 4th floor · C&B Hoàng Mỹ Linh'],['17:00','Deadline to move personal documents','After this time you can no longer access the company laptop'],['17:30','Lock email, GitLab, Jira, VPN','Email is forwarded to the manager’s mailbox for 30 days']].map(r=>`<li><time>${r[0]}</time><div><b>${r[1]}</b><div class="hrm-caption">${r[2]}</div></div></li>`).join('')}
+function renderPapers(){$('#paperList').innerHTML=PAPERS.map(p=>`<div class="doc"><div><div class="hrm-body-strong">${p[0]}</div><div class="hrm-caption">${p[1]}</div></div><div class="row">${badge(p[2],p[3],p[4])}</div></div>`).join('')+`<div class="doc"><div><div class="hrm-body-strong">Employment confirmation letter</div><div class="hrm-caption">Issued on your request</div></div><div class="row">${workCert?badge('pending','clock','Requested '+workCert):`<button class="hrm-btn" id="wcBtn">Request</button>`}</div></div>`;
+ $('#pEmail').textContent=email+(emailOk?' · confirmed':' · not confirmed');
+ const w=$('#wcBtn');if(w)w.onclick=()=>{workCert=now().slice(0,10);renderPapers();toast('Request sent to C&B.','info')}}
+function renderSettle(){$('#setBody').innerHTML=[['Attendance up to the last working day','Calculated after 15/12','Attendance','draft','dot','Not calculated'],['Unused annual leave','4.5 days','C&B calculated up to 15/12 under the leave policy','processing','sync','Provisional'],['Advance deduction','3,000,000 VND','Accounting · TU-1123',refund?'pending':'returned',refund?'clock':'warn',refund?'Waiting for Accounting to confirm receipts':'Applies if the advance is not repaid'],['Payment deadline','04/01/2027','LWD + 14 working days','draft','cal','By law']].map(r=>`<tr><td>${r[0]}</td><td class="money">${r[1]}</td><td class="hrm-caption">${r[2]}</td><td>${badge(r[3],r[4],r[5])}</td></tr>`).join('')}
+$('#disputeBtn').onclick=()=>{openModal('Report a settlement discrepancy',`<div class="hrm-field"><label class="hrm-field__label" for="dp">Item and reason <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="dp" placeholder="Example: I have 5 days of annual leave left; 02/10 was deducted by mistake."></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send to C&amp;B</button>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{if(!$('#dp').value.trim())return fErr('#dp','Enter the item and reason.');closeModal();toast('Sent to C&B · Hoàng Mỹ Linh.','info')}};
+function renderContacts(){$('#contactList').innerHTML=CONTACTS.map(c=>`<div class="hrm-card stack-sm"><div class="person"><span class="hrm-avatar">${c.ini}</span><div><b>${c.name}</b><div class="hrm-caption">${c.role}</div></div></div><div><span class="hrm-caption">Ask about:</span> ${c.when}</div><dl class="kv"><dt>Phone</dt><dd class="hrm-num">${c.phone}</dd><dt>Email</dt><dd>${c.mail}</dd></dl></div>`).join('')}
 
-/* ---------- Hành động chung ---------- */
-function doAct(a){if(a==='ack'){ack=now();toast('Đã ghi nhận. Phòng Nhân sự thấy bạn đã đọc lịch ngày cuối.');RENDER[cur]()}
- if(a==='email'){openModal('Email cá nhân nhận giấy tờ',`<div class="hrm-field"><label class="hrm-field__label" for="em">Email cá nhân <span class="hrm-field__req">*</span></label><input class="hrm-input" id="em" type="email" value="${esc(email)}"><span class="hrm-field__hint">Dùng sau khi email công ty bị khoá: bảng quyết toán, lịch trả sổ BHXH.</span></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Lưu</button>`);
-  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return fErr('#em','Email chưa đúng định dạng.');email=v;emailOk=true;closeModal();RENDER[cur]();toast('Đã lưu email cá nhân.')}}
+/* ---------- Common actions ---------- */
+function doAct(a){if(a==='ack'){ack=now();toast('Recorded. Human Resources can see that you read the last day schedule.');RENDER[cur]()}
+ if(a==='email'){openModal('Personal email for documents',`<div class="hrm-field"><label class="hrm-field__label" for="em">Personal email <span class="hrm-field__req">*</span></label><input class="hrm-input" id="em" type="email" value="${esc(email)}"><span class="hrm-field__hint">Used after the company email is locked: settlement table, return date of the social insurance book.</span></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Save</button>`);
+  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return fErr('#em','The email format is not valid. Enter an address such as name@example.com.');email=v;emailOk=true;closeModal();RENDER[cur]();toast('Personal email saved.')}}
  if(a==='askAgent')openChat();
- if(a==='draftIT'){openChat();ask('Soạn đề nghị cấp quyền cho Tuấn Anh')}}
+ if(a==='draftIT'){openChat();ask('Draft an access request for Tuấn Anh')}}
 
 /* ---------- Modal ---------- */
 let mLast;
@@ -871,43 +871,43 @@ function openModal(title,body,foot){mLast=document.activeElement;$('#mTitle').te
 function closeModal(){$('#modal').classList.remove('is-open');$('#modal').setAttribute('aria-hidden','true');$('#mscrim').classList.remove('is-open');mLast&&document.body.contains(mLast)&&mLast.focus()}
 $('#mscrim').onclick=closeModal;
 
-/* ---------- Trợ lý nghỉ việc ---------- */
+/* ---------- Offboarding assistant ---------- */
 const contactLine=k=>{const c=CONTACTS.find(x=>x.k===k);return `${c.name} (${c.role}) · ${c.phone}`};
 const INTENTS=[
- {k:['goi y hang muc','hang muc','danh muc','ban giao','con thieu gi'],a:()=>{const h=hoStat();const left=SUGGEST.filter(s=>!sugDone.has(s.name));return {txt:`Danh mục bàn giao: ${h.n} hạng mục, ${h.acc} đã được nhận, ${h.dr} chưa gửi${h.rt?`, ${h.rt} bị trả lại`:''}.${left.length?`\nMình thấy ${left.length} việc bạn đang giữ chưa có trong danh mục:`:'\nKhông thấy việc nào bạn đang giữ mà chưa có trong danh mục.'}`,sug:left.map(s=>s.name),src:'Danh mục bàn giao · Jira, Teams, Outlook (dữ liệu bạn có quyền)',go:[['handover','Mở bàn giao công việc','people']]}}},
- {k:['de nghi cap quyen','cap quyen','tuan anh','tra lai','bao cao q4'],a:()=>({txt:'Nguyễn Tuấn Anh trả lại "Báo cáo nội bộ Q4" vì chưa có quyền kho dữ liệu doanh thu. Mình soạn nháp đề nghị để bạn gửi quản lý; quản lý là người đề nghị IT cấp quyền.',draft:'Gửi chị Trần Thị Bình,\nĐể bàn giao "Báo cáo nội bộ Q4" (REP-77) cho Nguyễn Tuấn Anh, em đề nghị chị duyệt cấp cho Tuấn Anh quyền đọc kho dữ liệu doanh thu trước 10/12/2026. Hiện còn 2 dashboard doanh thu cần hoàn thiện.\nEm cảm ơn chị.\nĐức',send:'Gửi cho quản lý · Trần Thị Bình',src:'Hạng mục bị trả lại · 17/11/2026'})},
- {k:['con phai lam','viec can lam','can lam gi','lam gi tiep','tiep theo'],a:()=>{const T=todos().filter(x=>!x.done);return {txt:`Bạn còn ${T.length} việc:\n${T.map(x=>`• ${x.t} · hạn ${x.when}`).join('\n')}`,src:'Việc cần làm của bạn',go:[['home','Trang chủ · việc cần làm','home']]}}},
- {k:['ngay cuoi','lwd','may gio','tra may','tra the','lich'],a:()=>({txt:'Ngày làm việc cuối: Thứ Ba 15/12/2026.\n10:00 trả laptop, màn hình ở Phòng IT tầng 5.\n11:00 trả thẻ, vé xe, đồng phục, dọn tủ ở Hành chính tầng 1.\n15:00 ký biên bản bàn giao, nhận quyết định ở Phòng Nhân sự tầng 4.\n17:30 khoá email và tài khoản.',src:'Kế hoạch offboarding OFB-2612-001',go:[['lastday','Lịch ngày cuối','cal']]})},
- {k:['phep','ngay nghi'],a:()=>({txt:'Phép năm chưa nghỉ của bạn đang là 4,5 ngày, do C&B tính đến 15/12/2026 theo quy chế nghỉ phép. Số ngày này được thanh toán khi quyết toán. Mình không tự tính lại; nếu bạn thấy sai, gửi phản hồi cho C&B.',src:'C&B · bảng đầu vào quyết toán (tạm tính)',go:[['settle','Quyết toán, phép năm','time']]})},
- {k:['tam ung','cong no','clearance','hoan ung','chung tu'],a:()=>({txt:`Kế toán ghi bạn còn tạm ứng công tác 3.000.000 đ (phiếu TU-1123 ngày 02/10/2026). Bạn nộp chứng từ quyết toán, chuyển khoản hoàn ứng, hoặc đề nghị trừ vào quyết toán trước 10/12/2026.${refund?`\nBạn đã nộp ${refund.how} lúc ${refund.at}; đang chờ Kế toán xác nhận.`:''}`,src:'Clearance · Kế toán ghi 16/11/2026',go:[['clear','Công nợ, cam kết','shield']]})},
- {k:['email','chuyen tiep','giu email','tai khoan','gitlab','jira','vpn'],a:()=>({txt:'Email và tài khoản của bạn bị khoá lúc 17:30 ngày 15/12/2026. Quản lý đã đề nghị chuyển tiếp email 30 ngày về hộp thư của quản lý; việc này có thời hạn và được ghi log.\nBạn chuyển tài liệu cá nhân ra ngoài trước 17:00 cùng ngày.',src:'Kế hoạch offboarding · BR-OFB-06, 07',go:[['assets','Tài sản, tài khoản','box']]})},
- {k:['exit','phong van','khao sat'],a:()=>({txt:'Exit interview không bắt buộc, lịch đề xuất 14:00 Thứ Sáu 11/12 tại Phòng Lan. Bạn có thể đổi giờ hoặc từ chối; từ chối không ảnh hưởng thủ tục. Nội dung chỉ Phòng Nhân sự đọc, báo cáo ẩn danh; quản lý trực tiếp không xem được.',src:'Exit interview · BR-OFB-16',go:[['exit','Exit interview','edit']]})},
- {k:['chia tay','tam biet','thu cam on','thu gui team'],a:()=>({txt:'Mình soạn nháp thư chia tay. Bạn sửa rồi tự gửi từ email của bạn.',draft:'Chào cả nhà,\nNgày 15/12 là ngày làm việc cuối của mình ở công ty. Cảm ơn mọi người đã đồng hành trong dự án Cổng thanh toán và CRM sync.\nTừ 16/12, các việc của mình do Lê Minh Châu tiếp nhận. Mọi người giữ liên lạc với mình qua duc.levan@gmail.com nhé.\nĐức',copy:true,src:null})},
- {k:['rut don','doi y','o lai'],a:()=>({txt:'Bạn được rút đơn trước ngày làm việc cuối nếu công ty đồng ý. Khi đó hồ sơ offboarding bị huỷ, các ticket thu hồi đóng lại, quyền truy cập giữ nguyên. Mình chuyển câu hỏi cho Phòng Nhân sự để trao đổi với bạn.',esc:'hr',src:'BR-OFB-04'})},
- {k:['giay xac nhan','xac nhan cong tac','so bhxh','giay to'],a:()=>({txt:'Bạn nhận quyết định chấm dứt và biên bản bàn giao lúc 15:00 ngày 15/12. Sổ BHXH đã xác nhận được trả trước 04/01/2027. Giấy xác nhận quá trình công tác cấp khi bạn yêu cầu.',src:'Giấy tờ nghỉ việc',go:[['papers','Giấy tờ nghỉ việc','doc']]})},
- {k:['mat','hong','that lac'],a:()=>({txt:'Bạn báo mất hoặc hỏng ở mục Tài sản, tài khoản. Hệ thống chỉ ghi nhận; mức bồi thường (nếu có) do Kế toán và người có thẩm quyền xác định theo quy chế.',src:'BR-OFB-14',go:[['assets','Báo mất hoặc hỏng','box']]})},
- {k:['lien he','hoi ai','so dien thoai'],a:()=>({txt:`• Thủ tục: ${contactLine('hr')}\n• Bàn giao: ${contactLine('ql')}\n• Trả máy, tài khoản: ${contactLine('it')}\n• Tạm ứng: ${contactLine('kt')}\n• Phép, quyết toán: ${contactLine('cb')}`,src:'Người liên hệ',go:[['contacts','Người liên hệ','person']]})}];
-const ESC_ONLY=[['luong','thu nhap','tro cap','bao nhieu tien','thue'],'cb'];
+ {k:['suggest','handover item','item','list','handover','missing'],a:()=>{const h=hoStat();const left=SUGGEST.filter(s=>!sugDone.has(s.name));return {txt:`Handover list: ${h.n} items, ${h.acc} accepted, ${h.dr} not sent${h.rt?`, ${h.rt} returned`:''}.${left.length?`\nI see ${left.length} tasks you hold that are not in the list:`:'\nI see no work you hold that is missing from the list.'}`,sug:left.map(s=>s.name),src:'Handover list · Jira, Teams, Outlook (data you have access to)',go:[['handover','Open work handover','people']]}}},
+ {k:['access request','grant access','tuan anh','returned','report q4'],a:()=>({txt:'Nguyễn Tuấn Anh returned "Internal report Q4" because of missing access to the revenue data warehouse. I drafted a request for you to send to your manager; the manager is the one who asks IT to grant access.',draft:'Dear Trần Thị Bình,\nTo hand over "Internal report Q4" (REP-77) to Nguyễn Tuấn Anh, please approve read access to the revenue data warehouse for Tuấn Anh before 10/12/2026. 2 revenue dashboards still need to be finished.\nThank you.\nĐức',send:'Send to manager · Trần Thị Bình',src:'Returned item · 17/11/2026'})},
+ {k:['still have to do','to do','what do i','next'],a:()=>{const T=todos().filter(x=>!x.done);return {txt:`You have ${T.length} tasks left:\n${T.map(x=>`• ${x.t} · due ${x.when}`).join('\n')}`,src:'Your to-do list',go:[['home','Home · to do','home']]}}},
+ {k:['last day','last working day','lwd','what time','return the laptop','return the badge','schedule'],a:()=>({txt:'Last working day: Tuesday 15/12/2026.\n10:00 return the laptop and monitor at IT, 5th floor.\n11:00 return the badge, parking pass, and uniform, and clear the locker at Administration, 1st floor.\n15:00 sign the handover minutes and receive the decision at Human Resources, 4th floor.\n17:30 email and accounts are locked.',src:'Offboarding plan OFB-2612-001',go:[['lastday','Last day schedule','cal']]})},
+ {k:['annual leave','much leave','leave days','days off'],a:()=>({txt:'Your unused annual leave is 4.5 days, calculated by C&B up to 15/12/2026 under the leave policy. These days are paid in the settlement. I do not recalculate them; if you think they are wrong, send feedback to C&B.',src:'C&B · settlement input table (provisional)',go:[['settle','Settlement, annual leave','time']]})},
+ {k:['advance','debt','clearance','repay','receipt'],a:()=>({txt:`Accounting recorded an outstanding travel advance of 3,000,000 VND (voucher TU-1123 dated 02/10/2026). Submit the settlement receipts, repay by bank transfer, or request a deduction from the settlement before 10/12/2026.${refund?`\nYou submitted: ${refund.how} at ${refund.at}; waiting for Accounting to confirm.`:''}`,src:'Clearance · recorded by Accounting 16/11/2026',go:[['clear','Debts, commitments','shield']]})},
+ {k:['email','forward','keep my email','account','gitlab','jira','vpn'],a:()=>({txt:'Your email and accounts are locked at 17:30 on 15/12/2026. The manager requested email forwarding to the manager’s mailbox for 30 days; it is time-limited and logged.\nMove your personal documents out before 17:00 on the same day.',src:'Offboarding plan · BR-OFB-06, 07',go:[['assets','Assets, accounts','box']]})},
+ {k:['exit','interview','survey'],a:()=>({txt:'The exit interview is optional, proposed for 14:00 Friday 11/12 in Lan Room. You can change the time or decline; declining does not affect the procedure. Only Human Resources reads the content and reports are anonymous; your direct manager cannot see it.',src:'Exit interview · BR-OFB-16',go:[['exit','Exit interview','edit']]})},
+ {k:['farewell','farewell email','goodbye','thank-you email','email to the team'],a:()=>({txt:'I drafted a farewell email. Edit it and send it yourself from your email.',draft:'Hello everyone,\n15/12 is my last working day at the company. Thank you all for working with me on the Payment gateway and CRM sync projects.\nFrom 16/12, Lê Minh Châu takes over my work. Please keep in touch at duc.levan@gmail.com.\nĐức',copy:true,src:null})},
+ {k:['withdraw','change my mind','stay'],a:()=>({txt:'You can withdraw your request before the last working day if the company agrees. The offboarding case is then canceled, the recovery tickets are closed, and your access is unchanged. I can forward the question to Human Resources so they can talk with you.',esc:'hr',src:'BR-OFB-04'})},
+ {k:['confirmation letter','employment confirmation','social insurance','document'],a:()=>({txt:'You receive the termination decision and the handover minutes at 15:00 on 15/12. The confirmed social insurance book is returned before 04/01/2027. The employment confirmation letter is issued on your request.',src:'Leaving documents',go:[['papers','Leaving documents','doc']]})},
+ {k:['lost','lose','damage','broken','missing asset'],a:()=>({txt:'Report a loss or damage under Assets, accounts. The system only records it; compensation (if any) is determined by Accounting and the authorized person under the policy.',src:'BR-OFB-14',go:[['assets','Report loss or damage','box']]})},
+ {k:['contact','who do i ask','phone'],a:()=>({txt:`• Procedure: ${contactLine('hr')}\n• Handover: ${contactLine('ql')}\n• Laptop return, accounts: ${contactLine('it')}\n• Advances: ${contactLine('kt')}\n• Leave, settlement: ${contactLine('cb')}`,src:'Contacts',go:[['contacts','Contacts','person']]})}];
+const ESC_ONLY=[['salary','income','severance','how much money','tax'],'cb'];
 let chatLog=[],asked=new Set();
-const SUGG=['Gợi ý hạng mục bàn giao','Tôi còn phải làm gì?','Ngày cuối mấy giờ trả máy?','Phép còn bao nhiêu?','Có giữ email được không?','Soạn thư chia tay team','Lương tháng cuối bao nhiêu?'];
+const SUGG=['Suggest handover items','What do I still have to do?','What time do I return the laptop on the last day?','How much leave do I have left?','Can I keep my email?','Draft a farewell email to the team','How much is my last salary?'];
 function answer(q){const n=norm(q);
- if(ESC_ONLY[0].some(k=>n.includes(k)))return {txt:'Con số lương và các khoản quyết toán do C&B tính theo hồ sơ của bạn. Mình không trả lời số thay C&B. Hạn thanh toán là 04/01/2027.',go:[['settle','Quyết toán, phép năm','time']],esc:'cb',src:'BR-OFB-10, 13'};
+ if(ESC_ONLY[0].some(k=>n.includes(k)))return {txt:'Salary and settlement figures are calculated by C&B from your case. I do not give figures on behalf of C&B. The payment deadline is 04/01/2027.',go:[['settle','Settlement, annual leave','time']],esc:'cb',src:'BR-OFB-10, 13'};
  let it=null,best=0;INTENTS.forEach(x=>{const sc=x.k.filter(k=>n.includes(k)).reduce((a,k)=>a+k.length,0);if(sc>best){best=sc;it=x}});
  if(it)return {go:[],...it.a()};
- return {txt:'Mình chưa có thông tin chắc chắn cho câu hỏi này trong hồ sơ offboarding của bạn.',go:[],esc:'hr'}}
+ return {txt:'I do not have reliable information for this question in your offboarding case.',go:[],esc:'hr'}}
 function renderChat(){const h=hoStat();
- $('#chatBody').innerHTML=`<div class="cm b"><div class="lab">${ic('ai')}Gợi ý của AI</div>Chào Đức. Còn 19 ngày làm việc đến 15/12. Việc gần nhất: ${h.rt?'xử lý 1 hạng mục bàn giao bị trả lại, ':''}gửi ${h.dr} hạng mục còn nháp trước 03/12, nộp chứng từ tạm ứng trước 10/12. Bạn có thể hỏi hoặc nhờ mình soạn nháp.</div>`+
- chatLog.map((m,i)=>m.u?`<div class="cm u">${esc(m.u)}</div>`:m.typing?`<div class="typing">Đang trả lời…</div>`:`<div class="cm b"><div class="lab">${ic('ai')}Gợi ý của AI</div><div class="txt">${esc(m.txt)}</div>
-  ${m.sug&&m.sug.length?`<div class="links">${m.sug.map(s=>sugDone.has(s)?`<div class="hrm-caption">${ic('check')} Đã thêm: ${esc(s)}</div>`:`<button class="lk" data-chsug="${esc(s)}">${ic('plus')}Thêm "${esc(s)}"${ic('chevron')}</button>`).join('')}</div>`:''}
-  ${m.draft?`<div class="draft">${esc(m.draft)}</div><div class="acts2">${m.sent?`<span class="hrm-caption">${ic('check')} Đã gửi lúc ${m.sent}</span>`:m.copy?`<button class="hrm-btn" data-copy="${i}">${ic('doc')}Sao chép</button>`:`<button class="hrm-btn" data-sendd="${i}">${ic('up')}${m.send}</button>`}<button class="hrm-btn hrm-btn--subtle" data-skip="${i}">Bỏ qua</button></div>`:''}
-  ${m.src?`<div class="src">Nguồn: ${m.src}</div>`:''}
-  ${m.go.length||m.esc?`<div class="links">${m.go.map(g=>`<button class="lk" data-go="${g[0]}">${ic(g[2])}${g[1]}${ic('chevron')}</button>`).join('')}${m.esc&&!m.escSent?`<button class="lk" data-esc="${i}">${ic('people')}Gửi câu hỏi cho ${m.esc==='cb'?'C&B · Hoàng Mỹ Linh':'Phòng Nhân sự · Mai Phương'}${ic('chevron')}</button>`:''}</div>`:''}
-  ${m.escSent?`<div class="src">${ic('check')} Đã gửi lúc ${m.escSent}. Bạn nhận trả lời ở Tiến độ chung và qua email.</div>`:''}</div>`).join('');
+ $('#chatBody').innerHTML=`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div>Hello Đức. 19 working days are left until 15/12. Next up: ${h.rt?'handle 1 returned handover item, ':''}send ${h.dr} draft items before 03/12, submit the advance receipts before 10/12. You can ask me or have me draft something.</div>`+
+ chatLog.map((m,i)=>m.u?`<div class="cm u">${esc(m.u)}</div>`:m.typing?`<div class="typing">Answering…</div>`:`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div><div class="txt">${esc(m.txt)}</div>
+  ${m.sug&&m.sug.length?`<div class="links">${m.sug.map(s=>sugDone.has(s)?`<div class="hrm-caption">${ic('check')} Added: ${esc(s)}</div>`:`<button class="lk" data-chsug="${esc(s)}">${ic('plus')}Add "${esc(s)}"${ic('chevron')}</button>`).join('')}</div>`:''}
+  ${m.draft?`<div class="draft">${esc(m.draft)}</div><div class="acts2">${m.sent?`<span class="hrm-caption">${ic('check')} Sent at ${m.sent}</span>`:m.copy?`<button class="hrm-btn" data-copy="${i}">${ic('doc')}Copy</button>`:`<button class="hrm-btn" data-sendd="${i}">${ic('up')}${m.send}</button>`}<button class="hrm-btn hrm-btn--subtle" data-skip="${i}">Skip</button></div>`:''}
+  ${m.src?`<div class="src">Source: ${m.src}</div>`:''}
+  ${m.go.length||m.esc?`<div class="links">${m.go.map(g=>`<button class="lk" data-go="${g[0]}">${ic(g[2])}${g[1]}${ic('chevron')}</button>`).join('')}${m.esc&&!m.escSent?`<button class="lk" data-esc="${i}">${ic('people')}Send the question to ${m.esc==='cb'?'C&B · Hoàng Mỹ Linh':'Human Resources · Mai Phương'}${ic('chevron')}</button>`:''}</div>`:''}
+  ${m.escSent?`<div class="src">${ic('check')} Sent at ${m.escSent}. You receive the answer in Shared progress and by email.</div>`:''}</div>`).join('');
  $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
  $$('#chatBody [data-chsug]').forEach(b=>b.onclick=()=>{addSug(b.dataset.chsug);renderChat();if(cur==='home')renderHome()});
- $$('#chatBody [data-esc]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.esc];m.escSent=now();renderChat();toast('Đã gửi câu hỏi.','info')});
- $$('#chatBody [data-sendd]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.sendd];m.sent=now();renderChat();toast('Đã gửi cho Trần Thị Bình. Bạn là người gửi; trợ lý chỉ soạn nháp.')});
- $$('#chatBody [data-copy]').forEach(b=>b.onclick=async()=>{const m=chatLog[+b.dataset.copy];try{await navigator.clipboard.writeText(m.draft)}catch(e){}toast('Đã sao chép nháp thư.','info')});
+ $$('#chatBody [data-esc]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.esc];m.escSent=now();renderChat();toast('Question sent.','info')});
+ $$('#chatBody [data-sendd]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.sendd];m.sent=now();renderChat();toast('Sent to Trần Thị Bình. You are the sender; the assistant only drafts.')});
+ $$('#chatBody [data-copy]').forEach(b=>b.onclick=async()=>{const m=chatLog[+b.dataset.copy];try{await navigator.clipboard.writeText(m.draft)}catch(e){}toast('Email draft copied.','info')});
  $$('#chatBody [data-skip]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.skip];delete m.draft;renderChat()});
  $('#sugg').innerHTML=SUGG.filter(s=>!asked.has(s)).slice(0,4).map(s=>`<button type="button" class="sg">${s}</button>`).join('');
  $$('#sugg .sg').forEach(b=>b.onclick=()=>ask(b.textContent))}
