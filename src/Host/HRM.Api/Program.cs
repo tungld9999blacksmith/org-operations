@@ -35,7 +35,7 @@ builder.Services
     .AddIdentityAccessModule()
     .AddOrganizationModule()
     .AddAssetsModule()
-    .AddTicketManagementModule()
+    .AddTicketManagementModule(builder.Configuration)
     .AddOnboardingModule(builder.Configuration)
     .AddOffboardingModule()
     .AddNotificationsModule()
@@ -50,7 +50,7 @@ builder.AddHrmAi(
     typeof(TicketManagementModule).Assembly,
     typeof(AssistantModule).Assembly);
 
-// Remaining Sprint 1 items: IdentityAccess (roles from the HRM database, ADR-016), AddHostedService<OutboxDispatcher>(), reminder job (ADR-015).
+// Remaining: IdentityAccess (roles from the HRM database, ADR-016).
 
 var app = builder.Build();
 
