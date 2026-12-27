@@ -170,32 +170,31 @@ Per-person value table (BR-ONB-18), changing the start date (BR-ONB-03) and othe
 
 ## 8. Implemented scope and limits
 
-Available (Onboarding, sprint 2 — FEAT-ONB-001):
+All operations of [openapi.yaml](../onboarding/docs/api/openapi.yaml) exist: templates, processes, steps, owners and tickets, expected results, preparation tasks, cases, documents, portal, mail, library, sessions, integration plan, AI suggestions, and notifications. The roles of each operation are in [permissions.md](../onboarding/docs/permissions.md).
 
-| operationId | HTTP | Notes |
+Development replaces the systems that are not chosen yet:
+
+| Part | In Development | Replace later |
 |---|---|---|
-| `createProcess` | POST `/onboarding/processes` | 201. Field `templateId` is not used yet: it is ignored |
-| `listProcesses` | GET `/onboarding/processes` | `status`, `timeStatus=OVERDUE`, `page`, `pageSize` |
-| `getProcess` | GET `/onboarding/processes/{processId}` | |
-| `updateProcess` | PATCH `/onboarding/processes/{processId}` | Only changes the name. `notes` is ignored |
-| `changeProcessStartDate` | POST `/onboarding/processes/{processId}/start-date` | Recalculates every unfinished deadline. `busyAssignees` is always empty |
-| `addProcessPeople` | POST `/onboarding/processes/{processId}/people` | Only while the process is a Draft |
-| `updateProcessPerson` | PATCH `/onboarding/processes/{processId}/people/{personId}` | Draft only |
-| `removeProcessPerson` | POST `/onboarding/processes/{processId}/people/{personId}/remove` | Draft only (after publishing, BR-ONB-12 is needed) |
-| `createStep` | POST `/onboarding/processes/{processId}/steps` | Draft only |
-| `updateStep` | PUT `/onboarding/processes/{processId}/steps/{stepId}` | Draft only |
-| `deleteStep` | DELETE `/onboarding/processes/{processId}/steps/{stepId}` | Soft delete, Draft only |
-| `setStepVariants` | PUT `/onboarding/processes/{processId}/steps/{stepId}/variants` | Draft only. Replaces a whole group |
-| `createPrepTask` | POST `/onboarding/processes/{processId}/prep-tasks` | Draft only |
-| `updatePrepTask` | PATCH `/onboarding/prep-tasks/{prepTaskId}` | Allowed after publishing. HR only; self-update by the assignee does not exist yet |
-| `publishProcess` | POST `/onboarding/processes/{processId}/publish` | Checks BR-ONB-16 and BR-ONB-01, opens cases, calculates deadlines |
+| OCR | `Ocr:Provider = Fake`: fixed sample values; the file is never read | [ocr-integration.md](../technical-notebook/backend/guide/ocr-integration.md) |
+| Email | `Email:Provider = Log`: nothing is sent; the log only says that a letter would be sent | `Email:Provider = Smtp` and its settings (not tested against a real server yet) |
+| Departments and employees | `Organization:SeedDemoData = true`: fictional data | The organization source, not decided yet |
+| New hire accounts | Publishing gives each case a portal user ID; sign in with `X-Dev-User-Id` and the role `NEW_HIRE` | Temporary accounts (NFR-SEC-04) |
+| AI | `Ai:Enabled = false`: AI operations return `500` | Section `Ai` |
 
-Not available yet (needs a later sprint):
+To act as the new hire, read `portal_user_id` in table `hrm.onb_case`, then:
 
-- Work tickets, assigning the person in charge, expected results (`outcomes`), availability: `assignStep`, `createStepTicket`, `listAssigneeAvailability`, ticket operations (`TicketManagement`).
-- Onboarding templates (`templates`), importing people from Excel/documents (`importProcessPeople`), letters and reminders, tracking board, new hire cases, new hire portal, library, orientation sessions, integration plan, AI.
-- Audit log writes, outbox, background jobs, public holidays in the working calendar (deadlines currently count Monday–Friday only).
-- Permissions by data scope (team, mentee) and roles from the HRM database (ADR-016). Roles are currently read from claims.
+```powershell
+$newHire = @{ "X-Dev-User-Id" = "<portal_user_id>"; "X-Dev-Roles" = "NEW_HIRE" }
+Invoke-RestMethod -Method Get -Uri "$base/portal/me" -Headers $newHire
+```
+
+Not available yet:
+
+- Tracking of contract signatures (BR-ONB-08): the contract has no operation for it.
+- Public holidays in the working calendar (deadlines count Monday–Friday).
+- Roles from the HRM database (ADR-016). Roles are read from claims.
+- Malware scan of uploaded files, and encryption of the identity number (Q-14).
 
 ---
 
@@ -208,6 +207,15 @@ Not available yet (needs a later sprint):
 | `Onboarding:TimeZoneId` | `Asia/Ho_Chi_Minh` | Time zone for deadlines and the D0 date |
 | `Onboarding:DefaultDeadline` | `17:30` | Deadline time when a step has no end time (BR-ONB-20) |
 | `Onboarding:DueSoonWindow` | `02:00:00` | Range for "Due soon" (BR-ONB-20 still open) |
+| `Onboarding:OcrThreshold` | `0.85` | OCR values below this confidence are not filled in (Q-06) |
+| `Onboarding:OcrInlineTimeout` | `00:00:15` | Longer OCR continues in the background |
+| `Onboarding:DeferMaxDays` | `30` | Latest date for a deferred document (BR-DOC-07) |
+| `Onboarding:ProbationDays`, `ProbationReviewDaysBefore` | `60`, `10` | Probation length and review reminder |
+| `Onboarding:PassScore`, `MaxTestAttempts` | `80`, `2` | Training test (BR-ONB-13) |
+| `Onboarding:ConsentPolicyVersion` | `2026-01` | A new version asks every new hire for consent again |
+| `Onboarding:Policies` | empty | Policies the new hire confirms |
+| `Onboarding:Reminder:*` | every 15 min; 24 h, 48 h | Reminder job (BR-ONB-07, BR-ONB-17) |
+| `Tickets:AcceptCutoff` | `17:00` | Acceptance deadline on the next working day (BR-ONB-17) |
 
 Other keys:
 
@@ -221,7 +229,7 @@ Other keys:
 
 ## 10. Migrations and database
 
-Existing migrations: `Platform/HRM.Platform.Persistence/Migrations/*_InitialOnboarding.cs`.
+Existing migrations are in `Platform/HRM.Platform.Persistence/Migrations/`.
 
 Create a new migration after changing the EF model:
 
@@ -249,7 +257,7 @@ cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
 dotnet test Tests\HRM.UnitTests
 ```
 
-The unit tests currently cover deadline rules, time status and the Onboarding aggregate (16 tests). Integration tests with a real PostgreSQL (Testcontainers) and dependency rule checks (NetArchTest) do not exist yet.
+The unit tests cover the domain rules (deadlines, processes, templates, documents, cases, tickets), file reading, and the background OCR handler. Integration tests with a real PostgreSQL (Testcontainers) and dependency rule checks (NetArchTest) do not exist yet.
 
 ---
 

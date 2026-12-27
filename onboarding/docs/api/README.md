@@ -2,13 +2,13 @@
 
 > Design status: TARGET V1
 >
-> Implementation status: PARTIAL — backend has the 15 process-setup operations (sprint 2, FEAT-ONB-001) in `hrm/src/Modules/Onboarding`; all other operations are contract only. See `hrm/src/RUNNING_LOCAL_BACKEND.MD` §8.
+> Implementation status: IMPLEMENTED in the backend (`src/Modules/Onboarding`, `src/Modules/TicketManagement`, `src/Modules/Notifications`, `src/Modules/Organization`) with the limits listed in [Implementation status](#implementation-status). The frontend is not connected to the new operations.
 
 ## Overview
 
 This is the API contract for HRM · Onboarding. The contract is defined in `openapi.yaml` and is the source of truth for HTTP paths, methods, request and response bodies, authentication, errors, and role access.
 
-`openapi.yaml` is generated from a compact description to stay consistent (61 operations, 54 paths); change the description and generate again, do not edit single lines by hand.
+The contract has 67 operations. After a change, regenerate [permissions.md](../permissions.md) with `tools/docs/gen-permissions.mjs`.
 
 ## API scope
 
@@ -19,6 +19,7 @@ This is the API contract for HRM · Onboarding. The contract is defined in `open
 - Tracking — tracking board, cases, time status, shared tracking channel, closing a case
 - Documents review, Portal — documents, OCR, verification; new hire portal
 - Mail, Library, Integration, AI
+- Organization, Notifications — departments and in-app notifications the screens need
 
 ## Base URLs
 
@@ -147,4 +148,15 @@ npx @redocly/cli bundle docs/api/openapi.yaml
 
 ## Implementation status
 
-Partial. The backend has the 15 process setup operations (createProcess … publishProcess); the other 46 operations exist only in the contract. Redocly lint does not run in CI yet; checked internally: every `$ref` resolves, `operationId` is unique, path parameters match.
+All 67 operations exist in the backend. The paths, query parameters, and body fields of the contract were compared with the OpenAPI document of the running API on 2026-12-27.
+
+Limits:
+
+- **OCR is a fake adapter in Development and switched off elsewhere.** See [ocr-integration.md](../../../technical-notebook/backend/guide/ocr-integration.md).
+- AI operations return `500` until `Ai:Enabled` and a model are configured.
+- `ProcessUpdate.notes` and the `note` of `importProcessPeople` are accepted but not stored.
+- `submitDocuments` returns `400 VALIDATION_FAILED` for missing documents, because no error code exists for the `422` (API-ONB-004-Q4).
+- `sendMail` does not stop a second letter (API-ONB-003-Q1).
+- Departments and employees come from demo data until the organization source is connected.
+
+Redocly lint does not run in CI yet.

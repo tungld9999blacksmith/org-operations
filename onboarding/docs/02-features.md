@@ -1,10 +1,12 @@
 # Feature Catalog
 
 > Design status: TARGET V1 with CURRENT PROTOTYPE status recorded separately
+>
+> Backend status (2026-12-27): every feature below has its API, except F-ONB-12 (signature tracking) and F-ONB-25 (questions and answers, waiting for Q-27). OCR (F-ONB-06) uses a fake adapter. The screens are not connected yet. See [api/README](./api/README.md#implementation-status).
 
-The status column describes the current implementation as of 2026-12-26: the React prototype (`src/hrm-web`, mock data, not wired to the API) and the backend (`src/Modules/Onboarding`). Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
+The status column describes the current implementation as of 2026-12-27: the React prototype (`src/hrm-web`, mock data, not wired to the API) and the backend (`src/Modules/Onboarding`). Target V1 behavior is defined by the use cases, acceptance criteria, API contract, and architecture documents.
 
-Status values: **Implemented Mock** = screen works on sample data only · **Partial** = part of the behavior exists · **Backend implemented** = API slices built and unit-tested, UI still on mock data · **Backend partial** = some API slices built · **Not Started**.
+Status values: **Implemented Mock** = screen works on sample data only · **Partial** = part of the behavior exists · **Backend implemented** = API slices built and tested, UI still on mock data · **Backend partial** = some API slices built · **Not Started**.
 
 UI product: **HRM · Onboarding**.
 
@@ -13,34 +15,34 @@ Feature codes follow the code system of the project (`F-ONB-xx`) to match older 
 | ID | Name | V1 | Phase | Status |
 |---|---|---|---|---|
 | F-ONB-01 | Onboarding templates | Yes | P1 | Backend implemented (`listTemplates`, `createTemplate`, `updateTemplate`; `createProcess` generates steps from the version in force — FEAT-ONB-006) · UI connected to the API in `VITE_API_MODE=http` |
-| F-ONB-02 | Create onboarding cases (through a process) | Yes | P1 | Backend partial (`publishProcess` opens one case `PREPARING` per person and blocks duplicates by BR-ONB-01; later statuses missing) · UI mock |
+| F-ONB-02 | Create onboarding cases (through a process) | Yes | P1 | Backend implemented (`publishProcess` opens one case per person; `getCase` follows it to `CLOSED`) · UI mock |
 | F-ONB-03 | Multi-party preparation checklist | Yes | P1 | Backend implemented (`createPrepTask`, `updatePrepTask`) · UI mock |
-| F-ONB-04 | Automatically created back-office tickets | Yes | P1 | Partial (created when publishing, only in the mock; backend `publishProcess` does not create tickets yet — FEAT-ONB-002) |
-| F-ONB-05 | New hire portal | Yes | P2 | Implemented Mock |
-| F-ONB-06 | OCR and AI document checks | Yes | P2 | Implemented Mock (simulated results) |
-| F-ONB-07 | Compare originals with digital copies | Yes | P2 | Implemented Mock |
-| F-ONB-08 | Letters and reminders | Yes | P1 | Partial (letters are drafted, not sent) |
-| F-ONB-09 | Orientation and integration training | Yes | P3 | Implemented Mock |
-| F-ONB-10 | Quiz and tests | Yes | P3 | Partial |
-| F-ONB-11 | Department integration plan | Yes | P3 | Not Started |
-| F-ONB-12 | Signature tracking | Yes | P3 | Partial (list on the portal) |
-| F-ONB-13 | HR tracking board | Yes | P1 | Implemented Mock |
-| F-ONB-14 | Change of start date, no-show | Yes | P1 (change of D0) · P3 (no-show) | Backend partial (`changeProcessStartDate` moves deadlines by working days; `removeProcessPerson` only while the process is a Draft — removal after publishing by BR-ONB-12 is not supported) · UI mock |
-| F-ONB-15 | Close the case, hand over to probation | Yes | P3 | Not Started |
+| F-ONB-04 | Automatically created back-office tickets | Yes | P1 | Backend implemented (tickets are created when publishing, `createStepTicket`; asset codes go to the Assets ledger) · UI mock |
+| F-ONB-05 | New hire portal | Yes | P2 | Backend implemented (`getMyPortal`, `recordConsent`, `uploadDocument`, `submitDocuments`, `acknowledgePolicy`) · portal accounts are a stand-in · UI mock |
+| F-ONB-06 | OCR and AI document checks | Yes | P2 | Backend partial (threshold, checks, and review are implemented; **the OCR engine is a fake adapter**, see [ocr-integration](../../technical-notebook/backend/guide/ocr-integration.md)) · UI mock |
+| F-ONB-07 | Compare originals with digital copies | Yes | P2 | Backend implemented (`verifyOriginalDocument`) · UI mock |
+| F-ONB-08 | Letters and reminders | Yes | P1 | Backend implemented (`createMailDraft`, `sendMail`, reminder job; SMTP not tested against a real server) · UI mock |
+| F-ONB-09 | Orientation and integration training | Yes | P3 | Backend implemented (`createSession`, `listSessions`, `recordAttendance`) · UI mock |
+| F-ONB-10 | Quiz and tests | Yes | P3 | Backend partial (scores and attempts in `recordAttendance`; no online test) · UI mock |
+| F-ONB-11 | Department integration plan | Yes | P3 | Backend implemented (`getIntegrationPlan`, `updateIntegrationPlan`) |
+| F-ONB-12 | Signature tracking | Yes | P3 | Partial (list on the portal, mock only; no API operation) |
+| F-ONB-13 | HR tracking board | Yes | P1 | Backend implemented (`getReadinessBoard`) · UI mock |
+| F-ONB-14 | Change of start date, no-show | Yes | P1 (change of D0) · P3 (no-show) | Backend implemented (`changeProcessStartDate` moves deadlines and tickets and reports busy people; `removeProcessPerson` closes tickets and creates recovery tickets) · UI mock |
+| F-ONB-15 | Close the case, hand over to probation | Yes | P3 | Backend implemented (`closeCase`, reminder for the probation review) |
 | F-ONB-16 | Onboarding process for one / several people | Yes | P1 | Backend implemented (FEAT-ONB-001: `createProcess`, `updateProcess`, `getProcess`, `listProcesses`, `publishProcess`, add/edit new hires) · UI mock |
-| F-ONB-17 | Step timeline (stepper) | Yes | P1 | Backend partial (`createStep`, `updateStep`, `deleteStep`; status of the person in charge on the step missing) · UI mock |
-| F-ONB-18 | Assign people in charge, accept/decline | Yes | P1 | Implemented Mock (sample availability) |
+| F-ONB-17 | Step timeline (stepper) | Yes | P1 | Backend implemented (`createStep`, `updateStep`, `deleteStep`; the step shows the owner status) · UI mock |
+| F-ONB-18 | Assign people in charge, accept/decline | Yes | P1 | Backend implemented (`listAssigneeAvailability`, `assignStep`; busy times come from HRM steps and tickets only — Q-28) · UI mock |
 | F-ONB-19 | Values per person | Yes | P1 | Backend implemented (`setStepVariants`) · UI mock |
-| F-ONB-20 | Expected results | Yes | P1 | Implemented Mock |
-| F-ONB-21 | Create custom tickets | Yes | P1 | Implemented Mock |
-| F-ONB-22 | Import / export documents | Yes | P2 | Implemented Mock |
-| F-ONB-23 | Assistant for data entry and planning | OPEN (Q-27) | P2 | Implemented Mock |
-| F-ONB-24 | Shared tracking screen | Yes | P2 | Implemented Mock |
+| F-ONB-20 | Expected results | Yes | P1 | Backend implemented (`createOutcome`, `completeOutcome`, `reopenOutcome`, `acknowledgeOutcome`) · UI mock |
+| F-ONB-21 | Create custom tickets | Yes | P1 | Backend implemented (`createStepTicket`) · UI mock |
+| F-ONB-22 | Import / export documents | Yes | P2 | Backend implemented (`uploadLibraryItem`, `listLibraryItems`, `listExportedDocuments`) · UI mock |
+| F-ONB-23 | Assistant for data entry and planning | OPEN (Q-27) | P2 | Backend partial (`importProcessPeople`, `planCheck`; not tested with a real model) · UI mock |
+| F-ONB-24 | Shared tracking screen | Yes | P2 | Backend implemented (`listTrackMessages`, `postTrackMessage`, `pinTrackMessage`) · UI mock |
 | F-ONB-25 | Questions and answers on the new hire portal | No (Q-27) | — | Implemented Mock (removed if Q-27 keeps BR-COM-04) |
-| F-ONB-26 | Agent in checklist tasks | Yes | P1 | Implemented Mock |
-| F-ONB-27 | Time status, overdue | Yes | P1 | Backend partial (`DueDateCalculator`, `TimeStatusCalculator`; returned in `listProcesses`, `getProcess`; missing for tickets and expected results) · UI mock |
-| F-ONB-28 | Execution ticket inbox (back office, support people) | Yes | P1 | Implemented Mock |
-| F-ONB-29 | Next task on the new hire portal | OPEN | P2 | Implemented Mock |
+| F-ONB-26 | Agent in checklist tasks | Yes | P1 | Backend partial (`requestAiSuggestion`, `applyAiSuggestion`; not tested with a real model) · UI mock |
+| F-ONB-27 | Time status, overdue | Yes | P1 | Backend implemented (steps, results, preparation tasks, tickets, cases) · UI mock |
+| F-ONB-28 | Execution ticket inbox (back office, support people) | Yes | P1 | Backend implemented (ticket operations of `TicketManagement`) · UI mock |
+| F-ONB-29 | Next task on the new hire portal | OPEN | P2 | Backend implemented (`nextStep` in `getMyPortal`) · UI mock |
 
 ## L1 Planning
 
