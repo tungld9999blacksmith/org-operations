@@ -2,7 +2,7 @@ using HRM.SharedKernel;
 
 namespace HRM.Onboarding.Common;
 
-/// <summary>Shared errors for the slices. Messages are in Vietnamese and state what to do.</summary>
+/// <summary>Shared errors for the slices. Messages state what to do.</summary>
 internal static class OnboardingErrors
 {
     public static Error ProcessNotFound(long processId) =>

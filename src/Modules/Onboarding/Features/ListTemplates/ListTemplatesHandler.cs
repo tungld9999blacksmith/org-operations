@@ -23,6 +23,6 @@ internal sealed class ListTemplatesHandler(ITemplateRepository templates, ICurre
         var items = page.Items.Select(TemplateResponse.From).ToList();
         return Result<TemplatePageResponse>.Success(new TemplatePageResponse(
             items,
-            ProcessMapper.ToPageMeta(request.Page, request.PageSize, page.TotalItems)));
+            PageMeta.Of(request.Page, request.PageSize, page.TotalItems)));
     }
 }

@@ -35,6 +35,6 @@ internal sealed class ListProcessesHandler(
         var items = page.Items.Select(ProcessMapper.ToSummary).ToList();
         return Result<ProcessPageResponse>.Success(new ProcessPageResponse(
             items,
-            ProcessMapper.ToPageMeta(request.Page, request.PageSize, page.TotalItems)));
+            PageMeta.Of(request.Page, request.PageSize, page.TotalItems)));
     }
 }

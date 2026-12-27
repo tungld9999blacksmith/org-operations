@@ -237,7 +237,8 @@ internal sealed class TemplateStep : Entity
 
     /// <summary>The process step this template step produces. Location and new-hire action are filled in by HR before publishing (BR-ONB-16).</summary>
     public StepDraft ToStepDraft() =>
-        new(Title, Phase, DayOffset, StartTime, EndTime, IsDeadlineOnly: false, Location: null, NewHireAction: null);
+        new(Title, Phase, DayOffset, StartTime, EndTime, IsDeadlineOnly: false, Location: null, NewHireAction: null,
+            DefaultDepartmentId, CreatesTicket, Outcomes.Select(o => o.Text).ToList());
 }
 
 /// <summary>Expected result of a template step (<c>onb_template_outcome</c>). Used when tickets are generated (FEAT-ONB-002).</summary>

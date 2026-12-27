@@ -38,9 +38,10 @@ internal sealed record PersonUpdateBody(
     string? Email,
     string? JobTitle,
     long? DepartmentId,
-    long? ManagerId)
+    long? ManagerId,
+    string? Phone)
 {
-    public PersonPatch ToPatch() => new(FullName, Email, JobTitle, DepartmentId, ManagerId);
+    public PersonPatch ToPatch() => new(FullName, Email, JobTitle, DepartmentId, ManagerId, Phone);
 }
 
 internal sealed record StepWriteBody(
@@ -51,7 +52,9 @@ internal sealed record StepWriteBody(
     string? EndTime,
     bool? DeadlineOnly,
     string? Location,
-    string? NewHireAction)
+    string? NewHireAction,
+    IReadOnlyList<long>? DocumentIds,
+    int? Version)
 {
     public StepDraft ToDraft() => new(
         Title,
@@ -61,8 +64,12 @@ internal sealed record StepWriteBody(
         TimeParser.Parse(EndTime, nameof(EndTime)),
         DeadlineOnly ?? false,
         Location,
-        NewHireAction);
+        NewHireAction,
+        DocumentIds: DocumentIds);
 }
+
+/// <summary>Who does a step: a person or a department (<c>StepOwnerWrite</c>).</summary>
+internal sealed record StepOwnerBody([property: JsonRequired] OwnerMode Mode, long? DepartmentId, long? UserId, bool? ConfirmBusy);
 
 internal sealed record VariantValueBody([property: JsonRequired] long PersonId, [property: JsonRequired] string Value);
 
@@ -92,7 +99,8 @@ internal sealed record PrepTaskUpdateBody(
     PrepAssigneeType? AssigneeType,
     string? AssigneeRef,
     string? NotApplicableReason,
-    long? StepId)
+    long? StepId,
+    string? Note)
 {
     public PrepTaskPatch ToPatch() => new(
         Done,
@@ -100,7 +108,8 @@ internal sealed record PrepTaskUpdateBody(
         AssigneeRef,
         NotApplicableReason,
         StepId,
-        StepIdProvided: StepId is not null);
+        StepIdProvided: StepId is not null,
+        Note);
 }
 
 internal static class TimeParser

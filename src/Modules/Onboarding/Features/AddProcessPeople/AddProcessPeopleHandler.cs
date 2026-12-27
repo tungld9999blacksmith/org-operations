@@ -13,6 +13,7 @@ namespace HRM.Onboarding.Features.AddProcessPeople;
 
 internal sealed class AddProcessPeopleHandler(
     IProcessRepository processes,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock)
@@ -40,9 +41,9 @@ internal sealed class AddProcessPeopleHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Import from documents/Excel (BR-DOC-02, lowConfidenceFields, skipped) belongs to the data-entry sprint; currently always empty.
+        // Skipped rows and low-confidence fields only occur when importing a file (importProcessPeople).
         return Result<PeopleImportResponse>.Success(new PeopleImportResponse(
-            added.Value.Select(ProcessMapper.ToPerson).ToList(),
+            await responses.PeopleAsync(process, added.Value, cancellationToken),
             [],
             []));
     }

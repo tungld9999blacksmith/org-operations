@@ -9,6 +9,7 @@ namespace HRM.Onboarding.Domain;
 internal sealed class ProcessStep : Entity
 {
     private readonly List<StepVariant> _variants = [];
+    private readonly List<StepOutcome> _outcomes = [];
 
     private ProcessStep() { }
 
@@ -16,6 +17,13 @@ internal sealed class ProcessStep : Entity
     {
         ProcessId = processId;
         SortOrder = sortOrder;
+        CreatesTicket = draft.CreatesTicket;
+        OwnerDepartmentId = draft.DefaultDepartmentId;
+        foreach (var text in draft.Outcomes ?? [])
+        {
+            _outcomes.Add(new StepOutcome(text, OutcomeAssigneeType.Dept, draft.DefaultDepartmentId, _outcomes.Count + 1));
+        }
+
         Apply(draft, schedule, startDate);
     }
 
@@ -33,6 +41,29 @@ internal sealed class ProcessStep : Entity
     public bool HasVariants { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
 
+    /// <summary>False only for template steps that need no ticket (F-ONB-01).</summary>
+    public bool CreatesTicket { get; private set; }
+
+    /// <summary>The owner is one person or one department, never both.</summary>
+    public long? OwnerUserId { get; private set; }
+    public long? OwnerDepartmentId { get; private set; }
+    public StepOwnerStatus OwnerStatus { get; private set; }
+    public string? DeclineReason { get; private set; }
+    public DateTimeOffset? TicketDoneAt { get; private set; }
+
+    /// <summary>All outcomes are done, or the ticket is done when the step has no outcome.</summary>
+    public DateTimeOffset? CompletedAt { get; private set; }
+
+    /// <summary>The step has work to follow up. Purely informative steps are never overdue.</summary>
+    public bool IsTracked { get; private set; }
+
+    /// <summary>Library documents attached to the step.</summary>
+    public List<long> DocumentIds { get; private set; } = [];
+
+    public IReadOnlyCollection<StepOutcome> Outcomes => _outcomes.AsReadOnly();
+    public bool HasOwner => OwnerUserId is not null || OwnerDepartmentId is not null;
+    public bool HasOpenTicket => TicketDoneAt is null && OwnerStatus is not (StepOwnerStatus.None or StepOwnerStatus.Declined);
+
     public IReadOnlyCollection<StepVariant> Variants => _variants.AsReadOnly();
 
     public bool IsActive => DeletedAt is null;
@@ -47,13 +78,66 @@ internal sealed class ProcessStep : Entity
         IsDeadlineOnly = draft.IsDeadlineOnly;
         Location = Trim(draft.Location);
         NewHireAction = Trim(draft.NewHireAction);
+        if (draft.DocumentIds is not null)
+        {
+            DocumentIds = draft.DocumentIds.Distinct().ToList();
+        }
+
         Reschedule(schedule, startDate);
+        Refresh(null);
     }
 
     internal void Reschedule(WorkSchedule schedule, DateOnly startDate)
     {
         var time = IsDeadlineOnly ? null : EndTime;
         DueAt = DueDateCalculator.For(startDate, DayOffset, time, schedule);
+    }
+
+    internal void AttachDocuments(IReadOnlyCollection<long> documentIds) => DocumentIds = DocumentIds.Union(documentIds).ToList();
+
+    internal void SetOwner(long? userId, long? departmentId)
+    {
+        OwnerUserId = userId;
+        OwnerDepartmentId = departmentId;
+        OwnerStatus = StepOwnerStatus.None;
+        DeclineReason = null;
+    }
+
+    internal void TicketSent(DateTimeOffset now)
+    {
+        OwnerStatus = OwnerUserId is null ? StepOwnerStatus.Sent : StepOwnerStatus.Pending;
+        DeclineReason = null;
+        TicketDoneAt = null;
+        Refresh(now);
+    }
+
+    internal void TicketAnswered(StepOwnerStatus status, string? declineReason, DateTimeOffset now)
+    {
+        OwnerStatus = status;
+        DeclineReason = declineReason;
+        Refresh(now);
+    }
+
+    internal void TicketDone(DateTimeOffset now)
+    {
+        TicketDoneAt = now;
+        Refresh(now);
+    }
+
+    internal StepOutcome AddOutcome(string text, OutcomeAssigneeType type, long? assigneeRef, DateTimeOffset now)
+    {
+        var outcome = new StepOutcome(text, type, assigneeRef, _outcomes.Count == 0 ? 1 : _outcomes.Max(o => o.SortOrder) + 1);
+        _outcomes.Add(outcome);
+        Refresh(now);
+        return outcome;
+    }
+
+    /// <summary>Recalculates completion after an outcome or the ticket changed.</summary>
+    internal void Refresh(DateTimeOffset? now)
+    {
+        IsTracked = CreatesTicket || OwnerStatus != StepOwnerStatus.None || _outcomes.Count > 0;
+        var done = _outcomes.Count > 0 ? _outcomes.All(o => o.IsDone) : TicketDoneAt is not null;
+        CompletedAt = done ? CompletedAt ?? now : null;
     }
 
     internal void SoftDelete(DateTimeOffset now) => DeletedAt = now;
@@ -79,4 +163,8 @@ internal sealed record StepDraft(
     TimeOnly? EndTime,
     bool IsDeadlineOnly,
     string? Location,
-    string? NewHireAction);
+    string? NewHireAction,
+    long? DefaultDepartmentId = null,
+    bool CreatesTicket = true,
+    IReadOnlyList<string>? Outcomes = null,
+    IReadOnlyList<long>? DocumentIds = null);

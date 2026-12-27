@@ -12,6 +12,7 @@ namespace HRM.Onboarding.Features.UpdateProcessPerson;
 
 internal sealed class UpdateProcessPersonHandler(
     IProcessRepository processes,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock)
@@ -19,7 +20,7 @@ internal sealed class UpdateProcessPersonHandler(
 {
     public async Task<Result<ProcessPersonResponse>> Handle(UpdateProcessPersonCommand request, CancellationToken cancellationToken)
     {
-        if (!OnboardingAccess.CanManage(currentUser))
+        if (!OnboardingAccess.CanView(currentUser))
         {
             return Result<ProcessPersonResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("edit new hires"));
         }
@@ -37,6 +38,6 @@ internal sealed class UpdateProcessPersonHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<ProcessPersonResponse>.Success(ProcessMapper.ToPerson(updated.Value));
+        return Result<ProcessPersonResponse>.Success(await responses.PersonAsync(process, updated.Value, cancellationToken));
     }
 }

@@ -3,7 +3,7 @@ using HRM.SharedKernel;
 
 namespace HRM.Onboarding.Common;
 
-/// <summary>Errors shared by the template slices. Messages are in Vietnamese and state what to do.</summary>
+/// <summary>Errors shared by the template slices. Messages state what to do.</summary>
 internal static class TemplateErrors
 {
     public static Error NotFound(long templateId) =>

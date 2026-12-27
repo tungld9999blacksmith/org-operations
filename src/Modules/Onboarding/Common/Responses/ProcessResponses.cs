@@ -1,5 +1,6 @@
 using HRM.Onboarding.Domain;
 using HRM.ProcessKernel;
+using HRM.TicketManagement.Interfaces;
 
 namespace HRM.Onboarding.Common.Responses;
 
@@ -44,7 +45,7 @@ internal sealed record StartDateChangeResponse(
     ProcessDetailResponse Process,
     IReadOnlyList<BusyAssigneeResponse> BusyAssignees);
 
-/// <summary>Assignees who are busy when D0 changes (BR-ONB-17, needs the Sprint 3 availability calendar). Currently always empty.</summary>
+/// <summary>Assignees who are busy at the new time of their step after D0 changed (AC-UC-ONB-11).</summary>
 internal sealed record BusyAssigneeResponse(long StepId, long UserId, string Name);
 
 internal sealed record PeopleImportResponse(
@@ -58,12 +59,16 @@ internal sealed record ProcessPersonResponse(
     long Id,
     string FullName,
     string? Email,
+    string? Phone,
     string? JobTitle,
     long? DepartmentId,
+    string? Department,
     long? ManagerId,
+    string? Manager,
     PersonSource Source,
     PersonStatus Status,
     string? RemovedReason,
+    long? CaseId,
     bool Complete);
 
 internal sealed record StepResponse(
@@ -76,10 +81,18 @@ internal sealed record StepResponse(
     bool DeadlineOnly,
     string? Location,
     string? NewHireAction,
+    OwnerMode? OwnerMode,
+    string? Owner,
+    StepOwnerStatus OwnerStatus,
+    string? DeclineReason,
+    long? TicketId,
     bool HasVariants,
     IReadOnlyList<StepVariantResponse> Variants,
+    IReadOnlyList<OutcomeResponse> Outcomes,
+    IReadOnlyList<long> DocumentIds,
     DateTimeOffset DueAt,
-    TimeStatus TimeStatus);
+    TimeStatus TimeStatus,
+    DateTimeOffset? CompletedAt);
 
 internal sealed record StepVariantResponse(long PersonId, VariantKind Kind, string Value);
 
@@ -88,10 +101,12 @@ internal sealed record PrepTaskResponse(
     string Text,
     PrepAssigneeType AssigneeType,
     string? AssigneeRef,
+    string? Assignee,
     bool Done,
-    long? DoneBy,
+    ActorResponse? DoneBy,
     string? NotApplicableReason,
     long? StepId,
     DateTimeOffset? DueAt,
     TimeStatus? TimeStatus,
+    DateTimeOffset? CompletedAt,
     IReadOnlyList<string> Notes);

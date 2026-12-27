@@ -9,6 +9,12 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
+using HRM.Onboarding.Common.Documents;
+using HRM.Onboarding.Common.Email;
+using HRM.Onboarding.Jobs;
+using HRM.Platform.Infrastructure.Messaging;
+using HRM.TicketManagement.Interfaces;
+
 namespace HRM.Onboarding;
 
 /// <summary>The module's only two entry points to the host: service registration and route mapping.</summary>
@@ -33,6 +39,30 @@ public static class OnboardingModule
         // Domain port → Infrastructure adapter (ADR-023, ADR-024).
         services.AddScoped<IProcessRepository, Infrastructure.Persistence.ProcessRepository>();
         services.AddScoped<ITemplateRepository, Infrastructure.Persistence.TemplateRepository>();
+        services.AddScoped<ICaseRecordRepository, Infrastructure.Persistence.CaseRecordRepository>();
+        services.AddScoped<IProcessRecordRepository, Infrastructure.Persistence.ProcessRecordRepository>();
+
+        // Shared by several slices.
+        services.AddScoped<NameBookFactory>();
+        services.AddScoped<ResponseBuilder>();
+        services.AddScoped<StepTickets>();
+        services.AddScoped<StepOwnership>();
+        services.AddScoped<CaseAccess>();
+        services.AddScoped<CaseItems>();
+        services.AddScoped<CaseDetails>();
+        services.AddScoped<PortalHome>();
+        services.AddScoped<SessionAccess>();
+        services.AddScoped<DocumentReader>();
+        services.AddScoped<DocumentReviewAccess>();
+        services.AddScoped<MailComposer>();
+        services.AddScoped<IStepTicketCallback, StepTicketCallback>();
+
+        services.AddIntegrationEventHandler<TicketEmailRequested, TicketEmailRequestedHandler>();
+        services.AddIntegrationEventHandler<OnboardingMailQueued, OnboardingMailQueuedHandler>();
+        services.AddIntegrationEventHandler<DocumentOcrRequested, DocumentOcrRequestedHandler>();
+
+        services.AddScoped<ReminderRun>();
+        services.AddHostedService<ReminderJob>();
         return services;
     }
 

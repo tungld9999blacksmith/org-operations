@@ -13,10 +13,10 @@ namespace HRM.Onboarding.Features.UpdateProcess;
 
 internal sealed class UpdateProcessHandler(
     IProcessRepository processes,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
-    IClock clock,
-    WorkSchedule schedule)
+    IClock clock)
     : IRequestHandler<UpdateProcessCommand, Result<ProcessDetailResponse>>
 {
     public async Task<Result<ProcessDetailResponse>> Handle(UpdateProcessCommand request, CancellationToken cancellationToken)
@@ -49,6 +49,6 @@ internal sealed class UpdateProcessHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, now));
+        return Result<ProcessDetailResponse>.Success(await responses.ProcessAsync(process, cancellationToken));
     }
 }

@@ -12,9 +12,8 @@ namespace HRM.Onboarding.Features.GetProcess;
 
 internal sealed class GetProcessHandler(
     IProcessRepository processes,
-    ICurrentUser currentUser,
-    IClock clock,
-    WorkSchedule schedule)
+    ResponseBuilder responses,
+    ICurrentUser currentUser)
     : IRequestHandler<GetProcessQuery, Result<ProcessDetailResponse>>
 {
     public async Task<Result<ProcessDetailResponse>> Handle(GetProcessQuery request, CancellationToken cancellationToken)
@@ -30,6 +29,6 @@ internal sealed class GetProcessHandler(
             return Result<ProcessDetailResponse>.Failure(ErrorCodes.ResourceNotFound, OnboardingErrors.ProcessNotFound(request.ProcessId));
         }
 
-        return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, clock.UtcNow));
+        return Result<ProcessDetailResponse>.Success(await responses.ProcessAsync(process, cancellationToken));
     }
 }

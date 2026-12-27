@@ -12,6 +12,8 @@ internal sealed class ProcessStepConfiguration : IEntityTypeConfiguration<Proces
         builder.ToTable("onb_step", t =>
         {
             t.HasCheckConstraint("ck_onb_step_phase", "phase IN ('Before','Day1','Week1')");
+            t.HasCheckConstraint("ck_onb_step_owner_status", "owner_status IN ('None','Sent','DeptAssigned','Pending','Accepted','Declined')");
+            t.HasCheckConstraint("ck_onb_step_owner", "owner_user_id IS NULL OR owner_department_id IS NULL");
         });
 
         builder.HasKey(s => s.Id);
@@ -29,6 +31,16 @@ internal sealed class ProcessStepConfiguration : IEntityTypeConfiguration<Proces
         builder.Property(s => s.SortOrder).HasColumnName("sort_order").IsRequired();
         builder.Property(s => s.DueAt).HasColumnName("due_at").IsRequired();
         builder.Property(s => s.HasVariants).HasColumnName("has_variants").IsRequired();
+        builder.Property(s => s.CreatesTicket).HasColumnName("creates_ticket").HasDefaultValue(true).HasSentinel(true).IsRequired();
+        builder.Property(s => s.OwnerUserId).HasColumnName("owner_user_id");
+        builder.Property(s => s.OwnerDepartmentId).HasColumnName("owner_department_id");
+        builder.Property(s => s.OwnerStatus).HasColumnName("owner_status").HasConversion<string>().HasMaxLength(16)
+            .HasDefaultValue(StepOwnerStatus.None).IsRequired();
+        builder.Property(s => s.DeclineReason).HasColumnName("decline_reason").HasMaxLength(1000);
+        builder.Property(s => s.TicketDoneAt).HasColumnName("ticket_done_at");
+        builder.Property(s => s.CompletedAt).HasColumnName("completed_at");
+        builder.Property(s => s.IsTracked).HasColumnName("is_tracked").HasDefaultValue(true).HasSentinel(true).IsRequired();
+        builder.Property(s => s.DocumentIds).HasColumnName("document_ids").HasDefaultValueSql("'{}'::bigint[]").IsRequired();
         builder.Property(s => s.DeletedAt).HasColumnName("deleted_at");
 
         builder.HasIndex(s => new { s.ProcessId, s.SortOrder }).HasDatabaseName("ix_onb_step_process_sort");
@@ -36,6 +48,13 @@ internal sealed class ProcessStepConfiguration : IEntityTypeConfiguration<Proces
         builder.HasMany<StepVariant>("_variants").WithOne().HasForeignKey("StepId").OnDelete(DeleteBehavior.Restrict);
         builder.Navigation("_variants").UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasMany<StepOutcome>("_outcomes").WithOne().HasForeignKey("StepId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+        builder.Navigation("_outcomes").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasIndex(s => s.DueAt).HasFilter("completed_at IS NULL AND deleted_at IS NULL").HasDatabaseName("ix_onb_step_due_open");
+
+        builder.Ignore(s => s.Outcomes);
+        builder.Ignore(s => s.HasOwner);
+        builder.Ignore(s => s.HasOpenTicket);
         builder.Ignore(s => s.Variants);
         builder.Ignore(s => s.IsActive);
         builder.Ignore(s => s.DomainEvents);

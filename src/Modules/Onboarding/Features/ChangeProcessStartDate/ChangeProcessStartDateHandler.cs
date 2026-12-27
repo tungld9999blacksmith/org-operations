@@ -9,10 +9,20 @@ using HRM.Platform.Abstractions.Time;
 using HRM.SharedKernel;
 using MediatR;
 
+using HRM.Notifications.Interfaces;
+using HRM.TicketManagement.Interfaces;
+
 namespace HRM.Onboarding.Features.ChangeProcessStartDate;
 
 internal sealed class ChangeProcessStartDateHandler(
     IProcessRepository processes,
+    IExecutionTickets tickets,
+    StepTickets stepTickets,
+    StepOwnership ownership,
+    NameBookFactory names,
+    INotifier notifier,
+    IAuditLog audit,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -45,11 +55,39 @@ internal sealed class ChangeProcessStartDateHandler(
             return OnboardingErrors.Forward<StartDateChangeResponse>(changed);
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var book = await names.ForAsync(process, cancellationToken);
+        var busy = new List<BusyAssigneeResponse>();
+        foreach (var step in process.ActiveSteps.Where(s => s.CompletedAt is null))
+        {
+            if (step.HasOpenTicket)
+            {
+                await tickets.RescheduleAsync(StepTickets.StepModule, step.Id, step.DueAt, stepTickets.When(process, step), cancellationToken);
+            }
 
-        // Busy assignees (BusyAssignees) need the availability calendar from Sprint 3; currently returns an empty list.
+            if (step.OwnerUserId is { } ownerId && await ownership.IsBusyAsync(process, step, ownerId, cancellationToken))
+            {
+                busy.Add(new BusyAssigneeResponse(step.Id, ownerId, book.Person(ownerId) ?? $"User {ownerId}"));
+            }
+        }
+
+        // BR-ONB-03: everybody involved is told, not only the ticket holders.
+        var title = $"{process.Name}: the start date is now {process.StartDate:dd'/'MM'/'yyyy}";
+        foreach (var onboardingCase in process.Cases.Where(c => c.IsActive))
+        {
+            if (onboardingCase.PortalUserId is { } portalUserId)
+            {
+                notifier.ToUser(portalUserId, "START_DATE_CHANGED", title, "/portal");
+            }
+        }
+
+        foreach (var managerId in process.IsDraft ? [] : process.ActivePeople.Select(p => p.ManagerId).OfType<long>().Distinct())
+        {
+            notifier.ToUser(managerId, "START_DATE_CHANGED", title, $"/onboarding/processes/{process.Id}");
+        }
+
+        audit.Add("START_DATE_CHANGED", "process", process.Id);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result<StartDateChangeResponse>.Success(new StartDateChangeResponse(
-            ProcessMapper.ToDetail(process, schedule, now),
-            []));
+            await responses.ProcessAsync(process, cancellationToken), busy));
     }
 }

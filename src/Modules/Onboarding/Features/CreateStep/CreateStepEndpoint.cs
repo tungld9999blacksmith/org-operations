@@ -20,5 +20,6 @@ internal sealed class CreateStepEndpoint : IEndpoint
                 })
             .WithName("createStep")
             .WithTags("Processes")
+            .Produces<StepResponse>(StatusCodes.Status201Created)
             .RequireAuthorization();
 }

@@ -20,6 +20,7 @@ internal sealed class ProcessPersonConfiguration : IEntityTypeConfiguration<Proc
 
         builder.Property(p => p.FullName).HasColumnName("full_name").HasMaxLength(150).IsRequired();
         builder.Property(p => p.Email).HasColumnName("email").HasMaxLength(254);
+        builder.Property(p => p.Phone).HasColumnName("phone").HasMaxLength(20);
         builder.Property(p => p.JobTitle).HasColumnName("job_title").HasMaxLength(150);
         builder.Property(p => p.DepartmentId).HasColumnName("department_id");
         builder.Property(p => p.ManagerId).HasColumnName("manager_id");

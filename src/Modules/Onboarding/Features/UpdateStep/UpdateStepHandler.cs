@@ -13,6 +13,8 @@ namespace HRM.Onboarding.Features.UpdateStep;
 
 internal sealed class UpdateStepHandler(
     IProcessRepository processes,
+    IProcessRecordRepository records,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -32,6 +34,16 @@ internal sealed class UpdateStepHandler(
             return Result<StepResponse>.Failure(ErrorCodes.ResourceNotFound, OnboardingErrors.ProcessNotFound(request.ProcessId));
         }
 
+        if (request.Version is { } expected && expected != process.Version)
+        {
+            return Result<StepResponse>.Failure(ErrorCodes.BusinessConflict, OnboardingErrors.VersionChanged(expected, process.Version));
+        }
+
+        if (!await records.AreLibraryItemsAsync(process.Id, request.Draft.DocumentIds ?? [], cancellationToken))
+        {
+            return Fail.Invalid<StepResponse>("Select documents from the library of this process.", "documentIds");
+        }
+
         var now = clock.UtcNow;
         var updated = process.UpdateStep(request.StepId, request.Draft, schedule, currentUser.UserId, now);
         if (updated.IsFailure)
@@ -40,6 +52,6 @@ internal sealed class UpdateStepHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result<StepResponse>.Success(ProcessMapper.ToStep(updated.Value, schedule, now));
+        return Result<StepResponse>.Success(await responses.StepAsync(process, updated.Value, cancellationToken));
     }
 }

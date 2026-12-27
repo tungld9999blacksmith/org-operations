@@ -15,6 +15,7 @@ namespace HRM.Onboarding.Features.CreateProcess;
 internal sealed class CreateProcessHandler(
     IProcessRepository processes,
     ITemplateRepository templates,
+    ResponseBuilder responses,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IClock clock,
@@ -72,7 +73,7 @@ internal sealed class CreateProcessHandler(
         await processes.AddAsync(process, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<ProcessDetailResponse>.Success(ProcessMapper.ToDetail(process, schedule, now));
+        return Result<ProcessDetailResponse>.Success(await responses.ProcessAsync(process, cancellationToken));
     }
 
     /// <summary>Code <c>PRC-yymm-nnn</c>; the sequence number is the number of processes in the same month plus 1. The unique constraint blocks duplicates under contention.</summary>

@@ -7,8 +7,7 @@ namespace HRM.Onboarding.Domain;
 /// All changes go through here; the deadline (<c>due_at</c>) is calculated by the aggregate (BR-ENT-001).
 /// <para>
 /// Scope rule: new hires, steps, per-person values and preparation tasks can be edited only while the process is Draft.
-/// After publishing, only the name, D0 and preparation tasks can change. Other post-publish operations need a ticket and
-/// cases (BR-ONB-12) are not in this version.
+/// After publishing, the name, D0, owners, outcomes and preparation tasks can still change, and a new hire can be removed (BR-ONB-12).
 /// </para>
 /// </summary>
 internal sealed class OnboardingProcess : AggregateRoot
@@ -211,7 +210,11 @@ internal sealed class OnboardingProcess : AggregateRoot
         return Result<ProcessPerson>.Success(person);
     }
 
-    public Result<ProcessPerson> RemovePerson(long personId, string reason, long actorId, DateTimeOffset now)
+    /// <summary>
+    /// Removes a new hire. After publishing, the case is cancelled at once, or stays open until the issued assets are recovered
+    /// (BR-ONB-12). The caller closes the tickets and creates the recovery tickets.
+    /// </summary>
+    public Result<ProcessPerson> RemovePerson(long personId, string reason, long actorId, DateTimeOffset now, bool hasIssuedAssets = false)
     {
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 3)
         {
@@ -219,10 +222,9 @@ internal sealed class OnboardingProcess : AggregateRoot
                 new Error(ErrorCodes.ValidationFailed, "Enter the reason for removing the new hire (at least 3 characters).", "reason"));
         }
 
-        if (Status != ProcessStatus.Draft)
+        if (Status == ProcessStatus.Done)
         {
-            return Result<ProcessPerson>.Failure(ErrorCodes.BusinessConflict,
-                Conflict("Removing a new hire after publishing requires closing tickets and recovering assets (BR-ONB-12), which this version does not support yet."));
+            return Result<ProcessPerson>.Failure(ErrorCodes.BusinessConflict, Conflict("The process has ended; new hires cannot be removed."));
         }
 
         var person = FindActivePerson(personId);
@@ -231,9 +233,37 @@ internal sealed class OnboardingProcess : AggregateRoot
             return Result<ProcessPerson>.Failure(ErrorCodes.ResourceNotFound, NotFound("new hire", personId));
         }
 
+        var onboardingCase = CaseOf(personId);
+        if (onboardingCase?.Status == CaseStatus.Closed)
+        {
+            return Result<ProcessPerson>.Failure(ErrorCodes.BusinessConflict, Conflict("The case of this new hire is closed. Use offboarding instead."));
+        }
+
         person.Remove(reason);
+        if (hasIssuedAssets)
+        {
+            onboardingCase?.RequestCancel(now);
+        }
+        else
+        {
+            onboardingCase?.Cancel(now);
+        }
+
+        RefreshNewHireOutcomes(actorId, now);
+        FinishWhenNoOpenCase();
         Touch(actorId, now);
         return Result<ProcessPerson>.Success(person);
+    }
+
+    /// <summary>The last asset of a removed new hire was recovered (BR-ONB-12).</summary>
+    public void CompleteCancellation(long caseId, long actorId, DateTimeOffset now)
+    {
+        if (_cases.FirstOrDefault(c => c.Id == caseId) is { IsOpen: true, CancelRequestedAt: not null } onboardingCase)
+        {
+            onboardingCase.Cancel(now);
+            FinishWhenNoOpenCase();
+            Touch(actorId, now);
+        }
     }
 
     public Result<ProcessStep> AddStep(StepDraft draft, WorkSchedule schedule, long actorId, DateTimeOffset now)
@@ -371,6 +401,11 @@ internal sealed class OnboardingProcess : AggregateRoot
                 new Error(ErrorCodes.ValidationFailed, "The selected step does not exist in the process.", "stepId"));
         }
 
+        if (patch.Note is not null)
+        {
+            task.AddNote(patch.Note, actorId, now);
+        }
+
         if (patch.NotApplicableReason is not null)
         {
             if (string.IsNullOrWhiteSpace(patch.NotApplicableReason))
@@ -412,6 +447,12 @@ internal sealed class OnboardingProcess : AggregateRoot
                 $"Step \"{step.Title}\" has no location.", $"step:{step.Id}"));
         }
 
+        foreach (var step in ActiveSteps.Where(s => s.OwnerStatus == StepOwnerStatus.Declined))
+        {
+            violations.Add(new Error(PublishRule,
+                $"Step \"{step.Title}\" was declined. Select another owner.", $"step:{step.Id}"));
+        }
+
         return violations;
     }
 
@@ -419,7 +460,7 @@ internal sealed class OnboardingProcess : AggregateRoot
     /// Publish: DRAFT → RUNNING, opens one case for each active new hire (BR-ONB-01).
     /// The caller must check BR-ONB-16 and BR-ONB-01 first (<see cref="PublishViolations"/>).
     /// </summary>
-    public Result Publish(WorkSchedule schedule, long actorId, DateTimeOffset now)
+    public Result Publish(WorkSchedule schedule, long actorId, DateTimeOffset now, IReadOnlyList<long>? portalUserIds = null)
     {
         if (!IsDraft)
         {
@@ -445,11 +486,173 @@ internal sealed class OnboardingProcess : AggregateRoot
             task.Reschedule(schedule, StartDate);
         }
 
-        foreach (var person in ActivePeople)
+        foreach (var (person, index) in ActivePeople.Select((p, i) => (p, i)))
         {
-            _cases.Add(new OnboardingCase(Id, person.Id, now));
+            _cases.Add(new OnboardingCase(Id, person.Id, portalUserIds?.ElementAtOrDefault(index), now));
         }
 
+        Touch(actorId, now);
+        return Result.Success();
+    }
+
+    /// <summary>Sets who does the step. The caller cancels the ticket of the previous owner and sends a new one.</summary>
+    public Result<ProcessStep> AssignOwner(long stepId, long? userId, long? departmentId, long actorId, DateTimeOffset now)
+    {
+        var step = FindOpenStep(stepId);
+        if (step.IsFailure)
+        {
+            return step;
+        }
+
+        if (step.Value.TicketDoneAt is not null)
+        {
+            return Result<ProcessStep>.Failure(ErrorCodes.BusinessConflict, Conflict("The ticket of this step is done; the owner cannot change."));
+        }
+
+        step.Value.SetOwner(userId, departmentId);
+        Touch(actorId, now);
+        return step;
+    }
+
+    public void MarkTicketSent(ProcessStep step, long actorId, DateTimeOffset now)
+    {
+        step.TicketSent(now);
+        Touch(actorId, now);
+    }
+
+    /// <summary>The ticket of the step was accepted, dispatched or declined.</summary>
+    public void MarkTicketAnswered(long stepId, StepOwnerStatus status, string? declineReason, long actorId, DateTimeOffset now)
+    {
+        FindActiveStep(stepId)?.TicketAnswered(status, declineReason, now);
+        Touch(actorId, now);
+    }
+
+    public void MarkTicketDone(long stepId, long actorId, DateTimeOffset now)
+    {
+        FindActiveStep(stepId)?.TicketDone(now);
+        Touch(actorId, now);
+    }
+
+    public Result<StepOutcome> AddOutcome(
+        long stepId, string text, OutcomeAssigneeType type, long? assigneeRef, long actorId, DateTimeOffset now)
+    {
+        var step = FindOpenStep(stepId);
+        if (step.IsFailure)
+        {
+            return Result<StepOutcome>.Failure(step.ErrorCode!, step.Errors.ToArray());
+        }
+
+        var outcome = step.Value.AddOutcome(text, type, assigneeRef, now);
+        Touch(actorId, now);
+        return Result<StepOutcome>.Success(outcome);
+    }
+
+    public (ProcessStep Step, StepOutcome Outcome)? FindOutcome(long outcomeId) =>
+        ActiveSteps
+            .SelectMany(s => s.Outcomes.Select(o => ((ProcessStep, StepOutcome)?)(s, o)))
+            .FirstOrDefault(x => x!.Value.Item2.Id == outcomeId);
+
+    /// <summary>BR-ONB-15: records who completed the outcome, in which role, and whether HR did it for someone else.</summary>
+    public Result CompleteOutcome(long outcomeId, string? result, bool onBehalf, long actorId, string? role, DateTimeOffset now)
+    {
+        if (Status != ProcessStatus.Running)
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Outcomes can be completed only while the process is running."));
+        }
+
+        if (FindOutcome(outcomeId) is not var (step, outcome))
+        {
+            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("outcome", outcomeId));
+        }
+
+        if (outcome.IsDone)
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("The outcome is already done."));
+        }
+
+        outcome.Complete(result, onBehalf, actorId, role, now);
+        step.Refresh(now);
+        Touch(actorId, now);
+        return Result.Success();
+    }
+
+    public Result ReopenOutcome(long outcomeId, long actorId, DateTimeOffset now)
+    {
+        if (FindOutcome(outcomeId) is not var (step, outcome))
+        {
+            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("outcome", outcomeId));
+        }
+
+        if (!outcome.IsDone || Status != ProcessStatus.Running)
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("Only a done outcome of a running process can be reopened."));
+        }
+
+        outcome.Reopen();
+        step.Refresh(now);
+        Touch(actorId, now);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// The new hire confirms an outcome assigned to the new hires (AC-UC-ONB-16). It becomes done when everyone has confirmed.
+    /// </summary>
+    public Result AcknowledgeOutcome(long outcomeId, long personId, long actorId, string role, DateTimeOffset now)
+    {
+        if (FindOutcome(outcomeId) is not var (step, outcome) || FindActivePerson(personId) is null)
+        {
+            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("outcome", outcomeId));
+        }
+
+        if (outcome.AssigneeType != OutcomeAssigneeType.NewHire)
+        {
+            return Result.Failure(ErrorCodes.AccessDenied,
+                new Error(ErrorCodes.AccessDenied, "Only outcomes assigned to the new hire can be confirmed."));
+        }
+
+        if (!outcome.Acknowledge(personId, now))
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("You have already confirmed this outcome."));
+        }
+
+        CompleteWhenAcknowledged(outcome, actorId, role, now);
+        step.Refresh(now);
+        Touch(actorId, now);
+        return Result.Success();
+    }
+
+    public OnboardingCase? FindCase(long caseId) => _cases.FirstOrDefault(c => c.Id == caseId);
+
+    public OnboardingCase? CaseOf(long personId) => _cases.FirstOrDefault(c => c.ProcessPersonId == personId);
+
+    public ProcessPerson PersonOf(OnboardingCase onboardingCase) => _people.First(p => p.Id == onboardingCase.ProcessPersonId);
+
+    public bool AdvanceCase(OnboardingCase onboardingCase, bool conditionsMet, DateOnly today, long actorId, DateTimeOffset now)
+    {
+        if (!onboardingCase.Advance(conditionsMet, today >= StartDate, now))
+        {
+            return false;
+        }
+
+        Touch(actorId, now);
+        return true;
+    }
+
+    /// <summary>Closes a case and records the probation review reminder (BR-ONB-14). The caller has checked the conditions.</summary>
+    public Result CloseCase(long caseId, DateOnly probationEnd, DateOnly probationReview, long actorId, DateTimeOffset now)
+    {
+        if (FindCase(caseId) is not { } onboardingCase)
+        {
+            return Result.Failure(ErrorCodes.ResourceNotFound, NotFound("case", caseId));
+        }
+
+        if (!onboardingCase.IsActive)
+        {
+            return Result.Failure(ErrorCodes.BusinessConflict, Conflict("The case is already closed or being cancelled."));
+        }
+
+        onboardingCase.Close(probationEnd, probationReview, now);
+        FinishWhenNoOpenCase();
         Touch(actorId, now);
         return Result.Success();
     }
@@ -463,6 +666,49 @@ internal sealed class OnboardingProcess : AggregateRoot
 
     public ProcessPerson? FindActivePerson(long personId) =>
         _people.FirstOrDefault(p => p.Id == personId && p.IsActive);
+
+    private Result<ProcessStep> FindOpenStep(long stepId)
+    {
+        if (Status == ProcessStatus.Done)
+        {
+            return Result<ProcessStep>.Failure(ErrorCodes.BusinessConflict, Conflict("The process has ended."));
+        }
+
+        return FindActiveStep(stepId) is { } step
+            ? Result<ProcessStep>.Success(step)
+            : Result<ProcessStep>.Failure(ErrorCodes.ResourceNotFound, NotFound("step", stepId));
+    }
+
+    private void CompleteWhenAcknowledged(StepOutcome outcome, long actorId, string? role, DateTimeOffset now)
+    {
+        var activeIds = ActivePeople.Select(p => p.Id).ToList();
+        if (outcome is { AssigneeType: OutcomeAssigneeType.NewHire, IsDone: false } && activeIds.Count > 0 && outcome.AcknowledgedByAll(activeIds))
+        {
+            outcome.Complete(null, onBehalf: false, actorId, role, now);
+        }
+    }
+
+    /// <summary>The removed person may have been the last one who had not confirmed.</summary>
+    private void RefreshNewHireOutcomes(long actorId, DateTimeOffset now)
+    {
+        foreach (var step in Status == ProcessStatus.Running ? ActiveSteps : [])
+        {
+            foreach (var outcome in step.Outcomes)
+            {
+                CompleteWhenAcknowledged(outcome, actorId, null, now);
+            }
+
+            step.Refresh(now);
+        }
+    }
+
+    private void FinishWhenNoOpenCase()
+    {
+        if (Status == ProcessStatus.Running && _cases.All(c => !c.IsOpen))
+        {
+            Status = ProcessStatus.Done;
+        }
+    }
 
     private void Touch(long actorId, DateTimeOffset now)
     {
