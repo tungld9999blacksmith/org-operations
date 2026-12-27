@@ -1,23 +1,23 @@
-# Quản lý migration CSDL với EF Core tools
+# Manage database migrations with EF Core tools
 
-Tài liệu này là bản tương ứng của `alembic.md` trong EV Care, dành cho HRM dùng EF Core 10. Mọi lệnh chạy từ thư mục `hrm\src` bằng `dotnet ef`. Nền tảng (database, DbContext, quy ước ánh xạ) xem [database.md](database.md).
+This document is the counterpart of `alembic.md` in EV Care, for HRM with EF Core 10. Every command runs from the folder `hrm\src` with `dotnet ef`. For the basics (database, DbContext, mapping conventions) see [database.md](database.md).
 
-## 1. Cấu trúc
+## 1. Structure
 
 | Path | Role |
 |---|---|
 | `Platform/HRM.Platform.Persistence/HrmDbContext.cs` | The only DbContext. Applies the configuration of every module (`ModelAssemblyRegistry`) |
-| `Platform/HRM.Platform.Persistence/Migrations/` | File migration và `HrmDbContextModelSnapshot.cs` |
+| `Platform/HRM.Platform.Persistence/Migrations/` | Migration files and `HrmDbContextModelSnapshot.cs` |
 | `Modules/<M>/Infrastructure/Persistence/*Configuration.cs` | EF configuration of each module, scanned when the model is built |
 | `Host/HRM.Api/Program.cs` | Startup project: registers modules and connection strings. `dotnet ef` commands run through it |
 | `Platform/HRM.Platform.Persistence/DatabaseMigrationExtensions.cs` | `ApplyHrmMigrationsAsync()`: applies migrations when the API starts |
 
-Hai project khác nhau có vai trò khác nhau:
+Two different projects have different roles:
 
-- **`--project` (nơi đặt migration)**: `HRM.Platform.Persistence`. File migration được sinh ở đây.
-- **`--startup-project` (nơi dựng host)**: `HRM.Api`. Bắt buộc phải có. Nếu bỏ tham số này, `dotnet ef` không đăng ký module nào và migration sinh ra sẽ thiếu bảng của module.
+- **`--project` (where migrations are stored)**: `HRM.Platform.Persistence`. Migration files are generated here.
+- **`--startup-project` (where the host is built)**: `HRM.Api`. Required. Without this parameter, `dotnet ef` registers no modules and the generated migration misses the module tables.
 
-## 2. Công cụ và phiên bản
+## 2. Tool and version
 
 | Component | Version | Notes |
 |---|---|---|
@@ -25,43 +25,43 @@ Hai project khác nhau có vai trò khác nhau:
 | `Microsoft.EntityFrameworkCore.Design` | 10.0.15 | `PrivateAssets="all"`, design tools only |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.3 | Provider |
 
-Cài công cụ (một lần cho máy):
+Install the tool (once per machine):
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.15
 dotnet ef --version     # 10.0.15
 ```
 
-Nếu đã cài bản khác: `dotnet tool update --global dotnet-ef --version 10.0.15`. Lệch phiên bản gây cảnh báo, và một số lệnh có thể sinh file khác.
+If another version is installed: `dotnet tool update --global dotnet-ef --version 10.0.15`. A version mismatch causes warnings, and some commands may generate different files.
 
-## 3. Cấu hình kết nối
+## 3. Connection configuration
 
-`dotnet ef` khởi động `HRM.Api` ở chế độ thiết kế, nên đọc chuỗi kết nối từ cấu hình. Đặt trong môi trường của terminal:
+`dotnet ef` starts `HRM.Api` in design mode, so it reads the connection string from configuration. Set it in the terminal environment:
 
 ```powershell
 $env:ConnectionStrings__hrm = "Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password"
 $env:ConnectionStrings__redis = "localhost:6379"
 ```
 
-Hai lưu ý:
+Two notes:
 
-- **`migrations add` không cần database đang chạy.** Chỉ cần chuỗi kết nối có định dạng đúng. Đã kiểm: tạo file thành công khi PostgreSQL tắt.
-- **`database update`, `migrations remove`, `migrations list` cần PostgreSQL đang chạy.** Khi tắt, lệnh in cảnh báo `Failed to connect` và (với `remove`) vẫn xoá file. Chạy hạ tầng trước: [../../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md).
+- **`migrations add` does not need a running database.** It only needs a connection string in the right format. Verified: the file is created when PostgreSQL is off.
+- **`database update`, `migrations remove`, `migrations list` needs a running PostgreSQL.** When it is off, the command prints the warning `Failed to connect` and (with `remove`) still deletes the file. Start the infrastructure first: [../../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md).
 
-Không đặt `Database:MigrateOnStartup` khi làm việc với `dotnet ef` trực tiếp; biến đó chỉ ảnh hưởng tới API lúc chạy.
+Do not set `Database:MigrateOnStartup` when working with `dotnet ef` directly; that variable only affects the API at run time.
 
-Không đặt chuỗi kết nối thật (production) trong terminal hay trong file. Xem [security-pii.md](security-pii.md) mục 6.
+Do not put a real (production) connection string in the terminal or in a file. See [security-pii.md](security-pii.md) section 6.
 
-## 4. Quy trình tạo migration
+## 4. Create a migration
 
-1. Đổi entity hoặc cấu hình EF trong module (`Infrastructure/Persistence`).
-2. Build để chắc chắn không lỗi biên dịch:
+1. Change the entity or EF configuration in the module (`Infrastructure/Persistence`).
+2. Build to make sure there are no compile errors:
 
    ```powershell
    dotnet build Host\HRM.Api
    ```
 
-3. Tạo migration với tên mô tả thay đổi:
+3. Create the migration with a name that describes the change:
 
    ```powershell
    dotnet ef migrations add AddProcessNotes `
@@ -71,39 +71,39 @@ Không đặt chuỗi kết nối thật (production) trong terminal hay trong f
      --context HrmDbContext
    ```
 
-4. **Đọc lại file sinh ra** trong `Platform/HRM.Platform.Persistence/Migrations/`. Kiểm tra:
-   - tên bảng và cột đúng với [05-data-model.md](../../../onboarding/docs/05-data-model.md);
-   - check constraint, index và khoá ngoại được tạo đầy đủ;
-   - `Down()` đảo đúng `Up()`.
-   EF không phát hiện được: đổi tên cột (sinh ra drop và add, mất dữ liệu), thay đổi dữ liệu, thay đổi kiểu enum dạng chuỗi. Các trường hợp này cần sửa tay.
-5. Áp dụng vào database local:
+4. **Review the generated file** in `Platform/HRM.Platform.Persistence/Migrations/`. Check that:
+   - table and column names match [05-data-model.md](../../../onboarding/docs/05-data-model.md);
+   - check constraints, indexes, and foreign keys are all created;
+   - `Down()` correctly reverses `Up()`.
+   EF cannot detect: column renames (generates drop and add, losing data), data changes, and changes to string enums. Edit these by hand.
+5. Apply to the local database:
 
    ```powershell
    dotnet ef database update --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api --context HrmDbContext
    ```
 
-6. Xác nhận model không còn lệch:
+6. Confirm that the model has no pending changes:
 
    ```powershell
    dotnet ef migrations has-pending-model-changes --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api --context HrmDbContext
-   # "No changes have been made to the model since the last migration." là đúng
+   # "No changes have been made to the model since the last migration." is correct
    ```
 
-7. Commit cả file migration và `HrmDbContextModelSnapshot.cs`. Hai file này luôn đi cùng nhau.
+7. Commit both the migration file and `HrmDbContextModelSnapshot.cs`. These two files always go together.
 
-Khi API chạy ở Development hoặc Staging với `Database:MigrateOnStartup=true`, bước 5 xảy ra khi khởi động API. Vẫn nên chạy bước 5 bằng tay để thấy lỗi rõ ràng.
+When the API runs in Development or Staging with `Database:MigrateOnStartup=true`, step 5 happens when the API starts. Still run step 5 by hand so that errors are clear.
 
-## 5. Quy ước
+## 5. Conventions
 
-- **Tên migration**: mô tả thay đổi, PascalCase tiếng Anh. Ví dụ: `InitialOnboarding`, `AddPrepTaskStepForeignKey`. Không dùng `Migration1`.
-- **Mỗi migration một thay đổi logic.** Gộp nhiều thay đổi không liên quan làm khó rollback.
-- **Không sửa migration đã áp dụng** trên môi trường dùng chung hoặc đã push. Tạo migration mới để sửa. Riêng trên máy local, có thể xoá và tạo lại migration chưa push bằng `migrations remove` rồi `migrations add`.
-- **Tên bảng và tên constraint** giữ tiền tố module (`onb_`, `ofb_`, `tkt_`) và kiểu tên đã dùng: `ck_`, `ux_`, `ix_`, `fk_` (EF tự đặt tên FK theo quy ước `FK_<bảng>_<bảng cha>_<cột>`).
-- **Enum trong DB** lưu theo tên C# (`Draft`, `Running`). Check constraint phải viết đúng tên này. Xem [database.md](database.md) mục "Quy ước ánh xạ".
+- **Migration name**: describes the change, PascalCase in English. Example: `InitialOnboarding`, `AddPrepTaskStepForeignKey`. Do not use `Migration1`.
+- **One logical change per migration.** Combining unrelated changes makes rollback hard.
+- **Do not edit an applied migration** on a shared environment or one that is pushed. Create a new migration to fix it. On a local machine only, you can delete and recreate a migration that is not pushed with `migrations remove` then `migrations add`.
+- **Table and constraint names** keep the module prefix (`onb_`, `ofb_`, `tkt_`) and the existing naming style: `ck_`, `ux_`, `ix_`, `fk_` (EF names FKs by the convention `FK_<table>_<parent table>_<column>`).
+- **Enums in the DB** are stored as C# names (`Draft`, `Running`). Check constraints must use exactly these names. See [database.md](database.md) section "Mapping conventions".
 
-## 6. Lệnh thường dùng
+## 6. Common commands
 
-| Lệnh | Mục đích | Cần DB |
+| Command | Purpose | Needs DB |
 |---|---|---|
 | `dotnet ef migrations list` | Lists migrations and whether they are applied | Yes |
 | `dotnet ef migrations add <Name>` | Creates a migration from model changes | No |
@@ -114,7 +114,7 @@ Khi API chạy ở Development hoặc Staging với `Database:MigrateOnStartup=t
 | `dotnet ef migrations script --idempotent -o migrate.sql` | Generates SQL that checks what has been applied, so a DBA can review it first | No |
 | `dotnet ef migrations has-pending-model-changes` | Checks whether the model differs from the migrations | No |
 
-Ví dụ sinh SQL cho production:
+Example of generating SQL for production:
 
 ```powershell
 dotnet ef migrations script --idempotent `
@@ -124,53 +124,53 @@ dotnet ef migrations script --idempotent `
   -o migrate-to-latest.sql
 ```
 
-File `migrate-to-latest.sql` được kiểm tra bởi người có quyền trước khi chạy trên production.
+File `migrate-to-latest.sql` is reviewed by an authorized person before it runs in production.
 
-Các lệnh tiện ích khi cần: `dotnet ef dbcontext list` (danh sách DbContext) và `dotnet ef dbcontext info` (thông tin provider). Kết quả có thể chứa cấu hình kết nối; không dán vào tài liệu hay issue.
+Utility commands when needed: `dotnet ef dbcontext list` (DbContext list) and `dotnet ef dbcontext info` (provider information). The output can contain the connection configuration; do not paste it into documents or issues.
 
-## 7. Chuỗi migration hiện tại
+## 7. Current migration chain
 
-| # | Migration | Nội dung |
+| # | Migration | Content |
 |---|---|---|
-| 1 | `20261123034945_InitialOnboarding` | Schema `hrm`, sáu bảng `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_prep_task`, `onb_case`, cùng check constraint, index và khoá ngoại |
+| 1 | `20261123034945_InitialOnboarding` | Schema `hrm`, six tables `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_prep_task`, `onb_case`, with check constraints, indexes, and foreign keys |
 
-Danh sách này là ảnh chụp tại thời điểm viết. Nguồn sự thật: `dotnet ef migrations list` và bảng `hrm.__ef_migrations_history` trong database.
+This list is a snapshot at the time of writing. Source of truth: `dotnet ef migrations list` and the table `hrm.__ef_migrations_history` in the database.
 
-Kiểm tra bằng SQL:
+Check with SQL:
 
 ```powershell
 docker exec hrm-infra-postgres-1 psql -U hrm -d hrm -c 'select "MigrationId", "ProductVersion" from hrm.__ef_migrations_history order by 1;'
 ```
 
-## 8. Xử lý sự cố
+## 8. Troubleshooting
 
 | Symptom | Cause | How to handle |
 |---|---|---|
-| Migration sinh ra thiếu bảng của module | Thiếu `--startup-project Host\HRM.Api`, hoặc module không được đăng ký | Thêm `--startup-project`; kiểm `Program.cs` có `AddOnboardingModule(...)` (bên trong gọi `AddModelAssembly`) |
-| Lệnh `dotnet ef` lỗi biên dịch | Code chưa build được | Chạy `dotnet build Host\HRM.Api` xem lỗi cụ thể |
+| The generated migration misses module tables | Missing `--startup-project Host\HRM.Api`, or the module is not registered | Add `--startup-project`; check that `Program.cs` has `AddOnboardingModule(...)` (which calls `AddModelAssembly`) |
+| The command `dotnet ef` fails with a compile error | The code does not build | Run `dotnet build Host\HRM.Api` to see the exact error |
 | `No changes have been made` but the table is missing | Migration was created but not applied | Run `dotnet ef database update` |
 | `has-pending-model-changes` reports changes | Model was edited after the migration | Create a new migration |
 | `Failed to connect to 127.0.0.1:5432` | PostgreSQL is not running | `docker compose -f docker-compose.infra.yml up -d` |
 | `password authentication failed for user "hrm"` | The password in the environment variable differs from the container's | Sync `Password` with `POSTGRES_PASSWORD` |
 | `relation "hrm.onb_process" already exists` | Table was created by hand or the migration ran twice | Check `__ef_migrations_history`; if the local database is dirty, rebuild it (section 9) |
 | `The migration '...' has already been applied to the database` on `remove` | The migration is already applied to the DB | Revert with `database update <previous migration>`, then `remove` |
-| Cảnh báo `No instantiatable types implementing IEntityTypeConfiguration` | Module chưa có cấu hình EF (Offboarding, Assets…) | Bình thường; không ảnh hưởng |
+| Warning `No instantiatable types implementing IEntityTypeConfiguration` | The module has no EF configuration yet (Offboarding, Assets…) | Normal; no effect |
 
-## 9. Dựng lại database local
+## 9. Rebuild the local database
 
-Chỉ làm trên máy phát triển. Không làm trên database dùng chung.
+Only on a development machine. Never on a shared database.
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
-docker compose -f docker-compose.infra.yml down -v     # xoá cả volume: mất dữ liệu local
+docker compose -f docker-compose.infra.yml down -v     # deletes volumes too: local data is lost
 docker compose -f docker-compose.infra.yml up -d
 dotnet ef database update --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api --context HrmDbContext
 ```
 
-Sau đó dữ liệu mẫu (nếu có) cần nạp lại qua API hoặc script riêng. Hiện chưa có seed.
+After that, sample data (if any) must be loaded again through the API or a separate script. There is no seed yet.
 
-## 10. Liên quan
+## 10. Related
 
-- [database.md](database.md): nền tảng database, quy ước ánh xạ, ràng buộc.
-- [../../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md): dựng hạ tầng.
-- [../../operations/runbook-backup-rollback.md](../../operations/runbook-backup-rollback.md): rollback migration trên môi trường thật.
+- [database.md](database.md): database basics, mapping conventions, constraints.
+- [../../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md): set up the infrastructure.
+- [../../operations/runbook-backup-rollback.md](../../operations/runbook-backup-rollback.md): migration rollback in a real environment.
