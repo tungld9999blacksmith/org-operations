@@ -6,8 +6,6 @@ namespace HRM.Onboarding.Common.Responses;
 // The shape matches the schemas in openapi.yaml (ProcessPage, ProcessDetail, Step, PrepTask…).
 // Enums are written by API name (SNAKE_UPPER) thanks to JsonStringEnumConverter in HRM.Api.
 
-internal sealed record PageMeta(int Page, int PageSize, int TotalItems, int TotalPages);
-
 internal sealed record ProcessPageResponse(IReadOnlyList<ProcessSummaryResponse> Items, PageMeta Meta);
 
 internal sealed record ProcessSummaryResponse(
