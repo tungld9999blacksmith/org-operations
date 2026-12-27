@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Khối xây dựng chung của engine process (ADR-009), dùng bởi Domain của Onboarding và Offboarding:
-    mốc (D0 / LWD), offset ngày, chặng, kết quả cần đạt, trạng thái thời gian.
-    Không chứa persistence, không chứa quy tắc riêng của một module.
+    Shared building blocks of the process engine (ADR-009), used by the Domain of Onboarding and Offboarding:
+    anchor (D0 / LWD), day offset, step, expected result, time status.
+    Contains no persistence and no rules specific to one module.
   -->
   <ItemGroup>
     <ProjectReference Include="..\HRM.SharedKernel\HRM.SharedKernel.csproj" />

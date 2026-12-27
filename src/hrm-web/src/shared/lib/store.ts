@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react"
 
 /**
- * Store nhỏ cho dữ liệu mẫu của prototype (không backend).
- * Khi nối API thật: thay bằng TanStack Query (đã có trong package.json), giữ nguyên chữ ký hook ở page.
+ * Small store for the prototype's sample data (no backend).
+ * When connecting the real API: replace with TanStack Query (already in package.json) and keep the hook signatures used by pages.
  */
 export function createStore<T>(initial: T) {
   let state = initial
@@ -25,5 +25,5 @@ export function createStore<T>(initial: T) {
 }
 
 let seq = 0
-/** Id tạm cho dữ liệu mẫu. */
+/** Temporary ID for sample data. */
 export const uid = (prefix: string) => `${prefix}-${(++seq).toString(36)}`

@@ -1,12 +1,12 @@
-# Backend: HRM.Api (API + migration khi khởi động). Hạ tầng và observability chạy ở file riêng:
-#   docker-compose.infra.yml          postgres, redis, redisinsight, qdrant   (chạy trước, tạo network hrm-net)
-#   observability/docker-compose.yml  LGTM + OTel Collector                   (tuỳ chọn, cùng hrm-net)
-#   hrm-web/docker-compose.yml        frontend SPA (nginx)                    (tuỳ chọn)
-# Hướng dẫn: ../technical-notebook/README.md
+# Backend: HRM.Api (API + migrations at startup). Infrastructure and observability run from separate files:
+#   docker-compose.infra.yml          postgres, redis, redisinsight, qdrant   (run first, creates the hrm-net network)
+#   observability/docker-compose.yml  LGTM + OTel Collector                   (optional, same hrm-net)
+#   hrm-web/docker-compose.yml        frontend SPA (nginx)                    (optional)
+# Guide: ../technical-notebook/README.md
 #
-# Lệnh (từ thư mục hrm/src):
+# Commands (from the hrm/src folder):
 #   docker compose -f docker-compose.infra.yml up -d
-#   docker compose up -d --build            # file này + docker-compose.override.yml (Development)
+#   docker compose up -d --build            # this file + docker-compose.override.yml (Development)
 name: hrm-backend
 
 services:
@@ -15,27 +15,27 @@ services:
     build:
       context: .
       dockerfile: Host/HRM.Api/Dockerfile
-    # API. Mở http://localhost:5145/api/v1 (chỉ 127.0.0.1). Swagger ở Development: /openapi/v1.json
+    # API. Open http://localhost:5145/api/v1 (127.0.0.1 only). Swagger in Development: /openapi/v1.json
     ports:
       - "127.0.0.1:5145:8080"
     environment:
-      # Tên khoá phải khớp với AddNpgsqlDataSource("hrm") và AddRedisDistributedCache("redis") trong HRM.Api
+      # The key names must match AddNpgsqlDataSource("hrm") and AddRedisDistributedCache("redis") in HRM.Api
       ConnectionStrings__hrm: "Host=postgres;Port=5432;Database=hrm;Username=hrm;Password=${POSTGRES_PASSWORD:-hrm_dev_password}"
       ConnectionStrings__redis: "redis:6379"
       ASPNETCORE_ENVIRONMENT: ${HRM_ASPNETCORE_ENVIRONMENT:-Staging}
-      # Schema: áp migration EF Core khi khởi động. Production nên đặt false và chạy migration riêng.
+      # Schema: apply EF Core migrations at startup. In Production, set this to false and run migrations separately.
       Database__MigrateOnStartup: ${HRM_MIGRATE_ON_STARTUP:-true}
-      # OIDC (ADR-016). Chưa có IdP cục bộ thì để trống; khi ASPNETCORE_ENVIRONMENT=Development dùng header X-Dev-User-Id.
+      # OIDC (ADR-016). Leave empty while there is no local IdP; with ASPNETCORE_ENVIRONMENT=Development use the X-Dev-User-Id header.
       Authentication__Authority: ${HRM_OIDC_AUTHORITY:-}
       Authentication__Audience: ${HRM_OIDC_AUDIENCE:-hrm-api}
-      # Telemetry: gửi OTLP tới otel-collector khi stack observability đang chạy (hrm-net). Không chạy thì exporter chỉ ghi cảnh báo.
+      # Telemetry: sends OTLP to otel-collector when the observability stack is running (hrm-net). Otherwise the exporter only logs a warning.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
       OTEL_SERVICE_NAME: hrm-api
-      # Vector store: Qdrant trong stack hạ tầng.
+      # Vector store: Qdrant in the infrastructure stack.
       Ai__VectorStore__Qdrant__Endpoint: http://qdrant:6333
       Ai__VectorStore__Qdrant__ApiKey: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
-    # Hạ tầng chạy ở project khác nên không dùng depends_on được. Nếu PostgreSQL chưa sẵn sàng,
-    # migration lỗi và container tự khởi động lại (on-failure).
+    # Infrastructure runs in another project, so depends_on cannot be used. If PostgreSQL is not ready,
+    # the migration fails and the container restarts itself (on-failure).
     restart: on-failure
     networks:
       - hrm-net

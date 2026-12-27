@@ -6,115 +6,115 @@
 
 These criteria describe the target product behavior. Authorization and business rules must be enforced in the API, not only in the UI.
 
-Mỗi mục `AC-UC-ONB-xx` khớp số với `UC-ONB-xx`. Mã lỗi theo [API contract](api/openapi.yaml). Story-level Given/When/Then (`AC-ONB-xx.y`) ở [user-stories.md](../user-stories.md).
+Each section `AC-UC-ONB-xx` matches the number of `UC-ONB-xx`. Error codes follow the [API contract](api/openapi.yaml). Story-level Given/When/Then (`AC-ONB-xx.y`) are in [user-stories.md](../user-stories.md).
 
-## AC-UC-ONB-01 — Quản lý mẫu onboarding
+## AC-UC-ONB-01 — Manage onboarding templates
 
-- Chỉ `ONB_HR` gọi `createTemplate`, `updateTemplate`; vai trò khác nhận `403`.
-- Thiếu tên, ngày hiệu lực, hoặc chặng không có bên phụ trách → `400` kèm lỗi từng trường. Trùng tên + vị trí + ngày hiệu lực → `409`.
-- Lưu thành công → `201`/`200`, tạo phiên bản mới; process đã tạo trước đó giữ phiên bản cũ (BR-ONB-02); ghi audit `TEMPLATE_VERSIONED`.
+- Only `ONB_HR` may call `createTemplate`, `updateTemplate`; other roles get `403`.
+- Name or effective date missing, or a step without a responsible party → `400` with an error per field. Same name + position + effective date → `409`.
+- Saved → `201`/`200`, a new version is created; processes created earlier keep the old version (BR-ONB-02); audit entry `TEMPLATE_VERSIONED`.
 
-## AC-UC-ONB-02 — Khởi tạo hồ sơ onboarding
+## AC-UC-ONB-02 — Create onboarding cases
 
-- Hồ sơ chỉ được tạo trong `publishProcess`; không có endpoint tạo hồ sơ rời.
-- Người mới đã có hồ sơ đang mở → `publishProcess` trả `422` với lỗi `CASE_ALREADY_OPEN` cho người đó (BR-ONB-01).
-- Phát hành thành công → mỗi người mới có đúng một hồ sơ trạng thái `PREPARING`; audit `CASE_CREATED`.
+- Cases are created only in `publishProcess`; there is no separate operation to create a case.
+- The new hire already has an open case → `publishProcess` returns `422` with the error `CASE_ALREADY_OPEN` for that person (BR-ONB-01).
+- Published → each new hire has exactly one case with the status `PREPARING`; audit `CASE_CREATED`.
 
-## AC-UC-ONB-03 — Thực hiện ticket back-office
+## AC-UC-ONB-03 — Carry out a back-office ticket
 
-- Chỉ người được giao hoặc trưởng bộ phận của phòng nhận ticket gọi `completeOutcome`, `postTicketProgress`, `completeTicket`; người khác `403`.
-- Ticket cấp phát thiếu mã tài sản cho bất kỳ người mới nào → `completeTicket` trả `422` `ASSET_CODE_REQUIRED` (BR-ONB-05). Ticket còn kết quả chưa done của bên mình → `422` `OUTCOMES_OPEN`.
-- Thành công → `200`, ticket `DONE`, bản ghi Sổ cấp phát cho từng người, audit `TICKET_COMPLETED`; HR thấy chặng cập nhật.
+- Only the assignee or the lead of the receiving department may call `completeOutcome`, `postTicketProgress`, `completeTicket`; others `403`.
+- An equipment ticket without an asset code for any new hire → `completeTicket` returns `422` `ASSET_CODE_REQUIRED` (BR-ONB-05). A ticket with open results of the own party → `422` `OUTCOMES_OPEN`.
+- Success → `200`, ticket `DONE`, an Asset ledger entry per person, audit entry `TICKET_COMPLETED`; HR sees the updated step.
 
-## AC-UC-ONB-04 — Người mới nộp hồ sơ
+## AC-UC-ONB-04 — The new hire submits documents
 
-- Chỉ `NEW_HIRE` với hồ sơ của mình gọi `uploadDocument`, `submitDocuments`; hồ sơ người khác → `404` (không lộ sự tồn tại). HR, HR Admin nộp thay thì audit ghi "nộp thay".
-- Chưa có bản ghi đồng ý → `uploadDocument` trả `409` `CONSENT_REQUIRED` (BR-DOC-01). Tệp khác PDF/JPG/PNG hoặc > 10 MB → `400`.
-- Thành công → `201`; OCR chạy, trả độ tin cậy từng trường; trường dưới ngưỡng để trống (BR-DOC-02); `submitDocuments` chuyển giấy tờ sang `SUBMITTED`.
+- Only `NEW_HIRE` with their own case may call `uploadDocument`, `submitDocuments`; a case of someone else → `404` (its existence is not revealed). When HR or HR Admin submits for them, the audit entry says "on behalf".
+- No consent record → `uploadDocument` returns `409` `CONSENT_REQUIRED` (BR-DOC-01). A file other than PDF/JPG/PNG, or > 10 MB → `400`.
+- Success → `201`; OCR runs and returns the confidence of each field; a field below the threshold stays empty (BR-DOC-02); `submitDocuments` moves the documents to `SUBMITTED`.
 
-## AC-UC-ONB-05 — HR Admin kiểm tra hồ sơ
+## AC-UC-ONB-05 — HR Admin reviews documents
 
-- Chỉ `ONB_HR_ADMIN` gọi `confirmDocumentField`, `acceptDocument`, `requestDocumentSupplement`; HR Onboarding chỉ đọc; AI không có quyền.
-- Còn trường định danh chưa xác nhận hoặc cờ `INCONSISTENT` chưa xử lý → `acceptDocument` trả `422` `UNRESOLVED_FLAGS` (BR-DOC-03, 04). Yêu cầu bổ sung thiếu lý do → `400`.
-- Thành công → giấy tờ `ACCEPTED` hoặc `NEEDS_SUPPLEMENT`; lưu giá trị OCR gốc và giá trị cuối (BR-DOC-11); mọi lần xem ảnh ghi log (NFR-SEC-03).
+- Only `ONB_HR_ADMIN` may call `confirmDocumentField`, `acceptDocument`, `requestDocumentSupplement`; HR Onboarding only reads; AI has no permission.
+- An unconfirmed identity field or an open flag `INCONSISTENT` → `acceptDocument` returns `422` `UNRESOLVED_FLAGS` (BR-DOC-03, 04). A supplement request without a reason → `400`.
+- Success → the document is `ACCEPTED` or `NEEDS_SUPPLEMENT`; the original OCR value and the final value are stored (BR-DOC-11); every view of a photo is logged (NFR-SEC-03).
 
-## AC-UC-ONB-06 — Đối chiếu bản cứng
+## AC-UC-ONB-06 — Verify originals
 
-- Chỉ `ONB_HR_ADMIN` gọi `verifyOriginalDocument`; vai trò khác `403`.
-- Giấy tờ chưa `ACCEPTED` → `409`. Thiếu xác nhận "đã trả bản gốc" → `400` (BR-DOC-06).
-- Thành công → `200`, giấy tờ `ORIGINAL_VERIFIED`, ghi người, thời điểm, chênh lệch (nếu có).
+- Only `ONB_HR_ADMIN` may call `verifyOriginalDocument`; other roles `403`.
+- The document is not `ACCEPTED` → `409`. Missing confirmation of "original returned" → `400` (BR-DOC-06).
+- Success → `200`, the document is `ORIGINAL_VERIFIED`, with the person, the time, and the difference (if any).
 
-## AC-UC-ONB-07 — Gửi thông tin onboarding
+## AC-UC-ONB-07 — Send onboarding information
 
-- Chỉ `ONB_HR` gọi `sendMail`; `createMailDraft` trả nháp có `aiGenerated` khi AI soạn. Hệ thống không bao giờ tự gửi (BR-ONB-10).
-- Thiếu địa điểm hoặc người đón ở chặng ngày đầu → `422` `MISSING_FIRST_DAY_INFO`. Email người nhận sai định dạng → `400`.
-- Gửi thành công → `202`, thư vào tài liệu Đã export với người tạo và cờ AI (BR-ONB-19); link trong thư không chứa dữ liệu cá nhân (NFR-SEC-05).
+- Only `ONB_HR` may call `sendMail`; `createMailDraft` returns a draft with `aiGenerated` when AI wrote it. The system never sends by itself (BR-ONB-10).
+- Location or host missing in the day-one step → `422` `MISSING_FIRST_DAY_INFO`. Wrong format of a recipient address → `400`.
+- Sent → `202`, the letter appears in Exported documents with the creator and the AI flag (BR-ONB-19); links in the letter contain no personal data (NFR-SEC-05).
 
-## AC-UC-ONB-08 — Định hướng, đào tạo hội nhập
+## AC-UC-ONB-08 — Orientation and integration training
 
-- `ONB_HR` và L&D (`SUPPORT_STAFF` phòng L&D) gọi `createSession`, `recordAttendance`; vai trò khác `403`.
-- Gán người mới không thuộc process đang chạy → `400`. Buổi trùng phòng, trùng giờ → `409`.
-- Thành công → điểm danh gắn hồ sơ; người vắng được đánh dấu để xếp buổi sau; bài thu hoạch không đạt mở lượt làm lại theo cấu hình (BR-ONB-13).
+- `ONB_HR` and L&D (`SUPPORT_STAFF` of the L&D department) may call `createSession`, `recordAttendance`; other roles `403`.
+- Assigning a new hire who is not in a running process → `400`. Session with the same room and time → `409`.
+- Success → attendance is linked to the case; absent people are marked for the next session; a failed quiz opens a retake as configured (BR-ONB-13).
 
-## AC-UC-ONB-09 — Kế hoạch hội nhập phòng ban
+## AC-UC-ONB-09 — Department integration plan
 
-- Chỉ `LINE_MANAGER` của người mới gọi `updateIntegrationPlan`; người mới, buddy, HR chỉ đọc qua `getIntegrationPlan`.
-- Mốc check-in ngoài thời gian thử việc → `400`.
-- Thành công → `200`; người mới thấy lộ trình trên cổng. Chưa có kế hoạch tại D-1 → nhắc quản lý, sau đó báo trưởng phòng.
+- Only `LINE_MANAGER` of the new hire may call `updateIntegrationPlan`; the new hire, buddy, and HR only read through `getIntegrationPlan`.
+- Check-in date outside the probation period → `400`.
+- Success → `200`; the new hire sees the plan on the portal. No plan at D-1 → the manager is reminded, then the department head is informed.
 
-## AC-UC-ONB-10 — Theo dõi và can thiệp
+## AC-UC-ONB-10 — Track and intervene
 
-- `getReadinessBoard` chỉ trả process trong phạm vi của người gọi; `ONB_HR` thấy tất cả.
-- Mỗi chặng, kết quả, việc chuẩn bị, ticket trong phản hồi có `timeStatus` ∈ `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` và `dueAt`, do backend tính theo đồng hồ máy chủ (BR-ONB-20).
-- Việc quá hạn → nhắc người giữ sau 24 giờ, báo trưởng bộ phận sau 48 giờ; còn dưới 2 ngày làm việc trước D0 thì báo HR ngay (BR-ONB-07). Mức sẵn sàng D-1 = mọi điều kiện D-1 xong (BR-ONB-06).
+- `getReadinessBoard` returns only processes in the scope of the caller; `ONB_HR` sees all.
+- Every step, result, preparation task, and ticket in a response has `timeStatus` ∈ `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` and `dueAt`, calculated by the backend with the server clock (BR-ONB-20).
+- Overdue item → the holder is reminded after 24 hours, the department lead is informed after 48 hours; with fewer than 2 working days before D0, HR is informed at once (BR-ONB-07). D-1 readiness = every D-1 condition is done (BR-ONB-06).
 
-## AC-UC-ONB-11 — Đổi ngày, huỷ onboarding
+## AC-UC-ONB-11 — Change the date, cancel onboarding
 
-- Chỉ `ONB_HR` gọi `changeProcessStartDate`, `removeProcessPerson`; vai trò khác `403`.
-- D0 mới trong quá khứ → `400`. Process `DONE` → `409`.
-- Đổi D0 thành công → mọi hạn chưa xong dời theo ngày làm việc (BR-ONB-03); phản hồi liệt kê người phụ trách bận ở lịch mới; thông báo các bên. Gỡ người → ticket mở đóng, sinh ticket thu hồi cho thứ đã cấp; hồ sơ `CANCELLED` khi thu hồi xong (BR-ONB-12).
+- Only `ONB_HR` may call `changeProcessStartDate`, `removeProcessPerson`; other roles `403`.
+- New D0 in the past → `400`. Process `DONE` → `409`.
+- D0 changed → every open deadline moves by working days (BR-ONB-03); the response lists people in charge who are busy at the new time; all parties are notified. Person removed → open tickets are closed and recovery tickets are created for issued items; the case is `CANCELLED` when recovery is done (BR-ONB-12).
 
-## AC-UC-ONB-12 — Đóng hồ sơ
+## AC-UC-ONB-12 — Close the case
 
-- Chỉ `ONB_HR` gọi `closeCase`.
-- Còn đầu việc bắt buộc chưa xong hoặc giấy tờ bắt buộc thiếu → `422` `CLOSE_CONDITIONS_NOT_MET` kèm danh sách (BR-ONB-14).
-- Thành công → hồ sơ `CLOSED`, tạo nhắc đánh giá thử việc trước hạn thử việc (BR-ONB-09); process `DONE` khi mọi hồ sơ đóng.
+- Only `ONB_HR` may call `closeCase`.
+- Required work is open or a required document is missing → `422` `CLOSE_CONDITIONS_NOT_MET` with the list (BR-ONB-14).
+- Success → the case is `CLOSED`, a reminder for the probation review is created before the end of probation (BR-ONB-09); the process is `DONE` when every case is closed.
 
-## AC-UC-ONB-13 — Lập và phát hành process
+## AC-UC-ONB-13 — Plan and publish a process
 
-- Chỉ `ONB_HR` gọi `createProcess`, `updateProcess`, `createStep`, `updateStep`, `setStepVariants`, `createPrepTask`, `publishProcess`.
-- `publishProcess` trả `422` `PUBLISH_VALIDATION_FAILED` với danh sách lỗi khi: không có người mới đủ họ tên, chức danh, phòng ban; chặng thiếu địa điểm; chặng đang bị từ chối (BR-ONB-16).
-- Thành công → `200`, process `RUNNING`; ticket còn lại được gửi kèm bảng theo người (BR-ONB-18); cổng mở; hồ sơ tạo (AC-UC-ONB-02). AI kiểm tra xung đột chỉ trả gợi ý (`requestAiSuggestion`), không đổi dữ liệu cho tới `applyAiSuggestion`.
+- Only `ONB_HR` may call `createProcess`, `updateProcess`, `createStep`, `updateStep`, `setStepVariants`, `createPrepTask`, `publishProcess`.
+- `publishProcess` returns `422` `PUBLISH_VALIDATION_FAILED` with a list of errors when: no new hire has a full name, job title, and department; a step has no location; a step is declined (BR-ONB-16).
+- Success → `200`, process `RUNNING`; the remaining tickets are sent with the table per person (BR-ONB-18); the portal opens; cases are created (AC-UC-ONB-02). The AI conflict check only returns suggestions (`requestAiSuggestion`) and changes no data until `applyAiSuggestion`.
 
-## AC-UC-ONB-14 — Chỉ định phụ trách chặng
+## AC-UC-ONB-14 — Assign the person in charge of a step
 
-- `assignStep` chỉ `ONB_HR`. `acceptTicket`, `declineTicket` chỉ người nhận đích danh; `dispatchTicket` chỉ trưởng bộ phận phòng nhận. Sai người → `403`.
-- Chọn người đang bận trong khung giờ chặng mà thiếu `confirmBusy=true` → `409` `ASSIGNEE_BUSY`. Từ chối thiếu lý do → `400`. Phản hồi ticket đã đóng → `409`.
-- Chấp nhận / phân công → chặng `ACCEPTED` / `DEPT_ASSIGNED`. Từ chối → chặng `DECLINED` ("Cần xử lý"), HR được báo. Quá hạn chấp nhận (mặc định 17:00 ngày làm việc kế tiếp) → nhắc, rồi báo HR (BR-ONB-17).
+- `assignStep` only `ONB_HR`. `acceptTicket`, `declineTicket` only the named recipient; `dispatchTicket` only the lead of the receiving department. Wrong person → `403`.
+- Choosing a person who is busy during the step without `confirmBusy=true` → `409` `ASSIGNEE_BUSY`. Declining without a reason → `400`. Responding to a closed ticket → `409`.
+- Accepted / assigned → the step is `ACCEPTED` / `DEPT_ASSIGNED`. Declined → the step is `DECLINED` ("Needs action"), HR is informed. Acceptance overdue (default 17:00 on the next working day) → reminder, then HR is informed (BR-ONB-17).
 
-## AC-UC-ONB-15 — Tạo ticket tuỳ chỉnh
+## AC-UC-ONB-15 — Create a custom ticket
 
-- Chỉ `ONB_HR` gọi `createStepTicket`.
-- Thiếu tiêu đề, mô tả, người nhận; `sendEmail=true` mà email sai → `400`.
-- Thành công → `201`; ticket (và email nếu chọn) tạo; mục Đã export ghi `createdBy`, `aiGenerated` (BR-ONB-19). Mô tả AI chỉ vào ticket khi HR bấm Tạo.
+- Only `ONB_HR` may call `createStepTicket`.
+- Subject, description, or recipient missing; `sendEmail=true` with a wrong email address → `400`.
+- Success → `201`; the ticket (and the email, if chosen) is created; the entry in Exported records `createdBy`, `aiGenerated` (BR-ONB-19). An AI description enters the ticket only when HR clicks Create.
 
-## AC-UC-ONB-16 — Kết quả cần đạt
+## AC-UC-ONB-16 — Expected results
 
-- `completeOutcome`: bên được giao, trưởng bộ phận của bên đó, hoặc `ONB_HR` (ghi `onBehalf=true`). `acknowledgeOutcome`: chỉ `NEW_HIRE` với kết quả giao "Người mới" của chính mình. `reopenOutcome`: chỉ `ONB_HR`. Sai → `403`.
-- Đánh done kết quả đã done → `409`. Mở lại thiếu lý do → `400`.
-- Thành công → ghi người, vai trò, thời điểm (BR-ONB-15); `timeStatus` thành `DONE_ON_TIME` hoặc `DONE_LATE`; chặng xong khi mọi kết quả xong.
+- `completeOutcome`: the assigned party, the lead of that party, or `ONB_HR` (records `onBehalf=true`). `acknowledgeOutcome`: only `NEW_HIRE` for results assigned to "New hire" themselves. `reopenOutcome`: only `ONB_HR`. Otherwise → `403`.
+- Marking a done result as done again → `409`. Reopening without a reason → `400`.
+- Success → person, role, and time are recorded (BR-ONB-15); `timeStatus` becomes `DONE_ON_TIME` or `DONE_LATE`; the step is done when all results are done.
 
-## AC-UC-ONB-17 — Nhập người mới từ nguồn
+## AC-UC-ONB-17 — Import new hires from a source
 
-- Chỉ `ONB_HR` gọi `importProcessPeople`, `addProcessPeople`.
-- Tệp sai định dạng → `400`. Người trùng (cùng email hoặc số CCCD) → bỏ qua, trả trong `skipped`.
-- Thành công → `200` với danh sách đã thêm, nguồn, trường tin cậy thấp để trống (BR-DOC-02).
+- Only `ONB_HR` may call `importProcessPeople`, `addProcessPeople`.
+- Wrong file format → `400`. Duplicate person (same email or citizen ID number) → skipped, returned in `skipped`.
+- Success → `200` with the list of added people, the source, and low-confidence fields left empty (BR-DOC-02).
 
-## AC-UC-ONB-18 — Trao đổi trên màn theo dõi chung
+## AC-UC-ONB-18 — Discuss on the shared tracking screen
 
-- `postTrackMessage` kênh `INTERNAL` bởi `NEW_HIRE` → `403`; `listTrackMessages` không trả tin nội bộ cho người mới. `pinTrackMessage` chỉ `ONB_HR`.
-- Tin rỗng hoặc > 2.000 ký tự → `400`.
-- Thành công → `201`, tin lưu theo hồ sơ, có audit (BR-COM-03).
+- `postTrackMessage` channel `INTERNAL` by `NEW_HIRE` → `403`; `listTrackMessages` does not return internal messages to the new hire. `pinTrackMessage` only `ONB_HR`.
+- Empty message or > 2,000 characters → `400`.
+- Success → `201`, the message is stored with the case and audited (BR-COM-03).
 
 ## Definition of Ready for Step 7
 

@@ -1,6 +1,8 @@
 using HRM.Platform.Abstractions.Persistence;
+using HRM.Platform.Persistence.Audit;
 using HRM.Platform.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace HRM.Platform.Persistence;
 
@@ -16,6 +18,7 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
 
         // Platform shared infrastructure (outbox, ADR-026) first, then each module's configuration.
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditLogEntryConfiguration());
 
         foreach (var assembly in registry.Assemblies)
         {
@@ -32,7 +35,12 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            throw new ConcurrencyException("Dữ liệu đã được thay đổi bởi người khác. Tải lại và thử lại.", ex);
+            throw new ConcurrencyException("Someone else has changed the data. Reload and try again.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Handlers check for duplicates first, so only two requests at the same moment get here.
+            throw new ConcurrencyException("The same data was just saved by another request. Reload and try again.", ex);
         }
     }
 }

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module Onboarding: Process onboarding, hồ sơ người mới, giấy tờ, cổng người mới. -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- Onboarding module: onboarding processes, new hire cases, documents, new hire portal. -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -16,5 +16,10 @@
     <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
     <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
     <ProjectReference Include="..\\..\\Shared\\HRM.ProcessKernel\\HRM.ProcessKernel.csproj" />
+    <ProjectReference Include="..\Assets\HRM.Assets.csproj" />
+    <ProjectReference Include="..\Organization\HRM.Organization.csproj" />
+    <ProjectReference Include="..\Notifications\HRM.Notifications.csproj" />
+    <ProjectReference Include="..\TicketManagement\HRM.TicketManagement.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Infrastructure\HRM.Platform.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

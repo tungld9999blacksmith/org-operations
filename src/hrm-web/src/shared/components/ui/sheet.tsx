@@ -15,7 +15,7 @@ type SheetProps = {
   children: React.ReactNode
 }
 
-/** Drawer bên phải (rộng 480 mặc định), đầu và chân cố định, thân cuộn riêng. */
+/** Right-side drawer (480 wide by default), fixed header and footer, body scrolls separately. */
 function Sheet({ open, onOpenChange, title, description, footer, width = 480, children }: SheetProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
@@ -33,7 +33,7 @@ function Sheet({ open, onOpenChange, title, description, footer, width = 480, ch
               <DialogPrimitive.Title className="hrm-subtitle1">{title}</DialogPrimitive.Title>
               {description && <DialogPrimitive.Description className="hrm-caption mt-0.5">{description}</DialogPrimitive.Description>}
             </div>
-            <DialogPrimitive.Close render={<Button variant="ghost" size="icon" aria-label="Đóng" />}>
+            <DialogPrimitive.Close render={<Button variant="ghost" size="icon" aria-label="Close" />}>
               <XIcon />
             </DialogPrimitive.Close>
           </div>

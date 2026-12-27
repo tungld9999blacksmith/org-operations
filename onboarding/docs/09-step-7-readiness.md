@@ -1,16 +1,16 @@
 # Step 7 Readiness — API Implementation and Unit Tests
 
-> Design status: READY AS TARGET SPECIFICATION cho phạm vi P1 (Must); P2/P3 còn quyết định mở
+> Design status: READY AS TARGET SPECIFICATION for the P1 (Must) scope; P2/P3 still have open decisions
 >
-> Implementation status: NOT STARTED (backend) · PROTOTYPE ONLY (React dữ liệu mẫu, `hrm/src/hrm-web`)
+> Implementation status: NOT STARTED (backend) · PROTOTYPE ONLY (React with sample data, `hrm/src/hrm-web`)
 
-Bước 1–6 của HRM · Onboarding đã có tài liệu mục tiêu. Ngày 22/11/2026 chốt stack ASP.NET Core API (.NET 10) + React, PostgreSQL 18.7, một người phát triển. Chưa có mã backend nghiệp vụ, chưa có test chạy; mọi mã kiểm chứng trong [traceability](traceability/master-traceability.md) là PLANNED.
+Steps 1–6 of HRM · Onboarding have target documents. On 2026-11-22 the stack was decided: ASP.NET Core API (.NET 10) + React, PostgreSQL 18.7, one developer. There is no business backend code and no running test yet; every verification code in the [traceability](traceability/master-traceability.md) is PLANNED.
 
 ## Sources of truth
 
 Use this precedence when documents appear ambiguous:
 
-1. Accepted ADRs ([arc42 mục 9](architecture/arc42/09-architecture-decisions.md)).
+1. Accepted ADRs ([arc42 section 9](architecture/arc42/09-architecture-decisions.md)).
 2. Explicit business requirements and acceptance criteria ([business rules](requirements/business-rules.md), [06-acceptance-criteria](06-acceptance-criteria.md)).
 3. Approved target architecture ([C4](architecture/c4/README.md), [arc42](architecture/arc42/README.md)).
 4. API and database contracts ([openapi.yaml](api/openapi.yaml), [05-data-model](05-data-model.md), [DATABASE](DATABASE.md)).
@@ -20,78 +20,78 @@ If implementation exposes a conflict between sources, update the design and API 
 
 ## Implementation increments
 
-Một người, sprint 2 tuần, mỗi sprint xong một lát dọc DB → API → React chạy được (ADR-015, 017).
+One person, 2-week sprints; each sprint finishes one vertical slice DB → API → React that runs (ADR-015, 017).
 
-| Sprint (2 tuần) | Increment | Scope | Exit condition |
+| Sprint (2 weeks) | Increment | Scope | Exit condition |
 |---|---|---|---|
-| S1 | I1 Foundation | Khung đã dựng 22/11 (`Host/`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — xem [src/README](../../src/README.md)); bổ sung pipeline MediatR, xác thực, outbox, khoá Redis; `HrmDbContext` + migration đầu (`shared_*`, `sys_user_role`); pipeline Authorization / Validation / Transaction; `ProblemDetails`; `AuditInterceptor`; `IClock`, `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator`; OIDC + IdP giả lập; SPA `services/` (http, auth, `api-types.ts` sinh từ OpenAPI); CI; architecture test; xoá `/weatherforecast` | `listTemplates` trả 200/401/403 đúng; unit test tính hạn, `timeStatus` xanh; CI xanh |
-| S2 | I2 Onboarding process | US-ONB-01, 18, 20, 27, 29, 34; một phần 41 (`timeStatus` trong phản hồi) | `createProcess` → sửa chặng → `publishProcess` chạy từ màn P-ONB-02/03 với API thật; integration test 200/400/403/404/409/422 |
-| S3 | I3 Assignment + ticket M3 | US-ONB-21, 22, 23, 24, 25, 02, 03 | Chỉ định → tạo ticket → nhận/từ chối/phân công → hoàn thành có mã tài sản → Sổ cấp phát; P-ONB-09/10 dùng API |
-| S4 | I4 Theo dõi, nhắc, thư | US-ONB-04, 15, 41, 31, 10, 28, 33 | Bảng sẵn sàng D-1, job nhắc/leo thang không gửi trùng sau restart, thư gửi qua outbox, trợ lý checklist (Gợi ý của AI) |
-| S5 | I5 Offboarding hồ sơ + thu hồi | US-OFB-14, 03, 15, 16, 21, 22, 06, 07, 25, 10 | Tạo hồ sơ từ Sổ cấp phát, đổi LWD tính lại hạn và giờ khoá, cảnh báo sau LWD |
-| S6 | I6 Bàn giao, clearance, đóng | US-OFB-18, 05, 19, 08, 20, 23, 24, 04 | Bàn giao có xác nhận, clearance không mặc định "không tồn", đóng / đóng có tồn đọng; Privacy Filter có test theo vai trò |
-| S7 | I7 Cổng người mới + giấy tờ (P2) | US-ONB-05, 06, 07, 08, 09, 17, 19, 26 | Đồng ý → tải → OCR nền → HR Admin xác nhận; cần chốt Q-04, Q-06, Q-14, Q-15 (ADR-008 đã chấp nhận) |
-| S8 | I8 Đơn nghỉ, quyết toán, giấy tờ | US-OFB-01, 02, 13, 09, 11 | LWD sớm nhất, duyệt, rút đơn; đầu vào quyết toán có nguồn, xuất file; cần chốt D-OFB-03, 05 |
-| S9+ | P3 và quyết định chờ | US-ONB-11…14, 16, 30, 40; US-OFB-12, 17, 26…31 | Theo thứ tự ưu tiên khi các quyết định D-OFB-*, Q-27 được chốt |
+| S1 | I1 Foundation | Skeleton built on 22/11 (`Host/`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — see [src/README](../../src/README.md)); add the MediatR pipeline, authentication, outbox, Redis lock; `HrmDbContext` + first migration (`shared_*`, `sys_user_role`); pipeline Authorization / Validation / Transaction; `ProblemDetails`; `AuditInterceptor`; `IClock`, `IWorkingCalendar`, `DueDateCalculator`, `TimeStatusCalculator`; OIDC + mock IdP; SPA `services/` (http, auth, `api-types.ts` generated from OpenAPI); CI; architecture tests; delete `/weatherforecast` | `listTemplates` returns 200/401/403 correctly; unit tests for deadlines, `timeStatus` xanh; CI xanh |
+| S2 | I2 Onboarding process | US-ONB-01, 18, 20, 27, 29, 34; part of 41 (`timeStatus` in responses) | `createProcess` → edit steps → `publishProcess` runs from screens P-ONB-02/03 with the real API; integration tests 200/400/403/404/409/422 |
+| S3 | I3 Assignment + ticket M3 | US-ONB-21, 22, 23, 24, 25, 02, 03 | Assign → create ticket → accept/decline/assign → complete with asset code → Asset ledger; P-ONB-09/10 use the API |
+| S4 | I4 Tracking, reminders, letters | US-ONB-04, 15, 41, 31, 10, 28, 33 | D-1 readiness board, reminder/escalation job without duplicates after a restart, letters sent through the outbox, checklist assistant (AI suggestion) |
+| S5 | I5 Offboarding case + recovery | US-OFB-14, 03, 15, 16, 21, 22, 06, 07, 25, 10 | Create a case from the Asset ledger, recalculate deadlines and lock time when the LWD changes, warning after the LWD |
+| S6 | I6 Handover, clearance, closing | US-OFB-18, 05, 19, 08, 20, 23, 24, 04 | Handover with confirmation, clearance without a default of "nothing outstanding", close / close with outstanding items; Privacy Filter has tests by role |
+| S7 | I7 New hire portal + documents (P2) | US-ONB-05, 06, 07, 08, 09, 17, 19, 26 | Consent → upload → background OCR → HR Admin confirms; Q-04, Q-06, Q-14, Q-15 must be decided (ADR-008 accepted) |
+| S8 | I8 Resignation, final settlement, documents | US-OFB-01, 02, 13, 09, 11 | Earliest LWD, approval, withdrawal; settlement input with sources, file export; D-OFB-03, 05 must be decided |
+| S9+ | P3 and waiting decisions | US-ONB-11…14, 16, 30, 40; US-OFB-12, 17, 26…31 | By priority when the decisions D-OFB-*, Q-27 are made |
 
 ## Required Application unit-test matrix
 
 | Module | Minimum cases |
 |---|---|
-| Engine: `DueDateCalculator`, `TimeStatusCalculator` | D0 rơi thứ Bảy; ngày lễ; chặng có giờ vs chỉ có hạn (17:30); ngưỡng DUE_SOON 1 ngày làm việc / 2 giờ; DONE_LATE; múi giờ Asia/Ho_Chi_Minh ↔ UTC |
-| `OnboardingProcess.Publish` | hợp lệ; không có người; người thiếu chức danh/phòng ban; chặng thiếu địa điểm; chặng bị từ chối; đã RUNNING; một hồ sơ mở / người |
-| `OnboardingProcess.ChangeStartDate` | dời mọi hạn chưa xong; không dời hạn đã xong; ngày trong quá khứ; `version` lệch |
-| `Outcome` | done bởi bên được giao; HR đánh thay ghi `onBehalf`; người mới chỉ acknowledge; reopen chỉ HR; done hai lần |
-| `ExecutionTicket` | accept/decline/dispatch/complete hợp lệ; sai trạng thái; ticket cấp phát thiếu mã tài sản; tạo `AssetLedgerEntry` đúng số người |
-| `PrepTask` | done; Không áp dụng phải có lý do (BR-ONB-04) |
-| Policies | mỗi vai trò trong `x-roles` được phép; vai trò khác 403; phạm vi Own/Team/Dept |
-| Handlers (integration) | mỗi operation P1: thành công; 400; 401; 403; 404; 409; 422 nếu có BR; audit được ghi |
+| Engine: `DueDateCalculator`, `TimeStatusCalculator` | D0 on a Saturday; public holidays; steps with times vs deadline only (17:30); DUE_SOON threshold 1 working day / 2 hours; DONE_LATE; time zone Asia/Ho_Chi_Minh ↔ UTC |
+| `OnboardingProcess.Publish` | valid; no people; person without job title/department; step without location; declined step; already RUNNING; one open case per person |
+| `OnboardingProcess.ChangeStartDate` | moves every open deadline; does not move finished ones; date in the past; `version` differs |
+| `Outcome` | done by the assigned party; HR on behalf records `onBehalf`; the new hire only acknowledges; only HR reopens; done twice |
+| `ExecutionTicket` | accept/decline/dispatch/complete valid; wrong status; equipment ticket without asset code; creates `AssetLedgerEntry` for the right number of people |
+| `PrepTask` | done; Not applicable needs a reason (BR-ONB-04) |
+| Policies | each role in `x-roles` allowed; other roles 403; scope Own/Team/Dept |
+| Handlers (integration) | each P1 operation: success; 400; 401; 403; 404; 409; 422 if there is a BR; audit written |
 
 ## Integration tests
 
-- Authorization: mỗi operation × mỗi vai trò trong `x-roles` (được phép) và một vai trò ngoài danh sách (403); phạm vi dữ liệu (Own/Team/Dept/All).
-- Database: chạy trên PostgreSQL 18.7 thật (Testcontainers); ràng buộc duy nhất (một hồ sơ mở / người), `CHECK` enum, khoá ngoại, `version`.
-- File / import fixture: ảnh giấy tờ mẫu đã ẩn danh, tệp Excel nhập người mới, tệp quyết toán xuất ra.
-- Error contract: mọi lỗi trả `application/problem+json` có `errorCode`, `traceId`; 422 có `violations[]` chứa mã BR.
-- Job nền: chạy job với `IClock` giả; restart giữa chừng không gửi trùng (NFR-AVAIL-02).
+- Authorization: each operation × each role in `x-roles` (allowed) and one role outside the list (403); data scope (Own/Team/Dept/All).
+- Database: runs on a real PostgreSQL 18.7 (Testcontainers); unique constraints (one open case per person), `CHECK` enums, foreign keys, `version`.
+- File / import fixtures: anonymized sample document photos, an Excel file for importing new hires, an exported settlement file.
+- Error contract: every error returns `application/problem+json` with `errorCode`, `traceId`; 422 has `violations[]` with the BR code.
+- Background job: run the job with a fake `IClock` ; a restart in the middle sends no duplicates (NFR-AVAIL-02).
 
 ## Definition of Done for each endpoint
 
-- Endpoint and DTO match the API contract without undocumented fields (test so phản hồi với schema OpenAPI).
+- Endpoint and DTO match the API contract without undocumented fields (test compares the response with the OpenAPI schema).
 - Handler contains validation and authorization through the pipeline; the controller contains no business logic or SQL.
 - Repository access is parameterized (EF Core) and honors `CancellationToken`.
 - Successful and failure paths have automated tests (unit + integration Testcontainers).
-- Logs contain a `traceId` but no secrets or sensitive data (số CCCD, tài khoản, nội dung bàn giao).
-- The endpoint is exercised from the React page that owns it (`features/<x>/api`), không còn dùng store mock cho màn đó.
-- `openapi.yaml`, traceability và trạng thái trong tài liệu được cập nhật trong cùng commit.
+- Logs contain a `traceId` but no secrets or sensitive data (citizen ID numbers, accounts, handover content).
+- The endpoint is exercised from the React page that owns it (`features/<x>/api`), the mock store is no longer used for that screen.
+- `openapi.yaml`, traceability and the status in the documents are updated in the same commit.
 
 ## Step 1–6 completion index
 
 | Step | Completed design artifacts |
 |---|---|
 | 1 | [01-scope](01-scope.md), [02-features](02-features.md), [03-use-cases](03-use-cases.md), [08-invest-requirements](08-invest-requirements.md), [06-acceptance-criteria](06-acceptance-criteria.md), [requirements](requirements/business-rules.md) |
-| 2 | [04-information-architecture](04-information-architecture.md) (màn, luồng, trạng thái UI, bản React) |
+| 2 | [04-information-architecture](04-information-architecture.md) (screens, flows, UI states, React version) |
 | 3 | [C4 C1–C4](architecture/c4/README.md), [arc42](architecture/arc42/README.md) |
 | 4 | [05-data-model](05-data-model.md), [DATABASE](DATABASE.md), [openapi.yaml](api/openapi.yaml) |
 | 5 | [07-folder-structure](07-folder-structure.md) |
 | 6 | [UML class, sequence, API traceability](architecture/uml/README.md), [C4 Level 4](architecture/c4/04-code.md), [master traceability](traceability/master-traceability.md) |
-| Specs | [specs/](specs/README.md) cho feature của sprint gần nhất |
+| Specs | [specs/](specs/README.md) for the features of the nearest sprint |
 
 ## Finalized V1 architecture decisions
 
 - Frontend: React 19 + TypeScript + Vite, `hrm/src/hrm-web` (ADR-001).
 - Backend: ASP.NET Core .NET 10, modular monolith `HRM.slnx` (ADR-002).
 - API: REST + OpenAPI contract-first, Problem Details (ADR-003).
-- Database: PostgreSQL 18.7, EF Core 10 + Npgsql, một `HrmDbContext` (ADR-004, 013).
-- Ứng dụng: MediatR theo `operationId` + FluentValidation (ADR-014).
-- Triển khai: một container `hrm-api` (API + SPA + job nền), Aspire cho dev, Docker Compose cho production (ADR-015).
-- Kiểm thử: xUnit, Testcontainers, NetArchTest, Vitest, Playwright (ADR-017).
-- Ticket qua M3, hạn tính ở backend, AI Gateway (ADR-005, 006, 007).
+- Database: PostgreSQL 18.7, EF Core 10 + Npgsql, one `HrmDbContext` (ADR-004, 013).
+- Application: MediatR by `operationId` + FluentValidation (ADR-014).
+- Deployment: one container `hrm-api` (API + SPA + background jobs), Aspire for development, Docker Compose for production (ADR-015).
+- Testing: xUnit, Testcontainers, NetArchTest, Vitest, Playwright (ADR-017).
+- Tickets through M3, deadlines calculated in the backend, AI Gateway (ADR-005, 006, 007).
 
 ## Open operational decisions
 
-- IdP cho SSO (ADR-016) — cần trước S1 kết thúc; tạm dùng IdP giả lập.
-- Vùng AWS S3 production và nơi xử lý OCR/AI (Q-15) — cần trước S7. Kho tệp đã chốt: MinIO local, AWS S3 production (ADR-008).
-- Chat trợ lý (Q-27) — ảnh hưởng US-ONB-30, 32; US-OFB-17, 31.
-- Ngưỡng Sắp đến hạn, ngưỡng OCR (Q-06) — đang dùng giá trị đề xuất, cấu hình được.
-- Nơi đặt máy chủ, RPO/RTO — cần trước khi triển khai thật.
+- IdP for SSO (ADR-016) — needed before the end of S1; a mock IdP is used for now.
+- AWS S3 production region and the place where OCR/AI runs (Q-15) — needed before S7. File storage is decided: MinIO local, AWS S3 production (ADR-008).
+- Assistant chat (Q-27) — affects US-ONB-30, 32; US-OFB-17, 31.
+- Due soon threshold, OCR threshold (Q-06) — proposed configurable values are in use.
+- Server location, RPO/RTO — needed before the real deployment.

@@ -2,286 +2,286 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.2 · 18/11/2026
 
-[← Về README](../README.md) · [Scope](scope.md) · [PRD](onboarding-prd.md) · [User stories](user-stories.md) · [INVEST](invest-requirements.md) · [Design system](../design-system/README.md)
+[← Back to README](../README.md) · [Scope](scope.md) · [PRD](onboarding-prd.md) · [User stories](user-stories.md) · [INVEST](invest-requirements.md) · [Design system](../design-system/README.md)
 
-Tài liệu mô tả cấu trúc thông tin, màn hình, quyền và trạng thái giao diện. Chưa gồm data model chi tiết, API, kiến trúc C4.
+This document describes the information structure, screens, permissions, and UI states. It does not cover the detailed data model, the API, or the C4 architecture.
 
-## 1. Nguyên tắc tổ chức thông tin
+## 1. Principles of information organization
 
-1. **Process là trục chính, người là trục phụ.** HR làm việc trên process (một đợt, một D0); mỗi người mới có hồ sơ riêng nhưng chỉ khác ở các chặng bật "khác nhau theo người".
-2. **Thời gian trước, bộ phận sau.** Chặng xếp theo thời gian (Trước ngày đầu → Ngày đầu → Tuần đầu), không xếp theo phòng ban. Bộ phận là thuộc tính "phụ trách" của chặng.
-3. **Mỗi việc có chủ.** Mọi chặng, việc chuẩn bị, kết quả cần đạt đều hiện người hoặc phòng ban được giao; không có việc vô chủ.
-4. **Trạng thái nhìn được ở mọi tầng.** Process → chặng (màu stepper) → kết quả (x/y) → từng người. Trạng thái luôn có chữ, không chỉ màu (NFR-UX-04).
-5. **Chi tiết mở tại chỗ.** Chi tiết người mới, việc chuẩn bị, tạo ticket mở bằng drawer trên màn soạn; không rời màn đang làm.
-6. **AI là lớp gợi ý.** Mọi nội dung AI có nhãn, nút Áp dụng / Bỏ qua; không gửi, không duyệt thay người (AI-1).
-7. **Mỗi bên một không gian.** HR (web), back-office (hộp ticket), quản lý (người mới của team), người mới (cổng), tất cả gặp nhau ở màn theo dõi chung.
+1. **The process is the main axis, the person the secondary one.** HR works on a process (one batch, one D0); each new hire has a separate case but differs only in steps that have "values per person".
+2. **Time first, department second.** Steps are ordered by time (Before day one → Day one → First week), not by department. The department is an attribute "in charge" of the step.
+3. **Every item has an owner.** Every step, preparation task, and expected result shows the assigned person or department; nothing is without an owner.
+4. **Status is visible at every level.** Process → step (stepper color) → result (x/y) → person. Status always has text, not only color (NFR-UX-04).
+5. **Details open in place.** New hire details, preparation tasks, and ticket creation open in drawers on the editor; the user does not leave the current screen.
+6. **AI is a suggestion layer.** All AI content has a label and Apply / Skip buttons; AI does not send or approve for a person (AI-1).
+7. **Each party has its own space.** HR (web), back office (ticket inbox), manager (new hires of the team), new hire (portal); all meet on the shared tracking screen.
 
 ## 2. Sitemap
 
-Mã: `P` trang · `D` drawer · `M` modal. Route là đề xuất cho frontend.
+Codes: `P` page · `D` drawer · `M` modal. The routes are a proposal for the frontend.
 
 ```text
 HR Onboarding / HR Admin (web)
-├── /onboarding ..................................... P-ONB-01 Tổng quan (bảng theo dõi, sẵn sàng D-1)
-├── /onboarding/processes?status= ................... P-ONB-02 Danh sách process
-│   └── modal ....................................... M-ONB-01 Tạo process (một người / nhiều người)
-├── /onboarding/processes/:id?step= ................. P-ONB-03 Soạn process
-│   ├── drawer ...................................... D-ONB-01 Việc chuẩn bị (ghi chú, tài liệu, agent)
-│   ├── drawer ...................................... D-ONB-02 Người mới (xem, sửa chi tiết)
-│   ├── drawer ...................................... D-ONB-03 Tạo ticket (mẫu, AI, email)
-│   ├── modal ....................................... M-ONB-02 Xem như người mới
-│   ├── modal ....................................... M-ONB-03 Phát hành / danh sách lỗi
-│   ├── modal ....................................... M-ONB-04 Xác nhận chọn người đang bận
-│   └── modal ....................................... M-ONB-05 Xem tài liệu đã export
-├── /onboarding/cases/:id?tab=checklist|docs|mail|log  P-ONB-04 Hồ sơ một người mới
-├── /onboarding/review .............................. P-ONB-05 Hàng đợi kiểm tra giấy tờ        (HR Admin)
-├── /onboarding/review/:caseId ...................... P-ONB-06 Kiểm tra giấy tờ, OCR, đối chiếu  (HR Admin)
-├── /onboarding/sessions ............................ P-ONB-07 Định hướng, đào tạo               (HR, L&D)
-└── /onboarding/templates, /:id ..................... P-ONB-08 Mẫu onboarding
+├── /onboarding ..................................... P-ONB-01 Overview (tracking board, D-1 readiness)
+├── /onboarding/processes?status= ................... P-ONB-02 Process list
+│   └── modal ....................................... M-ONB-01 Create a process (one person / several people)
+├── /onboarding/processes/:id?step= ................. P-ONB-03 Process editor
+│   ├── drawer ...................................... D-ONB-01 Preparation task (notes, documents, agent)
+│   ├── drawer ...................................... D-ONB-02 New hire (view, edit details)
+│   ├── drawer ...................................... D-ONB-03 Create a ticket (template, AI, email)
+│   ├── modal ....................................... M-ONB-02 View as new hire
+│   ├── modal ....................................... M-ONB-03 Publish / list of errors
+│   ├── modal ....................................... M-ONB-04 Confirm the choice of a busy person
+│   └── modal ....................................... M-ONB-05 View an exported document
+├── /onboarding/cases/:id?tab=checklist|docs|mail|log  P-ONB-04 Case of one new hire
+├── /onboarding/review .............................. P-ONB-05 Document review queue              (HR Admin)
+├── /onboarding/review/:caseId ...................... P-ONB-06 Document review, OCR, verification (HR Admin)
+├── /onboarding/sessions ............................ P-ONB-07 Orientation, training              (HR, L&D)
+└── /onboarding/templates, /:id ..................... P-ONB-08 Onboarding templates
 
-Back-office, người hỗ trợ (dùng nền tảng ticket M3)
-├── /tickets?box=mine|dept .......................... P-ONB-09 Hộp ticket của tôi / của phòng
-└── /tickets/:id .................................... P-ONB-10 Chi tiết ticket thực hiện
+Back office, support people (use the M3 ticket platform)
+├── /tickets?box=mine|dept .......................... P-ONB-09 My ticket inbox / department inbox
+└── /tickets/:id .................................... P-ONB-10 Execution ticket details
 
-Chung nhiều bên
-└── /onboarding/track/:caseId?channel=common|internal  P-ONB-11 Màn theo dõi chung
+Shared by several parties
+└── /onboarding/track/:caseId?channel=common|internal  P-ONB-11 Shared tracking screen
 
-Người mới (cổng, tài khoản tạm)
-├── /portal ......................................... P-ONB-12 Trang chủ cổng (việc cần làm, thẻ điều hướng)
-├── /portal/documents ............................... P-ONB-13 Nộp hồ sơ
-├── /portal/profile ................................. P-ONB-14 Thông tin cá nhân
-├── /portal/policies ................................ P-ONB-15 Policy cần đọc
-├── /portal/schedule ................................ P-ONB-16 Lịch, hành trình
-├── /portal/contracts ............................... P-ONB-17 Hợp đồng, giấy tờ ký
-└── /portal/assessments ............................. P-ONB-18 Bài thu hoạch
+New hire (portal, temporary account)
+├── /portal ......................................... P-ONB-12 Portal home (tasks, navigation cards)
+├── /portal/documents ............................... P-ONB-13 Submit documents
+├── /portal/profile ................................. P-ONB-14 Personal information
+├── /portal/policies ................................ P-ONB-15 Policies to read
+├── /portal/schedule ................................ P-ONB-16 Schedule, journey
+├── /portal/contracts ............................... P-ONB-17 Contract, papers to sign
+└── /portal/assessments ............................. P-ONB-18 Quiz
 
-Quản lý trực tiếp
-├── /team/onboarding ................................ P-ONB-20 Người mới của team
-└── /team/onboarding/:caseId/plan ................... P-ONB-19 Kế hoạch hội nhập
+Direct manager
+├── /team/onboarding ................................ P-ONB-20 New hires of the team
+└── /team/onboarding/:caseId/plan ................... P-ONB-19 Integration plan
 
-Hệ thống: /403 Không có quyền · /404 Không tìm thấy
+System: /403 No permission · /404 Not found
 ```
 
-## 3. Phân cấp màn hình và điều hướng
+## 3. Screen hierarchy and navigation
 
 ```mermaid
 flowchart TB
-    P01["P-ONB-01 Tổng quan"] --> P02["P-ONB-02 Danh sách process"]
-    P01 --> P04["P-ONB-04 Hồ sơ người mới"]
-    P02 -->|"Tạo"| M01["M-ONB-01 Tạo process"]
-    M01 --> P03["P-ONB-03 Soạn process"]
-    P02 -->|"mở dòng"| P03
-    P03 --> D01["D-ONB-01 Việc chuẩn bị"]
-    P03 --> D02["D-ONB-02 Người mới"]
-    P03 --> D03["D-ONB-03 Tạo ticket"]
-    P03 --> M02["M-ONB-02 Xem như người mới"]
-    P03 --> M03["M-ONB-03 Phát hành"]
-    M03 -->|"phát hành"| P04
-    M03 -->|"phát hành"| P12["P-ONB-12 Cổng người mới"]
-    D03 -->|"ticket"| P09["P-ONB-09 Hộp ticket"]
-    P09 --> P10["P-ONB-10 Chi tiết ticket"]
-    P04 --> P11["P-ONB-11 Theo dõi chung"]
-    P05["P-ONB-05 Hàng đợi giấy tờ"] --> P06["P-ONB-06 Kiểm tra giấy tờ"]
-    P04 -->|"tab Giấy tờ"| P06
-    P12 --> P13["P-ONB-13 Nộp hồ sơ"] & P15["P-ONB-15 Policy"] & P16["P-ONB-16 Lịch"] & P17["P-ONB-17 Hợp đồng"] & P18["P-ONB-18 Bài thu hoạch"]
+    P01["P-ONB-01 Overview"] --> P02["P-ONB-02 Process list"]
+    P01 --> P04["P-ONB-04 New hire case"]
+    P02 -->|"Create"| M01["M-ONB-01 Create a process"]
+    M01 --> P03["P-ONB-03 Process editor"]
+    P02 -->|"open a row"| P03
+    P03 --> D01["D-ONB-01 Preparation task"]
+    P03 --> D02["D-ONB-02 New hire"]
+    P03 --> D03["D-ONB-03 Create a ticket"]
+    P03 --> M02["M-ONB-02 View as new hire"]
+    P03 --> M03["M-ONB-03 Publish"]
+    M03 -->|"publish"| P04
+    M03 -->|"publish"| P12["P-ONB-12 New hire portal"]
+    D03 -->|"ticket"| P09["P-ONB-09 Ticket inbox"]
+    P09 --> P10["P-ONB-10 Ticket details"]
+    P04 --> P11["P-ONB-11 Shared tracking"]
+    P05["P-ONB-05 Document queue"] --> P06["P-ONB-06 Document review"]
+    P04 -->|"Documents tab"| P06
+    P12 --> P13["P-ONB-13 Submit documents"] & P15["P-ONB-15 Policy"] & P16["P-ONB-16 Schedule"] & P17["P-ONB-17 Contract"] & P18["P-ONB-18 Quiz"]
     P12 --> P11
-    P20["P-ONB-20 Team"] --> P19["P-ONB-19 Kế hoạch hội nhập"]
+    P20["P-ONB-20 Team"] --> P19["P-ONB-19 Integration plan"]
     P20 --> P11
 ```
 
-### 3.1 Khung ứng dụng HR
+### 3.1 HR application frame
 
-| Vùng | Nội dung | Ghi chú |
+| Region | Content | Notes |
 |---|---|---|
-| Thanh trên | Logo HRM · tên phân hệ · ngày hôm nay · đổi sáng/tối · người dùng | Cao 48px |
-| Sidebar | Nhóm Onboarding (Tổng quan, Process onboarding, Kiểm tra giấy tờ, Định hướng, Mẫu) · nhóm Phân hệ khác | Mở 3/12 chiều ngang; thu gọn chỉ icon 64px. Vào P-ONB-03 tự thu gọn, trừ khi người dùng đã tự chọn |
-| Nội dung | Breadcrumb · tiêu đề · hành động trang · thân trang | |
+| Top bar | HRM logo · module name · today’s date · light/dark switch · user | 48px high |
+| Sidebar | Onboarding group (Overview, Onboarding processes, Document review, Orientation, Templates) · Other modules group | Open: 3/12 of the width; compact: icons only, 64px. Opening P-ONB-03 compacts it, unless the user has chosen otherwise |
+| Content | Breadcrumb · title · page actions · page body | |
 
-### 3.2 Bố cục P-ONB-03 Soạn process
+### 3.2 Layout of P-ONB-03 Process editor
 
 ```text
-┌ Header: breadcrumb · tên process · trạng thái · meta (loại, D0, số người, cập nhật) · [Xem như người mới] [Lưu nháp] [Phát hành]
-├──────────────────────────── Giữa (phần còn lại) ────────────────────────────┬──── Phải (3/12) ────────┐
-│ Checklist chuẩn bị (dropdown) — việc tiếp theo · tiến độ · x/y              │ Tài liệu (đóng mở, 1/3)  │
-│   mở: danh sách việc + người thực hiện · thêm việc                          │   tab Đã import / export │
+┌ Header: breadcrumb · process name · status · meta (type, D0, number of people, updated) · [View as new hire] [Save draft] [Publish]
+├──────────────────────────── Middle (remaining) ─────────────────────────────┬──── Right (3/12) ────────┐
+│ Preparation checklist (dropdown) — next task · progress · x/y               │ Documents (toggle, 1/3)  │
+│   open: task list + assignees · add a task                                  │   tabs Imported/Exported │
 ├─────────────────────────────────────────────────────────────────────────────┤──────────────────────────┤
-│ Timeline các chặng — tổng chặng · ticket đã nhận · chú giải màu             │ Trợ lý onboarding (chat) │
-│ Stepper ngang: [Bước đầu][Trước ngày đầu][Ngày đầu · T3 01/12][Tuần đầu] +  │   gợi ý nhanh            │
-│ Nội dung một chặng (cuộn riêng): Kết quả cần đạt · thông tin chặng ·        │   ô nhập, tải tệp, link  │
-│   khác nhau theo người · phụ trách · tài liệu · ‹ Trước  Sau ›              │                          │
+│ Step timeline — total steps · tickets accepted · color legend               │ Onboarding assistant     │
+│ Horizontal stepper: [Start][Before day one][Day one · Tue 01/12][Week 1] +  │   quick suggestions      │
+│ Content of one step (own scroll): Expected results · step information ·     │   input, file, link      │
+│   values per person · in charge · documents · ‹ Previous  Next ›            │                          │
 └─────────────────────────────────────────────────────────────────────────────┴──────────────────────────┘
 ```
 
-Tài liệu đóng thì chat chiếm chỗ. Màn hẹp hơn 1280px: hai cột thành một cột, chat cao tối thiểu 420px (prototype).
+When Documents is closed, the chat takes its place. Below 1280px: two columns become one, chat at least 420px high (prototype).
 
-## 4. Đối tượng thông tin
+## 4. Information objects
 
-Mức khái niệm, phục vụ tổ chức màn hình. Data model chi tiết làm ở bước thiết kế backend.
+Conceptual level, used to organize the screens. The detailed data model is made in the backend design step.
 
-| Đối tượng | Gồm | Thuộc về | Hiện ở |
+| Object | Contains | Belongs to | Shown on |
 |---|---|---|---|
-| **Process** | Mã, tên đợt, loại (một / nhiều người), D0, trạng thái, người tạo, cập nhật | — | P-ONB-02, 03 |
-| **Người mới / Hồ sơ** | Họ tên, chức danh, phòng ban, quản lý, buddy, liên hệ, loại hợp đồng, nguồn, ghi chú | Process | D-ONB-02, P-ONB-04, cổng |
-| **Chặng** | Tên, ngày tương đối D0, giờ hoặc hạn, địa điểm, việc người mới cần làm, tài liệu, khác nhau theo người | Process | Stepper, P-ONB-03 |
-| **Giá trị theo người** | Giá trị của một chặng cho một người (thiết bị, size, giấy tờ, phòng ban) | Chặng × Người mới | Bảng trong chặng, D-ONB-02, ticket |
-| **Phụ trách** | Kiểu (phòng ban / người), phòng ban, người, trạng thái nhận, lý do từ chối | Chặng | Khối Phụ trách, stepper |
-| **Ticket** | Mã, tiêu đề, mô tả, người nhận, hạn chấp nhận, cách gửi, email, đính kèm, người soạn | Chặng | D-ONB-03, P-ONB-09, 10 |
-| **Kết quả cần đạt** | Nội dung, bên được giao, trạng thái done (ai, vai trò, lúc nào), xác nhận theo từng người | Chặng | Khối Kết quả cần đạt, P-ONB-10, cổng |
-| **Việc chuẩn bị** | Nội dung, người thực hiện, xong/chưa, chặng liên quan, ghi chú, tài liệu, việc con | Process | Checklist, D-ONB-01 |
-| **Tài liệu import** | Tên, loại, nguồn, chặng dùng | Process | Tab Đã import |
-| **Tài liệu export** | Loại (ticket, email, nội dung AI), tên, người tạo, cờ AI, thời điểm, chặng, nội dung | Process | Tab Đã export, M-ONB-05 |
-| **Giấy tờ** | Loại, ảnh, kết quả OCR, độ tin cậy, cờ, trạng thái, đối chiếu bản gốc | Hồ sơ | P-ONB-06, 13 |
-| **Tin trao đổi** | Kênh (chung / nội bộ), người gửi, nội dung, ghim | Hồ sơ | P-ONB-11 |
+| **Process** | Code, batch name, type (one / several people), D0, status, creator, updated | — | P-ONB-02, 03 |
+| **New hire / Case** | Full name, job title, department, manager, buddy, contact, contract type, source, notes | Process | D-ONB-02, P-ONB-04, portal |
+| **Step** | Name, day relative to D0, time or deadline, location, what the new hire must do, documents, values per person | Process | Stepper, P-ONB-03 |
+| **Value per person** | Value of one step for one person (equipment, size, documents, department) | Step × New hire | Table in the step, D-ONB-02, ticket |
+| **In charge** | Kind (department / person), department, person, acceptance status, reason for declining | Step | In charge block, stepper |
+| **Ticket** | Code, subject, description, recipient, acceptance deadline, sending method, email, attachments, author | Step | D-ONB-03, P-ONB-09, 10 |
+| **Expected result** | Content, assigned party, done status (who, role, when), confirmation per person | Step | Expected results block, P-ONB-10, portal |
+| **Preparation task** | Content, assignee, done/open, related step, notes, documents, subtasks | Process | Checklist, D-ONB-01 |
+| **Imported document** | Name, type, source, steps that use it | Process | Imported tab |
+| **Exported document** | Type (ticket, email, AI content), name, creator, AI flag, time, step, content | Process | Exported tab, M-ONB-05 |
+| **Personal document** | Type, photo, OCR result, confidence, flags, status, original verification | Case | P-ONB-06, 13 |
+| **Message** | Channel (shared / internal), sender, content, pin | Case | P-ONB-11 |
 
-## 5. Ma trận phân quyền
+## 5. Permission matrix
 
-✓ được làm · 👁 chỉ xem · Own chỉ của mình · — không có quyền. AI-Agent chạy với quyền của người đang dùng (NFR-AI-06).
+✓ allowed · 👁 view only · Own only one’s own · — no permission. The AI-Agent runs with the permissions of the current user (NFR-AI-06).
 
-| Màn hình / hành động | Người mới | Quản lý | Buddy | HR Onboarding | HR Admin | C&B | Người hỗ trợ / Back-office | Trưởng bộ phận BO | L&D | AI-Agent |
+| Screen / action | New hire | Manager | Buddy | HR Onboarding | HR Admin | C&B | Support person / Back office | Back-office lead | L&D | AI-Agent |
 |---|---|---|---|---|---|---|---|---|---|---|
-| P-ONB-01 Tổng quan | — | — | — | ✓ | 👁 | — | — | — | — | — |
-| P-ONB-02 Danh sách process | — | — | — | ✓ | 👁 | — | — | — | 👁 | — |
-| Tạo, sửa, phát hành, đổi D0 process | — | — | — | ✓ | — | — | — | — | — | Đề xuất |
-| Thêm / sửa / xoá người mới (D-ONB-02) | — | — | — | ✓ | ✓ sửa liên hệ | — | — | — | — | Trích xuất |
-| Bật khác nhau theo người, nhập giá trị | — | — | — | ✓ | — | — | — | — | — | Gợi ý |
-| Chỉ định phòng ban / người, tạo ticket (D-ONB-03) | — | — | — | ✓ | — | — | — | — | — | Soạn nháp |
-| Chấp nhận / từ chối ticket người cụ thể | — | ✓ Own | — | — | — | ✓ Own | ✓ Own | — | ✓ Own | **Không** |
-| Phân công ticket phòng ban | — | — | — | — | — | ✓ phòng mình | — | ✓ phòng mình | — | **Không** |
-| Đánh done kết quả cần đạt | Own (việc của người mới, xác nhận đã nhận) | ✓ được giao | ✓ được giao | ✓ mọi kết quả | ✓ được giao | ✓ được giao | ✓ được giao | ✓ phòng mình | ✓ được giao | **Không** |
-| Mở lại kết quả đã done | — | — | — | ✓ | — | — | — | — | — | — |
-| Checklist chuẩn bị: thêm, giao, đánh dấu | Own (việc được giao) | Own | — | ✓ | Own | Own | Own | — | Own | `/viecnho` đề xuất |
-| Agent trong việc (`/soan /tomtat /viecnho /email`) | — | — | — | ✓ | — | — | — | — | — | Soạn nháp |
-| Trợ lý onboarding (chat) | — | — | — | ✓ (chờ Q-27) | — | — | — | — | — | Đề xuất |
-| Tài liệu đã import: thêm, gắn chặng | — | — | — | ✓ | ✓ | — | — | — | — | — |
-| Tài liệu đã export: xem | — | — | — | ✓ | ✓ | — | Ticket của mình | — | — | — |
-| M-ONB-02 Xem như người mới | — | — | — | ✓ | — | — | — | — | — | — |
-| P-ONB-04 Hồ sơ người mới | — | Nhân viên của mình (không ảnh giấy tờ) | Người được kèm (hạn chế) | ✓ | ✓ | Phần C&B | — | — | — | Theo quyền |
-| P-ONB-05, 06 Kiểm tra, xác nhận giấy tờ | — | — | — | 👁 | ✓ | Giấy tờ C&B cần | — | — | — | OCR, gợi ý; **không** xác nhận |
-| P-ONB-09, 10 Hộp, chi tiết ticket | — | Ticket của mình | — | 👁 ticket process mình | — | Ticket C&B | Ticket của mình | Ticket phòng mình | Ticket của mình | — |
-| P-ONB-11 Theo dõi chung: xem | Own | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| P-ONB-11 Kênh chung: gửi tin | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Chờ chốt | Chờ chốt | ✓ | — |
-| P-ONB-11 Kênh nội bộ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| P-ONB-11 Ghim tin | — | — | — | ✓ | — | — | — | — | — | — |
-| P-ONB-12…18 Cổng người mới | Own | — | — | Xem thay (log) | — | — | — | — | — | Hỏi đáp (chờ Q-27) |
-| P-ONB-19, 20 Kế hoạch hội nhập | 👁 | ✓ | 👁 | 👁 | — | — | — | — | — | Soạn nháp |
-| P-ONB-07 Định hướng, điểm danh | — | — | — | ✓ | — | — | — | — | ✓ | — |
-| P-ONB-08 Mẫu onboarding | — | — | — | ✓ | — | — | — | — | — | Gợi ý |
+| P-ONB-01 Overview | — | — | — | ✓ | 👁 | — | — | — | — | — |
+| P-ONB-02 Process list | — | — | — | ✓ | 👁 | — | — | — | 👁 | — |
+| Create, edit, publish, change D0 of a process | — | — | — | ✓ | — | — | — | — | — | Proposes |
+| Add / edit / remove a new hire (D-ONB-02) | — | — | — | ✓ | ✓ edit contact | — | — | — | — | Extracts |
+| Turn on values per person, enter values | — | — | — | ✓ | — | — | — | — | — | Suggests |
+| Assign a department / person, create a ticket (D-ONB-03) | — | — | — | ✓ | — | — | — | — | — | Drafts |
+| Accept / decline a ticket to a named person | — | ✓ Own | — | — | — | ✓ Own | ✓ Own | — | ✓ Own | **No** |
+| Assign a department ticket | — | — | — | — | — | ✓ own department | — | ✓ own department | — | **No** |
+| Mark an expected result as done | Own (tasks of the new hire, confirm receipt) | ✓ assigned | ✓ assigned | ✓ all results | ✓ assigned | ✓ assigned | ✓ assigned | ✓ own department | ✓ assigned | **No** |
+| Reopen a done result | — | — | — | ✓ | — | — | — | — | — | — |
+| Preparation checklist: add, assign, check off | Own (assigned tasks) | Own | — | ✓ | Own | Own | Own | — | Own | `/viecnho` proposes |
+| Agent in a task (`/soan /tomtat /viecnho /email`) | — | — | — | ✓ | — | — | — | — | — | Drafts |
+| Onboarding assistant (chat) | — | — | — | ✓ (waits for Q-27) | — | — | — | — | — | Proposes |
+| Imported documents: add, link to a step | — | — | — | ✓ | ✓ | — | — | — | — | — |
+| Exported documents: view | — | — | — | ✓ | ✓ | — | Own tickets | — | — | — |
+| M-ONB-02 View as new hire | — | — | — | ✓ | — | — | — | — | — | — |
+| P-ONB-04 New hire case | — | Own employees (no document photos) | Accompanied person (limited) | ✓ | ✓ | C&B part | — | — | — | By permission |
+| P-ONB-05, 06 Review, confirm documents | — | — | — | 👁 | ✓ | Documents C&B needs | — | — | — | OCR, suggestions; does **not** confirm |
+| P-ONB-09, 10 Ticket inbox, details | — | Own tickets | — | 👁 tickets of own processes | — | C&B tickets | Own tickets | Tickets of own department | Own tickets | — |
+| P-ONB-11 Shared tracking: view | Own | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| P-ONB-11 Shared channel: send messages | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Not decided | Not decided | ✓ | — |
+| P-ONB-11 Internal channel | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| P-ONB-11 Pin messages | — | — | — | ✓ | — | — | — | — | — | — |
+| P-ONB-12…18 New hire portal | Own | — | — | View on behalf (logged) | — | — | — | — | — | Q&A (waits for Q-27) |
+| P-ONB-19, 20 Integration plan | 👁 | ✓ | 👁 | 👁 | — | — | — | — | — | Drafts |
+| P-ONB-07 Orientation, attendance | — | — | — | ✓ | — | — | — | — | ✓ | — |
+| P-ONB-08 Onboarding templates | — | — | — | ✓ | — | — | — | — | — | Suggests |
 
-Quản lý không xem ảnh giấy tờ cá nhân, giấy khám sức khoẻ, lý lịch. Mọi lần xem ảnh giấy tờ ghi log (NFR-SEC-03).
+Managers do not see photos of personal documents, health certificates, or résumés. Every view of a document photo is logged (NFR-SEC-03).
 
-## 6. Luồng nhiệm vụ chính
+## 6. Main task flows
 
-| Flow | Người dùng | Bước | Màn hình | Story |
+| Flow | User | Steps | Screens | Stories |
 |---|---|---|---|---|
-| **TF-ONB-01** Lập đợt onboarding nhiều người | HR | Process onboarding → "Onboarding nhiều người" → nhập tên đợt, D0, danh sách → màn soạn → nhập thêm từ Excel qua trợ lý → bật khác nhau theo người ở chặng thiết bị, hậu cần → Xem như người mới → Phát hành | P-ONB-02 → M-ONB-01 → P-ONB-03 → M-ONB-02 → M-ONB-03 | 18, 19, 20, 29 |
-| **TF-ONB-02** Chỉ định người theo lịch rảnh | HR | Chặng → Phụ trách → "Chọn người cụ thể" → tìm → thấy rảnh/bận → (bận: xác nhận) → drawer ticket → Tạo | P-ONB-03 → M-ONB-04 → D-ONB-03 | 21, 24 |
-| **TF-ONB-03** Xử lý chặng bị từ chối | HR | Stepper có số màu cam → mở chặng → đọc lý do từ chối → "Chọn người khác" → TF-ONB-02 | P-ONB-03 | 21, 22 |
-| **TF-ONB-04** Tạo ticket kèm email | HR | Drawer ticket → "Ticket và gửi email" → "Nhờ AI tổng hợp" → sửa → kiểm tra người nhận email → Tạo → ticket, email vào Đã export | D-ONB-03 → tab Đã export | 24, 28 |
-| **TF-ONB-05** Nhận và hoàn thành ticket | Back-office | Hộp ticket → mở → Chấp nhận (người cụ thể) hoặc phân công (phòng) → làm → đánh done từng kết quả → nhập mã tài sản → Hoàn thành | P-ONB-09 → P-ONB-10 | 03, 22, 23, 25 |
-| **TF-ONB-06** Người mới chuẩn bị trước ngày đầu | Người mới | Thư mời → cổng → đồng ý dữ liệu → nộp giấy tờ → đọc policy → xem lịch, "Riêng cho bạn" → xác nhận việc của mình | P-ONB-12 → 13 → 15 → 16 | 05, 06, 17, 26 |
-| **TF-ONB-07** Rà sẵn sàng D-1 | HR | Tổng quan → lọc "Chưa sẵn sàng" → mở hồ sơ → thấy việc, kết quả còn mở, người giữ → nhắc hoặc giao lại | P-ONB-01 → P-ONB-04 → P-ONB-03 | 04, 15, 25 |
-| **TF-ONB-08** Đổi ngày đi làm | HR | Màn soạn → đổi D0 trên header → chặng dời theo → cảnh báo người bận → chỉ định lại → Cập nhật kế hoạch | P-ONB-03 → M-ONB-03 | 34, 21 |
-| **TF-ONB-09** Chuẩn bị việc bằng agent | HR | Checklist → mở việc → `/tomtat` tài liệu → `/viecnho` tách việc → giao người thực hiện | D-ONB-01 | 27, 33 |
-| **TF-ONB-10** Kiểm tra giấy tờ | HR Admin | Hàng đợi → mở hồ sơ → xác nhận trường định danh → xử lý cờ bất nhất → chấp nhận → D0 đối chiếu bản gốc | P-ONB-05 → P-ONB-06 | 07, 08, 09 |
+| **TF-ONB-01** Plan an onboarding batch for several people | HR | Onboarding processes → "Onboarding for several people" → enter the batch name, D0, list → editor → import more from Excel through the assistant → turn on values per person in the equipment and logistics steps → View as new hire → Publish | P-ONB-02 → M-ONB-01 → P-ONB-03 → M-ONB-02 → M-ONB-03 | 18, 19, 20, 29 |
+| **TF-ONB-02** Assign a person by availability | HR | Step → In charge → "Choose a named person" → search → see free/busy → (busy: confirm) → ticket drawer → Create | P-ONB-03 → M-ONB-04 → D-ONB-03 | 21, 24 |
+| **TF-ONB-03** Handle a declined step | HR | Stepper shows an orange number → open the step → read the reason → "Choose another person" → TF-ONB-02 | P-ONB-03 | 21, 22 |
+| **TF-ONB-04** Create a ticket with an email | HR | Ticket drawer → "Ticket and email" → "Ask AI to summarize" → edit → check the email recipients → Create → the ticket and email enter Exported | D-ONB-03 → Exported tab | 24, 28 |
+| **TF-ONB-05** Receive and complete a ticket | Back office | Ticket inbox → open → Accept (named person) or assign (department) → do the work → mark each result as done → enter the asset code → Complete | P-ONB-09 → P-ONB-10 | 03, 22, 23, 25 |
+| **TF-ONB-06** The new hire prepares before day one | New hire | Invitation letter → portal → data consent → submit documents → read policies → see the schedule, "For you only" → confirm own tasks | P-ONB-12 → 13 → 15 → 16 | 05, 06, 17, 26 |
+| **TF-ONB-07** Check D-1 readiness | HR | Overview → filter "Not ready" → open the case → see open tasks and results and who holds them → remind or reassign | P-ONB-01 → P-ONB-04 → P-ONB-03 | 04, 15, 25 |
+| **TF-ONB-08** Change the start date | HR | Editor → change D0 in the header → steps move with it → warning about busy people → assign again → Update the plan | P-ONB-03 → M-ONB-03 | 34, 21 |
+| **TF-ONB-09** Prepare a task with the agent | HR | Checklist → open a task → `/tomtat` document → `/viecnho` split the task → assign people | D-ONB-01 | 27, 33 |
+| **TF-ONB-10** Review documents | HR Admin | Queue → open a case → confirm identity fields → resolve mismatch flags → accept → verify originals on D0 | P-ONB-05 → P-ONB-06 | 07, 08, 09 |
 
 ## 7. UI/UX state contract
 
-Hợp đồng giữa thiết kế và phát triển: mọi màn, thành phần phải có đủ trạng thái dưới đây, dùng đúng nhãn và lớp badge của [design system](../design-system/README.md).
+The contract between design and development: every screen and component must have all the states below and use the exact labels and badge classes of the [design system](../design-system/README.md).
 
-### 7.1 Trạng thái màn hình
+### 7.1 Screen states
 
-| Trạng thái | Cách hiển thị | Áp dụng |
+| State | Display | Applies to |
 |---|---|---|
-| Đang tải | Skeleton theo bố cục thật (nhịp mờ, không gradient); AI hiện "Đang soạn…" | Mọi trang, drawer, chat |
-| Rỗng | Câu giải thích + hành động tiếp theo. Ví dụ P-ONB-02: "Chưa có process. Chọn một kiểu ở trên để tạo." Tài liệu đã export: "Ticket, email và nội dung AI soạn sẽ hiện ở đây sau khi gửi hoặc áp dụng." | Danh sách, tab, bảng |
-| Một phần | Dữ liệu có nhưng thiếu: thẻ người mới hiện "Thiếu chức danh"; chặng chưa có địa điểm hiện "Chưa có địa điểm" | Thẻ, chặng |
-| Lỗi nhập | Viền đỏ, thông báo dưới ô, focus vào ô lỗi đầu tiên; không đóng modal/drawer | Form, drawer, modal |
-| Lỗi hệ thống | Thông báo ngắn, mã tham chiếu, nút thử lại; dữ liệu đã nhập giữ nguyên | Gửi ticket, phát hành, tải tệp |
-| Chặn hành động | Danh sách lý do (M-ONB-03) thay vì nút bị vô hiệu không giải thích | Phát hành, đóng hồ sơ |
-| Chỉ đọc | Process Hoàn tất: mọi ô khoá, ẩn Phát hành; vẫn xem được tài liệu, log | P-ONB-03 |
-| Không có quyền | Trang 403; trong trang: khối bị ẩn, không hiện dạng khoá | Mọi trang |
-| AI | Khối "Gợi ý của AI" màu sapphire, nhãn, nút Áp dụng / Bỏ qua; đã áp dụng thì đổi thành dòng xác nhận | Chat, drawer việc, drawer ticket |
-| Giả lập (chỉ prototype) | Liên kết "Giả lập: …" | Phía bên kia của ticket, kết quả |
+| Loading | Skeleton with the real layout (fading pulse, no gradient); AI shows "Drafting…" | Every page, drawer, chat |
+| Empty | One sentence + the next action. Example P-ONB-02: "No processes yet. Choose a type above to create one." Exported documents: "Tickets, emails, and AI-written content appear here after they are sent or applied." | Lists, tabs, tables |
+| Partial | Data exists but is incomplete: the new hire card shows "Job title missing"; a step without a location shows "No location yet" | Cards, steps |
+| Input error | Red border, message below the field, focus on the first field with an error; the modal/drawer stays open | Forms, drawers, modals |
+| System error | Short message, reference code, retry button; entered data is kept | Sending tickets, publishing, file upload |
+| Blocked action | A list of reasons (M-ONB-03) instead of a disabled button without explanation | Publishing, closing a case |
+| Read-only | Completed process: all fields are locked, Publish is hidden; documents and the log can still be viewed | P-ONB-03 |
+| No permission | 403 page; inside a page: the block is hidden, not shown as locked | Every page |
+| AI | Block "AI suggestion" in sapphire, label, Apply / Skip buttons; once applied it becomes a confirmation line | Chat, task drawer, ticket drawer |
+| Simulated (prototype only) | Link "Simulate: …" | The other side of tickets and results |
 
-### 7.2 Trạng thái nghiệp vụ và hiển thị
+### 7.2 Business states and their display
 
 **Process**
 
-| Mã | Nhãn | Badge | Chuyển sang | Ai |
+| Code | Label | Badge | Moves to | Who |
 |---|---|---|---|---|
-| `draft` | Nháp | `hrm-badge--draft` | `running` (Phát hành) | HR |
-| `running` | Đang chạy | `hrm-badge--processing` | `done` | HR, khi mọi hồ sơ đóng |
-| `done` | Hoàn tất | `hrm-badge--done` | — | — |
+| `draft` | Draft | `hrm-badge--draft` | `running` (Publish) | HR |
+| `running` | Running | `hrm-badge--processing` | `done` | HR, when every case is closed |
+| `done` | Completed | `hrm-badge--done` | — | — |
 
-**Phụ trách chặng** (stepper: viền và chấm màu)
+**Party in charge of a step** (stepper: border and colored dot)
 
-| Mã | Nhãn trên chặng | Badge | Màu stepper | Chuyển sang | Ai |
+| Code | Label on the step | Badge | Stepper color | Moves to | Who |
 |---|---|---|---|---|---|
-| `none` | Chưa chỉ định | `draft` | Cam · Cần xử lý | `sent`, `pending` | HR |
-| `sent` | Đã gửi phòng, chờ phân công | `pending` | Sapphire · Chờ phản hồi | `deptAssigned` | Trưởng bộ phận |
-| `deptAssigned` | Đã phân công · tên | `approved` | Xanh lá · Đã có người nhận | — | — |
-| `pending` | Chờ tên chấp nhận | `pending` | Sapphire · Chờ phản hồi | `accepted`, `declined` | Người nhận |
-| `accepted` | tên đã nhận | `approved` | Xanh lá | — | — |
-| `declined` | tên từ chối + lý do | `rejected` | Cam · Cần xử lý | `pending`, `sent` | HR chỉ định lại |
+| `none` | Not assigned | `draft` | Orange · Needs action | `sent`, `pending` | HR |
+| `sent` | Sent to the department, waiting for assignment | `pending` | Sapphire · Waiting for a response | `deptAssigned` | Department lead |
+| `deptAssigned` | Assigned · name | `approved` | Green · Accepted | — | — |
+| `pending` | Waiting for name to accept | `pending` | Sapphire · Waiting for a response | `accepted`, `declined` | Recipient |
+| `accepted` | name accepted | `approved` | Green | — | — |
+| `declined` | name declined + reason | `rejected` | Orange · Needs action | `pending`, `sent` | HR assigns again |
 
-Chặng Hồ sơ người mới: xanh lá khi mọi người đủ họ tên, chức danh, phòng ban; cam khi thiếu.
+Step New hire case: green when everyone has a full name, job title, and department; orange when something is missing.
 
-**Kết quả cần đạt**
+**Expected results**
 
-| Trạng thái | Hiển thị |
+| State | Display |
 |---|---|
-| Chưa xong (giao bên khác) | Ô tick trống · "Chờ {bên} đánh done" |
-| Xong | Ô tick, chữ gạch · "Xong · {người} ({vai trò}) · {thời điểm}" |
-| Giao cho Người mới | Icon người · dải tên từng người, người đã xác nhận có dấu ✓ và viền xanh |
-| Mở lại | Về "Chưa xong", log ghi người mở lại |
+| Open (assigned to another party) | Empty checkbox · "Waiting for {party} to mark as done" |
+| Done | Checked, text struck through · "Done · {person} ({role}) · {time}" |
+| Assigned to the new hire | Person icon · strip of names, people who confirmed have ✓ and a green border |
+| Reopened | Back to "Open", the log records who reopened it |
 
-**Việc chuẩn bị:** Chưa xong / Xong (tick, gạch). Nhãn người thực hiện: sapphire; "Người mới": violet.
+**Preparation tasks:** Open / Done (checked, struck through). Assignee label: sapphire; "New hire": violet.
 
-**Ticket thực hiện** (M3): Đã gửi → Đã nhận / Đã phân công → Đang làm → Hoàn thành; nhánh: Từ chối, Trả về, Quá hạn (`hrm-badge--overdue`). Màu cho ticket thực hiện chờ chốt (DS-01).
+**Execution tickets** (M3): Sent → Accepted / Assigned → In progress → Completed; branches: Declined, Returned, Overdue (`hrm-badge--overdue`). The color for execution tickets is not decided (DS-01).
 
-**Giấy tờ:** Chưa nộp (`draft`) → Đã nộp (`new`) → Cần bổ sung (`returned`) / Đã chấp nhận (`approved`) → Đã đối chiếu bản gốc (`done`). Cờ "Bất nhất" (`violation`), "Cần kiểm tra bản gốc" (không dùng chữ "giả mạo", BR-DOC-08).
+**Personal documents:** Not submitted (`draft`) → Submitted (`new`) → More information needed (`returned`) / Accepted (`approved`) → Original verified (`done`). Flags "Mismatch" (`violation`), "Check against the original" (never use the word "forged", BR-DOC-08).
 
-**Tài liệu export:** loại `TK` ticket · `EML` email · `AI` nội dung AI; dòng người tạo có icon AI khi có AI.
+**Exported documents:** type `TK` ticket · `EML` email · `AI` AI content; the creator line has an AI icon when AI was involved.
 
-### 7.3 Hợp đồng thành phần
+### 7.3 Component contract
 
-| Thành phần | Hợp đồng |
+| Component | Contract |
 |---|---|
-| **Stepper chặng** | Mỗi chặng một số; nhóm theo Bước đầu / Trước ngày đầu / Ngày đầu · thứ ngày / Tuần đầu; nhãn dưới số là giờ hoặc "hạn D-x". Chọn một chặng: số tô violet, nội dung hiện bên dưới, cuộn riêng. `role="tablist"`, phím ←/→/Home/End. Nút "+" ở cuối thêm chặng |
-| **Checklist dropdown** | Thu gọn: việc tiếp theo, tiến độ, x/y. Mở: danh sách cuộn tối đa 220px, form thêm việc gồm nội dung + người thực hiện. `aria-expanded` trên nút |
-| **Drawer** | Mở từ phải, rộng 560–640px, có scrim. Esc, nút đóng, bấm scrim đều đóng. Mở: focus ô đầu tiên; đóng: focus trả về nút đã mở. Thay đổi chỉ lưu khi bấm nút chính (Lưu, Tạo ticket) |
-| **Modal** | Tiêu đề, mô tả, thân, nút. Hành động nguy hiểm dùng nút đỏ và bắt buộc lý do. Không đóng khi còn lỗi |
-| **Khối tài liệu** | Tab Đã import / Đã export, đếm số. Mở chiếm 1/3 chiều cao cột phải, cuộn khi dài; đóng thì chat chiếm chỗ |
-| **Chat trợ lý** | Một luồng cho nhập liệu và chỉnh kế hoạch. Gợi ý nhanh một dòng cuộn ngang. Enter gửi, Shift+Enter xuống dòng. Kết quả trích xuất là bảng có ô chọn + nút Thêm; đề xuất có Áp dụng / Bỏ qua |
-| **Thẻ người mới** | Chỉ thông tin cơ bản: avatar, họ tên, chức danh · phòng ban, quản lý · nguồn, cảnh báo thiếu. Bấm mở D-ONB-02 |
-| **Toast** | Kết quả thao tác một câu, có tên đối tượng ("Đã tạo TK-4101 tới IT."); lỗi dùng kiểu error; không chứa dữ liệu cá nhân nhạy cảm |
-| **Badge** | Luôn có chữ; lớp theo bảng 7.2 |
+| **Step stepper** | One number per step; grouped as Start / Before day one / Day one · weekday date / First week; the label below the number is the time or "due D-x". When a step is selected, its number is filled with violet and the content appears below with its own scroll. `role="tablist"`, keys ←/→/Home/End. The button "+" at the end adds a step |
+| **Checklist dropdown** | Collapsed: next task, progress, x/y. Open: scrolling list up to 220px, add-task form with content + assignee. `aria-expanded` on the button |
+| **Drawer** | Opens from the right, 560–640px wide, with a scrim. Esc, the close button, and clicking the scrim close it. Open: focus on the first field; close: focus returns to the button that opened it. Changes are saved only with the main button (Save, Create ticket) |
+| **Modal** | Title, description, body, buttons. Dangerous actions use a red button and require a reason. It does not close while there are errors |
+| **Documents block** | Imported / Exported tabs with counts. Open, it takes 1/3 of the right column and scrolls when long; closed, the chat takes its place |
+| **Assistant chat** | One thread for data entry and plan changes. Quick suggestions in one horizontally scrolling line. Enter sends, Shift+Enter adds a line. Extraction results are a table with checkboxes + an Add button; proposals have Apply / Skip |
+| **New hire card** | Basic information only: avatar, full name, job title · department, manager · source, missing-data warning. Click opens D-ONB-02 |
+| **Toast** | Result of the action in one sentence with the name of the object ("Created TK-4101 for IT."); errors use the error style; no sensitive personal data |
+| **Badge** | Always has text; class by table 7.2 |
 
-### 7.4 Quy ước nội dung
+### 7.4 Content conventions
 
-| Mục | Quy ước |
+| Item | Convention |
 |---|---|
-| Ngày, giờ | `dd/mm/yyyy`, 24h; ngày tương đối D-x, D0, D+x; thứ viết tắt T2…CN |
-| Thuật ngữ | Process (kế hoạch một đợt) · Chặng · Phụ trách · Kết quả cần đạt · Việc chuẩn bị · Khác nhau theo người · Đã import / Đã export · Người mới |
-| Nhãn AI | "Gợi ý của AI", "AI tổng hợp, kiểm tra trước khi gửi", người tạo "AI soạn · {HR} gửi" |
-| Lời nhắn lỗi | Nói việc cần làm: "Nhập chức danh.", "Chọn ngày đi làm sau hôm nay." |
-| Tên riêng | Giữ tên người, phòng ban đúng như hồ sơ; không viết tắt phòng ban trừ IT, C&B, L&D |
+| Date, time | `dd/mm/yyyy`, 24h; relative days D-x, D0, D+x; weekdays abbreviated Mon…Sun |
+| Terms | Process (plan of a batch) · Step · In charge · Expected result · Preparation task · Values per person · Imported / Exported · New hire |
+| AI label | "AI suggestion", "Summarized by AI, check before sending", creator "Written by AI · {HR} sent by" |
+| Error text | Says what to do: "Enter a job title.", "Choose a start date after today." |
+| Proper names | Keep the names of people and departments as in the case; do not abbreviate departments except IT, C&B, L&D |
 
-### 7.5 Khả năng truy cập
+### 7.5 Accessibility
 
-- Mọi điều khiển dùng được bằng bàn phím; thứ tự focus theo bố cục đọc.
-- Focus nhìn thấy (viền 2px); không tắt outline trừ tiêu đề nhận focus bằng lập trình.
-- Nhãn cho mọi ô nhập (kể cả ô ẩn nhãn); nút chỉ có icon có `aria-label` và tooltip.
-- Vùng tin nhắn chat `aria-live="polite"`; drawer, modal `role="dialog"` + `aria-modal`.
-- Tương phản theo token của design system; trạng thái không chỉ bằng màu.
+- Every control works with the keyboard; the focus order follows the reading layout.
+- Focus is visible (2px outline); the outline is never removed, except on headings that receive focus from code.
+- Every input has a label (also when the label is hidden); icon-only buttons have `aria-label` and a tooltip.
+- The chat message area `aria-live="polite"`; drawer, modal `role="dialog"` + `aria-modal`.
+- Contrast follows the tokens of the design system; state is never shown by color alone.
 
-## 8. Ánh xạ trang ↔ prototype
+## 8. Mapping of pages ↔ prototype
 
-| Trang | Prototype | Ghi chú |
+| Page | Prototype | Notes |
 |---|---|---|
-| P-ONB-01, 04, 05, 06, 07, 08 | [onboarding-hr.html](prototype/onboarding-hr.html) (v1) | Chưa chuyển sang bố cục v2 |
-| P-ONB-02, 03, D-ONB-01…03, M-ONB-01…05 | [onboarding-hr-v2.html](prototype/onboarding-hr-v2.html) | Bản đang dùng |
+| P-ONB-01, 04, 05, 06, 07, 08 | [onboarding-hr.html](prototype/onboarding-hr.html) (v1) | Not moved to the v2 layout yet |
+| P-ONB-02, 03, D-ONB-01…03, M-ONB-01…05 | [onboarding-hr-v2.html](prototype/onboarding-hr-v2.html) | Current version |
 | P-ONB-11 | [onboarding-tracker.html](prototype/onboarding-tracker.html) | |
-| P-ONB-12…18 | [onboarding-newhire.html](prototype/onboarding-newhire.html) | Gộp một trang, thẻ điều hướng |
-| P-ONB-09, 10 | [ticket-management.html](../ticket/prototype/ticket-management.html) | Thuộc M3; chưa có loại ticket thực hiện |
-| P-ONB-19, 20 | — | Chưa dựng |
+| P-ONB-12…18 | [onboarding-newhire.html](prototype/onboarding-newhire.html) | One combined page with navigation cards |
+| P-ONB-09, 10 | [ticket-management.html](../ticket/prototype/ticket-management.html) | Belongs to M3; no execution ticket type yet |
+| P-ONB-19, 20 | — | Not built |

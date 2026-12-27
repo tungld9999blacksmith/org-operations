@@ -6,8 +6,8 @@ import { onboardingRoutes } from "@/modules/onboarding/routes"
 import { ticketRoutes } from "@/modules/tickets/routes"
 
 /**
- * Tuyến gốc. Mỗi module khai báo route của mình trong `modules/<module>/routes.ts` (lazy-load).
- * Mã màn (P-ONB-xx, P-OFB-xx) theo docs/04-information-architecture.md của từng module.
+ * Root routes. Each module declares its own routes in `modules/<module>/routes.ts` (lazy-load).
+ * Screen codes (P-ONB-xx, P-OFB-xx) follow docs/04-information-architecture.md of each module.
  */
 export const router = createBrowserRouter([
   {

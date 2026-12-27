@@ -9,13 +9,13 @@ public sealed class FallbackChatClientTests
     [Fact]
     public async Task Uses_primary_when_it_succeeds()
     {
-        var primary = new StubChatClient(_ => Task.FromResult("từ model chính"));
-        var fallback = new StubChatClient(_ => Task.FromResult("từ model dự phòng"));
+        var primary = new StubChatClient(_ => Task.FromResult("from the primary model"));
+        var fallback = new StubChatClient(_ => Task.FromResult("from the fallback model"));
         var client = new FallbackChatClient(primary, fallback, TimeSpan.FromSeconds(5), NullLogger<FallbackChatClient>.Instance);
 
-        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")]);
+        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")]);
 
-        Assert.Equal("từ model chính", response.Text);
+        Assert.Equal("from the primary model", response.Text);
         Assert.Equal(0, fallback.Calls);
     }
 
@@ -23,12 +23,12 @@ public sealed class FallbackChatClientTests
     public async Task Falls_back_when_primary_throws()
     {
         var primary = new StubChatClient(_ => Task.FromException<string>(new HttpRequestException("503")));
-        var fallback = new StubChatClient(_ => Task.FromResult("từ model dự phòng"));
+        var fallback = new StubChatClient(_ => Task.FromResult("from the fallback model"));
         var client = new FallbackChatClient(primary, fallback, TimeSpan.FromSeconds(5), NullLogger<FallbackChatClient>.Instance);
 
-        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")]);
+        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")]);
 
-        Assert.Equal("từ model dự phòng", response.Text);
+        Assert.Equal("from the fallback model", response.Text);
         Assert.Equal(1, fallback.Calls);
     }
 
@@ -38,14 +38,14 @@ public sealed class FallbackChatClientTests
         var primary = new StubChatClient(async ct =>
         {
             await Task.Delay(Timeout.Infinite, ct);
-            return "không bao giờ tới";
+            return "never reached";
         });
-        var fallback = new StubChatClient(_ => Task.FromResult("từ model dự phòng"));
+        var fallback = new StubChatClient(_ => Task.FromResult("from the fallback model"));
         var client = new FallbackChatClient(primary, fallback, TimeSpan.FromMilliseconds(50), NullLogger<FallbackChatClient>.Instance);
 
-        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")]);
+        var response = await client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")]);
 
-        Assert.Equal("từ model dự phòng", response.Text);
+        Assert.Equal("from the fallback model", response.Text);
     }
 
     [Fact]
@@ -58,11 +58,11 @@ public sealed class FallbackChatClientTests
             await Task.Delay(Timeout.Infinite, ct);
             return "x";
         });
-        var fallback = new StubChatClient(_ => Task.FromResult("từ model dự phòng"));
+        var fallback = new StubChatClient(_ => Task.FromResult("from the fallback model"));
         var client = new FallbackChatClient(primary, fallback, TimeSpan.FromSeconds(5), NullLogger<FallbackChatClient>.Instance);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.GetResponseAsync([new ChatMessage(ChatRole.User, "xin chào")], cancellationToken: cts.Token));
+            client.GetResponseAsync([new ChatMessage(ChatRole.User, "hello")], cancellationToken: cts.Token));
         Assert.Equal(0, fallback.Calls);
     }
 

@@ -1,15 +1,14 @@
 using System.Diagnostics;
-using HRM.Onboarding.Domain;
 using HRM.SharedKernel;
 using Microsoft.AspNetCore.Http;
 
-namespace HRM.Onboarding.Common;
+namespace HRM.Platform.Abstractions.Endpoints;
 
 /// <summary>
 /// Maps <see cref="Result"/> to HTTP: <c>errorCode</c> → status, Problem Details (application/problem+json).
-/// BR-ONB-16 violations come with <c>violations[]</c> (rule, target, message), per <c>api/README.md</c>.
+/// Business-rule failures (422) come with <c>violations[]</c> (rule, target, message), per <c>api/README.md</c>.
 /// </summary>
-internal static class ResultHttpExtensions
+public static class ResultHttpExtensions
 {
     public static IResult ToHttpResult<T>(this Result<T> result, Func<T, IResult> onSuccess) =>
         result.IsSuccess ? onSuccess(result.Value) : Failure(result);
@@ -31,7 +30,7 @@ internal static class ResultHttpExtensions
             ["traceId"] = Activity.Current?.TraceId.ToString(),
         };
 
-        if (code == ErrorCodes.PublishValidationFailed)
+        if (status == StatusCodes.Status422UnprocessableEntity)
         {
             extensions["violations"] = result.Errors
                 .Select(e => new { rule = e.Code, target = e.Target, message = e.Message })
@@ -56,17 +55,23 @@ internal static class ResultHttpExtensions
 
     private static (int Status, string Title) Describe(string code) => code switch
     {
-        ErrorCodes.ValidationFailed => (StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ"),
-        ErrorCodes.AuthInvalidCredentials => (StatusCodes.Status401Unauthorized, "Chưa đăng nhập"),
-        ErrorCodes.AccessDenied => (StatusCodes.Status403Forbidden, "Không đủ quyền"),
-        ErrorCodes.ResourceNotFound => (StatusCodes.Status404NotFound, "Không tìm thấy"),
-        ErrorCodes.BusinessConflict => (StatusCodes.Status409Conflict, "Trạng thái không cho phép thao tác"),
-        ErrorCodes.CaseAlreadyOpen => (StatusCodes.Status409Conflict, "Người mới đã có hồ sơ mở"),
-        ErrorCodes.AssigneeBusy => (StatusCodes.Status409Conflict, "Người được giao đang bận"),
-        ErrorCodes.TicketAlreadyClosed => (StatusCodes.Status409Conflict, "Ticket đã đóng"),
-        ErrorCodes.PublishValidationFailed => (StatusCodes.Status422UnprocessableEntity, "Process chưa đủ điều kiện phát hành"),
-        ErrorCodes.InternalServerError => (StatusCodes.Status500InternalServerError, "Lỗi hệ thống"),
-        _ => (StatusCodes.Status422UnprocessableEntity, "Không thể thực hiện"),
+        ErrorCodes.ValidationFailed => (StatusCodes.Status400BadRequest, "Invalid data"),
+        ErrorCodes.AuthInvalidCredentials => (StatusCodes.Status401Unauthorized, "Not signed in"),
+        ErrorCodes.AccessDenied => (StatusCodes.Status403Forbidden, "Permission denied"),
+        ErrorCodes.ResourceNotFound => (StatusCodes.Status404NotFound, "Not found"),
+        ErrorCodes.BusinessConflict => (StatusCodes.Status409Conflict, "The current status does not allow this action"),
+        ErrorCodes.CaseAlreadyOpen => (StatusCodes.Status409Conflict, "The new hire already has an open case"),
+        ErrorCodes.AssigneeBusy => (StatusCodes.Status409Conflict, "The assignee is busy"),
+        ErrorCodes.TicketAlreadyClosed => (StatusCodes.Status409Conflict, "The ticket is closed"),
+        ErrorCodes.PublishValidationFailed => (StatusCodes.Status422UnprocessableEntity, "The process is not ready to publish"),
+        ErrorCodes.ConsentRequired => (StatusCodes.Status409Conflict, "Consent to data processing is required"),
+        ErrorCodes.AssetCodeRequired => (StatusCodes.Status422UnprocessableEntity, "Asset code missing"),
+        ErrorCodes.OutcomesOpen => (StatusCodes.Status422UnprocessableEntity, "Some outcomes are still open"),
+        ErrorCodes.UnresolvedFlags => (StatusCodes.Status422UnprocessableEntity, "Some points must be resolved before accepting"),
+        ErrorCodes.MissingFirstDayInfo => (StatusCodes.Status422UnprocessableEntity, "First-day information is missing"),
+        ErrorCodes.CloseConditionsNotMet => (StatusCodes.Status422UnprocessableEntity, "The case does not meet the closing conditions"),
+        ErrorCodes.InternalServerError => (StatusCodes.Status500InternalServerError, "System error"),
+        _ => (StatusCodes.Status422UnprocessableEntity, "The action could not be completed"),
     };
 
     private static string Kind(int status) => status switch

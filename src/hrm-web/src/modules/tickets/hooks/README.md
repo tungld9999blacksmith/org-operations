@@ -1,3 +1,3 @@
 # hooks
 
-Hook TanStack Query dùng chung trong module: `use<Resource>Query`, `use<OperationId>Mutation`.
+TanStack Query hooks shared within the module: `use<Resource>Query`, `use<OperationId>Mutation`.

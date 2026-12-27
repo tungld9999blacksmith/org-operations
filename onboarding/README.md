@@ -1,8 +1,8 @@
 # HRM · Onboarding
 
-HRM · Onboarding giúp HR Onboarding đưa người mới từ lúc nhận offer tới hết tuần đầu theo một kế hoạch có giờ, có chặng, có người phụ trách, để người mới sẵn sàng làm việc ngay ngày đầu. Module gom lập kế hoạch cho một người hoặc cả đợt, giao việc qua ticket có chấp nhận/từ chối, kết quả cần đạt cho từng bên, trạng thái thời gian và quá hạn do hệ thống tính, cổng người mới, OCR và kiểm tra giấy tờ.
+HRM · Onboarding helps HR Onboarding take a new hire from the accepted offer to the end of the first week with a plan that has times, steps, and people in charge, so that the new hire is ready to work on day one. The module combines planning for one person or a whole batch, work assignment through tickets with accept/decline, expected results for each party, time status and overdue detection calculated by the system, the new hire portal, OCR, and document checks.
 
-> Bộ tài liệu theo `docs-templates/templates`, làm tới **bước 7 – sẵn sàng code** (requirements, IA, C4 C1–C4 + arc42, database + API, cấu trúc thư mục, UML, traceability, specs). Stack chốt 22/11/2026: ASP.NET Core .NET 10 + React 19, một người làm. Tài liệu cũ ([scope](scope.md), [PRD](onboarding-prd.md), [user stories](user-stories.md), [INVEST](invest-requirements.md), [IA](information-architecture.md), [requirements gốc](01-requirements.md)) giữ nguyên; bộ `docs/` dùng lại mã của chúng (`F-ONB`, `UC-ONB`, `US-ONB`, `BR-ONB`, `P/D/M-ONB`).
+> The documents follow `docs-templates/templates`up to **step 7 – ready to code** (requirements, IA, C4 C1–C4 + arc42, database + API, folder structure, UML, traceability, specs). Stack decided on 2026-11-22: ASP.NET Core .NET 10 + React 19, one person. The older documents ([scope](scope.md), [PRD](onboarding-prd.md), [user stories](user-stories.md), [INVEST](invest-requirements.md), [IA](information-architecture.md), [original requirements](01-requirements.md)) are kept; the set `docs/` reuses their IDs (`F-ONB`, `UC-ONB`, `US-ONB`, `BR-ONB`, `P/D/M-ONB`).
 
 ## 1. Requirements — INVEST, Use Cases, and Acceptance Criteria
 
@@ -14,25 +14,25 @@ Requirements define what HRM · Onboarding must do, who uses it, the value deliv
 
 ### 1.2 INVEST requirements
 
-The V1 backlog includes 36 user stories (Must 17 / 83 SP · Should 12 / 57 · Could 6 / 26 · Won't 1 / 5) covering lập kế hoạch, điều phối, thời gian và quá hạn, hồ sơ giấy tờ, trải nghiệm các bên, AI hỗ trợ và truy vết.
+The V1 backlog includes 36 user stories (Must 17 / 83 SP · Should 12 / 57 · Could 6 / 26 · Won't 1 / 5) covering planning, coordination, time and overdue items, case documents, the experience of the parties, AI support, and traceability.
 
 | Criterion       | Meaning in HRM · Onboarding |
 | --------------- | --------------------------- |
-| **Independent** | Engine process (US-ONB-18) là nền; story khác chỉ phụ thuộc engine hoặc một story ghi rõ |
-| **Negotiable**  | Ngưỡng nhắc, Sắp đến hạn, độ tin cậy OCR, hạn chấp nhận là cấu hình |
-| **Valuable**    | Mỗi story gắn goal G1–G8 hoặc một rủi ro kiểm soát |
-| **Estimable**   | Story point Fibonacci; story 8 SP có cách tách |
-| **Small**       | Không story nào > 8 SP |
-| **Testable**    | AC quan sát được, kèm mã lỗi API |
+| **Independent** | The process engine (US-ONB-18) is the base; other stories depend only on the engine or on one stated story |
+| **Negotiable**  | Reminder and Due soon thresholds, OCR confidence, and the acceptance deadline are configuration |
+| **Valuable**    | Each story is linked to a goal G1–G8 or a control risk |
+| **Estimable**   | Fibonacci story points; 8 SP stories have a proposed split |
+| **Small**       | No story > 8 SP |
+| **Testable**    | Observable acceptance criteria with API error codes |
 
 ```text
-US-ONB-01, 18, 20, 27, 34          Lập kế hoạch (process, chặng, khác nhau theo người, checklist, đổi D0)
-US-ONB-02, 03, 15, 16, 21–26, 29   Điều phối (ticket, chỉ định, chấp nhận/từ chối, kết quả cần đạt, phát hành)
-US-ONB-04, 41                      Thời gian (sẵn sàng D-1, trạng thái thời gian, quá hạn)
-US-ONB-06–10                       Hồ sơ, giấy tờ, thư
-US-ONB-05, 11–14, 17, 31, 32       Trải nghiệm các bên
-US-ONB-19, 30, 33                  AI hỗ trợ
-US-ONB-28, 40                      Truy vết, đóng hồ sơ
+US-ONB-01, 18, 20, 27, 34          Planning (process, steps, values per person, checklist, change of D0)
+US-ONB-02, 03, 15, 16, 21–26, 29   Coordination (tickets, assignment, accept/decline, expected results, publishing)
+US-ONB-04, 41                      Time (D-1 readiness, time status, overdue)
+US-ONB-06–10                       Case, documents, letters
+US-ONB-05, 11–14, 17, 31, 32       Experience of the parties
+US-ONB-19, 30, 33                  AI support
+US-ONB-28, 40                      Traceability, closing the case
 ```
 
 The complete story-level review is maintained in [INVEST Requirements](docs/08-invest-requirements.md).
@@ -45,8 +45,8 @@ flowchart TB
         direction LR
         hr(["HR Onboarding"])
         adm(["HR Admin"])
-        nh(["Người mới"])
-        mg(["Quản lý / Buddy"])
+        nh(["New hire"])
+        mg(["Manager / Buddy"])
         so(["Support staff / lead"])
     end
 
@@ -54,8 +54,8 @@ flowchart TB
         direction LR
         hrC["<b>HR Onboarding</b><br/><br/>UC-ONB-01 · 07 · 08 · 10 · 11 · 12<br/>UC-ONB-13 · 14 · 15 · 17"]
         admC["<b>HR Admin</b><br/><br/>UC-ONB-05 · 06"]
-        nhC["<b>Người mới</b><br/><br/>UC-ONB-04 · 16 · 18"]
-        mgC["<b>Quản lý / Buddy</b><br/><br/>UC-ONB-09 · 16 · 18"]
+        nhC["<b>New hire</b><br/><br/>UC-ONB-04 · 16 · 18"]
+        mgC["<b>Manager / Buddy</b><br/><br/>UC-ONB-09 · 16 · 18"]
         soC["<b>Support staff / lead</b><br/><br/>UC-ONB-03 · 14 · 16 · 18"]
     end
 
@@ -77,16 +77,16 @@ For detailed actors, permissions, and business flows, see [Actors, roles, and us
 
 ### 1.4 Roles and permissions
 
-| Capability | HR | HR Admin | Người mới | Quản lý | Support staff / lead |
+| Capability | HR | HR Admin | New hire | Manager | Support staff / lead |
 | ---------- | -- | -------- | --------- | ------- | -------------------- |
-| Lập, phát hành, đổi D0 process | Yes | No | No | No | No |
-| Chỉ định, tạo ticket | Yes | No | No | No | No |
-| Chấp nhận / từ chối / phân công ticket | No | No | No | Own | Own / own dept |
-| Đánh done kết quả cần đạt | All | Assigned | Own (xác nhận) | Assigned | Assigned / dept |
-| Nộp giấy tờ | On behalf | On behalf | Own | No | No |
-| Xác nhận giấy tờ, đối chiếu bản gốc | No | Yes | No | No | No |
-| Xem ảnh giấy tờ | Yes | Yes | Own | No | C&B: phần cần |
-| Theo dõi chung, kênh nội bộ | Yes | Yes | Kênh chung | Yes | Yes |
+| Create, publish, change D0 of a process | Yes | No | No | No | No |
+| Assign, create tickets | Yes | No | No | No | No |
+| Accept / decline / assign tickets | No | No | No | Own | Own / own dept |
+| Mark expected results as done | All | Assigned | Own (confirm) | Assigned | Assigned / dept |
+| Submit documents | On behalf | On behalf | Own | No | No |
+| Confirm documents, verify originals | No | Yes | No | No | No |
+| View document photos | Yes | Yes | Own | No | C&B: the part needed |
+| Shared tracking, internal channel | Yes | Yes | Shared channel | Yes | Yes |
 
 The backend must enforce role plus data scope (Own / Team / Mentee / Assigned / Dept / All); hiding frontend controls serves UI/UX only.
 
@@ -96,48 +96,48 @@ The backend must enforce role plus data scope (Own / Team / Mentee / Assigned / 
 
 ```text
 Public
-└── Đăng nhập (SSO · tài khoản tạm người mới)
+└── Sign in (SSO · temporary account for new hires)
 
 Authenticated
-├── HR Onboarding: Tổng quan · Danh sách process · Soạn process · Hồ sơ · Định hướng · Mẫu
-├── HR Admin: Hàng đợi kiểm tra · Kiểm tra giấy tờ, đối chiếu
-├── Support staff / lead: Hộp ticket · Chi tiết ticket thực hiện
-├── Chung: Màn theo dõi chung
-├── Người mới: Cổng (việc tiếp theo, nộp hồ sơ, policy, lịch, hợp đồng, bài thu hoạch)
-├── Quản lý: Người mới của team · Kế hoạch hội nhập
+├── HR Onboarding: Overview · Process list · Process editor · Cases · Orientation · Templates
+├── HR Admin: Review queue · Document review, verification
+├── Support staff / lead: Ticket inbox · Execution ticket details
+├── Shared: Shared tracking screen
+├── New hire: Portal (next task, submit documents, policies, schedule, contract, quiz)
+├── Manager: New hires of the team · Integration plan
 └── 403 / 404
 ```
 
 ### 2.2 Screen hierarchy
 
-HR đi từ danh sách process vào màn soạn: checklist chuẩn bị ở trên, timeline chặng dạng stepper ở giữa, tài liệu và trợ lý ở cột phải; chỉ định, tạo ticket, người mới mở bằng drawer. Back-office làm việc trong hộp ticket; người mới chỉ thấy cổng của mình; mọi bên gặp nhau ở màn theo dõi chung.
+HR goes from the process list into the editor: the preparation checklist is at the top, the step timeline as a stepper in the middle, documents and the assistant in the right column; assignment, ticket creation, and new hires open in drawers. The back office works in the ticket inbox; a new hire sees only the own portal; all parties meet on the shared tracking screen.
 
 Detailed screen IDs, user flows, screen states, accessibility rules, and API mappings are maintained in [Information Architecture](docs/04-information-architecture.md).
 
 ### 2.3 Current UI prototype
 
-Prototype: [module theo vai trò](prototype/module/index.html) (dropdown "Xem với vai trò", 8 vai trò).
-Bản React: `hrm/src/hrm-web` (route và component: [docs/04-information-architecture.md](docs/04-information-architecture.md#hiện-thực-react-hrm-web)).
+Prototype: [module by role](prototype/module/index.html) (dropdown "View as role", 8 roles).
+React version: `hrm/src/hrm-web` (routes and components: [docs/04-information-architecture.md](docs/04-information-architecture.md#react-implementation-hrm-web)).
 
-#### Danh sách process (HR)
+#### Process list (HR)
 
-![Danh sách process](docs/images/hr-onboarding/02-processes.png)
+![Process list](docs/images/hr-onboarding/02-processes.png)
 
-#### Soạn process — stepper có chặng quá hạn (HR)
+#### Process editor — stepper with an overdue step (HR)
 
-![Soạn process](docs/images/hr-onboarding/02b-process-editor.png)
+![Process editor](docs/images/hr-onboarding/02b-process-editor.png)
 
-#### Hộp ticket (IT)
+#### Ticket inbox (IT)
 
-![Hộp ticket](docs/images/back-office/01-ticket-inbox.png)
+![Ticket inbox](docs/images/back-office/01-ticket-inbox.png)
 
-#### Cổng người mới
+#### New hire portal
 
-![Cổng người mới](docs/images/new-hire/01-portal.png)
+![New hire portal](docs/images/new-hire/01-portal.png)
 
-#### Màn theo dõi chung
+#### Shared tracking screen
 
-![Theo dõi chung](docs/images/common/01-tracker.png)
+![Shared tracking](docs/images/common/01-tracker.png)
 
 ## 3. C4 Architecture
 
@@ -148,14 +148,14 @@ This README presents only C1–C3. C4 Level 4 and detailed UML belong to step 6 
 ```mermaid
 flowchart LR
     hr(["HR, HR Admin"])
-    nh(["Người mới"])
-    so(["Quản lý, support"])
-    sys["HRM · Onboarding<br/><i>[Software System]</i><br/>Kế hoạch theo chặng, ticket, hạn, hồ sơ người mới"]
+    nh(["New hire"])
+    so(["Manager, support"])
+    sys["HRM · Onboarding<br/><i>[Software System]</i><br/>Plan by step, tickets, deadlines, new hire cases"]
     ext["SSO · Email/Teams · eHiring · OCR/AI<br/><i>[External]</i>"]
-    hr -- "lập, phát hành, kiểm tra" --> sys
-    nh -- "nộp hồ sơ, xác nhận" --> sys
-    so -- "nhận ticket, đánh done" --> sys
-    sys -- "xác thực, thông báo, OCR" --> ext
+    hr -- "plans, publishes, checks" --> sys
+    nh -- "submits documents, confirms" --> sys
+    so -- "receives tickets, marks as done" --> sys
+    sys -- "authentication, notifications, OCR" --> ext
     style sys fill:#1168bd,color:#fff
     style ext fill:#999,color:#fff
 ```
@@ -164,13 +164,13 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    user(["Người dùng"])
+    user(["Users"])
     subgraph platform["HRM [Software System Boundary]"]
         web["React SPA<br/><i>hrm-web</i>"]
         api["HRM Backend API<br/><i>ASP.NET Core</i>"]
         worker["Worker<br/><i>.NET</i>"]
         db[("Database<br/><i>PostgreSQL, schema hrm</i>")]
-        fs[("File Storage<br/><i>mã hoá</i>")]
+        fs[("File Storage<br/><i>encrypted</i>")]
     end
     user --> web -- "REST / JSON" --> api
     api --> db
@@ -235,15 +235,15 @@ erDiagram
     }
 ```
 
-See the [detailed database diagram](docs/DATABASE.md) and [data model](docs/05-data-model.md). PostgreSQL 18, schema `hrm`, EF Core migrations (ADR-004, ADR-013); SQL sinh từ migration ở Sprint 1.
+See the [detailed database diagram](docs/DATABASE.md) and [data model](docs/05-data-model.md). PostgreSQL 18, schema `hrm`, EF Core migrations (ADR-004, ADR-013); SQL is generated from migrations in Sprint 1.
 
 ### 4.2 OpenAPI API documentation
 
 ```text
 54 paths
 61 operations
-Bearer JWT (SSO; tài khoản tạm cho người mới)
-RFC 7807 Problem Details; 422 kèm danh sách vi phạm quy tắc
+Bearer JWT (SSO; temporary account for new hires)
+RFC 7807 Problem Details; 422 with the list of violated rules
 ```
 
 - [OpenAPI specification](docs/api/openapi.yaml)
@@ -251,11 +251,11 @@ RFC 7807 Problem Details; 422 kèm danh sách vi phạm quy tắc
 
 ## 5. Frontend and Backend Folder Structures
 
-Xem [Folder structure](docs/07-folder-structure.md): React SPA `hrm/src/hrm-web` (feature folder, `VITE_API_MODE` mock/http) và modular monolith `hrm/src/HRM.slnx` (`HRM.Api`, `HRM.Onboarding`, `HRM.Offboarding`, `HRM.TicketManagement`, …).
+See [Folder structure](docs/07-folder-structure.md): React SPA `hrm/src/hrm-web` (feature folder, `VITE_API_MODE` mock/http) and modular monolith `hrm/src/HRM.slnx` (`HRM.Api`, `HRM.Onboarding`, `HRM.Offboarding`, `HRM.TicketManagement`, …).
 
 ## 6. Detailed Class and Sequence Design
 
-Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) và [C4 Code](docs/architecture/c4/04-code.md). Truy vết: [master-traceability](docs/traceability/master-traceability.md). Kế hoạch code: [09-step-7-readiness](docs/09-step-7-readiness.md); spec chi tiết: [specs](docs/specs/README.md) (Sprint 2–4: FEAT-ONB-001, FEAT-ONB-002, AGT-ONB-001).
+See [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) and [C4 Code](docs/architecture/c4/04-code.md). Traceability: [master-traceability](docs/traceability/master-traceability.md). Coding plan: [09-step-7-readiness](docs/09-step-7-readiness.md); detailed specs: [specs](docs/specs/README.md) (Sprints 2–4: FEAT-ONB-001, FEAT-ONB-002, AGT-ONB-001).
 
 ## Documentation
 
@@ -265,7 +265,7 @@ Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) v
 - Architecture: [C4](docs/architecture/c4/README.md), [arc42](docs/architecture/arc42/README.md).
 - Database: [Data model](docs/05-data-model.md), [ER diagram](docs/DATABASE.md).
 - API contract: [OpenAPI specification](docs/api/openapi.yaml) and [API documentation](docs/api/README.md).
-- Bước 5–7: [Folder structure](docs/07-folder-structure.md), [UML](docs/architecture/uml/README.md), [Master traceability](docs/traceability/master-traceability.md), [Step 7 readiness](docs/09-step-7-readiness.md), [Specs](docs/specs/README.md).
+- Steps 5–7: [Folder structure](docs/07-folder-structure.md), [UML](docs/architecture/uml/README.md), [Master traceability](docs/traceability/master-traceability.md), [Step 7 readiness](docs/09-step-7-readiness.md), [Specs](docs/specs/README.md).
 
 ## Project Progress
 
@@ -273,14 +273,14 @@ Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) v
 - [x] Write the feature list and use cases
 - [x] Write user stories following INVEST
 - [x] Write acceptance criteria and business rules
-- [x] Write non-functional requirements (ngưỡng còn đề xuất)
+- [x] Write non-functional requirements (thresholds still proposed)
 - [x] Design the information architecture and screen permissions
 - [x] Design the screen hierarchy, task flows, and UI states
 - [x] Build the UI prototype for each role
 - [x] Convert ver-2 prototype to React UI components and pages (`hrm/src/hrm-web`, mock data)
 - [x] Design the C4 System Context, Container, Component
-- [x] Write the arc42 documentation (stack chốt: ASP.NET Core + React + PostgreSQL)
-- [x] Design the database schema and data relationships (thiết kế, chưa có SQL)
+- [x] Write the arc42 documentation (stack decided: ASP.NET Core + React + PostgreSQL)
+- [x] Design the database schema and data relationships (design only, no SQL yet)
 - [x] Write the API documentation in OpenAPI
 - [x] Design the frontend and backend folder structures
 - [x] Design class diagrams and sequence diagrams

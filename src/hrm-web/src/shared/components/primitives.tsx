@@ -29,7 +29,7 @@ export function PageHeader({
   )
 }
 
-/** Trang nội dung: giới hạn bề rộng, khoảng cách giữa các vùng 24. */
+/** Content page: limits the width, 24 spacing between regions. */
 export function Page({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn("mx-auto flex w-full max-w-[1320px] flex-col gap-6 p-6", className)}>{children}</div>
 }
@@ -80,11 +80,11 @@ export function MessageBar({ intent = "info", children, className }: { intent?: 
 
 /* ---------------- AI suggestion (BR-COM-02) ---------------- */
 export function AiSuggestion({
-  label = "Gợi ý của AI",
+  label = "AI suggestion",
   children,
   meta,
   onApply,
-  applyLabel = "Áp dụng",
+  applyLabel = "Apply",
   onDismiss,
   className,
 }: {
@@ -113,7 +113,7 @@ export function AiSuggestion({
           )}
           {onDismiss && (
             <Button variant="ghost" size="sm" onClick={onDismiss}>
-              Bỏ qua
+              Skip
             </Button>
           )}
         </div>
@@ -143,7 +143,7 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-9 px-3 whitespace-nowrap hover:bg-bg3",
+            "h-[36px] px-3 whitespace-nowrap hover:bg-bg3",
             i > 0 && "border-l border-stroke1",
             o.value === value && "bg-brand-bg2 font-semibold text-brand-fg hover:bg-brand-bg2",
           )}
@@ -155,7 +155,7 @@ export function Segmented<T extends string>({
   )
 }
 
-/* ---------------- Tabs (gạch chân violet) ---------------- */
+/* ---------------- Tabs (violet underline) ---------------- */
 export function TabBar<T extends string>({
   value,
   onChange,
@@ -177,7 +177,7 @@ export function TabBar<T extends string>({
           aria-selected={t.value === value}
           onClick={() => onChange(t.value)}
           className={cn(
-            "-mb-px h-10 border-b-2 border-transparent px-3 text-fg2 hover:text-fg1",
+            "-mb-px h-[36px] border-b-2 border-transparent px-3 text-fg2 hover:text-fg1",
             t.value === value && "border-brand font-semibold text-fg1",
           )}
         >

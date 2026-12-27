@@ -1,4 +1,5 @@
 using HRM.Onboarding.Common;
+using HRM.Onboarding.Common.Responses;
 using HRM.Platform.Abstractions.Endpoints;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
@@ -17,6 +18,7 @@ internal sealed class GetProcessEndpoint : IEndpoint
                     return result.ToHttpResult();
                 })
             .WithName("getProcess")
+            .Produces<ProcessDetailResponse>()
             .WithTags("Processes")
             .RequireAuthorization();
 }

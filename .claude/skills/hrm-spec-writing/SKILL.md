@@ -23,7 +23,7 @@ The rules are in `../../CLAUDE.md`, section 11. Read that section first. This sk
 
 ## 3. Quality checks before you mark a file `Review`
 
-- [ ] Language is English; UI strings are Vietnamese with full diacritics.
+- [ ] Language is English, including UI strings; they match the text in the product.
 - [ ] The design-status line is present.
 - [ ] Every template section number is present, or marked "Not applicable — <reason>".
 - [ ] No placeholders remain in a `Draft` file (`[...]`, `TODO`, `XXX`, `YYYY-MM-DD`).
@@ -46,7 +46,7 @@ Add one row per feature to the table in `onboarding/docs/specs/README.md` or `of
 
 ## 6. What not to do
 
-- Do not write Vietnamese prose in spec files.
+- Do not write Vietnamese in spec files, except people names and the original names of laws.
 - Do not restate a business rule in several files.
 - Do not invent an error code, role, or status that is not in `openapi.yaml`, `api/README.md`, or `DATABASE.md`. If one is needed, add it as an open question.
 - Do not change status to `Approved`. Approval is recorded by the people named in the approval table.

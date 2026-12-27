@@ -21,6 +21,6 @@ internal sealed class MaskingChatClient(IChatClient innerClient, IDataMasker mas
         messages.Select(m => string.IsNullOrEmpty(m.Text)
                 ? m
                 : new ChatMessage(m.Role, masker.Mask(m.Text)
-                    ?? throw new InvalidOperationException("AI_MASKING_BLOCKED: nội dung có dữ liệu không che được.")))
+                    ?? throw new InvalidOperationException("AI_MASKING_BLOCKED: the content contains data that cannot be masked.")))
             .ToList();
 }

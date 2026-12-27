@@ -1,6 +1,6 @@
 ---
 name: vsf-design-rules
-description: Design rules for HRM UI work in the violet and sapphire Fluent 2 style. Use whenever building or reviewing HRM screens, prototypes, components, or HTML pages (tokens, color roles, ticket statuses, typography, layout, components, accessibility, Vietnamese content).
+description: Design rules for HRM UI work in the violet and sapphire Fluent 2 style. Use whenever building or reviewing HRM screens, prototypes, components, or HTML pages (tokens, color roles, ticket statuses, typography, layout, components, accessibility, English content).
 ---
 
 # HRM UI Design Rules
@@ -36,12 +36,12 @@ Rules:
 
 | Status | Background | Text and border |
 |---|---|---|
-| Draft (Nháp) | `--bg4` | `--fg1`, border `--stroke1` |
-| Pending approval (Chờ duyệt) | `--warn-bg` | `--warn-fg`, border `--warn-bd` |
-| In progress (Đang xử lý) | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` |
-| Approved (Đã duyệt) | `--ok-bg` | `--ok-fg`, border `--ok-bd` |
-| Rejected (Từ chối) | `--err-bg` | `--err-fg`, border `--err-bd` |
-| Violation (Vi phạm, Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` |
+| Draft | `--bg4` | `--fg1`, border `--stroke1` |
+| Pending approval | `--warn-bg` | `--warn-fg`, border `--warn-bd` |
+| In progress | `--hrm-sapphire-tint` | `--hrm-sapphire-fg` |
+| Approved | `--ok-bg` | `--ok-fg`, border `--ok-bd` |
+| Rejected | `--err-bg` | `--err-fg`, border `--err-bd` |
+| Violation (Inspection) | `--err-bg` | `--err-fg`, 2px border `--err-bd` |
 
 Status, current holder, and due date stay in the same place on every ticket screen.
 
@@ -63,7 +63,7 @@ Status, current holder, and due date stay in the same place on every ticket scre
 
 - Header 48px. Sidebar 248px (compact 64px). Content max 1240px.
 - Breakpoints: sm 320 · md 480 · lg 640 · xl 1024 · xxl 1366 · xxxl 1920.
-- Sidebar groups: Tổng quan · Nghỉ và OT · Tuyển dụng · Onboarding · Offboarding · Thanh tra.
+- Sidebar groups: Overview · Leave and OT · Recruitment · Onboarding · Offboarding · Inspection.
 - Wide tables scroll in their own container. Page body never scrolls horizontally.
 
 ## 7. Components (class names)
@@ -81,15 +81,15 @@ Status, current holder, and due date stay in the same place on every ticket scre
 | Confirmation | `hrm-modal`; required for Reject and Delete, with a reason input |
 | Toast | `hrm-toast` top-right, 4 seconds |
 | Message | `hrm-msg` + `--info` / `--success` / `--warning` / `--error` |
-| AI panel | `hrm-ai`, label "Gợi ý của AI", actions Áp dụng / Bỏ qua |
+| AI panel | `hrm-ai`, label "AI suggestion", actions Apply / Dismiss |
 | Calendar | `hrm-cal` with `--weekend` / `--missing` / `--explained` / `--violation`, plus `hrm-legend` |
 | Empty state | `hrm-empty` with a create button |
 | Loading | `hrm-spinner`, `hrm-skeleton`, `hrm-progress` |
 
 ## 8. Content
 
-- Vietnamese, short, verb first: "Gửi duyệt", "Từ chối", "Yêu cầu bổ sung".
-- Errors say what to do: "Chọn ngày kết thúc sau ngày bắt đầu."
+- English, sentence case, short, verb first: "Submit for approval", "Reject", "Request more information".
+- Errors say what to do: "Select an end date after the start date."
 - Dates `dd/mm/yyyy`, times 24h. Sample data from real HR workflows. No lorem ipsum.
 - Date range and time picker show computed days or hours beside the field.
 
@@ -107,5 +107,5 @@ Status, current holder, and due date stay in the same place on every ticket scre
 - [ ] Every state has icon and text; errors use the error palette
 - [ ] Contrast and focus checked; targets ≥ 36px
 - [ ] Empty states with create button; Reject/Delete behind a confirmation modal with reason
-- [ ] Dates `dd/mm/yyyy`, times 24h, real sample data, Vietnamese diacritics correct
+- [ ] Dates `dd/mm/yyyy`, times 24h, real sample data, diacritics in people names correct
 - [ ] Light and dark both tested with `data-theme`

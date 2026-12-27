@@ -22,6 +22,7 @@ internal sealed class ProcessPerson : Entity
     public long ProcessId { get; private set; }
     public string FullName { get; private set; } = string.Empty;
     public string? Email { get; private set; }
+    public string? Phone { get; private set; }
     public string? JobTitle { get; private set; }
     public long? DepartmentId { get; private set; }
     public long? ManagerId { get; private set; }
@@ -41,6 +42,7 @@ internal sealed class ProcessPerson : Entity
     {
         if (patch.FullName is not null) FullName = patch.FullName.Trim();
         if (patch.Email is not null) Email = NormalizeEmail(patch.Email);
+        if (patch.Phone is not null) Phone = Trim(patch.Phone);
         if (patch.JobTitle is not null) JobTitle = Trim(patch.JobTitle);
         if (patch.DepartmentId is not null) DepartmentId = patch.DepartmentId;
         if (patch.ManagerId is not null) ManagerId = patch.ManagerId;
@@ -74,4 +76,5 @@ internal sealed record PersonPatch(
     string? Email,
     string? JobTitle,
     long? DepartmentId,
-    long? ManagerId);
+    long? ManagerId,
+    string? Phone = null);

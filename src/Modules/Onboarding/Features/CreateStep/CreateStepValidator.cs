@@ -7,7 +7,7 @@ internal sealed class CreateStepValidator : AbstractValidator<CreateStepCommand>
 {
     public CreateStepValidator()
     {
-        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("Mã process không hợp lệ.");
+        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("The process ID is not valid.");
         RuleFor(x => x.Draft).SetValidator(new StepDraftValidator());
     }
 }

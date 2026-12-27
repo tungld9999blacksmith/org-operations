@@ -25,7 +25,7 @@ builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();
 
-// Enum trong JSON theo tên API: NewHire ↔ NEW_HIRE, Batch ↔ BATCH (openapi.yaml).
+// Enums in JSON use the API names: NewHire ↔ NEW_HIRE, Batch ↔ BATCH (openapi.yaml).
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
 
@@ -35,7 +35,7 @@ builder.Services
     .AddIdentityAccessModule()
     .AddOrganizationModule()
     .AddAssetsModule()
-    .AddTicketManagementModule()
+    .AddTicketManagementModule(builder.Configuration)
     .AddOnboardingModule(builder.Configuration)
     .AddOffboardingModule()
     .AddNotificationsModule()
@@ -50,7 +50,7 @@ builder.AddHrmAi(
     typeof(TicketManagementModule).Assembly,
     typeof(AssistantModule).Assembly);
 
-// Remaining Sprint 1 items: IdentityAccess (roles from the HRM database, ADR-016), AddHostedService<OutboxDispatcher>(), reminder job (ADR-015).
+// Remaining: IdentityAccess (roles from the HRM database, ADR-016).
 
 var app = builder.Build();
 
@@ -116,5 +116,5 @@ if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
 
 app.Run();
 
-/// <summary>Cho WebApplicationFactory trong HRM.IntegrationTests.</summary>
+/// <summary>For WebApplicationFactory in HRM.IntegrationTests.</summary>
 public partial class Program;

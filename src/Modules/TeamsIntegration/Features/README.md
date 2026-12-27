@@ -1,8 +1,8 @@
 # Features
 
-Mỗi tương tác Teams là một slice, gọi TicketManagement qua Interfaces:
+Each Teams interaction is a slice that calls TicketManagement through Interfaces:
 
-| Slice | Kênh Teams | Gọi |
+| Slice | Teams channel | Calls |
 |---|---|---|
 | `CreateTicketFromChat/` | Chat Bot: natural conversation → agent (Assistant) extracts fields → pre-filled Adaptive Card → the user confirms | `ITicketCommands.Create` |
 | `SubmitTicketCard/` | Adaptive Card `Action.Execute` (Universal Actions): submit the form, accept / decline the ticket directly on the card | `Create`, `Accept`, `Decline` |
@@ -11,4 +11,4 @@ Mỗi tương tác Teams là một slice, gọi TicketManagement qua Interfaces:
 | `LinkUnfurl/` | Message Extension (link unfurling): paste an HRM link → shows the ticket card | `ITicketQueries.Get` |
 | `NotifyTicketAssigned/` | Proactive message when an integration event occurs | `ITeamsNotifier` |
 
-Tab (trang cá nhân “Ticket của tôi”, trang tạo ticket) là trang React trong `hrm-web` (`modules/tickets/features/teams-tab`), gọi `/api/v1` bằng token SSO của Teams.
+The Tab (personal page “My tickets”, ticket creation page) is a React page in `hrm-web` (`modules/tickets/features/teams-tab`), which calls `/api/v1` with the Teams SSO token.

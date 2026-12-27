@@ -18,7 +18,7 @@ const TONE: Record<BadgeTone, string> = {
 
 type StatusBadgeProps = { tone: BadgeTone; icon?: LucideIcon; children: React.ReactNode; className?: string }
 
-/** Badge trạng thái: luôn có icon và chữ, không truyền đạt chỉ bằng màu. */
+/** Status badge: always has an icon and text, never conveys state by color alone. */
 export function StatusBadge({ tone, icon: Icon, children, className }: StatusBadgeProps) {
   return (
     <span
@@ -34,7 +34,7 @@ export function StatusBadge({ tone, icon: Icon, children, className }: StatusBad
   )
 }
 
-/** Thẻ phụ (tag) trung tính, ví dụ "Khác nhau theo người". */
+/** Neutral secondary tag, for example "Different per person". */
 export function Tag({ icon: Icon, children, className }: { icon?: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
     <span className={cn("inline-flex h-6 items-center gap-1 rounded-sm bg-bg3 px-2 text-[12px] leading-4 text-fg2", className)}>

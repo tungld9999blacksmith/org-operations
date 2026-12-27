@@ -12,8 +12,8 @@ internal sealed partial class RegexDataMasker : IDataMasker
     public string? Mask(string text)
     {
         var masked = EmailRegex().Replace(text, "[EMAIL]");
-        masked = LongNumberRegex().Replace(masked, "[SỐ]");
-        masked = PhoneRegex().Replace(masked, "[ĐIỆN_THOẠI]");
+        masked = LongNumberRegex().Replace(masked, "[NUMBER]");
+        masked = PhoneRegex().Replace(masked, "[PHONE]");
         return masked;
     }
 

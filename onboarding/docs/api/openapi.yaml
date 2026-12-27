@@ -1,4 +1,4 @@
-# HRM API contract (draft) — sinh từ spec_onb.py. Mỗi operation: operationId ổn định, tags, x-roles, x-scope, lỗi Problem Details.
+# HRM API contract (draft). Each operation has a stable operationId, tags, x-roles, x-scope, and Problem Details errors.
 openapi: 3.0.4
 info:
   title: HRM · Onboarding API
@@ -19,33 +19,37 @@ servers:
   description: Local development server
 tags:
 - name: Templates
-  description: Mẫu onboarding (F-ONB-01)
+  description: Onboarding templates (F-ONB-01)
 - name: Processes
-  description: Process, người mới, phát hành, đổi D0 (F-ONB-16, 14)
+  description: Processes, new hires, publishing, change of D0 (F-ONB-16, 14)
 - name: Steps
-  description: Chặng, khác nhau theo người (F-ONB-17, 19)
+  description: Steps and values per person (F-ONB-17, 19)
 - name: Assignment
-  description: Chỉ định phụ trách, lịch rảnh, ticket tuỳ chỉnh (F-ONB-18, 21)
+  description: Step owners, availability, custom tickets (F-ONB-18, 21)
 - name: Outcomes
-  description: Kết quả cần đạt (F-ONB-20)
+  description: Expected results (F-ONB-20)
 - name: Preparation
-  description: Checklist chuẩn bị (F-ONB-03)
+  description: Preparation checklist (F-ONB-03)
 - name: Execution tickets
-  description: Ticket thực hiện trên nền tảng M3 (F-ONB-04, 28)
+  description: Execution tickets on the M3 platform (F-ONB-04, 28)
 - name: Tracking
-  description: Bảng theo dõi, hồ sơ, trạng thái thời gian, theo dõi chung (F-ONB-13, 15, 24, 27)
+  description: Tracking board, cases, time status, shared tracking (F-ONB-13, 15, 24, 27)
 - name: Documents review
-  description: Kiểm tra giấy tờ, OCR, đối chiếu (F-ONB-06, 07)
+  description: Document review, OCR, checking originals (F-ONB-06, 07)
 - name: Portal
-  description: Cổng người mới (F-ONB-05)
+  description: New hire portal (F-ONB-05)
 - name: Mail
-  description: Thư onboarding (F-ONB-08)
+  description: Onboarding mail (F-ONB-08)
 - name: Library
-  description: Tài liệu import / export (F-ONB-22)
+  description: Imported and exported documents (F-ONB-22)
 - name: Integration
-  description: Định hướng, kế hoạch hội nhập (F-ONB-09, 10, 11)
+  description: Orientation, integration plan (F-ONB-09, 10, 11)
 - name: AI
-  description: Gợi ý AI qua AI Gateway (F-ONB-23, 26)
+  description: AI suggestions through the AI Gateway (F-ONB-23, 26)
+- name: Organization
+  description: Directory data the Onboarding screens need
+- name: Notifications
+  description: In-app notifications
 security:
 - bearerAuth: []
 paths:
@@ -363,6 +367,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /onboarding/processes/{processId}/people/{personId}:
     patch:
       tags:
@@ -571,6 +577,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AvailabilityList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -581,7 +589,7 @@ paths:
       - Assignment
       summary: Assign a step to a department or a person
       operationId: assignStep
-      description: 409 ASSIGNEE_BUSY khi người đang bận và confirmBusy=false.
+      description: 409 ASSIGNEE_BUSY when the person is busy and confirmBusy=false.
       x-roles:
       - ONB_HR
       parameters:
@@ -1056,6 +1064,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReadinessBoard'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1113,6 +1123,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessRuleViolation'
   /onboarding/cases/{caseId}/messages:
@@ -1234,7 +1246,7 @@ paths:
     get:
       tags:
       - Documents review
-      summary: Documents, fields with confidence, flags (no word "giả mạo", BR-DOC-08)
+      summary: Documents, fields with confidence, flags (never the word "forged", BR-DOC-08)
       operationId: getDocumentReview
       x-roles:
       - ONB_HR_ADMIN
@@ -1280,6 +1292,35 @@ paths:
                 $ref: '#/components/schemas/DocumentField'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/documents/{documentId}/file:
+    get:
+      tags:
+      - Documents review
+      summary: Open the uploaded file; every view is written to the audit log (NFR-SEC-03)
+      operationId: getDocumentFile
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - NEW_HIRE
+      x-scope: NEW_HIRE own | all
+      parameters:
+      - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: The file, with its own content type
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1433,7 +1474,7 @@ paths:
       - Portal
       summary: Upload a document; OCR runs (≤15 s or background)
       operationId: uploadDocument
-      description: 409 CONSENT_REQUIRED khi chưa có bản ghi đồng ý. Trả 202 nếu OCR chạy nền.
+      description: 409 CONSENT_REQUIRED without a consent record. When OCR needs more than 15 seconds the answer is still 201, with ocrPending = true, and OCR continues in the background.
       x-roles:
       - NEW_HIRE
       - ONB_HR
@@ -1608,6 +1649,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessRuleViolation'
   /onboarding/processes/{processId}/library:
@@ -1665,6 +1708,37 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /onboarding/processes/{processId}/library/{itemId}/file:
+    get:
+      tags:
+      - Library
+      summary: Download a file of the library
+      operationId: getLibraryFile
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      parameters:
+      - $ref: '#/components/parameters/ProcessId'
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The file, with its own content type
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /onboarding/processes/{processId}/exports:
     get:
       tags:
@@ -1690,6 +1764,40 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
   /onboarding/sessions:
+    get:
+      tags:
+      - Integration
+      summary: Sessions in a period
+      operationId: listSessions
+      x-roles:
+      - ONB_HR
+      - SUPPORT_STAFF
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       tags:
       - Integration
@@ -1810,13 +1918,15 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /ai/suggestions:
     post:
       tags:
       - AI
       summary: Request an AI suggestion; nothing changes until apply (BR-COM-02)
       operationId: requestAiSuggestion
-      description: Chạy với quyền người gọi (NFR-AI-06); dữ liệu nhạy cảm được che (NFR-AI-02).
+      description: Runs with the permissions of the caller (NFR-AI-06); sensitive data is masked (NFR-AI-02). 500 when AI is switched off or unavailable.
       x-roles:
       - ONB_HR
       - ONB_HR_ADMIN
@@ -1839,6 +1949,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /ai/suggestions/{suggestionId}/apply:
     post:
       tags:
@@ -1865,6 +1977,93 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /organization/departments:
+    get:
+      tags:
+      - Organization
+      summary: Departments, to choose a department by name
+      operationId: listDepartments
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: Notifications of the caller, newest first
+      operationId: listMyNotifications
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      x-scope: own
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      - name: unreadOnly
+        in: query
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /notifications/{notificationId}/read:
+    post:
+      tags:
+      - Notifications
+      summary: Mark a notification as read
+      operationId: markNotificationRead
+      x-roles:
+      - ONB_HR
+      - ONB_HR_ADMIN
+      - LINE_MANAGER
+      - BUDDY
+      - SUPPORT_STAFF
+      - SUPPORT_LEAD
+      - NEW_HIRE
+      x-scope: own
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
@@ -2037,6 +2236,12 @@ components:
         type: integer
         format: int64
   responses:
+    ServerError:
+      description: Unexpected error, or a service the operation needs is unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
     ValidationError:
       description: Request data is invalid
       content:
@@ -2082,7 +2287,7 @@ components:
       - OVERDUE
       - DONE_ON_TIME
       - DONE_LATE
-      description: Do backend tính từ dueAt, completedAt và đồng hồ máy chủ (ADR-006). Không gửi từ client.
+      description: Calculated by the backend from dueAt, completedAt, and the server clock (ADR-006). Never sent by the client.
     TimeInfo:
       type: object
       required:
@@ -2132,7 +2337,7 @@ components:
       properties:
         feature:
           type: string
-          description: Tính năng AI, ví dụ ticketSummary, prepTaskSplit, planCheck
+          description: AI feature, for example ticketSummary, prepTaskSplit, planCheck
         targetRef:
           type: string
         prompt:
@@ -2157,7 +2362,7 @@ components:
           - DISMISSED
         label:
           type: string
-          example: Gợi ý của AI
+          example: AI suggestion
         output:
           type: string
         model:
@@ -2488,7 +2693,7 @@ components:
         lowConfidenceFields:
           type: array
           items: *id001
-          description: Trường để trống vì dưới ngưỡng (BR-DOC-02)
+          description: Fields left empty because the confidence is below the threshold (BR-DOC-02)
       required:
       - added
     ProcessPerson:
@@ -2509,6 +2714,10 @@ components:
         caseId: *id003
         complete:
           type: boolean
+        phone: *id001
+        departmentId: *id003
+        managerId: *id003
+        removedReason: *id001
       required:
       - id
       - fullName
@@ -2596,12 +2805,18 @@ components:
             $ref: '#/components/schemas/OwnerStatus'
           declineReason: *id001
           ticketId: *id003
+          documentIds:
+            type: array
+            items: *id003
+          hasVariants:
+            type: boolean
           variants:
             type: array
             items:
               type: object
               properties:
                 personId: *id003
+                kind: *id001
                 value: *id001
           outcomes:
             type: array
@@ -2670,6 +2885,9 @@ components:
               - PERSON
             departmentId: *id003
             userId: *id003
+            confirmBusy:
+              type: boolean
+              default: false
           required:
           - mode
         title:
@@ -2738,7 +2956,7 @@ components:
       properties:
         result:
           type: string
-          description: Kết quả, ví dụ mã tài sản
+          description: Result, for example an asset code
         onBehalf:
           type: boolean
           default: false
@@ -2756,6 +2974,7 @@ components:
             $ref: '#/components/schemas/Actor'
           onBehalf:
             type: boolean
+          result: *id001
           acknowledgements:
             type: array
             items:
@@ -2786,7 +3005,7 @@ components:
         assigneeRef: *id001
         dueOffset:
           type: integer
-          description: Ngày làm việc so với D0
+          description: Working days relative to D0
         stepId: *id003
       required:
       - text
@@ -2807,6 +3026,9 @@ components:
           id: *id003
           text: *id001
           assignee: *id001
+          assigneeType: *id001
+          assigneeRef: *id001
+          notApplicableReason: *id001
           done:
             type: boolean
           doneBy:
@@ -2827,6 +3049,12 @@ components:
           id: *id003
           code: *id001
           title: *id001
+          kind:
+            type: string
+            enum:
+            - TASK
+            - PROVISION
+            - RECOVERY
           processName: *id001
           stepId: *id003
           status:
@@ -2852,6 +3080,8 @@ components:
                 name: *id001
                 jobTitle: *id001
                 value: *id001
+                personId: *id003
+                assetCode: *id001
           outcomes:
             type: array
             items:
@@ -2864,6 +3094,7 @@ components:
                 actor: *id001
                 action: *id001
                 at: *id005
+                note: *id001
         required:
         - id
         - title
@@ -2971,6 +3202,9 @@ components:
         person:
           $ref: '#/components/schemas/ProcessPerson'
         processId: *id003
+        startDate: *id004
+        probationEndDate: *id004
+        probationReviewDate: *id004
         phases:
           type: array
           items:
@@ -2991,6 +3225,8 @@ components:
               properties:
                 code: *id001
                 title: *id001
+                phase:
+                  $ref: '#/components/schemas/StepPhase'
                 party: *id001
                 status: *id001
             - $ref: '#/components/schemas/TimeInfo'
@@ -3111,6 +3347,9 @@ components:
       properties:
         id: *id003
         docType: *id001
+        name: *id001
+        fileName: *id001
+        supplementReason: *id001
         status:
           $ref: '#/components/schemas/DocumentStatus'
         fields:
@@ -3170,6 +3409,23 @@ components:
     PortalHome:
       type: object
       properties:
+        caseId: *id003
+        consent:
+          type: object
+          description: The notice to agree to before documents are uploaded (BR-DOC-01)
+          properties:
+            policyVersion: *id001
+            agreed:
+              type: boolean
+        policies:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id003
+              title: *id001
+              url: *id001
+              acknowledgedAt: *id005
         nextStep:
           type: object
           properties:
@@ -3186,6 +3442,7 @@ components:
               properties:
                 id: *id003
                 title: *id001
+                code: *id001
                 done:
                   type: boolean
             - $ref: '#/components/schemas/TimeInfo'
@@ -3240,7 +3497,7 @@ components:
         caseId:
           type: integer
           format: int64
-          description: Bắt buộc khi HR/HR Admin nộp thay
+          description: Required when HR or HR Admin uploads for the new hire
       required:
       - file
       - docType
@@ -3298,6 +3555,7 @@ components:
     MailSend:
       type: object
       properties:
+        templateId: *id003
         to:
           type: array
           items:
@@ -3379,6 +3637,10 @@ components:
                 type: boolean
               score:
                 type: number
+              attempts:
+                type: integer
+              passed:
+                type: boolean
       required:
       - id
       - title
@@ -3424,3 +3686,53 @@ components:
             properties:
               at: *id004
               note: *id001
+    SessionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+      required:
+      - items
+    DepartmentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id003
+              code: *id001
+              name: *id001
+      required:
+      - items
+    Notification:
+      type: object
+      properties:
+        id: *id003
+        kind: *id001
+        title: *id001
+        link: *id001
+        createdAt: *id005
+        read:
+          type: boolean
+      required:
+      - id
+      - kind
+      - title
+      - createdAt
+      - read
+    NotificationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - meta

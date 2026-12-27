@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # =============================================================================
-# compose-build.sh — Kiểm tra cấu hình và build image cho các stack compose local.
+# compose-build.sh — Checks the configuration and builds images for the local compose stacks.
 #
-# Mặc định chỉ dry-run: validate cú pháp và in service sẽ build. Thêm --build để
-# build thật. Log build lưu vào src/logs/compose-build-<thời gian>.log.
+# Dry run by default: validates the syntax and prints the services to build. Add --build to
+# really build. The build log is saved to src/logs/compose-build-<time>.log.
 #
-# Cách dùng (từ hrm/src):
+# Usage (from hrm/src):
 #   ./scripts/compose-build.sh                         # dry-run target backend
-#   ./scripts/compose-build.sh --target all --build    # build backend và web
+#   ./scripts/compose-build.sh --target all --build    # build backend and web
 #   ./scripts/compose-build.sh --target backend --build --no-cache
 #   ./scripts/compose-build.sh --target backend --build --pull
 #
-# Target: backend (mặc định) | web | all | infra | observability
-#   infra và observability không có bước build; chỉ được validate.
+# Target: backend (default) | web | all | infra | observability
+#   infra and observability have no build step; they are only validated.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -27,24 +27,24 @@ NO_CACHE=0
 PULL=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -t|--target)  TARGET="${2:?thiếu giá trị cho --target}"; shift ;;
+    -t|--target)  TARGET="${2:?missing value for --target}"; shift ;;
     -b|--build)   BUILD=1 ;;
     -n|--no-cache) NO_CACHE=1 ;;
     -p|--pull)    PULL=1 ;;
     -h|--help)    awk 'NR>1 && /^#/ && !/^# ===/ {print} /^set /{exit}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) die "Tham số không hợp lệ: $1 (xem --help)" ;;
+    *) die "Invalid argument: $1 (see --help)" ;;
   esac
   shift
 done
 
-# Danh sách file compose theo target.
+# List of compose files per target.
 stack_files() {
   case "$1" in
     infra)         echo "docker-compose.infra.yml" ;;
     backend)       echo "docker-compose.yml" ;;
     web)           echo "hrm-web/docker-compose.yml" ;;
     observability) echo "observability/docker-compose.yml" ;;
-    *)             die "Target không hợp lệ: $1 (backend|web|all|infra|observability)" ;;
+    *)             die "Invalid target: $1 (backend|web|all|infra|observability)" ;;
   esac
 }
 
@@ -54,24 +54,24 @@ case "$TARGET" in
   web)     VALIDATE=(web);         BUILD_TARGETS=(web) ;;
   infra)   VALIDATE=(infra);       BUILD_TARGETS=() ;;
   observability) VALIDATE=(observability); BUILD_TARGETS=() ;;
-  *) die "Target không hợp lệ: $TARGET (backend|web|all|infra|observability)" ;;
+  *) die "Invalid target: $TARGET (backend|web|all|infra|observability)" ;;
 esac
 
 assert_docker
 
-# 1. Validate cấu hình.
+# 1. Validate the configuration.
 for t in "${VALIDATE[@]}"; do
   COMPOSE_FILES=($(stack_files "$t"))
-  info "Validate cấu hình: $t (${COMPOSE_FILES[*]})"
+  info "Validate configuration: $t (${COMPOSE_FILES[*]})"
   if dc config --quiet; then
-    ok "Cấu hình $t hợp lệ."
+    ok "Configuration $t is valid."
   else
-    die "Cấu hình $t không hợp lệ. Kiểm tra ${COMPOSE_FILES[*]}."
+    die "Configuration $t is not valid. Check ${COMPOSE_FILES[*]}."
   fi
 done
 
 if [[ ${#BUILD_TARGETS[@]} -eq 0 ]]; then
-  info "Target $TARGET không có bước build (dùng image có sẵn). Xong."
+  info "Target $TARGET has no build step (uses ready-made images). Done."
   exit 0
 fi
 
@@ -79,21 +79,21 @@ extra=()
 [[ "$NO_CACHE" -eq 1 ]] && extra+=(--no-cache)
 [[ "$PULL" -eq 1 ]] && extra+=(--pull)
 
-# 2. Dry-run: in kế hoạch và dừng.
+# 2. Dry run: print the plan and stop.
 if [[ "$BUILD" -ne 1 ]]; then
   for t in "${BUILD_TARGETS[@]}"; do
     COMPOSE_FILES=($(stack_files "$t"))
-    info "Service sẽ build ($t):"
+    info "Services to build ($t):"
     dc config --services | sed 's/^/    - /'
-    printf '    lệnh: docker compose -f %s build' "${COMPOSE_FILES[0]}"
+    printf '    command: docker compose -f %s build' "${COMPOSE_FILES[0]}"
     [[ ${#extra[@]} -gt 0 ]] && printf ' %s' "${extra[@]}"
     echo
   done
-  ok "DRY-RUN hoàn tất, chưa build image nào. Thêm --build để build thật."
+  ok "DRY RUN complete, no image was built. Add --build to really build."
   exit 0
 fi
 
-# 3. Build thật, ghi log ra file.
+# 3. Real build, log written to a file.
 LOG_DIR="logs"
 mkdir -p "$LOG_DIR"
 LOG_FILE="${LOG_DIR}/compose-build-$(date +%Y%m%d-%H%M%S).log"
@@ -103,12 +103,12 @@ for t in "${BUILD_TARGETS[@]}"; do
   info "Build $t (log: $LOG_FILE)..."
   start=$(date +%s)
   if dc build ${extra[@]+"${extra[@]}"} >>"$LOG_FILE" 2>&1; then
-    ok "BUILD $t thành công sau $(( $(date +%s) - start ))s."
+    ok "BUILD $t succeeded after $(( $(date +%s) - start ))s."
   else
     rc=$?
-    printf '\033[31m[ERROR]\033[0m BUILD %s THẤT BẠI (exit %s). 50 dòng log cuối:\n' "$t" "$rc" >&2
+    printf '\033[31m[ERROR]\033[0m BUILD %s FAILED (exit %s). Last 50 log lines:\n' "$t" "$rc" >&2
     tail -n 50 "$LOG_FILE" >&2
-    die "Log đầy đủ: $SRC_ROOT/$LOG_FILE"
+    die "Full log: $SRC_ROOT/$LOG_FILE"
   fi
 done
 

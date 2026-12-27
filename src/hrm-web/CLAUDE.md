@@ -2,45 +2,45 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Lệnh thường dùng
+## Common commands
 
-Chạy trong thư mục `hrm/src/hrm-web` (dùng npm, có `package-lock.json`):
+Run in the folder `hrm/src/hrm-web` (uses npm, has `package-lock.json`):
 
-- `npm install` — cài dependency
-- `npm run dev` — dev server Vite có HMR
-- `npm run build` — `tsc -b` rồi `vite build`; dùng để kiểm tra kiểu trước khi commit
-- `npm run lint` — ESLint cho toàn bộ project
-- `npm run preview` — xem bản build
+- `npm install` — install dependencies
+- `npm run dev` — Vite dev server with HMR
+- `npm run build` — `tsc -b` then `vite build`; use it to check types before committing
+- `npm run lint` — ESLint for the whole project
+- `npm run preview` — preview the build
 
-Chưa có script test và chưa có framework test trong `package.json`. Không có lệnh chạy một test đơn lẻ để ghi lại; nếu thêm test, cập nhật mục này.
+There is no test script and no test framework in `package.json`yet. There is no single-test command to record; if tests are added, update this section.
 
-## Vị trí trong repo
+## Location in the repository
 
-- Git repo nằm ở `hrm/` (không phải `hrm-web/`). Lệnh `git` chạy từ `hrm/` hoặc thư mục con đều hoạt động.
-- Đây là frontend React (Vite, TypeScript) của HRM. Backend là .NET, nằm cạnh trong `hrm/src/` (`HRM.slnx`; `Host/HRM.Api`, `Host/HRM.AppHost`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — xem `hrm/src/README.md`). Hạ tầng PostgreSQL 18, Redis, Qdrant và stack quan sát chạy qua `hrm/src/docker-compose.yml`.
-- Tài liệu nghiệp vụ và yêu cầu nằm ở `hrm/` (`01-prd.md`, `requirements/`, `onboarding/`, `offboarding/`, `ticket/`, `infringement/`). Đọc các file này trước khi thiết kế màn hình mới.
+- The Git repository is at `hrm/` (not `hrm-web/`). Commands `git` run from `hrm/` or any subfolder work.
+- This is the React frontend (Vite, TypeScript) of HRM. The backend is .NET, located next to it in `hrm/src/` (`HRM.slnx`; `Host/HRM.Api`, `Host/HRM.AppHost`, `Shared/`, `Platform/`, `Modules/`, `Tests/` — see `hrm/src/README.md`). PostgreSQL 18, Redis, Qdrant and the observability stack run through `hrm/src/docker-compose.yml`.
+- Business documents and requirements are in `hrm/` (`01-prd.md`, `requirements/`, `onboarding/`, `offboarding/`, `ticket/`, `infringement/`). Read these files before designing a new screen.
 
-## Kiến trúc frontend
+## Frontend architecture
 
-Cấu trúc và quy tắc ranh giới: xem [README.md](README.md) (ADR-018, theo kiến trúc Strata). Tóm tắt:
+Structure and boundary rules: see [README.md](README.md) (ADR-018, following the Strata architecture). Summary:
 
-- Entry `src/main.tsx` → `app/app.tsx` (`AppProviders`: TanStack Query + toast, `RouterProvider`). Router gốc `app/router.tsx` ghép `modules/<module>/routes.ts` (lazy-load).
+- Entry `src/main.tsx` → `app/app.tsx` (`AppProviders`: TanStack Query + toast, `RouterProvider`). The root router `app/router.tsx` combines `modules/<module>/routes.ts` (lazy-load).
 - `config/` (api, roles, demo-clock), `styles/index.css` (token HRM), `layout/shell/app-shell.tsx`.
-- `shared/`: `components/ui` (shadcn), `components` (badge, primitives, toast, assistant-chat), `lib` (dates, time-status, store mock, `cn`), `api` (http-client, ProblemDetails), `process-engine` (engine dùng chung ONB/OFB qua `ProcessConfig`, ADR-009), `journey-tracker`.
-- `modules/onboarding`, `modules/offboarding`, `modules/tickets` khớp `hrm/src/Modules`. Mỗi module: `routes.ts`, `api/`, `models/`, `hooks/`, `config/`, `services/` (store mock), `mocks/` (dữ liệu prototype ver-2), `features/<feature>/presentation/`.
-- Luật import (ESLint `no-restricted-imports`): `shared/` không import `modules/`, `layout/`, `app/`; module không import module khác.
-- Dữ liệu hiện là mock (`shared/lib/store.ts`, `useSyncExternalStore`); khi nối API thay bằng hook TanStack Query trong `modules/<module>/hooks`, giữ nguyên props của trang. Đồng hồ demo ở `config/demo-clock.config.ts`; mục tiêu V1 hạn và trạng thái thời gian lấy từ server.
-- Alias `@/` → `src/`, khai báo ở `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`; `components.json` (shadcn) trỏ `ui` → `@/shared/components/ui`, css → `src/styles/index.css`.
-- UI: shadcn `base-nova` trên `@base-ui/react`, Tailwind v4 qua `@tailwindcss/vite` (không có `tailwind.config`). Đã dùng: `react-router-dom`, `lucide-react`, `@tanstack/react-query`. Đã khai báo nhưng chưa dùng: `@reduxjs/toolkit`/`react-redux`, `@microsoft/signalr`, `@xyflow/react`, `recharts`, `react-hook-form` + `zod`.
-- `node_modules` cài trên Windows: `vite build` không chạy được trong VM Linux (thiếu binding rolldown); kiểm tra bằng `npx tsc -b` và `npx eslint .`, build trên Windows.
+- `shared/`: `components/ui` (shadcn), `components` (badge, primitives, toast, assistant-chat), `lib` (dates, time-status, store mock, `cn`), `api` (http-client, ProblemDetails), `process-engine` (engine shared by ONB/OFB through `ProcessConfig`, ADR-009), `journey-tracker`.
+- `modules/onboarding`, `modules/offboarding`, `modules/tickets` matches `hrm/src/Modules`. Each module: `routes.ts`, `api/`, `models/`, `hooks/`, `config/`, `services/` (store mock), `mocks/` (ver-2 prototype data), `features/<feature>/presentation/`.
+- Import rules (ESLint `no-restricted-imports`): `shared/` does not import `modules/`, `layout/`, `app/`; a module does not import another module.
+- Data is currently mocked (`shared/lib/store.ts`, `useSyncExternalStore`); when connecting the API, replace it with TanStack Query hooks in `modules/<module>/hooks`and keep the page props unchanged. The demo clock is in `config/demo-clock.config.ts`; in the V1 target, deadlines and time status come from the server.
+- Alias `@/` → `src/`, declared in `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`; `components.json` (shadcn) points to `ui` → `@/shared/components/ui`, css → `src/styles/index.css`.
+- UI: shadcn `base-nova` on `@base-ui/react`, Tailwind v4 through `@tailwindcss/vite` (there is no `tailwind.config`). In use: `react-router-dom`, `lucide-react`, `@tanstack/react-query`. Declared but not used yet: `@reduxjs/toolkit`/`react-redux`, `@microsoft/signalr`, `@xyflow/react`, `recharts`, `react-hook-form` + `zod`.
+- `node_modules` installed on Windows: `vite build` does not run in a Linux VM (missing rolldown binding); check with `npx tsc -b` and `npx eslint .`, build on Windows.
 
-## API model và dữ liệu test
+## API models and test data
 
-- Không viết tay type TypeScript cho DTO của backend. Sinh bằng `tools/api_sync` theo `../../CLAUDE.md` mục 12.
-- Type sinh ra nằm ở `src/shared/api/generated/api-models.ts`. Không sửa tay file này và thư mục `.api-sync/` của nó.
-- Import type từ `@/shared/api/generated/api-models` trong `modules/<module>/api/*.api.ts`, không import trực tiếp trong component.
-- Dữ liệu test cho backend không ghi vào `src/shared/api/generated/mocks`; xem mục 12.2 trong `../../CLAUDE.md`.
+- Do not hand-write TypeScript types for backend DTOs. Generate them with `tools/api_sync` following `../../CLAUDE.md` section 12.
+- Generated types are in `src/shared/api/generated/api-models.ts`. Do not edit this file by hand, nor the folder `.api-sync/` that belongs to it.
+- Import types from `@/shared/api/generated/api-models` in `modules/<module>/api/*.api.ts`, not directly in components.
+- Backend test data is not written to `src/shared/api/generated/mocks`; see section 12.2 in `../../CLAUDE.md`.
 
-## Thiết kế UI
+## UI design
 
-Quy tắc màu, token, trạng thái ticket và component nằm ở `../../../CLAUDE.md` và `../../../design/ui-ux/CLAUDE.md` (thư mục gốc `human-resource/`). Không sao chép lại vào đây. Hai file đó mâu thuẫn về bảng màu: file gốc nói màu đỏ VSF, còn `design/ui-ux/CLAUDE.md` nói ứng dụng HRM dùng violet/sapphire và thay thế bảng đỏ. `src/index.css` theo `design/ui-ux/CLAUDE.md` (violet/sapphire); biến shadcn được ánh xạ sang token HRM.
+Rules for colors, tokens, ticket statuses and components are in `../../../CLAUDE.md` and `../../../design/ui-ux/CLAUDE.md` (root folder `human-resource/`). Do not copy them here. The two files disagree on the palette: the root file specifies VSF red, while `design/ui-ux/CLAUDE.md` says the HRM application uses violet/sapphire and replaces the red palette. `src/index.css` theo `design/ui-ux/CLAUDE.md` (violet/sapphire); shadcn variables are mapped to HRM tokens.

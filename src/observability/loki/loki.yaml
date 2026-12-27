@@ -1,4 +1,4 @@
-# Loki đơn tiến trình, nhận log OTLP ở /otlp (Loki 3).
+# Single-process Loki, receives OTLP logs at /otlp (Loki 3).
 auth_enabled: false
 
 server:

@@ -15,21 +15,5 @@ internal static class DueDateCalculator
     }
 
     /// <summary>Adds (or subtracts, if negative) Monday–Friday working days. The start date is unchanged if offset = 0.</summary>
-    public static DateOnly AddWorkingDays(DateOnly start, int days)
-    {
-        var current = start;
-        var step = days >= 0 ? 1 : -1;
-        var remaining = Math.Abs(days);
-
-        while (remaining > 0)
-        {
-            current = current.AddDays(step);
-            if (current.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
-            {
-                remaining--;
-            }
-        }
-
-        return current;
-    }
+    public static DateOnly AddWorkingDays(DateOnly start, int days) => WorkingDays.Add(start, days);
 }

@@ -6,6 +6,6 @@ namespace HRM.Onboarding.Features.UpdatePrepTask;
 
 /// <summary>
 /// Updates a preparation task: complete, reopen, "Not applicable" (with a reason, BR-ONB-04), change the responsible party.
-/// Operation <c>updatePrepTask</c>. Assignees updating their own tasks is not yet supported: HR only for now.
+/// Operation <c>updatePrepTask</c>. The assignee may only complete, reopen or comment their own task.
 /// </summary>
 internal sealed record UpdatePrepTaskCommand(long PrepTaskId, PrepTaskPatch Patch) : ICommand<PrepTaskResponse>;

@@ -8,64 +8,66 @@ import { StatusBadge } from "@/shared/components/status-badge"
 import { useToast } from "@/shared/components/toast"
 
 const ATT0 = [
-  { name: "Phạm Thu Trang", pos: "Chuyên viên tuyển dụng", mode: "Trực tiếp", on: true },
-  { name: "Đặng Quốc Huy", pos: "Kế toán thuế", mode: "Trực tuyến · TP.HCM", on: true },
-  { name: "Trương Gia Bảo", pos: "Thiết kế UI", mode: "Trực tiếp (bù buổi 17/11)", on: false },
+  { name: "Phạm Thu Trang", pos: "Recruitment Specialist", mode: "In person", on: true },
+  { name: "Đặng Quốc Huy", pos: "Tax Accountant", mode: "Online · Ho Chi Minh City", on: true },
+  { name: "Trương Gia Bảo", pos: "UI Design", mode: "In person (makes up for the 17/11 session)", on: false },
 ]
 const RES0 = [
   { name: "Lý Minh Khang", score: 9, tries: 1, ok: true },
   { name: "Nguyễn Văn Phúc", score: 7, tries: 1, ok: false },
   { name: "Hoàng Thị Yến", score: 6, tries: 2, ok: false },
 ]
-const SESSIONS = [
-  ["Định hướng hội nhập", "18/11/2026 09:00 · 3 người"],
-  ["Đào tạo hội nhập: quy trình nội bộ", "20/11/2026 13:30 · 5 người"],
-  ["Định hướng hội nhập (bù)", "25/11/2026 09:00 · chưa có người"],
+const SESSIONS: [string, string][] = [
+  ["Orientation", "18/11/2026 09:00 · 3 people"],
+  ["Integration training: internal procedures", "20/11/2026 13:30 · 5 people"],
+  ["Orientation (make-up)", "25/11/2026 09:00 · no attendees yet"],
 ]
 const th = "h-10 px-3 font-semibold"
 
-/** P-ONB-07 Định hướng, đào tạo hội nhập (UC-ONB-08): điểm danh, bài thu hoạch, kết quả (BR-ONB-13). */
+/** P-ONB-07 Orientation and integration training (UC-ONB-08): attendance, quiz, results (BR-ONB-13). */
 export function SessionsPage() {
   const toast = useToast()
   const [att, setAtt] = React.useState(ATT0)
   const [saved, setSaved] = React.useState(false)
   const [res, setRes] = React.useState(RES0)
   const [ai, setAi] = React.useState(true)
+  const [sessions, setSessions] = React.useState(SESSIONS)
   const n = att.filter((a) => a.on).length
 
   return (
     <Page>
-      <PageHeader breadcrumb="Onboarding › Định hướng, đào tạo" title="Định hướng, đào tạo hội nhập" description="Điểm danh buổi định hướng; người có mặt nhận bài thu hoạch, người vắng được xếp buổi bù. Chưa đạt sau 2 lần thì báo HR và quản lý (BR-ONB-13)." />
-      {ai && (
-        <AiSuggestion
-          applyLabel="Tạo buổi 01/12/2026 09:00"
-          onApply={() => {
-            toast("Đã tạo buổi định hướng 01/12/2026 09:00 và mời 3 người.")
-            setAi(false)
-          }}
-          onDismiss={() => setAi(false)}
-        >
-          Đợt 01/12/2026 có 3 người mới chưa được xếp buổi định hướng. Phòng họp A3 còn trống sáng 01/12.
-        </AiSuggestion>
-      )}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <PageHeader breadcrumb="Onboarding › Orientation, training" title="Orientation and integration training" description="Take attendance, assign quizzes and track results (UC-ONB-08). Pass mark 80%, up to 2 retakes (BR-ONB-13)." />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
-          <Panel title="Điểm danh · Định hướng hội nhập · 18/11/2026 09:00" bodyClassName="p-0">
-            <table className="w-full text-left">
+          <Panel
+            title={
+              <>
+                Orientation · 18/11/2026 09:00 – 11:30
+                <span className="hrm-caption block font-normal">Sen Room, floor 3, Building A · online for Ho Chi Minh City · host: Mai Phương</span>
+              </>
+            }
+            actions={
+              <StatusBadge tone="processing" icon={Clock}>
+                Tomorrow
+              </StatusBadge>
+            }
+            bodyClassName="relative overflow-x-auto p-0"
+          >
+            <table className="w-full min-w-[680px] text-left" aria-label="Attendee list">
               <thead>
                 <tr className="border-b border-stroke2 text-[12px] text-fg3">
-                  <th className={th}>Có mặt</th>
-                  <th className={th}>Người mới</th>
-                  <th className={th}>Vị trí</th>
-                  <th className={th}>Hình thức</th>
-                  <th className={th}>Bài thu hoạch</th>
+                  <th className={th}>Arrive at</th>
+                  <th className={th}>New hire</th>
+                  <th className={th}>Position</th>
+                  <th className={th}>Format</th>
+                  <th className={th}>Quiz</th>
                 </tr>
               </thead>
               <tbody>
                 {att.map((a, i) => (
                   <tr key={a.name} className="border-b border-stroke2 last:border-0">
                     <td className="px-3 py-2">
-                      <Checkbox aria-label={`Có mặt: ${a.name}`} checked={a.on} disabled={saved} onChange={(e) => setAtt((x) => x.map((y, j) => (j === i ? { ...y, on: e.target.checked } : y)))} />
+                      <Checkbox aria-label={`Present: ${a.name}`} checked={a.on} disabled={saved} onChange={(e) => setAtt((x) => x.map((y, j) => (j === i ? { ...y, on: e.target.checked } : y)))} />
                     </td>
                     <td className="px-3 py-2 font-semibold">{a.name}</td>
                     <td className="px-3 py-2">{a.pos}</td>
@@ -74,45 +76,46 @@ export function SessionsPage() {
                       {saved ? (
                         a.on ? (
                           <StatusBadge tone="processing" icon={Clock}>
-                            Đã gán · hạn 21/11/2026
+                            Assigned · due 21/11/2026
                           </StatusBadge>
                         ) : (
                           <StatusBadge tone="pending" icon={CalendarDays}>
-                            Xếp buổi 25/11/2026
+                            Schedule for the 25/11/2026 session
                           </StatusBadge>
                         )
                       ) : (
-                        <span className="hrm-caption">Gán khi lưu điểm danh</span>
+                        <span className="hrm-caption">Assigned when attendance is saved</span>
                       )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className="flex items-center gap-2 border-t border-stroke2 px-4 py-3">
-              <span className="hrm-caption flex-1">{saved ? "Đã lưu điểm danh." : `${n} có mặt · ${att.length - n} vắng`}</span>
+            <div className="flex flex-wrap items-center gap-2 border-t border-stroke2 px-4 py-3">
+              <span className="hrm-caption flex-1">{saved ? "Attendance saved." : `${n} present · ${att.length - n} absent`}</span>
               <Button
                 disabled={saved}
                 onClick={() => {
                   setSaved(true)
                   const off = att.filter((a) => !a.on)
-                  toast(`Đã lưu. ${n} người nhận bài thu hoạch hạn 21/11/2026${off.length ? `; ${off.map((a) => a.name).join(", ")} được xếp buổi 25/11/2026` : ""}.`)
+                  toast(`Saved. ${n} people received the quiz due 21/11/2026${off.length ? `; ${off.map((a) => a.name).join(", ")} scheduled for the 25/11/2026 session` : ""}.`)
                 }}
               >
-                Lưu điểm danh
+                <Check />
+                Save attendance and assign quiz
               </Button>
             </div>
           </Panel>
-          <Panel title="Kết quả bài thu hoạch · đạt từ 80%, tối đa 3 lần" bodyClassName="p-0">
-            <table className="w-full text-left">
+          <Panel title="Quiz results · session 03/11/2026" bodyClassName="relative overflow-x-auto p-0">
+            <table className="w-full min-w-[640px] text-left" aria-label="Quiz results">
               <thead>
                 <tr className="border-b border-stroke2 text-[12px] text-fg3">
-                  <th className={th}>Người mới</th>
-                  <th className={th}>Điểm</th>
-                  <th className={th}>Lần làm</th>
-                  <th className={th}>Kết quả</th>
+                  <th className={th}>New hire</th>
+                  <th className={th}>Score</th>
+                  <th className={th}>Attempt</th>
+                  <th className={th}>Results</th>
                   <th className={th}>
-                    <span className="sr-only">Hành động</span>
+                    <span className="sr-only">Action</span>
                   </th>
                 </tr>
               </thead>
@@ -127,20 +130,20 @@ export function SessionsPage() {
                     <td className="px-3 py-2">
                       {r.ok ? (
                         <StatusBadge tone="approved" icon={Check}>
-                          Đạt
+                          Met
                         </StatusBadge>
                       ) : (
                         <StatusBadge tone="rejected" icon={X}>
-                          Chưa đạt
+                          Not met
                         </StatusBadge>
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">
                       {!r.ok &&
                         (r.tries >= 2 ? (
-                          <Button variant="outline" size="sm" onClick={() => toast(`Đã báo HR và quản lý: ${r.name} chưa đạt sau 2 lần (BR-ONB-13).`, "info")}>
+                          <Button variant="outline" size="sm" onClick={() => toast(`HR and the manager were notified: ${r.name} did not pass after 2 attempts (BR-ONB-13).`, "info")}>
                             <Bell />
-                            Báo HR và quản lý
+                            Notify HR and the manager
                           </Button>
                         ) : (
                           <Button
@@ -148,10 +151,10 @@ export function SessionsPage() {
                             size="sm"
                             onClick={() => {
                               setRes((x) => x.map((y, j) => (j === i ? { ...y, tries: y.tries + 1 } : y)))
-                              toast(`Đã mở lần làm thứ ${r.tries + 1} cho ${r.name}.`, "info")
+                              toast(`Opened attempt ${r.tries + 1} for ${r.name}.`, "info")
                             }}
                           >
-                            Cho làm lại
+                            Allow retake
                           </Button>
                         ))}
                     </td>
@@ -161,16 +164,31 @@ export function SessionsPage() {
             </table>
           </Panel>
         </div>
-        <Panel title="Buổi sắp tới">
-          <ul className="flex flex-col gap-3">
-            {SESSIONS.map(([t, m]) => (
-              <li key={t + m}>
-                <div className="font-semibold">{t}</div>
-                <div className="hrm-caption">{m}</div>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        <aside className="flex flex-col gap-4">
+          {ai && (
+            <AiSuggestion
+              applyLabel="Create session 01/12/2026"
+              onApply={() => {
+                toast("Orientation session created for 01/12/2026 09:00 and 3 people invited.")
+                setSessions((x) => [...x, ["Orientation", "01/12/2026 09:00 · 3 people"]])
+                setAi(false)
+              }}
+              onDismiss={() => setAi(false)}
+            >
+              In the week of 30/11, 3 people start in Hanoi (Nguyễn Hoàng Nam, Hồ Ngọc Ánh and a new case). Consider one orientation session on 01/12/2026 at 09:00 instead of separate sessions.
+            </AiSuggestion>
+          )}
+          <Panel title="Upcoming sessions">
+            <ul className="flex flex-col gap-3">
+              {sessions.map(([t, m]) => (
+                <li key={t + m}>
+                  <div className="font-semibold">{t}</div>
+                  <div className="hrm-caption">{m}</div>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </aside>
       </div>
     </Page>
   )

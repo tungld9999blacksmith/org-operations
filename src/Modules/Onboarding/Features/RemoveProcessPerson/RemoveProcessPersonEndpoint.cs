@@ -19,5 +19,6 @@ internal sealed class RemoveProcessPersonEndpoint : IEndpoint
                 })
             .WithName("removeProcessPerson")
             .WithTags("Processes")
+            .Produces<ProcessPersonResponse>()
             .RequireAuthorization();
 }

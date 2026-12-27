@@ -1,13 +1,13 @@
-# Stack quan sát (ADR-020). Mọi tín hiệu đi qua OpenTelemetry:
+# Observability stack (ADR-020). All signals go through OpenTelemetry:
 #   app (OTLP) → otel-collector → Tempo (trace) · Loki (log) · Prometheus (metric) → Grafana
-#                              └→ Aspire dashboard (container) để giữ trải nghiệm Aspire khi chạy bằng docker.
-# File này là project riêng (hrm-observability), không nằm trong compose của backend.
-# Collector join network "hrm-net" để đọc metric postgres/redis và nhận OTLP từ hrm-api. Chạy docker-compose.infra.yml trước.
-# Hướng dẫn: ../../technical-notebook/RUN_LOCAL_DEBUG_OBSERVABILITY.md
+#                              └→ Aspire dashboard (container) to keep the Aspire experience when running in docker.
+# This file is a separate project (hrm-observability), not part of the backend compose.
+# Collector join network "hrm-net" to read postgres/redis metrics and receive OTLP from hrm-api. Run docker-compose.infra.yml first.
+# Guide: ../../technical-notebook/RUN_LOCAL_DEBUG_OBSERVABILITY.md
 #
-# Chạy (từ thư mục hrm/src):  docker compose -f observability/docker-compose.yml up -d
-# Langfuse (quan sát AI agent): thêm --profile langfuse và đặt OTELCOL_EXTRA_CONFIG=/etc/otelcol/langfuse.yaml (xem .env.example)
-# Tag image cố định, không dùng latest. Kiểm tra lại tag trước khi nâng cấp.
+# Run (from the hrm/src folder):  docker compose -f observability/docker-compose.yml up -d
+# Langfuse (AI agent observability): add --profile langfuse and set OTELCOL_EXTRA_CONFIG=/etc/otelcol/langfuse.yaml (see .env.example)
+# Pinned image tags, never latest. Check the tags again before upgrading.
 name: hrm-observability
 
 include:
@@ -16,7 +16,7 @@ include:
 services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.143.0
-    # Cấu hình gốc + cấu hình bổ sung (mặc định rỗng; bật Langfuse thì trỏ tới langfuse.yaml).
+    # Base configuration + extra configuration (empty by default; point it to langfuse.yaml to enable Langfuse).
     command: ["--config=/etc/otelcol/config.yaml", "--config=${OTELCOL_EXTRA_CONFIG:-/etc/otelcol/empty.yaml}"]
     volumes:
       - ./otel-collector:/etc/otelcol:ro
@@ -27,7 +27,7 @@ services:
       LANGFUSE_OTLP_AUTH: ${LANGFUSE_OTLP_AUTH:-cGstbGYtaHJtLWRldjpzay1sZi1ocm0tZGV2}
     ports:
       - "127.0.0.1:4317:4317"     # OTLP gRPC (app .NET)
-      - "127.0.0.1:4318:4318"     # OTLP HTTP (trình duyệt, có CORS)
+      - "127.0.0.1:4318:4318"     # OTLP HTTP (browser, with CORS)
       - "127.0.0.1:13133:13133"   # health check
     networks:
       - default
@@ -41,7 +41,7 @@ services:
   tempo:
     image: grafana/tempo:2.9.0
     command: ["-config.file=/etc/tempo/tempo.yaml"]
-    user: "0"   # dev: ghi volume không cần chown
+    user: "0"   # dev: write to the volume without chown
     volumes:
       - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
       - tempo-data:/var/tempo
@@ -63,9 +63,9 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=7d
-      - --web.enable-otlp-receiver          # nhận metric OTLP từ collector
-      - --web.enable-remote-write-receiver  # nhận metric span/service graph từ Tempo
-      - --enable-feature=exemplar-storage   # exemplar → nhảy từ metric sang trace
+      - --web.enable-otlp-receiver          # receive OTLP metrics from the collector
+      - --web.enable-remote-write-receiver  # receive span/service graph metrics from Tempo
+      - --enable-feature=exemplar-storage   # exemplars → jump from metric to trace
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -90,7 +90,7 @@ services:
       - prometheus
 
   aspire-dashboard:
-    # Aspire dashboard chạy độc lập: UI http://localhost:18888, nhận OTLP ở 18889 (từ collector).
+    # Standalone Aspire dashboard: UI http://localhost:18888, receives OTLP on 18889 (from the collector).
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
     environment:
       DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"

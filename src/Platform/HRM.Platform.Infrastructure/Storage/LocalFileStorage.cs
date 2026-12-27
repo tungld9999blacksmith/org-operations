@@ -63,7 +63,7 @@ internal sealed class LocalFileStorage : IFileStorage
         var full = Path.GetFullPath(Path.Combine(_root, fileKey));
         if (!full.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Đường dẫn tệp nằm ngoài thư mục lưu trữ.");
+            throw new InvalidOperationException("The file path is outside the storage folder.");
         }
 
         return full;

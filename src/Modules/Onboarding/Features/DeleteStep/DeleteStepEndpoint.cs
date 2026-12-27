@@ -18,5 +18,6 @@ internal sealed class DeleteStepEndpoint : IEndpoint
                 })
             .WithName("deleteStep")
             .WithTags("Processes")
+            .Produces(StatusCodes.Status204NoContent)
             .RequireAuthorization();
 }

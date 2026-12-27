@@ -20,7 +20,7 @@ internal sealed class ListProcessesHandler(
     {
         if (!OnboardingAccess.CanView(currentUser))
         {
-            return Result<ProcessPageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("xem danh sách process"));
+            return Result<ProcessPageResponse>.Failure(ErrorCodes.AccessDenied, OnboardingAccess.Denied("view the process list"));
         }
 
         ProcessStatus? status = null;
@@ -35,6 +35,6 @@ internal sealed class ListProcessesHandler(
         var items = page.Items.Select(ProcessMapper.ToSummary).ToList();
         return Result<ProcessPageResponse>.Success(new ProcessPageResponse(
             items,
-            ProcessMapper.ToPageMeta(request.Page, request.PageSize, page.TotalItems)));
+            PageMeta.Of(request.Page, request.PageSize, page.TotalItems)));
     }
 }

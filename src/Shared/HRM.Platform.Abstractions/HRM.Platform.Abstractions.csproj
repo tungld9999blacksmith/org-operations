@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Port cho ràng buộc hạ tầng và hợp đồng chung giữa module với host. Adapter nằm ở Platform/. -->
+  <!-- Ports for infrastructure constraints and shared contracts between modules and the host. Adapters are in Platform/. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="MediatR" Version="15.0.0" />
-    <!-- Abstraction AI (IChatClient, IEmbeddingGenerator) để Features dùng mà không biết nhà cung cấp (ADR-019). -->
-    <!-- 10.11.0: bằng phiên bản ModelContextProtocol.Core 2.4.0 yêu cầu; 10.9.0 gây NU1605 (downgrade) khi restore. -->
+    <!-- AI abstractions (IChatClient, IEmbeddingGenerator) so Features can use AI without knowing the provider (ADR-019). -->
+    <!-- 10.11.0: the version required by ModelContextProtocol.Core 2.4.0; 10.9.0 causes NU1605 (downgrade) on restore. -->
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
-    <!-- Attribute [McpServerToolType]/[McpServerTool] cho file Tool trong slice (ADR-019). -->
+    <!-- Attribute [McpServerToolType]/[McpServerTool] for Tool files in slices (ADR-019). -->
     <PackageReference Include="ModelContextProtocol.Core" Version="2.4.0" />
   </ItemGroup>
 

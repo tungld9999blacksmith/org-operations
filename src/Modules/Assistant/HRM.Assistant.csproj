@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Module Assistant: Gợi ý AI có kiểm duyệt (HITL), agent Semantic Kernel, công bố agent qua A2A, RAG trên ChromaDB. -->
-  <!-- Một class library, năm thư mục: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
+  <!-- Assistant module: reviewed AI suggestions (HITL), Semantic Kernel agents, agents published over A2A, RAG on ChromaDB. -->
+  <!-- One class library, five folders: Domain, Interfaces, Common, Infrastructure, Features (ADR-018). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -14,7 +14,7 @@
     <ProjectReference Include="..\..\Shared\HRM.SharedKernel\HRM.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
     <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
-    <!-- Chỉ Infrastructure của Assistant dùng Semantic Kernel / A2A; Features dùng IChatClient, IKnowledgeIndex. -->
+    <!-- Only the Assistant Infrastructure uses Semantic Kernel / A2A; Features use IChatClient, IKnowledgeIndex. -->
     <ProjectReference Include="..\\..\\Platform\\HRM.Platform.AI\\HRM.Platform.AI.csproj" />
   </ItemGroup>
 </Project>

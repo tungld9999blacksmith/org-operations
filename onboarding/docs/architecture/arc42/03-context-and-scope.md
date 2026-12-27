@@ -5,8 +5,8 @@
 ```mermaid
 flowchart LR
     hr(["HR Onboarding / HR Admin"])
-    nh(["Người mới"])
-    mg(["Quản lý / Buddy"])
+    nh(["New hire"])
+    mg(["Manager / Buddy"])
     so(["Support staff / lead"])
     sys["HRM · Onboarding<br/><i>[Software System]</i>"]
     sso["SSO<br/><i>[External]</i>"]
@@ -28,33 +28,33 @@ flowchart LR
     style ai fill:#999,color:#fff
 ```
 
-Chi tiết: [C1 — System Context](../c4/01-system-context.md).
+Details: [C1 — System Context](../c4/01-system-context.md).
 
 ## 3.2 Business Scope
 
 | Inside HRM · Onboarding | Outside V1 scope |
 |---|---|
-| Mẫu, process, chặng, khác nhau theo người, checklist chuẩn bị | Offer, tuyển dụng |
-| Chỉ định, ticket thực hiện, kết quả cần đạt, Sổ cấp phát | Kho tài sản, cấp quyền IT tự động |
-| Hạn, trạng thái thời gian, nhắc, leo thang | Đọc lịch Outlook/Teams |
-| Cổng người mới, giấy tờ, OCR, đối chiếu | Kiểm tra lý lịch, chữ ký số |
-| Thư (người bấm gửi), theo dõi chung | Nội dung khoá học, đánh giá thử việc |
+| Templates, processes, steps, values per person, preparation checklist | Offer, recruitment |
+| Assignment, execution tickets, expected results, Asset ledger | Asset warehouse, automatic IT access provisioning |
+| Deadlines, time status, reminders, escalation | Reading Outlook/Teams calendars |
+| New hire portal, documents, OCR, verification | Background checks, digital signature |
+| Letters (a person clicks send), shared tracking | Course content, probation review |
 
 ## 3.3 Business interfaces
 
 | Actor | Input | Output |
 |---|---|---|
-| HR Onboarding | Process, chặng, chỉ định, ticket, thư | Bảng theo dõi, trạng thái thời gian, tài liệu đã export |
-| HR Admin | Xác nhận trường, chấp nhận, đối chiếu | Hồ sơ đã chấp nhận, giá trị OCR gốc và cuối |
-| Người mới | Đồng ý dữ liệu, giấy tờ, xác nhận | Việc cần làm, lịch, thông tin ngày đầu |
-| Support staff / lead | Chấp nhận/từ chối, phân công, done, mã tài sản | Ticket có mô tả, bảng theo người, hạn |
-| eHiring (V1: file) | Dữ liệu offer | — |
-| Email / Teams | — | Thư, thông báo, nhắc |
+| HR Onboarding | Processes, steps, assignment, tickets, letters | Tracking board, time status, exported documents |
+| HR Admin | Confirmed fields, acceptance, verification | Accepted case, original and final OCR values |
+| New hire | Data consent, documents, confirmations | Tasks, schedule, day-one information |
+| Support staff / lead | Accept/decline, assign, done, asset code | Ticket with description, table per person, deadline |
+| eHiring (V1: file) | Offer data | — |
+| Email / Teams | — | Letters, notifications, reminders |
 
 ## 3.4 Technical context
 
-Trình duyệt ↔ Backend API: HTTPS, REST/JSON, token OIDC từ SSO (nhân viên) hoặc tài khoản tạm (người mới). Backend ↔ Database: kết nối TLS trong mạng nội bộ. Backend ↔ File Storage: HTTPS, URL ký ngắn hạn. Backend/Worker ↔ Email/Teams: SMTP hoặc Microsoft Graph. Backend ↔ OCR/AI: HTTPS qua AI Gateway sau khi che dữ liệu. eHiring: nhập file ở V1, điểm nối API sau (NFR-INT-01).
+Browser ↔ Backend API: HTTPS, REST/JSON, OIDC token from the SSO (employees) or a temporary account (new hires). Backend ↔ Database: TLS connection in the internal network. Backend ↔ File Storage: HTTPS, short-lived signed URLs. Backend/Worker ↔ Email/Teams: SMTP or Microsoft Graph. Backend ↔ OCR/AI: HTTPS through the AI Gateway after data is masked. eHiring: file import in V1, API connection point later (NFR-INT-01).
 
 ## 3.5 Status boundary
 
-Chỉ có prototype HTML tĩnh. Mọi tích hợp, xác thực, lưu trữ là thiết kế mục tiêu.
+Only a static HTML prototype exists. All integrations, authentication, and storage are target design.

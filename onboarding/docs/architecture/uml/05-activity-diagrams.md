@@ -13,7 +13,7 @@ flowchart TD
     people --> steps["HR: edit steps, times, places, per-person values"]
     steps --> owners["HR: assign each step to a department or a person"]
     owners --> preview["HR: preview as the new hire (M-ONB-02)"]
-    preview --> publish["HR: click Phát hành"]
+    preview --> publish["HR: click Publish"]
     publish --> check{"API: BR-ONB-16 checks pass and no open case for the same email (BR-ONB-01)?"}
     check -- no --> errors["API: return the list of problems (M-ONB-03)"] --> steps
     check -- yes --> tx["API, one transaction: status RUNNING · one case per person (PREPARING) · tickets for steps with owners · due dates from D0 + working days · outbox events"]
@@ -81,7 +81,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    start([HR: Gỡ người mới]) --> reason["HR: enter reason (confirmation modal)"]
+    start([HR: Remove a new hire]) --> reason["HR: enter reason (confirmation modal)"]
     reason --> tx["API, one transaction: person REMOVED · case CANCELLED · open tickets closed · return tickets for issued assets · outbox events"]
     tx --> par{{"After commit, in parallel"}}
     par --> n1["Outbox: notify ticket owners"]

@@ -6,6 +6,6 @@ internal sealed class PublishProcessValidator : AbstractValidator<PublishProcess
 {
     public PublishProcessValidator()
     {
-        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("Mã process không hợp lệ.");
+        RuleFor(x => x.ProcessId).GreaterThan(0).WithMessage("The process ID is not valid.");
     }
 }

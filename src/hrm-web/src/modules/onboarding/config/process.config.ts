@@ -1,17 +1,17 @@
 import type { ProcessConfig } from "@/shared/process-engine/config"
-import { lateSteps, stepDate, stepTime } from "@/shared/process-engine/engine"
 import { BUSY, HR_NAME, MEMBERS, NEW_HIRE, OWNER_DEPTS, VARIANTS } from "@/modules/onboarding/mocks/process.data"
+import { INTAKE_SAMPLES, PEOPLE_DEPTS } from "@/modules/onboarding/mocks/intake.data"
+import { onboardingAgentDraft, onboardingAssistant } from "@/modules/onboarding/services/process.assistant"
 import { ONB_CLOCK } from "@/config/demo-clock.config"
-import { fmtDate, normalize, WEEKDAY_SHORT } from "@/shared/lib/dates"
-import { TIME_STATUS_LABEL } from "@/shared/lib/time-status"
+import { fmtDate, WEEKDAY_SHORT } from "@/shared/lib/dates"
 
-/** Cấu hình engine process cho Onboarding (mốc D0). */
+/** Process engine configuration for Onboarding (D0 anchor). */
 export const onboardingConfig: ProcessConfig = {
   module: "onboarding",
-  anchorLabel: "Ngày đi làm",
+  anchorLabel: "Start date",
   anchorShort: "D",
   peopleLabel: NEW_HIRE,
-  personNoun: "người mới",
+  personNoun: "new hire",
   hrName: HR_NAME,
   clock: ONB_CLOCK,
   members: MEMBERS,
@@ -19,47 +19,30 @@ export const onboardingConfig: ProcessConfig = {
   busy: BUSY,
   variants: VARIANTS,
   ticketTemplates: [
-    { key: "thietbi", label: "Cấp phát thiết bị, tài khoản", body: () => "Đề nghị chuẩn bị thiết bị và tài khoản cho người mới dưới đây theo cấu hình của từng người." },
-    { key: "haucan", label: "Hậu cần: thẻ, vé xe, đồng phục", body: () => "Đề nghị chuẩn bị thẻ nhân viên, vé xe tháng, đồng phục và chỗ ngồi cho người mới dưới đây." },
-    { key: "buoi", label: "Phụ trách buổi, hoạt động", body: (t) => `Đề nghị phụ trách "${t}" cho người mới dưới đây; chuẩn bị nội dung và phòng trước giờ bắt đầu.` },
-    { key: "chung", label: "Yêu cầu chung", body: (t) => `Đề nghị phối hợp thực hiện "${t}" cho người mới dưới đây.` },
+    { key: "thietbi", label: "Provide devices and accounts", body: () => "Please prepare devices and accounts for the new hires below according to each person’s configuration." },
+    { key: "haucan", label: "Logistics: badge, parking pass, uniform", body: () => "Please prepare employee badges, monthly parking passes, uniforms and seats for the new hires below." },
+    { key: "buoi", label: "Lead a session or activity", body: (t) => `Please take charge of "${t}" for the new hires below; prepare the content and the room before the start time.` },
+    { key: "chung", label: "General request", body: (t) => `Please help carry out "${t}" for the new hires below.` },
   ],
   dayOptions: [-10, -7, -5, -3, -2, -1, 0, 1, 2, 3, 4, 5],
   groupOf: (s, anchor) =>
-    s.kind === "people" ? "Bước đầu" : s.offset < 0 ? "Trước ngày đầu" : s.offset === 0 ? `Ngày đầu · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "Tuần đầu",
+    s.kind === "people" ? "Getting started" : s.offset < 0 ? "Before day one" : s.offset === 0 ? `Day one · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "First week",
   listPath: "/onboarding/processes",
-  intakeSources: ["Nhập từ eHiring", "Tải Excel, CSV", "Quét PDF, ảnh (OCR)", "Dán văn bản"],
-  peopleStepTitle: "Hồ sơ người mới",
-  assistant: (p, q) => {
-    const t = normalize(q)
-    if (/xung dot|kiem tra/.test(t)) {
-      const declined = p.steps.filter((s) => s.owner?.state === "declined")
-      const none = p.steps.filter((s) => s.owner?.state === "none")
-      const busy = p.steps.filter((s) => s.owner?.person && BUSY[s.owner.person])
-      return {
-        text:
-          [
-            ...declined.map((s) => `• "${s.title}": ${s.owner!.person} từ chối (${s.owner!.reason}).`),
-            ...none.map((s) => `• "${s.title}": chưa gửi ticket.`),
-            ...busy.map((s) => `• "${s.title}": ${s.owner!.person} — ${BUSY[s.owner!.person!]}.`),
-          ].join("\n") || "Không thấy xung đột lịch hay chặng chưa có người nhận.",
-        source: "Timeline các chặng, lịch rảnh nhập trong HRM",
-      }
-    }
-    if (/qua han|tre|cham/.test(t)) {
-      const late = lateSteps(p, onboardingConfig)
-      return {
-        text: late.length ? late.map((s) => `• ${s.title} · ${TIME_STATUS_LABEL[stepTime(p, s, onboardingConfig).status]} · ${fmtDate(stepDate(p, s))}`).join("\n") : "Chưa có chặng nào quá hạn.",
-        source: "Hạn và trạng thái thời gian do hệ thống tính",
-      }
-    }
-    if (/tom tat|ke hoach/.test(t))
-      return {
-        text: `${p.name}: ${p.people.length} người mới, ${p.steps.length - 1} chặng, ngày đi làm ${fmtDate(new Date(p.anchorDate))}.\n${p.steps.filter((s) => s.offset === 0).map((s) => `• ${s.start} ${s.title}`).join("\n")}`,
-        source: "Timeline các chặng",
-      }
-    return {
-      text: "Mình chưa xử lý được yêu cầu này trong prototype. Thử: \"kiểm tra xung đột\", \"chặng nào quá hạn\", \"tóm tắt kế hoạch\".",
-    }
-  },
+  peopleDepts: PEOPLE_DEPTS,
+  intakeSources: [
+    { kind: "system", label: "Import from eHiring" },
+    { kind: "excel", label: "Upload Excel, CSV" },
+    { kind: "ocr", label: "Scan PDF, image (OCR)" },
+    { kind: "paste", label: "Paste text" },
+  ],
+  intakeSamples: INTAKE_SAMPLES,
+  assistantSuggestions: ["Check conflicts", "Move orientation to 09:30", "Add a step to receive the monthly parking pass", "Summarize the plan for the manager"],
+  peopleStepTitle: "New hire profiles",
+  personFields: [
+    { key: "level", label: "Level", section: "basic", placeholder: "For example: Junior, Senior" },
+    { key: "workEmail", label: "Company email", section: "contact", placeholder: "Provided by IT in the devices and accounts step" },
+    { key: "contract", label: "Contract type", section: "contact", options: ["2-month probation", "1-month probation", "Permanent", "Freelancer"] },
+  ],
+  assistant: (p, q, ctx) => onboardingAssistant(onboardingConfig, p, q, ctx),
+  agentDraft: onboardingAgentDraft,
 }

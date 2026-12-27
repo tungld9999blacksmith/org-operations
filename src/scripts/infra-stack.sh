@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # =============================================================================
-# infra-stack.sh — Quản lý hạ tầng local của HRM bằng Docker:
+# infra-stack.sh — Manages the HRM local infrastructure with Docker:
 #                  PostgreSQL, Redis, RedisInsight, Qdrant.
 #
-# Dùng docker-compose.infra.yml. Đây là stack phải chạy đầu tiên: file này tạo
-# network "hrm-net" để backend, observability và frontend nối vào. Volume có tên
-# cố định nên dữ liệu được giữ khi down. Chỉ "clean" mới xoá volume.
+# Uses docker-compose.infra.yml. This stack must run first: the file creates
+# network "hrm-net" that backend, observability and frontend join. Volumes have
+# fixed names, so data is kept on down. Only "clean" deletes the volumes.
 #
-# Cách dùng (từ hrm/src hoặc bất kỳ đâu):
-#   ./scripts/infra-stack.sh up          # khởi động, chờ PostgreSQL và Redis healthy (mặc định)
-#   ./scripts/infra-stack.sh wait        # chỉ chờ healthy, không khởi động
-#   ./scripts/infra-stack.sh down        # dừng và xoá container, GIỮ volume
-#   ./scripts/infra-stack.sh ps          # trạng thái
+# Usage (from hrm/src or anywhere):
+#   ./scripts/infra-stack.sh up          # start, wait until PostgreSQL and Redis are healthy (default)
+#   ./scripts/infra-stack.sh wait        # only wait until healthy, do not start
+#   ./scripts/infra-stack.sh down        # stop and remove containers, KEEP volumes
+#   ./scripts/infra-stack.sh ps          # status
 #   ./scripts/infra-stack.sh logs        # log realtime
-#   ./scripts/infra-stack.sh clean [-f]  # down + xoá volume. MẤT DỮ LIỆU. -f bỏ qua xác nhận
+#   ./scripts/infra-stack.sh clean [-f]  # down + delete volumes. DATA IS LOST. -f skips the confirmation
 # =============================================================================
 set -Eeuo pipefail
 
@@ -29,8 +29,8 @@ shift || true
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -f|--force) FORCE=1 ;;
-    --timeout)  TIMEOUT="${2:?thiếu giá trị cho --timeout}"; shift ;;
-    *) die "Tham số không hợp lệ: $1" ;;
+    --timeout)  TIMEOUT="${2:?missing value for --timeout}"; shift ;;
+    *) die "Invalid argument: $1" ;;
   esac
   shift
 done
@@ -40,46 +40,46 @@ assert_docker
 
 case "$ACTION" in
   up)
-    info "Khởi động hạ tầng (postgres, redis, redisinsight, qdrant)..."
+    info "Starting infrastructure (postgres, redis, redisinsight, qdrant)..."
     check_port_free 5432
     check_port_free 6379
     dc up -d
     pg=$(service_container postgres)
     rd=$(service_container redis)
-    wait_container_ready "$pg" "$TIMEOUT" || die "PostgreSQL chưa healthy sau ${TIMEOUT} giây. Xem: ./scripts/infra-stack.sh logs"
-    wait_container_ready "$rd" "$TIMEOUT" || die "Redis chưa healthy sau ${TIMEOUT} giây."
+    wait_container_ready "$pg" "$TIMEOUT" || die "PostgreSQL is not healthy after ${TIMEOUT} seconds. See: ./scripts/infra-stack.sh logs"
+    wait_container_ready "$rd" "$TIMEOUT" || die "Redis is not healthy after ${TIMEOUT} seconds."
     dc ps
     ok "PostgreSQL    : localhost:5432  (database hrm, user hrm)"
     ok "Redis         : localhost:6379"
     ok "RedisInsight  : http://localhost:5540"
     ok "Qdrant        : http://localhost:6333"
-    info "Bước tiếp theo: chạy backend. Xem technical-notebook/RUN_LOCAL_DEBUG_BACKEND_VS2026.md"
+    info "Next step: run the backend. See technical-notebook/RUN_LOCAL_DEBUG_BACKEND_VS2026.md"
     ;;
   wait)
     pg=$(service_container postgres)
     rd=$(service_container redis)
-    [[ -n "$pg" && -n "$rd" ]] || die "Hạ tầng chưa chạy. Chạy: ./scripts/infra-stack.sh up"
-    wait_container_ready "$pg" "$TIMEOUT" && ok "PostgreSQL sẵn sàng." || die "PostgreSQL chưa sẵn sàng."
-    wait_container_ready "$rd" "$TIMEOUT" && ok "Redis sẵn sàng." || die "Redis chưa sẵn sàng."
+    [[ -n "$pg" && -n "$rd" ]] || die "The infrastructure is not running. Run: ./scripts/infra-stack.sh up"
+    wait_container_ready "$pg" "$TIMEOUT" && ok "PostgreSQL is ready." || die "PostgreSQL is not ready."
+    wait_container_ready "$rd" "$TIMEOUT" && ok "Redis is ready." || die "Redis is not ready."
     ;;
   down)
-    info "Dừng và xoá container hạ tầng (giữ volume)..."
+    info "Stopping and removing infrastructure containers (volumes are kept)..."
     dc down
-    ok "Đã dừng. Dữ liệu còn trong volume hrm_*."
+    ok "Stopped. Data remains in the hrm_* volumes."
     ;;
   ps)   dc ps ;;
   logs)
-    info "Log realtime (Ctrl+C để thoát)..."
+    info "Realtime log (Ctrl+C to exit)..."
     dc logs -f --tail=100
     ;;
   clean)
-    warn "Thao tác này xoá volume hrm_postgres-data, hrm_redis-data, hrm_qdrant-data, hrm_redisinsight-data."
+    warn "This deletes the volumes hrm_postgres-data, hrm_redis-data, hrm_qdrant-data, hrm_redisinsight-data."
     if [[ "$FORCE" -ne 1 ]]; then
-      read -r -p "Gõ YES để xác nhận: " answer
-      [[ "$answer" == "YES" ]] || { info "Đã huỷ."; exit 0; }
+      read -r -p "Type YES to confirm: " answer
+      [[ "$answer" == "YES" ]] || { info "Cancelled."; exit 0; }
     fi
     dc down -v
-    ok "Đã xoá container và volume hạ tầng."
+    ok "Infrastructure containers and volumes deleted."
     ;;
-  *) die "Action không hợp lệ: $ACTION (up|wait|down|ps|logs|clean)" ;;
+  *) die "Invalid action: $ACTION (up|wait|down|ps|logs|clean)" ;;
 esac

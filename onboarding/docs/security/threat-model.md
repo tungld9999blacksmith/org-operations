@@ -4,7 +4,7 @@
 
 Method: STRIDE per data flow that crosses a trust boundary. Containers come from [C4 Level 2](../architecture/c4/02-container.md); network placement from [arc42 §7](../architecture/arc42/07-deployment-view.md). Security requirements are owned by [non-functional-requirements.md](../requirements/non-functional-requirements.md) (`NFR-SEC-*`, `NFR-PDP-*`, `NFR-AI-*`); this file links to them and does not restate them.
 
-Status: Draft, for review by IT security and Legal (personal data under Luật 91/2025/QH15 — Law on Personal Data Protection).
+Status: Draft, for review by IT security and Legal (personal data under Luật 91/2025/QH15 — Personal Data Protection Law).
 
 ## 1. Assets
 
@@ -68,6 +68,6 @@ These are proposed and need an owner decision before they become NFRs.
 
 | ID | Question | Blocks |
 |---|---|---|
-| Q-15 | Where OCR and AI run (inside Việt Nam or abroad) | T-12 residual risk |
+| Q-15 | Where OCR and AI run (inside Viet Nam or abroad) | T-12 residual risk |
 | THR-ONB-Q1 | Which malware scanner is available on the target host (ClamAV container or a managed service)? | SEC-ONB-007 |
 | THR-ONB-Q2 | Is the internal part of HRM limited to the company network, or Internet-facing with OIDC only? | B1 controls |

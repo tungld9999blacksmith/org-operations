@@ -1,17 +1,17 @@
-# Hạ tầng cho backend: PostgreSQL, Redis, RedisInsight, Qdrant.
-# Dùng để debug local: chạy file này, rồi chạy HRM.Api bằng Visual Studio 2026 (hướng dẫn: ../technical-notebook/RUN_LOCAL_DEBUG_INFRA.md).
+# Infrastructure for the backend: PostgreSQL, Redis, RedisInsight, Qdrant.
+# For local debugging: run this file, then run HRM.Api in Visual Studio 2026 (guide: ../technical-notebook/RUN_LOCAL_DEBUG_INFRA.md).
 #
-# Lệnh (từ thư mục hrm/src):
+# Commands (from the hrm/src folder):
 #   docker compose -f docker-compose.infra.yml up -d
 #
-# Network "hrm-net" được file này tạo. Backend, observability và frontend join vào network này
-# để gọi postgres, redis, qdrant theo tên service. Chạy file này TRƯỚC các file khác.
-# Volume đặt tên cố định (name:) để giữ dữ liệu cũ khi tách project.
+# Network "hrm-net" is created by this file. Backend, observability and frontend join this network
+# to reach postgres, redis and qdrant by service name. Run this file BEFORE the others.
+# Volumes have fixed names (name:) to keep old data after the project split.
 name: hrm-infra
 
 services:
   postgres:
-    # PostgreSQL 18.7 (bản minor mới nhất của dòng 18 tại thời điểm viết). Không dùng :latest.
+    # PostgreSQL 18.7 (latest minor of the 18 line at the time of writing). Do not use :latest.
     image: postgres:18.7
     environment:
       POSTGRES_DB: hrm
@@ -20,7 +20,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      # PostgreSQL 18+ lưu dữ liệu dưới /var/lib/postgresql/18/docker, nên mount ở thư mục cha /var/lib/postgresql
+      # PostgreSQL 18+ stores data under /var/lib/postgresql/18/docker, so mount the parent folder /var/lib/postgresql
       - postgres-data:/var/lib/postgresql
     networks:
       - hrm-net
@@ -31,7 +31,7 @@ services:
       retries: 10
 
   redis:
-    # Redis 8.10.3 (bản ổn định mới nhất đã kiểm tra). Không dùng :latest.
+    # Redis 8.10.3 (latest stable version tested). Do not use :latest.
     image: redis:8.10.3
     command: ["redis-server", "--appendonly", "yes"]
     ports:
@@ -47,7 +47,7 @@ services:
       retries: 10
 
   redisinsight:
-    # Giao diện web quản lý Redis. Mở http://localhost:5540. Thêm connection với host "redis", port 6379.
+    # Web UI for managing Redis. Open http://localhost:5540. Add a connection with host "redis", port 6379.
     image: redis/redisinsight:3.8.0
     ports:
       - "127.0.0.1:5540:5540"
@@ -59,12 +59,12 @@ services:
       - redis
 
   qdrant:
-    # Vector DB cho RAG (ADR-019). Dev dùng ChromaDB qua AppHost; file này dùng Qdrant cho staging-like. Không dùng latest.
+    # Vector DB for RAG (ADR-019). Development uses ChromaDB through AppHost; this file uses Qdrant to resemble staging. Do not use latest.
     image: qdrant/qdrant:v1.19.0
     environment:
       QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-hrm_dev_qdrant_key}
     ports:
-      - "127.0.0.1:6333:6333"   # REST (+ /metrics, collector thu qua receiver prometheus)
+      - "127.0.0.1:6333:6333"   # REST (+ /metrics, collected through the prometheus receiver)
       - "127.0.0.1:6334:6334"   # gRPC
     volumes:
       - qdrant-data:/qdrant/storage

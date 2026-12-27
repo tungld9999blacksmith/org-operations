@@ -4,18 +4,18 @@ import { cn } from "cn"
 
 import { Button } from "@/shared/components/ui/button"
 import { TimeStatusBadge } from "@/shared/components/time-status-badge"
-import type { ProcessConfig } from "@/shared/process-engine/config"
+import type { IntakeKind, ProcessConfig } from "@/shared/process-engine/config"
 import { anchorOf, lateSteps, outcomeDone, ownerLevel, sortedSteps, stepTime, ticketStats, type OwnerLevel } from "@/shared/process-engine/engine"
-import type { Update } from "@/shared/process-engine/mutations"
+import { addStep, type Update } from "@/shared/process-engine/mutations"
 import type { Process, Step } from "@/shared/process-engine/types"
 import { StepDetails } from "@/shared/process-engine/components/step-details"
 import { dayLabel, fmtDate, fmtTime } from "@/shared/lib/dates"
 import { uid } from "@/shared/lib/store"
 
 const LEVEL: Record<OwnerLevel, { ring: string; dot: string; text: string }> = {
-  ok: { ring: "border-ok-fg", dot: "bg-ok-fg", text: "đã có người nhận" },
-  wait: { ring: "border-sapphire-fg", dot: "bg-sapphire-fg", text: "chờ phản hồi" },
-  warn: { ring: "border-warn-fg", dot: "bg-warn-fg", text: "cần xử lý" },
+  ok: { ring: "border-ok-fg", dot: "bg-ok-fg", text: "accepted by recipient" },
+  wait: { ring: "border-sapphire-fg", dot: "bg-sapphire-fg", text: "waiting for response" },
+  warn: { ring: "border-warn-fg", dot: "bg-warn-fg", text: "need action" },
 }
 
 type Props = {
@@ -25,10 +25,11 @@ type Props = {
   onOpenPerson: (id: string) => void
   onCreateTicket: (step: Step, person: string | null) => void
   onViewTicket: (step: Step) => void
+  onIntake: (kind: IntakeKind) => void
 }
 
-/** Timeline các chặng: stepper ngang đánh số (role=tablist), bấm số mở nội dung chặng, nội dung cuộn riêng. */
-export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTicket, onViewTicket }: Props) {
+/** Step timeline: numbered horizontal stepper (role=tablist); selecting a number opens the step content, which scrolls separately. */
+export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTicket, onViewTicket, onIntake }: Props) {
   const steps = sortedSteps(p)
   const selId = steps.some((s) => s.id === p.selectedStepId) ? p.selectedStepId! : steps[0]?.id
   const idx = steps.findIndex((s) => s.id === selId)
@@ -61,23 +62,23 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
   }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-stroke2 bg-bg1" aria-label="Timeline các chặng">
+    <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-stroke2 bg-bg1" aria-label="Step timeline">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stroke2 px-4 py-3">
-        <h2 className="hrm-subtitle2">Timeline các chặng</h2>
+        <h2 className="hrm-subtitle2">Step timeline</h2>
         <span className="hrm-caption">
-          · {steps.length - 1} chặng · {t.ok}/{t.total} ticket đã nhận
-          {nLate > 0 && <span className="font-semibold text-err-fg"> · {nLate} chặng quá hạn</span>}
+          · {steps.length - 1} steps · {t.ok}/{t.total} tickets accepted
+          {nLate > 0 && <span className="font-semibold text-err-fg"> · {nLate} steps overdue</span>}
         </span>
         <span className="flex-1" />
         <span className="hrm-caption flex flex-wrap gap-3" aria-hidden>
-          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-ok-fg" />Đã có người nhận</span>
-          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-sapphire-fg" />Chờ phản hồi</span>
-          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-warn-fg" />Cần xử lý</span>
-          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-err-fg" />! Quá hạn</span>
+          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-ok-fg" />Accepted by recipient</span>
+          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-sapphire-fg" />Waiting for response</span>
+          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-warn-fg" />Needs action</span>
+          <span className="flex items-center gap-1"><i className="size-2 rounded-full bg-err-fg" />! Overdue</span>
         </span>
       </header>
 
-      <div className="flex items-end gap-2 overflow-x-auto border-b border-stroke2 px-4 pt-2 pb-3" role="tablist" aria-label="Các chặng" onKeyDown={onKey}>
+      <div className="flex items-end gap-2 overflow-x-auto border-b border-stroke2 px-4 pt-2 pb-3" role="tablist" aria-label="Steps" onKeyDown={onKey}>
         {groups.map((g) => (
           <div key={g.label} className="flex flex-col gap-1" style={{ flex: `${g.items.length} 0 auto` }}>
             <div className="hrm-caption border-l-2 border-stroke1 pl-1.5 whitespace-nowrap">{g.label}</div>
@@ -87,7 +88,7 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
                 const ts = stepTime(p, s, cfg)
                 const sel = s.id === selId
                 const cap =
-                  s.kind === "people" ? "Hồ sơ" : s.deadlineOnly ? `hạn ${dayLabel(s.offset, cfg.anchorShort)}` : s.offset === 0 ? s.start : dayLabel(s.offset, cfg.anchorShort)
+                  s.kind === "people" ? "Case" : s.deadlineOnly ? `due ${dayLabel(s.offset, cfg.anchorShort)}` : s.offset === 0 ? s.start : dayLabel(s.offset, cfg.anchorShort)
                 return (
                   <button
                     key={s.id}
@@ -100,7 +101,7 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
                     aria-controls="step-pane"
                     tabIndex={sel ? 0 : -1}
                     title={s.kind === "people" ? cfg.peopleStepTitle : s.title}
-                    aria-label={`Chặng ${i + 1}: ${s.title}, ${lv.text}, ${ts.status === "OVERDUE" ? "quá hạn" : ""}`}
+                    aria-label={`Step ${i + 1}: ${s.title}, ${lv.text}, ${ts.status === "OVERDUE" ? "overdue" : ""}`}
                     onClick={() => select(s.id, true)}
                     className="group relative flex min-w-[72px] flex-1 flex-col items-center gap-1 px-1"
                   >
@@ -126,7 +127,7 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
                         ts.status === "OVERDUE" ? "font-semibold text-err-fg" : ts.status === "DUE_SOON" ? "font-semibold text-warn-fg" : sel ? "font-semibold text-brand-fg" : "text-fg3",
                       )}
                     >
-                      {ts.status === "OVERDUE" ? "Quá hạn" : ts.status === "DUE_SOON" ? "Sắp đến hạn" : cap}
+                      {ts.status === "OVERDUE" ? "Overdue" : ts.status === "DUE_SOON" ? "Due soon" : cap}
                     </span>
                   </button>
                 )
@@ -137,19 +138,26 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Thêm chặng"
-          title="Thêm chặng"
+          aria-label="Add step"
+          title="Add step"
           className="mb-5 shrink-0 rounded-full border border-dashed border-stroke1"
           onClick={() => {
-            const id = uid("s")
-            update((x) => ({
-              ...x,
-              selectedStepId: id,
-              steps: [
-                ...x.steps,
-                { id, title: "Chặng mới", offset: 0, start: "15:00", end: "16:00", deadlineOnly: false, place: "", personAction: "", owner: { mode: "dept", dept: cfg.ownerDepts[0], state: "none" }, docs: [], variant: null, values: {}, outcomes: [] },
-              ],
-            }))
+            const outcome = (text: string, who: string) => ({ id: uid("o"), text, who, done: null, acks: {} })
+            update(
+              addStep({
+                title: "New step",
+                offset: 0,
+                start: "16:00",
+                end: "16:30",
+                deadlineOnly: false,
+                place: "",
+                personAction: "",
+                owner: { mode: "dept", dept: cfg.ownerDepts[0], state: "none" },
+                docs: [],
+                variant: null,
+                outcomes: [outcome("Complete step", cfg.ownerDepts[0]), outcome("Confirm attendance or receipt", cfg.peopleLabel)],
+              }),
+            )
           }}
         >
           <Plus />
@@ -160,7 +168,7 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
         <div id="step-pane" role="tabpanel" aria-label={cur.title} className="flex min-h-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
             <span className="hrm-caption">
-              Chặng {idx + 1}/{steps.length} · {cfg.groupOf(cur, anchorOf(p))} · Kết quả {cur.outcomes.filter((o) => outcomeDone(p, o, cfg)).length}/{cur.outcomes.length}
+              Step {idx + 1}/{steps.length} · {cfg.groupOf(cur, anchorOf(p))} · Results {cur.outcomes.filter((o) => outcomeDone(p, o, cfg)).length}/{cur.outcomes.length}
             </span>
             {(() => {
               const ts = stepTime(p, cur, cfg)
@@ -168,14 +176,14 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
                 <>
                   <TimeStatusBadge info={ts} />
                   <span className="hrm-caption">
-                    hạn {fmtDate(ts.dueAt)} {fmtTime(ts.dueAt)}
+                    due {fmtDate(ts.dueAt)} {fmtTime(ts.dueAt)}
                   </span>
                 </>
               )
             })()}
             <span className="flex-1" />
             <Button variant="ghost" size="sm" disabled={idx === 0} onClick={() => select(steps[idx - 1].id)}>
-              ‹ Trước
+              ‹ Previous
             </Button>
             <Button variant="ghost" size="sm" disabled={idx === steps.length - 1} onClick={() => select(steps[idx + 1].id)}>
               Sau ›
@@ -183,6 +191,8 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <StepDetails
+              key={cur.id}
+              onIntake={onIntake}
               cfg={cfg}
               process={p}
               step={cur}

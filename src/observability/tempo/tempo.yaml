@@ -1,4 +1,4 @@
-# Tempo đơn tiến trình, lưu cục bộ (dev / một máy chủ).
+# Single-process Tempo, local storage (development / a single server).
 stream_over_http_enabled: true
 
 server:
