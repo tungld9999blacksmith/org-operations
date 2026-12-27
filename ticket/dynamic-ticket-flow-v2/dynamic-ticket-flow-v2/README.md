@@ -1,10 +1,10 @@
-# Dynamic ticket flow · UI prototype v2 (đồ thị)
+# Dynamic ticket flow · UI prototype v2 (graph)
 
-Bản 2 theo tài liệu `dynamic-ticket-graph-config.md`: luồng duyệt dạng đồ thị có hướng, node AI-Agent, Gate, tag pub/sub, sensor, version.
+Version 2, based on `dynamic-ticket-graph-config.md`: approval flow as a directed graph, AI Agent nodes, Gates, pub/sub tags, sensors, versions.
 
-Mở `00-ticket-types.html`, bấm "Nghỉ phép năm".
+Open `00-ticket-types.html`, press "Annual leave".
 
-| File | Màn hình |
+| File | Screen |
 |---|---|
 | `00-ticket-types.html` | List of ticket types with the version in use and the draft |
 | `01-general-time.html` | Information, Trigger, ticket time, calendar, time zone, resources |
@@ -14,4 +14,4 @@ Mở `00-ticket-types.html`, bấm "Nghỉ phép năm".
 | `05-simulate.html` | Runs the token step by step, chooses decisions, shows tags and recipients, revision increases when returned |
 | `06-versions-publish.html` | Config versions (semver), policy for running tickets, 10 validation rules, revisions of real tickets |
 
-Token và quy ước: `assets/hrm-ticket-config.css` theo `CLAUDE.md` của HRM.
+Tokens and conventions: `assets/hrm-ticket-config.css` by `CLAUDE.md` of HRM.
