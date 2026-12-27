@@ -38,7 +38,7 @@ classDiagram
     ResignationRequest ..> NoticePeriodCalculator
 ```
 
-`ResignationPolicy.CanDecide` trả `false` khi `actor.EmployeeId == EmployeeId` (BR-OFB-03). `InitiatedBy = MANAGER` chỉ bật khi chốt D-OFB-01.
+`ResignationPolicy.CanDecide` returns `false` when `actor.EmployeeId == EmployeeId` (BR-OFB-03). `InitiatedBy = MANAGER` is enabled only when D-OFB-01 is confirmed.
 
 ## Recovery (UC-OFB-04, 05)
 
@@ -78,11 +78,11 @@ classDiagram
     }
     class AccessAfterLwdJob
     RecoveryEndpoints --> ISender
-    ReturnItem ..> IAssetLedger : khi nhận lại
+    ReturnItem ..> IAssetLedger : on return
     AccessRevocation "1" o-- "0..1" MailForwarding
 ```
 
-`ReturnItem.Record` chỉ ghi tình trạng; thiếu/hỏng chuyển Kế toán, không tính tiền (BR-OFB-14). `AccessAfterLwdJob` quét `AccessRevocation` chưa xong sau `DueAt` và cảnh báo HR + IT (BR-OFB-06). `MailForwarding` bắt buộc `Until` (BR-OFB-07).
+`ReturnItem.Record` only records the condition; missing/damaged items go to Accounting, no amount is calculated (BR-OFB-14). `AccessAfterLwdJob` scans `AccessRevocation` not done after `DueAt` and alerts HR + IT (BR-OFB-06). `MailForwarding` requires `Until` (BR-OFB-07).
 
 ## Clearance & Settlement (UC-OFB-06, 07)
 
@@ -137,7 +137,7 @@ classDiagram
     FilePayrollExport ..|> IPayrollExport
 ```
 
-Mỗi `SettlementLine` bắt buộc `Source` (BR-OFB-09, 13); số do code tính, AI chỉ giải thích. `FilePayrollExport` là cài đặt V1 (ADR-011); đổi sang API khi chốt D-OFB-05.
+Each `SettlementLine` requires `Source` (BR-OFB-09, 13); figures are calculated by code, AI only explains. `FilePayrollExport` is the V1 implementation (ADR-011); it changes to an API when D-OFB-05 is confirmed.
 
 ## Exit interview + Privacy Filter
 
@@ -170,4 +170,4 @@ classDiagram
 
 ### Collaboration note
 
-`PrivacyBehavior` chạy sau handler của mọi query có response đánh `[Sensitive]` (tracker, tin nhắn, cổng người nghỉ, clearance, quyết toán): bỏ trường công nợ, quyết toán, exit interview và tin kênh nội bộ với vai trò không có quyền (ADR-010, BR-OFB-16, NFR-SEC-02). `ExitReportBuilder` ẩn nhóm dưới `minGroupSize` (mặc định 5) và loại bản của nhân viên khỏi báo cáo của chính quản lý họ.
+`PrivacyBehavior` runs after the handler of every query whose response is marked `[Sensitive]` (tracker, messages, leaver portal, clearance, settlement): it removes debts, settlement, exit interview, and internal channel messages for roles without permission (ADR-010, BR-OFB-16, NFR-SEC-02). `ExitReportBuilder` hides groups below `minGroupSize` (default 5) and excludes an employee’s answers from the report of their own manager.

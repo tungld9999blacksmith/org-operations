@@ -1,4 +1,4 @@
-# C3 — Component — HRM Backend API (phần Offboarding)
+# C3 — Component — HRM Backend API (Offboarding part)
 
 > **Purpose:** show how the backend is decomposed into components and their dependencies.
 
@@ -7,19 +7,19 @@ flowchart TB
     subgraph rt["HRM Backend API [Container]"]
         direction TB
         api["HTTP API<br/><i>[Component]</i>"]
-        identity["Identity & Access<br/><i>[Component]</i><br/>vai trò, phạm vi"]
-        privacy["Privacy Filter<br/><i>[Component]</i><br/>ẩn công nợ, quyết toán, exit interview"]
-        resign["Resignation<br/><i>[Component]</i><br/>đơn, LWD sớm nhất, duyệt, rút đơn"]
-        planning["Offboarding Planning<br/><i>[Component]</i><br/>hồ sơ theo LWD, chặng, checklist, phát hành, đóng"]
-        coord["Assignment & Outcomes<br/><i>[Component — dùng chung Onboarding]</i>"]
-        handover["Handover<br/><i>[Component]</i><br/>hạng mục, người nhận, buổi chuyển giao"]
-        recovery["Recovery<br/><i>[Component]</i><br/>trả tài sản, khoá tài khoản, chuyển tiếp email"]
-        settle["Clearance & Settlement<br/><i>[Component]</i><br/>clearance, đầu vào quyết toán, giấy tờ"]
+        identity["Identity & Access<br/><i>[Component]</i><br/>roles, scope"]
+        privacy["Privacy Filter<br/><i>[Component]</i><br/>hides debts, settlement, exit interview"]
+        resign["Resignation<br/><i>[Component]</i><br/>requests, earliest LWD, approval, withdrawal"]
+        planning["Offboarding Planning<br/><i>[Component]</i><br/>LWD-based cases, steps, checklist, publishing, closing"]
+        coord["Assignment & Outcomes<br/><i>[Component — shared with Onboarding]</i>"]
+        handover["Handover<br/><i>[Component]</i><br/>items, recipients, transfer sessions"]
+        recovery["Recovery<br/><i>[Component]</i><br/>asset return, account locking, email forwarding"]
+        settle["Clearance & Settlement<br/><i>[Component]</i><br/>clearance, settlement input, documents"]
         exit["Exit Interview<br/><i>[Component]</i>"]
         ticket["Ticket Platform (M3)"]
-        clock["Due & Time Status<br/><i>[dùng chung]</i>"]
-        ledger["Asset Ledger<br/><i>[dùng chung]</i>"]
-        aigw["AI Gateway<br/><i>[dùng chung]</i>"]
+        clock["Due & Time Status<br/><i>[shared]</i>"]
+        ledger["Asset Ledger<br/><i>[shared]</i>"]
+        aigw["AI Gateway<br/><i>[shared]</i>"]
         audit["Audit Log"]
         persistence["Persistence"]
     end
@@ -58,23 +58,23 @@ flowchart TB
 
 | Component | Owns | Does not own |
 |---|---|---|
-| Resignation | Đơn, lý do, LWD sớm nhất (BR-OFB-01, 02), duyệt theo bước, rút đơn | Hồ sơ offboarding |
-| Offboarding Planning | Hồ sơ một/nhiều người, chặng theo LWD, checklist, kiểm tra phát hành (BR-OFB-19), đóng (BR-OFB-15) | Vòng đời ticket |
-| Assignment & Outcomes | Như Onboarding: chỉ định, kết quả cần đạt (BR-OFB-18) | — |
-| Handover | Hạng mục, trạng thái xác nhận, buổi chuyển giao, xác nhận của quản lý | Nội dung dự án (D-OFB-04) |
-| Recovery | Hạng mục thu hồi từ Sổ cấp phát, tình trạng, lịch khoá tài khoản (BR-OFB-06, 07) | Hệ thống IT đích |
-| Clearance & Settlement | Clearance (BR-OFB-08), đầu vào quyết toán, số do code tính (BR-OFB-12, 13), giấy tờ | Tính lương |
-| Exit Interview | Câu trả lời, báo cáo ẩn danh (BR-OFB-16) | — |
-| Privacy Filter | Bỏ trường công nợ, quyết toán, exit interview, kênh nội bộ khỏi phản hồi theo vai trò | Quyết định nghiệp vụ |
-| Dùng chung | Due & Time Status, Ticket M3, Asset Ledger, AI Gateway, Audit, Persistence — xem [C3 Onboarding](../../../../onboarding/docs/architecture/c4/03-component.md) | |
+| Resignation | Requests, reasons, earliest LWD (BR-OFB-01, 02), approval by step, withdrawal | Offboarding cases |
+| Offboarding Planning | Cases for one/several people, LWD-based steps, checklist, publishing checks (BR-OFB-19), closing (BR-OFB-15) | Ticket lifecycle |
+| Assignment & Outcomes | As in Onboarding: assignment, expected results (BR-OFB-18) | — |
+| Handover | Items, confirmation status, transfer sessions, manager confirmation | Project content (D-OFB-04) |
+| Recovery | Recovery items from the asset ledger, condition, account locking schedule (BR-OFB-06, 07) | Target IT systems |
+| Clearance & Settlement | Clearance (BR-OFB-08), settlement input, figures calculated by code (BR-OFB-12, 13), documents | Payroll |
+| Exit Interview | Answers, anonymous reports (BR-OFB-16) | — |
+| Privacy Filter | Removes debts, settlement, exit interview, and internal channel fields from responses by role | Business decisions |
+| Shared | Due & Time Status, Ticket M3, Asset Ledger, AI Gateway, Audit, Persistence — see [C3 Onboarding](../../../../onboarding/docs/architecture/c4/03-component.md) | |
 
 ## Dependency Flow
 
-HTTP API → Identity & Access → component nghiệp vụ → Persistence. Phản hồi đọc đi qua Privacy Filter trước khi trả. Đổi LWD đi qua Offboarding Planning, gọi Due & Time Status tính lại mọi hạn và gọi Recovery dời lịch khoá tài khoản trong cùng transaction.
+HTTP API → Identity & Access → business components → Persistence. Read responses go through the Privacy Filter before they are returned. An LWD change goes through Offboarding Planning, which calls Due & Time Status to recalculate every due date and Recovery to move the account locking schedule in the same transaction.
 
-## Privacy Filter là component riêng
+## The Privacy Filter is a separate component
 
-Màn tiến độ chung, tin nhắn và thông báo trộn dữ liệu của nhiều bên. Lọc ở một chỗ duy nhất tránh rò công nợ, quyết toán, exit interview qua một endpoint bị quên (NFR-SEC-02).
+The shared progress screen, messages, and notifications mix data from several parties. Filtering in one single place prevents debts, settlement, and exit interview from leaking through a forgotten endpoint (NFR-SEC-02).
 
 ## Implementation mapping (ADR-002, 013, 014)
 
@@ -82,14 +82,14 @@ Màn tiến độ chung, tin nhắn và thông báo trộn dữ liệu của nhi
 |---|---|
 | Resignation | `Modules/Offboarding/Features (Resignations)` |
 | Offboarding Planning | `Modules/Offboarding/Features (Cases)`, `Steps`, `Preparation` (engine `Shared/HRM.ProcessKernel`) |
-| Assignment & Outcomes | `Modules/Offboarding/Features (Outcomes)` + engine dùng chung |
+| Assignment & Outcomes | `Modules/Offboarding/Features (Outcomes)` + shared engine |
 | Handover | `Modules/Offboarding/Features (Handover)` |
 | Recovery | `Modules/Offboarding/Features (Recovery)` |
-| Clearance & Settlement | `Modules/Offboarding/Features (Clearance)`, `Settlement`, `Documents`; xuất Payroll `Modules/Offboarding/Infrastructure/Payroll` (`IPayrollExport`) |
+| Clearance & Settlement | `Modules/Offboarding/Features (Clearance)`, `Settlement`, `Documents`; Payroll export `Modules/Offboarding/Infrastructure/Payroll` (`IPayrollExport`) |
 | Exit Interview | `Modules/Offboarding/Features (ExitInterviews)` |
 | Privacy Filter | `Modules/Offboarding/Common/Privacy` (`IPrivacyFilter`, `PrivacyBehavior`) |
-| Dùng chung | `Shared/HRM.SharedKernel`, `Shared/HRM.ProcessKernel`, `Shared/HRM.Platform.Abstractions`, `Platform/*`, `Modules/TicketManagement`, `Modules/Assets` (Interfaces) |
+| Shared | `Shared/HRM.SharedKernel`, `Shared/HRM.ProcessKernel`, `Shared/HRM.Platform.Abstractions`, `Platform/*`, `Modules/TicketManagement`, `Modules/Assets` (Interfaces) |
 
-Chi tiết: [07-folder-structure](../../07-folder-structure.md) · [C4 Level 4](04-code.md).
+Details: [07-folder-structure](../../07-folder-structure.md) · [C4 Level 4](04-code.md).
 
 **Next:** [C4 — Code](04-code.md).

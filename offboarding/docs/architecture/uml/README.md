@@ -1,15 +1,15 @@
 # Detailed UML — HRM · Offboarding
 
-> **Status:** Step 6 — thiết kế mức mã cho ASP.NET Core (.NET 10) + React; chưa có mã backend
+> **Status:** Step 6 — code-level design for ASP.NET Core (.NET 10) + React; no backend code yet
 
-Engine process (chặng, kết quả, việc chuẩn bị, tính hạn), ticket M3, AI Gateway và pipeline dùng chung với Onboarding — xem [UML Onboarding](../../../../onboarding/docs/architecture/uml/README.md). Tài liệu này chỉ mô tả phần riêng.
+The process engine (steps, results, prep tasks, due dates), ticket M3, AI Gateway, and pipeline are shared with Onboarding — see [UML Onboarding](../../../../onboarding/docs/architecture/uml/README.md). This document describes only the specific parts.
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [Class diagrams](01-class-diagrams.md) | Hồ sơ offboarding theo LWD, Handover |
-| [Sequence diagrams](02-sequence-diagrams.md) | Tạo hồ sơ từ Sổ cấp phát, đổi LWD, phản hồi hạng mục, clearance, đóng hồ sơ |
+| [Class diagrams](01-class-diagrams.md) | LWD-based offboarding case, Handover |
+| [Sequence diagrams](02-sequence-diagrams.md) | Create a case from the asset ledger, change the LWD, item response, clearance, closing |
 | [Remaining class diagrams](03-additional-class-diagrams.md) | Resignation, Recovery, Clearance & Settlement, Exit interview, Privacy Filter |
-| [API traceability and sequences](03-api-traceability.md) | 53 operation → use case, owner, phân quyền, mẫu runtime S01–S07 |
+| [API traceability and sequences](03-api-traceability.md) | 53 operations → use case, owner, authorization, runtime patterns S01–S07 |
 | [Master traceability](../../traceability/master-traceability.md) | Requirements mapped across screens, C4, API, database, modules, and tests |
 | [Folder structure](../../07-folder-structure.md) | Target frontend and backend structure |
 
