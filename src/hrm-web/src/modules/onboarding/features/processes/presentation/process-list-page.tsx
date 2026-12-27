@@ -102,8 +102,8 @@ export function ProcessListPage() {
   return (
     <Page>
       <PageHeader
-        breadcrumb="Onboarding › Process onboarding"
-        title="Process onboarding"
+        breadcrumb="Onboarding › Onboarding processes"
+        title="Onboarding processes"
         description="Each process is a timeline-based onboarding plan for one person or a batch of people with the same start date."
       />
       <MessageBar intent="info">
@@ -144,7 +144,7 @@ export function ProcessListPage() {
         <table className="w-full min-w-[1000px] text-left">
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
-              {["Process", "Type", "Start date", "New hire", "Steps", "Tickets accepted", "Overdue", "Status", "Update"].map((h) => (
+              {["Process", "Type", "Start date", "New hire", "Steps", "Tickets accepted", "Overdue", "Status", "Updated"].map((h) => (
                 <th key={h} className="h-10 px-3 font-semibold">
                   {h}
                 </th>
@@ -191,7 +191,7 @@ export function ProcessListPage() {
                   <td className="px-3 py-2">
                     {late ? (
                       <StatusBadge tone="overdue" icon={AlertTriangle}>
-                        {late} step
+                        {late} {late === 1 ? "step" : "steps"}
                       </StatusBadge>
                     ) : (
                       <span className="hrm-caption">No</span>
@@ -208,7 +208,7 @@ export function ProcessListPage() {
             })}
           </tbody>
         </table>
-        {loading && <EmptyState icon={Users} title="Loading process…" />}
+        {loading && <EmptyState icon={Users} title="Loading processes…" />}
         {!loading && !error && rows.length === 0 && (
           <EmptyState icon={Users} title="No processes yet">
             Choose a type above to create one.
@@ -321,12 +321,12 @@ function CreateProcessDialog({ type, onClose, onCreated }: { type: Process["type
           </fieldset>
         )}
         {isHttpMode && (
-          <Field label="Onboarding templates" htmlFor="np-tpl" error={err.template} hint="Leave empty to add steps yourself.">
+          <Field label="Onboarding template" htmlFor="np-tpl" error={err.template} hint="Leave empty to add steps yourself.">
             <NativeSelect id="np-tpl" value={templateId} onChange={(e) => setTemplateId(e.target.value)} aria-invalid={!!err.template}>
               <option value="">No template</option>
               {(templates.data?.items ?? []).map((t) => (
                 <option key={t.id} value={String(t.id)}>
-                  {t.name} · v{t.versionNo} · {t.stepCount} step
+                  {t.name} · v{t.versionNo} · {t.stepCount} steps
                 </option>
               ))}
             </NativeSelect>

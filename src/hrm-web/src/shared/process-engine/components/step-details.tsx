@@ -148,7 +148,7 @@ function ActivityStep(props: Props) {
                 {p.people.length === 0 && (
                   <tr>
                     <td colSpan={variant.columns.length + 1} className="hrm-caption px-3 py-2">
-                      Not available yet {cfg.personNoun}.
+                      No {cfg.personNoun} yet.
                     </td>
                   </tr>
                 )}

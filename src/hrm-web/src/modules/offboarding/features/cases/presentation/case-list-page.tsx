@@ -99,7 +99,7 @@ export function OfbCaseListPage() {
                   </td>
                   <td className="px-3 py-2 tabular-nums">{all.filter((o) => outcomeDone(p, o, cfg)).length}/{all.length}</td>
                   <td className="px-3 py-2 tabular-nums">{t.ok}/{t.total}</td>
-                  <td className="px-3 py-2">{late ? <StatusBadge tone="overdue" icon={AlertTriangle}>{late} step</StatusBadge> : <span className="hrm-caption">No</span>}</td>
+                  <td className="px-3 py-2">{late ? <StatusBadge tone="overdue" icon={AlertTriangle}>{late} {late === 1 ? "step" : "steps"}</StatusBadge> : <span className="hrm-caption">No</span>}</td>
                   <td className="px-3 py-2 tabular-nums">
                     {fmtDate(addWorkingDays(d, 14))}
                     <div className="hrm-caption">LWD + 14 working days</div>

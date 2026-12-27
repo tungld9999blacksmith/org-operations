@@ -24,7 +24,7 @@ export const ROLES: Record<ModuleKey, RoleDef[]> = {
       not: "Does not approve on behalf of the back office.",
       nav: [
         { to: "/onboarding", label: "Overview", icon: Home, end: true },
-        { to: "/onboarding/processes", label: "Process onboarding", icon: Plus },
+        { to: "/onboarding/processes", label: "Onboarding processes", icon: Plus },
         { to: "/onboarding/review", label: "Document review", icon: FileCheck2 },
         { to: "/onboarding/sessions", label: "Orientation, training", icon: GraduationCap },
         { to: "/onboarding/templates", label: "Onboarding templates", icon: ClipboardList },

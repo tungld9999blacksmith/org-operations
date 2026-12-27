@@ -20,7 +20,7 @@ export function OnbProcessEditorPage() {
 function MockEditor() {
   const { processId } = useParams()
   const p = onbProcessStore.useStore((all) => all.find((x) => x.id === processId))
-  if (!p) return <EmptyState icon={FileX} title="Process not found:" />
+  if (!p) return <EmptyState icon={FileX} title="Process not found" />
   return <ProcessEditor cfg={onboardingConfig} process={p} update={(fn) => updateOnbProcess(p.id, fn)} onPublished={openCasesFromProcess} />
 }
 
@@ -35,7 +35,7 @@ function HttpEditor() {
   if (query.isPending) return <EmptyState icon={FileX} title="Loading process…" />
   if (query.isError) {
     const notFound = query.error instanceof ApiError && query.error.status === 404
-    return <EmptyState icon={FileX} title={notFound ? "Process not found:" : "Could not load the process. Reload the page to try again."} />
+    return <EmptyState icon={FileX} title={notFound ? "Process not found" : "Could not load the process. Reload the page to try again."} />
   }
   // Keyed by the server version so a refetch replaces the local copy.
   return <LocalEditor key={`${query.data.id}-${query.data.version}`} initial={toProcess(query.data)} />

@@ -197,7 +197,7 @@ function TicketInbox({ roleKey }: { roleKey: string }) {
               asg={asg}
               setAsg={setAsg}
               onAccept={() => {
-                patch(t.id, (x) => log({ ...x, st: "accepted", assignee: R.name }, "to accept"))
+                patch(t.id, (x) => log({ ...x, st: "accepted", assignee: R.name }, "accepted the ticket"))
                 go("doing", t.id)
                 toast('Accepted. HR sees the step change to "Accepted by recipient".')
               }}

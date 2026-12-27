@@ -168,7 +168,7 @@ export function StepTimeline({ cfg, process: p, update, onOpenPerson, onCreateTi
         <div id="step-pane" role="tabpanel" aria-label={cur.title} className="flex min-h-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
             <span className="hrm-caption">
-              Steps {idx + 1}/{steps.length} · {cfg.groupOf(cur, anchorOf(p))} · Results {cur.outcomes.filter((o) => outcomeDone(p, o, cfg)).length}/{cur.outcomes.length}
+              Step {idx + 1}/{steps.length} · {cfg.groupOf(cur, anchorOf(p))} · Results {cur.outcomes.filter((o) => outcomeDone(p, o, cfg)).length}/{cur.outcomes.length}
             </span>
             {(() => {
               const ts = stepTime(p, cur, cfg)

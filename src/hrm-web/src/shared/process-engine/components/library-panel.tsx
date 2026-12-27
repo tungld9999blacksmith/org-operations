@@ -58,7 +58,7 @@ export function LibraryPanel({ process: p, onImport, onAttach }: { process: Proc
                     <span className="block truncate text-[13px]">{l.name}</span>
                     <span className="hrm-caption block truncate">
                       {l.source}
-                      {usedIn(l.id) ? ` · used in ${usedIn(l.id)} step` : ""}
+                      {usedIn(l.id) ? ` · used in ${usedIn(l.id)} ${usedIn(l.id) === 1 ? "step" : "steps"}` : ""}
                     </span>
                   </span>
                   <select

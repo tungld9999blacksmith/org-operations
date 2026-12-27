@@ -82,7 +82,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
         <div className="min-w-[280px] flex-1">
           <nav className="hrm-caption flex items-center gap-1" aria-label="Breadcrumb">
             <Link to={cfg.listPath} className="hover:underline">
-              {cfg.module === "onboarding" ? "Process onboarding" : "Offboarding cases"}
+              {cfg.module === "onboarding" ? "Onboarding processes" : "Offboarding cases"}
             </Link>
             <span>›</span>
             <span>{p.name}</span>
@@ -131,7 +131,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
             </span>
             {headerExtra}
             <span>·</span>
-            <span>Update {p.updatedAt}</span>
+            <span>Updated {p.updatedAt}</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -243,9 +243,9 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{p.status === "draft" ? `Publish plan ${cfg.module}` : "Update plan"}</DialogTitle>
+            <DialogTitle>{p.status === "draft" ? `Publish ${cfg.module} plan` : "Update plan"}</DialogTitle>
             <DialogDescription>
-              Send {toSend} remaining tickets, opens the {portal} for {p.people.length} people, and creates the shared tracking screen with exactly these steps. {cfg.peopleLabel} and the people in charge are notified.
+              Send {toSend} remaining tickets, open the {portal} for {p.people.length} people, and create the shared tracking screen with exactly these steps. {cfg.peopleLabel} and the people in charge are notified.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -261,7 +261,7 @@ export function ProcessEditor({ cfg, process: p, update, headerExtra, headerActi
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Cannot publish yet</DialogTitle>
-            <DialogDescription>Edit {errors?.length} errors below, then publish again.</DialogDescription>
+            <DialogDescription>Fix the {errors?.length} errors below, then publish again.</DialogDescription>
           </DialogHeader>
           <ul className="list-disc pl-5">
             {errors?.map((e) => (

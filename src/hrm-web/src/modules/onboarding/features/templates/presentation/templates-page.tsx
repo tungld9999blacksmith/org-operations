@@ -58,7 +58,7 @@ function MockTemplatesPage() {
           }}
           onDismiss={() => setAi(false)}
         >
-          In 8 of the last 10 cases using the template "Technology Division · Hanoi" , HR manually added the task "Grant source repository access". Consider adding this task to the template, assigned to IT, due D-1.
+          In 8 of the last 10 cases using the template "Technology Division · Hanoi", HR manually added the task "Grant source repository access". Consider adding this task to the template, assigned to IT, due D-1.
         </AiSuggestion>
       )}
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
@@ -140,7 +140,7 @@ function HttpTemplatesPage() {
                 onKeyDown={(e) => e.key === "Enter" && setEditing(t)}
               >
                 <td className="px-3 py-2 font-semibold">{t.name}</td>
-                <td className="px-3 py-2 tabular-nums">{t.stepCount} step</td>
+                <td className="px-3 py-2 tabular-nums">{t.stepCount} steps</td>
                 <td className="px-3 py-2 tabular-nums">v{t.versionNo}</td>
                 <td className="px-3 py-2 tabular-nums">{fmtDate(fromIso(t.effectiveFrom))}</td>
               </tr>
@@ -265,7 +265,7 @@ function TemplateDialog({ target, onClose }: { target: Exclude<Editing, null>; o
         <div className="flex flex-col gap-3">
           {steps.map((s, i) => (
             <fieldset key={s.key} className="rounded-lg border border-stroke2 p-3">
-              <legend className="px-1 text-[12px] font-semibold text-fg2">Steps {i + 1}</legend>
+              <legend className="px-1 text-[12px] font-semibold text-fg2">Step {i + 1}</legend>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                 <Field label="Step name" htmlFor={`st-title-${s.key}`} required error={errors[`steps[${i}].title`]} className="md:col-span-2">
                   <Input id={`st-title-${s.key}`} value={s.title} onChange={(e) => setStep(s.key, { title: e.target.value })} placeholder="Sign probation contract" />

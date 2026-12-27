@@ -29,7 +29,7 @@ function commonDraft(cfg: ProcessConfig, p: Process, c: PrepTask, cmd: string, p
   const due = fmtDate(prepTime(p, c.offset, false, cfg).dueAt)
   if (cmd === "/subtasks") {
     const subtasks = [`Check the existing content of "${c.text}"`, `Ask ${c.who} to confirm the parts to update`, "Save the new version to the document library"]
-    return { text: `Split "${c.text}" into ${subtasks.length} tasks left:\n${subtasks.map((s) => `• ${s}`).join("\n")}`, subtasks }
+    return { text: `Split "${c.text}" into ${subtasks.length} tasks:\n${subtasks.map((s) => `• ${s}`).join("\n")}`, subtasks }
   }
   if (cmd === "/summarize")
     return { text: docs.length ? `Attached documents: ${docs.join(", ")}.\nThe summary will be available once the AI service is connected.` : "This task has no attached documents. Attach one from Imported documents, then run /summarize again." }

@@ -42,7 +42,7 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
       </div>
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
         {groups.length ? (
-          <table className="w-full min-w-[780px] table-fixed text-left" aria-label="Checklist onboarding">
+          <table className="w-full min-w-[780px] table-fixed text-left" aria-label="Onboarding checklist">
             <colgroup>
               <col />
               <col className="w-[170px]" />
@@ -113,10 +113,10 @@ export function CaseTasksTab({ c, tasks }: { c: OnbCase; tasks: CaseTask[] }) {
                                 }}
                               >
                                 <Check />
-                                Xong
+                                Done
                               </Button>
                             ) : (
-                              <Button variant="ghost" aria-label={`reminded ${t.owner} about ${t.code}`} onClick={() => toast(`Reminder sent to ${t.owner} about ${t.code}.`, "info")}>
+                              <Button variant="ghost" aria-label={`Remind ${t.owner} about ${t.code}`} onClick={() => toast(`Reminder sent to ${t.owner} about ${t.code}.`, "info")}>
                                 <Bell />
                                 Remind
                               </Button>

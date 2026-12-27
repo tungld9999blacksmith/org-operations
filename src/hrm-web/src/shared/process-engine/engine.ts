@@ -68,8 +68,8 @@ export function publishErrors(p: Process, cfg: ProcessConfig): string[] {
   })
   p.steps.forEach((s) => {
     if (s.kind === "people") return
-    if (!s.place) e.push(`Steps "${s.title}" has no location.`)
-    if (s.owner?.state === "declined") e.push(`Steps "${s.title}" was ${s.owner.person} declined; choose someone else.`)
+    if (!s.place) e.push(`Step "${s.title}" has no location.`)
+    if (s.owner?.state === "declined") e.push(`Step "${s.title}" was declined by ${s.owner.person}; choose someone else.`)
   })
   return [...e, ...(cfg.extraPublishChecks?.(p) ?? [])]
 }

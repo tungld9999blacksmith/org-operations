@@ -205,7 +205,7 @@ function RiskSuggestion() {
     <AiSuggestion
       label="AI suggestion · risk summary"
       meta="Figures are calculated by the system. You decide whether to escalate."
-      applyLabel="Leo thang 2 ticket IT"
+      applyLabel="Escalate 2 IT tickets"
       onApply={() => {
         toast("IT-01 and IT-02 were escalated to the head of IT.")
         setOpen(false)

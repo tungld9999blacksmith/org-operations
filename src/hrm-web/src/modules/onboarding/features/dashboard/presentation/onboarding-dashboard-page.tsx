@@ -182,7 +182,7 @@ export function OnboardingDashboardPage() {
                   <td className="px-3 py-2">
                     {c.dept}
                     <div className="hrm-caption">
-                      {c.location} · QL {c.manager}
+                      {c.location} · Manager {c.manager}
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">

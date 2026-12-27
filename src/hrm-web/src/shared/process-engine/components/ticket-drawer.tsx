@@ -200,7 +200,7 @@ export function TicketDrawer({ cfg, process: p, step, person, update, onClose }:
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2">
           <Checkbox checked={incOut} onChange={(e) => setIncOut(e.target.checked)} />
-          Attachments {s.outcomes.length} expected results (the recipient marks them as done on the ticket)
+          Attach {s.outcomes.length} expected results (the recipient marks them as done on the ticket)
         </label>
         {s.variant && (
           <label className="flex items-center gap-2">
