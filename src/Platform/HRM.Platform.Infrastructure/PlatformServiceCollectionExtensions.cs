@@ -1,3 +1,6 @@
+using HRM.Platform.Abstractions.Audit;
+using HRM.Platform.Infrastructure.Audit;
+using HRM.Platform.Infrastructure.Email;
 using HRM.Platform.Abstractions.Locking;
 using HRM.Platform.Abstractions.Security;
 using HRM.Platform.Abstractions.Time;
@@ -27,7 +30,7 @@ public static class PlatformServiceCollectionExtensions
     /// Registers the shared infrastructure adapters. The host calls it once before the Add&lt;Module&gt;Module() calls.
     /// Requires the host to have registered NpgsqlDataSource ("hrm") and Redis ("redis") through Aspire.
     /// Includes: clock, Redis (locks, cache, rate limit, pub/sub, queue), outbox and dispatcher, file storage, correlation id.
-    /// Not yet: IEmailSender (Microsoft Graph adapter, Sprint 1 and later).
+    /// The email adapter is chosen by configuration.
     /// </summary>
     public static IServiceCollection AddPlatform(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
@@ -40,6 +43,8 @@ public static class PlatformServiceCollectionExtensions
         services.AddHrmCorrelation();
         services.AddHrmOutbox(configuration);
         services.AddHrmStorage(configuration);
+        services.AddHrmEmail(configuration, environment);
+        services.AddScoped<IAuditLog, EfAuditLog>();
 
         // Caller: taken from HttpContext (ICurrentUser) and authentication (JWT, or DevHeader when enabled for development).
         services.AddHttpContextAccessor();

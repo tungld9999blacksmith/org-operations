@@ -1,4 +1,5 @@
 using HRM.Platform.Abstractions.Persistence;
+using HRM.Platform.Persistence.Audit;
 using HRM.Platform.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -17,6 +18,7 @@ public sealed class HrmDbContext(DbContextOptions<HrmDbContext> options, ModelAs
 
         // Platform shared infrastructure (outbox, ADR-026) first, then each module's configuration.
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditLogEntryConfiguration());
 
         foreach (var assembly in registry.Assemblies)
         {
