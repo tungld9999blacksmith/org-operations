@@ -14,7 +14,7 @@ Only constraints grounded in the repository or architecture baseline are include
 | Application libraries = **MediatR 15, FluentValidation 12** | ADR-014, `HRM.Application.csproj` | FACT |
 | Development runs with **.NET Aspire** (`HRM.AppHost`); production Docker Compose | ADR-015 | DECISION |
 | Execution tickets run on the **M3 ticket platform** | ADR-005, `hrm/ticket` | DECISION |
-| The UI follows the **HRM design system** (prefix `hrm-`, violet + sapphire cho AI) | `hrm/design-system`, CLAUDE.md | FACT |
+| The UI follows the **HRM design system** (prefix `hrm-`, violet + sapphire for AI) | `hrm/design-system`, CLAUDE.md | FACT |
 
 ## 2.2 Organizational Constraints
 

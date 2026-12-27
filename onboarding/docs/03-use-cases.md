@@ -149,7 +149,7 @@ Every write operation authenticates the user, checks the role and data scope (Ow
 ### UC-ONB-06 Verify originals
 
 - **Actor:** HR Admin
-- **Main flow:** receive the originals on D0 → compare → mark "Original verified" → ghi "Original returned"
+- **Main flow:** receive the originals on D0 → compare → mark "Original verified" → record "Original returned"
 - **Alternative:** differs from the digital copy → scan again, run OCR again, record the difference
 - **Permission:** `onboarding.documents.verifyOriginal`
 - **Result:** the document is Original verified (BR-DOC-05, 06)

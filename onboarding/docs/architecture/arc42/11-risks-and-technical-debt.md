@@ -36,6 +36,6 @@
 | PostgreSQL | Accepted (ADR-004) |
 | EF Core, MediatR, one container, testing | Accepted (ADR-013, 014, 015, 017) |
 | IdP; AWS S3 production region | OPEN (ADR-016); ADR-008 is accepted, the region waits for Q-15 |
-| Ticket qua M3 | Accepted |
+| Ticket through M3 | Accepted |
 | Time status in the backend | Accepted; threshold OPEN |
 | Assistant chat | OPEN (Q-27) |

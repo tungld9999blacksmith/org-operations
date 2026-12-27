@@ -56,7 +56,7 @@ One line per user story: requirement → use case → acceptance criteria → sc
 | NFR-TIME-01 `timeStatus` ≤ 1 minute | ADR-006 | Due & Time Status | every response with `TimeInfo` | Calculated on read with the server `IClock` ; no status column is stored | `UNIT-TIME-001…010` PLANNED |
 | NFR-SEC-01 encryption at rest | ADR-008 | Case Documents | `IFileStorage` | Encryption in the file storage; short-lived signed URLs | `SEC-ONB-001` PLANNED |
 | NFR-SEC-02 role + scope | ADR-014, 016 | Identity & Access | `AuthorizationBehavior` | `x-roles`, `x-scope` → policy; 403 test for each operation | `INT-AUTHZ-ONB-*` PLANNED |
-| NFR-SEC-03 log of photo views | ADR-008 | Case Documents | `getDocumentReview` | Ghi `shared_audit_log` each time a photo URL is issued | `INT-ONB-AUDIT-001` PLANNED |
+| NFR-SEC-03 log of photo views | ADR-008 | Case Documents | `getDocumentReview` | Writes `shared_audit_log` each time a photo URL is issued | `INT-ONB-AUDIT-001` PLANNED |
 | NFR-SEC-04 temporary account | ADR-016 | Identity & Access | `Platform/HRM.Platform.Infrastructure/Identity` | HRM account, sign-in with a one-time code, scope `Own` | `SEC-ONB-002` PLANNED |
 | NFR-SEC-05 links without personal data | — | Messaging & Mail | `sendMail` | The link contains only the route; sign-in required | `UNIT-MAIL-001` PLANNED |
 | NFR-PDP-01 consent record | — | New-hire Portal | `recordConsent` | `onb_consent` stores version, content hash, time | `INT-ONB-PDP-001` PLANNED |

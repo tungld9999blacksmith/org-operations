@@ -25,7 +25,7 @@ flowchart LR
 | Unit | Actual status |
 |---|---|
 | React SPA | PROTOTYPE ONLY — `hrm/src/hrm-web`, sample data |
-| hrm-api | NOT STARTED — khung `HRM.slnx`, Aspire, PostgreSQL, Redis available |
+| hrm-api | NOT STARTED — skeleton `HRM.slnx`, Aspire, PostgreSQL, Redis available |
 | Background jobs | NOT STARTED (run in hrm-api, ADR-015) |
 | Database | Schema design only ([05-data-model.md](../../05-data-model.md)) |
 | File Storage | Not started |

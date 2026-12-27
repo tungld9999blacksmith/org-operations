@@ -100,7 +100,7 @@ Each section `AC-UC-ONB-xx` matches the number of `UC-ONB-xx`. Error codes follo
 
 ## AC-UC-ONB-16 — Expected results
 
-- `completeOutcome`: the assigned party, the lead of that party, or `ONB_HR` (ghi `onBehalf=true`). `acknowledgeOutcome`: only `NEW_HIRE` for results assigned to "New hire" themselves. `reopenOutcome`: only `ONB_HR`. Sai → `403`.
+- `completeOutcome`: the assigned party, the lead of that party, or `ONB_HR` (records `onBehalf=true`). `acknowledgeOutcome`: only `NEW_HIRE` for results assigned to "New hire" themselves. `reopenOutcome`: only `ONB_HR`. Otherwise → `403`.
 - Marking a done result as done again → `409`. Reopening without a reason → `400`.
 - Success → person, role, and time are recorded (BR-ONB-15); `timeStatus` becomes `DONE_ON_TIME` or `DONE_LATE`; the step is done when all results are done.
 

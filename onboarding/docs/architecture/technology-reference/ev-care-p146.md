@@ -113,7 +113,7 @@ Source: `backend/guide/redis.md`. The toolkit is one overall facade, fully async
 
 Source: `backend/guide/data-access.md`.
 
-- Repository chung `SQLModelRepository[Model, Id]` with CRUD, search by filter, and three kinds of paging (offset, keyset, cursor).
+- A shared repository `SQLModelRepository[Model, Id]` with CRUD, search by filter, and three kinds of paging (offset, keyset, cursor).
 - A filter is a value object; column names are checked against the model before SQL is generated.
 - **A repository never commits.** The service owns the transaction and commits once per unit of work.
 - The primary key is always appended to the sort as a tie-breaker.

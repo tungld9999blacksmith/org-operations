@@ -327,6 +327,6 @@ F-ONB-26 · UC-ONB-13 · D-ONB-01 · INVEST ✅
 
 - **AC-ONB-28.1** Tab "Exported" lists the type, name, creator (stated as "Written by AI · sent by HR" when AI was involved), time, and step.
 - **AC-ONB-28.2** AI content enters "Exported" only when HR sends it or clicks Apply (BR-ONB-19).
-- **AC-ONB-28.3** Clicking "Xem" opens the content read-only.
+- **AC-ONB-28.3** Clicking "View" opens the content read-only.
 
 F-ONB-22 · UC-ONB-15 · P-ONB-03, M-ONB-05 · INVEST ✅

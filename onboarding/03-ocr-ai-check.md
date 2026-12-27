@@ -2,7 +2,7 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Back to README](../README.md) · [Requirements](01-requirements.md) · Feature: F-ONB-06, F-ONB-07 · Rule: `BR-DOC-*` trong [business-rules.md](../requirements/business-rules.md)
+[← Back to README](../README.md) · [Requirements](01-requirements.md) · Feature: F-ONB-06, F-ONB-07 · Rule: `BR-DOC-*` in [business-rules.md](../requirements/business-rules.md)
 
 Source: mind map branch **Procedures** (Data entry and extraction; Comparison and verification), minutes of the meeting of 15/11, section 5.
 
@@ -16,7 +16,7 @@ The system does **not** conclude that a document is forged. It only names signs 
 
 ## 2. Document catalog
 
-Proposed catalog; HR and Legal must confirm it (Q-04). "Keep the original: No" theo BR-DOC-06.
+Proposed catalog; HR and Legal must confirm it (Q-04). "Keep the original: No" by BR-DOC-06.
 
 | ID | Document | Required | May be deferred | Main extracted fields | Keep the original |
 |---|---|---|---|---|---|
@@ -95,7 +95,7 @@ The thresholds are configuration parameters; values are decided after a trial on
 | Original verification | HR Admin | List of documents to verify on D0, mark each type, record "original returned" |
 | Missing documents board | HR | Employees with deferred documents, deadlines, number of reminders |
 
-The AI panel follows rule [CLAUDE.md](../../CLAUDE.md) section 6: border `accent-blue`, ghi "AI suggestion", with Apply / Skip.
+The AI panel follows rule [CLAUDE.md](../../CLAUDE.md) section 6: border `accent-blue`, record "AI suggestion", with Apply / Skip.
 
 ## 7. Data and security
 
@@ -103,4 +103,4 @@ The AI panel follows rule [CLAUDE.md](../../CLAUDE.md) section 6: border `accent
 - Health certificate: only the examination date, place, and conclusion fit/not fit are extracted. The medical part is not sent to AI (AI-5).
 - Audit trail: who uploaded, who viewed, who edited which field, the original OCR value, and the final value.
 - Candidate who does not join: data is deleted or kept by the required period (Q-07).
-- Details: `NFR-SEC-*`, `NFR-PDP-*`, `NFR-AI-*` trong [non-functional-requirements.md](../requirements/non-functional-requirements.md).
+- Details: `NFR-SEC-*`, `NFR-PDP-*`, `NFR-AI-*` in [non-functional-requirements.md](../requirements/non-functional-requirements.md).

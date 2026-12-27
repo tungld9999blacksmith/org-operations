@@ -35,7 +35,7 @@ modules/onboarding/
 ├── routes.ts                         # lazy-loaded routes of the module (P-ONB-01…18)
 ├── api/                              # processes.api.ts, templates.api.ts, cases.api.ts, documents.api.ts, portal.api.ts …
 ├── models/                           # *.api.model.ts (generated from openapi.yaml) · *.dto.model.ts (UI types)
-├── hooks/                            # useProcessQuery, usePublishProcessMutation … (TanStack Query, theo operationId)
+├── hooks/                            # useProcessQuery, usePublishProcessMutation … (TanStack Query, by operationId)
 ├── config/                           # process.config.ts (ProcessConfig for D0), status.config.ts, tracker.config.tsx
 ├── services/                         # process.store.ts — mock store, removed when every feature calls the API (TD-04)
 ├── mocks/                            # *.data.ts — data of prototype ver-2 (VITE_API_MODE=mock)
@@ -191,7 +191,7 @@ Modules/Onboarding/Features/ListTemplates/
 
 | Rule | Tool |
 |---|---|
-| `Features` does not use `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) theo namespace |
+| `Features` does not use `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) by namespace |
 | Onboarding uses only `*.Interfaces.*` of other modules | `HRM.ArchitectureTests` |
 | Types outside `Interfaces` are `internal` | `HRM.ArchitectureTests` |
 | A slice does not reference another slice | `HRM.ArchitectureTests` (namespace `Features.<A>` ↛ `Features.<B>`) |
@@ -201,7 +201,7 @@ Modules/Onboarding/Features/ListTemplates/
 
 ```text
 hrm/src/Host/HRM.Api/appsettings.json              # not secret: DUE_SOON threshold, deadline time, Ai:Enabled, VectorStore
-hrm/src/Host/HRM.Api/appsettings.{Staging,Production}.json  # Qdrant cho staging/production
+hrm/src/Host/HRM.Api/appsettings.{Staging,Production}.json  # Qdrant for staging/production
 hrm/src/.env, observability/.env                   # DO NOT commit: DB password, AI key, Qdrant, Langfuse
 hrm/src/hrm-web/.env.local                         # DO NOT commit: VITE_API_MODE, VITE_OIDC_*
 ```

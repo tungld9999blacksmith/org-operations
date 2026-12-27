@@ -338,8 +338,8 @@ Names and values must match the database (`text` + `CHECK`, ADR-004) and OpenAPI
 
 ## 5. Mapping Boundaries
 
-- API DTO ↔ command/query: trong controller (`ProcessCreate` → `CreateProcessCommand`); entities never leave the Application layer.
-- Entity ↔ table: `IEntityTypeConfiguration` trong `Modules/Onboarding/Infrastructure/Persistence`; enums are stored as strings.
+- API DTO ↔ command/query: in the endpoint (`ProcessCreate` → `CreateProcessCommand`); entities never leave the Application layer.
+- Entity ↔ table: `IEntityTypeConfiguration` in `Modules/Onboarding/Infrastructure/Persistence`; enums are stored as strings.
 - Response DTOs for read queries: projected directly in `OnboardingReadDb`, calculating `timeStatus` with `TimeStatusCalculator` after the read.
 - Never crosses a boundary: `HrmDbContext` out of Infrastructure; entities of another module; document photos or full identity numbers in the log/audit.
 

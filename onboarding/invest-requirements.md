@@ -1,4 +1,4 @@
-# M1 — Onboarding: User stories theo INVEST
+# M1 — Onboarding: User stories by INVEST
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.2 · 18/11/2026
 
@@ -103,9 +103,9 @@ MoSCoW: **Must** = needed for P1 (planning, coordination); **Should** = needed f
 
 ## 4. Traceability matrix
 
-Trang `P-ONB-*`, drawer `D-ONB-*`, modal `M-ONB-*` are defined in [information-architecture.md](information-architecture.md#2-sitemap).
+Pages `P-ONB-*`, drawer `D-ONB-*`, modal `M-ONB-*` are defined in [information-architecture.md](information-architecture.md#2-sitemap).
 
-| US | Feature | UC | AC | BR | Trang |
+| US | Feature | UC | AC | BR | Page |
 |---|---|---|---|---|---|
 | US-ONB-01 | F-ONB-01, 02, 16 | UC-ONB-01, 13 | AC-ONB-01.1–3 | BR-ONB-01, 02 | P-ONB-02, 03 |
 | US-ONB-02 | F-ONB-04 | UC-ONB-13 | AC-ONB-02.1–2 | BR-ONB-16 | P-ONB-03, 09 |

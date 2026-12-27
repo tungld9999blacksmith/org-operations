@@ -107,7 +107,7 @@ Feature codes follow the code system of the project (`F-ONB-xx`) to match older 
 ## L3 Case and documents
 
 - **F-ONB-06 OCR, AI checks:** extraction with a confidence per field; nothing is filled in below the threshold; mismatches, missing, and expired documents are flagged (BR-DOC-02…04).
-- **F-ONB-07 Verify originals:** HR Admin marks "Original verified", ghi "Original returned" (BR-DOC-05, 06).
+- **F-ONB-07 Verify originals:** HR Admin marks "Original verified", record "Original returned" (BR-DOC-05, 06).
 - **F-ONB-08 Letters, reminders:** welcome letter, day-one information; AI drafts, HR clicks send.
 - **F-ONB-12 Signature tracking:** list of documents to sign, status, scan.
 

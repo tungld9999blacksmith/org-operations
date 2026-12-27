@@ -31,7 +31,7 @@ sequenceDiagram
         Pipe-->>API: Forbidden
         API-->>Hook: 403 ACCESS_DENIED
     else Permitted
-        Pipe->>H: Handle (trong transaction)
+        Pipe->>H: Handle (in transaction)
         H->>Repo: GetForUpdateAsync(id)
         Repo->>DB: SELECT process, people, steps, outcomes
         alt Not found
@@ -124,7 +124,7 @@ sequenceDiagram
     Page->>API: POST .../complete {assetCodes[], note}
     API->>Pipe: Send(CompleteTicketCommand)
     alt Validation: code missing, code duplicated
-        Pipe-->>API: 400 VALIDATION_FAILED + errors theo personId
+        Pipe-->>API: 400 VALIDATION_FAILED + errors by personId
     else Not the assigned person / department lead
         Pipe-->>API: 403 ACCESS_DENIED
     else Valid

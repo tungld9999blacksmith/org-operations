@@ -76,7 +76,7 @@ classDiagram
     OcrQueueJob --> IFileStorage
 ```
 
-Rules on the model: `CaseDocument.Accept` is refused while a `DocumentFlag` is unresolved (BR-DOC-04) or an identity field is unconfirmed (BR-DOC-03). A field below the confidence threshold is not copied to `OcrValue` sang `FinalValue` (BR-DOC-02). `UploadDocument` checks `HasConsent()` first (BR-DOC-01).
+Rules on the model: `CaseDocument.Accept` is refused while a `DocumentFlag` is unresolved (BR-DOC-04) or an identity field is unconfirmed (BR-DOC-03). A field below the confidence threshold is not copied from `OcrValue` to `FinalValue` (BR-DOC-02). `UploadDocument` checks `HasConsent()` first (BR-DOC-01).
 
 ## Tracking + Mail (UC-ONB-07, 10, 18)
 
@@ -126,7 +126,7 @@ classDiagram
     CasesEndpoints --> ISender
     TrackMessagesEndpoints --> ISender
     MailEndpoints --> ISender
-    CaseMail ..> IOutbox : Send() ghi outbox
+    CaseMail ..> IOutbox : Send() writes the outbox
 ```
 
 `ChannelPolicy`: a new hire reads/writes only the channel `COMMON`. `ReadinessCalculator` applies the list of D-1 conditions (BR-ONB-06). A mail is sent only when a person clicks (BR-ONB-10): the outbox job never creates business letters itself.

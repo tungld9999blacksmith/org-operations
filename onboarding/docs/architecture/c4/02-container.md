@@ -92,6 +92,6 @@ flowchart TB
 ## Current State
 
 - `hrm/src/hrm-web`: React runs with sample data and has been moved to the structure `modules/` (22/11/2026).
-- `hrm/src/`: khung `Host/ Shared/ Platform/ Modules/ Tests/`, the AppHost starts PostgreSQL, Redis, ChromaDB, and Vite; `docker-compose.yml` adds Qdrant and the observability stack. There are no entities, migrations, or slices yet.
+- `hrm/src/`: skeleton `Host/ Shared/ Platform/ Modules/ Tests/`, the AppHost starts PostgreSQL, Redis, ChromaDB, and Vite; `docker-compose.yml` adds Qdrant and the observability stack. There are no entities, migrations, or slices yet.
 
 **Next:** [C3 — Component](03-component.md).

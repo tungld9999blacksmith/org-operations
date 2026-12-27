@@ -38,7 +38,7 @@ flowchart LR
     s3[("File storage<br/><i>AWS S3 (prod), encrypted</i>")]
     mail["Email / Teams"]
     ai["OCR / AI"]
-    ghcr["GHCR<br/><i>image theo commit SHA</i>"]
+    ghcr["GHCR<br/><i>image by commit SHA</i>"]
 
     device -->|"HTTPS"| caddy
     caddy -->|"HTTP"| web
@@ -50,7 +50,7 @@ flowchart LR
     migrate -->|"TCP 5432"| db
     api -->|"HTTPS, short-lived signed URLs"| s3
     api -->|"SMTP / Graph"| mail
-    api -->|"HTTPS qua AI Gateway"| ai
+    api -->|"HTTPS through AI Gateway"| ai
     host -.->|"docker pull"| ghcr
 ```
 
@@ -63,7 +63,7 @@ flowchart LR
 | SPA (`hrm-web`) | Vite dev server, proxy `/api` → `hrm-api` | Image `hrm-web:<sha>` separate (nginx, `src/hrm-web/Dockerfile`); **not** copied into `wwwroot` of the API (changed in commit `1435c93`) |
 | `hrm.api` | `AddProject<HRM_Api>` | Image `hrm-api:<sha>`, `restart: always`; `/health`, `/alive` enabled with `HealthChecks:Enabled=true` and reachable only from inside the host |
 | Migration | `Database:MigrateOnStartup=true` | Container `hrm-migrate` (`--migrate-only`) first `up`; `MigrateOnStartup=false` |
-| Background jobs | In `hrm-api` | Trong `hrm.api`; a Redis lock prevents duplicate runs ([redis-usage §4.1](../../../../architecture/redis-usage.md#4-uses-by-module)) |
+| Background jobs | In `hrm-api` | In `hrm.api`; a Redis lock prevents duplicate runs ([redis-usage §4.1](../../../../architecture/redis-usage.md#4-uses-by-module)) |
 | `postgres` | `AddPostgres("postgres").WithImageTag("18.7")` + pgAdmin | Container + volume; `backup-db.sh` daily and before each deploy |
 | `redis` | `AddRedis("redis").WithImageTag("8.10.3")` + RedisInsight | Container, with password, no AOF, `allkeys-lru` (holds only data that can be lost) |
 | Vector DB | ChromaDB 1.5.9 | `qdrant` v1.19.0, with API key |
@@ -75,10 +75,10 @@ flowchart LR
 
 - The new hire portal (and leavers after the LWD) is reached from the Internet; the internal part may be limited to the company network — OPEN (THR-ONB-Q2).
 - Secrets (connection strings, Redis password, S3 keys, OCR/AI, SMTP, OIDC) exist only in `/opt/hrm/.env` on the server (mode 600), template in [`.env.example`](../../../../deployments/compose/.env.example). Do not put them in GitHub and do not commit them.
-- EF Core migrations run with `HRM.Api --migrate-only` trong container `hrm-migrate` before the new version starts. Schema changes follow the expand → contract principle, so a rollback only needs to change the image ([release-and-rollback §3](../../../../deployments/docs/release-and-rollback.md#3-database-migrations)).
+- EF Core migrations run with `HRM.Api --migrate-only` in the container `hrm-migrate` before the new version starts. Schema changes follow the expand → contract principle, so a rollback only needs to change the image ([release-and-rollback §3](../../../../deployments/docs/release-and-rollback.md#3-database-migrations)).
 - Release: GitHub Actions builds **once** two images `hrm-api` and `hrm-web`, tagged with the first 12 characters of the commit SHA, and pushes them to GHCR; `deploy.sh` on the server pull → backup → migrate → up → smoke test, and returns to the previous version if the smoke test fails ([ci-cd-github](../../../../deployments/docs/ci-cd-github.md)).
 - Health check `/health` (readiness), `/alive` (liveness) are used by Docker and the smoke test; background jobs write a heartbeat to the log, and a heartbeat more than 5 minutes late raises an alert.
-- JSON logs have `traceId` matching `ProblemDetails.traceId` (OpenTelemetry qua `HRM.ServiceDefaults`); logs of the deployment script are in `/opt/hrm/logs` ([logging](../../../../deployments/docs/logging.md)).
+- JSON logs have `traceId` matching `ProblemDetails.traceId` (OpenTelemetry through `HRM.ServiceDefaults`); logs of the deployment script are in `/opt/hrm/logs` ([logging](../../../../deployments/docs/logging.md)).
 - The database is backed up daily and before each deploy, kept 14 days on the host with one copy off the host (DEP-Q4); the S3 file storage has versioning on. Proposed RPO 24 hours, RTO 2 hours — waiting for a decision (DEP-Q5).
 
 ## 7.5 Environments and release flow
@@ -104,7 +104,7 @@ Update 2026-12-26: the SPA is no longer inside the API image; staging/prod use `
 | Element | Dev (Aspire AppHost) | Staging / Production (Docker Compose) |
 |---|---|---|
 | hrm.api (job, bot Teams, MCP) | `dotnet run --project Host/HRM.AppHost` | `deploy.sh <sha>` (`ASPNETCORE_ENVIRONMENT=Staging/Production`) |
-| hrm-web (SPA) | `npm run dev` (Vite, port 5173) | Image `hrm-web:<sha>` sau Caddy |
+| hrm-web (SPA) | `npm run dev` (Vite, port 5173) | Image `hrm-web:<sha>` behind Caddy |
 | PostgreSQL, Redis | Containers managed by the AppHost | Service `postgres`, `redis` in the internal network |
 | Vector DB | ChromaDB 1.5.9 (AppHost) | Qdrant v1.19.0, with API key |
 | Observability | Aspire dashboard of the AppHost; optionally add collector + LGTM (`observability/docker-compose.yml`) | Collector → Loki, Tempo, Prometheus, Grafana; same host or separate — OPEN (DEP-Q2) |

@@ -38,7 +38,7 @@ Processes, cases, tickets, and documents are never hard-deleted; use a status (`
 
 ## 8.8 Working calendar and time status
 
-One working calendar (holidays, working hours) is configured per company. `dueAt` is calculated when steps are created and when D0 changes; `timeStatus` is calculated on read: `OVERDUE` when not done and past `dueAt`; `DUE_SOON` by the configured threshold; `DONE_ON_TIME` / `DONE_LATE` theo `completedAt`. Roll-up: a step is overdue if one of its results is overdue; a process counts its overdue steps (BR-ONB-20).
+One working calendar (holidays, working hours) is configured per company. `dueAt` is calculated when steps are created and when D0 changes; `timeStatus` is calculated on read: `OVERDUE` when not done and past `dueAt`; `DUE_SOON` by the configured threshold; `DONE_ON_TIME` / `DONE_LATE` by `completedAt`. Roll-up: a step is overdue if one of its results is overdue; a process counts its overdue steps (BR-ONB-20).
 
 ## 8.9 Time / Timezone
 
@@ -66,11 +66,11 @@ Side work tied to a business change (email, notifications, files, synchronizatio
 
 ## 8.15 Background jobs
 
-Every job is a `BackgroundService` trong `hrm-api` (ADR-027). The job body only sends a command through `ISender`. Each run holds a Redis lock; jobs are idempotent through a business key. The schedules below are **proposed** and configurable; the values come from the specs and business rules.
+Every job is a `BackgroundService` in `hrm-api` (ADR-027). The job body only sends a command through `ISender`. Each run holds a Redis lock; jobs are idempotent through a business key. The schedules below are **proposed** and configurable; the values come from the specs and business rules.
 
 | Job | Schedule (proposed) | Owner module | Idempotency key | Source |
 |---|---|---|---|---|
-| Remind about items 24 hours overdue, escalate to the department lead after 48 hours | Every 15 minutes | Onboarding | `(item, threshold)` trong `shared_reminder_log` | BR-ONB-07, AC-UC-ONB-10 |
+| Remind about items 24 hours overdue, escalate to the department lead after 48 hours | Every 15 minutes | Onboarding | `(item, threshold)` in `shared_reminder_log` | BR-ONB-07, AC-UC-ONB-10 |
 | Warn HR when fewer than 2 working days remain before D0 | Every 15 minutes | Onboarding | `(item, HR_D1)` | BR-ONB-07 |
 | Escalate tickets past the acceptance deadline | Every 15 minutes | TicketManagement | `(ticket, threshold)` | BR-ONB-17, BR-OFB-20 |
 | Warn about accounts still open after the lock time (LWD) | Every 5 minutes | Offboarding | `(revocation, threshold)` | BR-OFB-06, AC-UC-OFB-05 |

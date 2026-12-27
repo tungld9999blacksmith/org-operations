@@ -45,7 +45,7 @@ HRM · Onboarding
 
 Routes: `/onboarding` `/onboarding/processes` `/onboarding/processes/:id?step=` `/onboarding/cases/:id` `/onboarding/review` `/onboarding/review/:caseId` `/onboarding/sessions` `/onboarding/templates` `/tickets?box=mine|dept` `/tickets/:id` `/onboarding/track/:caseId?channel=` `/portal` `/portal/documents` `/portal/profile` `/portal/policies` `/portal/schedule` `/portal/contracts` `/portal/assessments` `/team/onboarding` `/team/onboarding/:caseId/plan` `/403`.
 
-Screen codes follow the code system of the project: `P` trang · `D` drawer · `M` modal (corresponds to `SCR-xx` of the template). Drawers and modals have no route of their own; the open state is stored in the query when a link must be shared (`?step=`, `?channel=`).
+Screen codes follow the code system of the project: `P` page · `D` drawer · `M` modal (corresponds to `SCR-xx` of the template). Drawers and modals have no route of their own; the open state is stored in the query when a link must be shared (`?step=`, `?channel=`).
 
 ## Page permissions
 
@@ -56,7 +56,7 @@ Screen codes follow the code system of the project: `P` trang · `D` drawer · `
 | P-ONB-05, 06 | `ONB_HR_ADMIN`; `ONB_HR` read-only |
 | P-ONB-09, 10 | `SUPPORT_STAFF` (own tickets), `SUPPORT_LEAD` (department tickets), other named recipients |
 | P-ONB-11 | every role involved in the case; the new hire does not see the internal channel |
-| P-ONB-12…18 | `NEW_HIRE` (own); `ONB_HR` xem thay (ghi log) |
+| P-ONB-12…18 | `NEW_HIRE` (own); `ONB_HR` view on behalf (logged) |
 | P-ONB-19, 20 | `LINE_MANAGER`; new hire, buddy, and HR only view P-ONB-19 |
 
 Details by action: [03-use-cases.md](03-use-cases.md#role--feature-matrix).

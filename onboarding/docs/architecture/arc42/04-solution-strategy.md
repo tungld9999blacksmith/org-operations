@@ -41,7 +41,7 @@ The frontend holds no business rules and calculates no deadlines; the HTTP API d
 | Application | MediatR 15 (requests by `operationId`), FluentValidation 12 | ADR-014 |
 | Data | PostgreSQL 18.7, EF Core 10 + Npgsql, versioned migrations | ADR-004, 013 |
 | Cache, locks | Redis 8.10.3 | ADR-015 |
-| Background jobs | `BackgroundService` trong `hrm-api` | ADR-015 |
+| Background jobs | `BackgroundService` in `hrm-api` | ADR-015 |
 | Authentication | OIDC + JWT bearer; temporary accounts for new hires | ADR-016 |
 | Testing | xUnit, Testcontainers, NetArchTest, Vitest, Playwright | ADR-017 |
 | Development, deployment | .NET Aspire (dev), Docker Compose (production) | ADR-015 |

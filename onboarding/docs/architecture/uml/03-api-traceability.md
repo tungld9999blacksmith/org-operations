@@ -4,7 +4,7 @@
 >
 > Implementation status: NOT STARTED (backend); frontend PROTOTYPE ONLY
 
-Every API operation maps to an owning module, Application request (ADR-014), authorization rule, and sequence pattern. This is the implementation index for Step 7. Roles come from `x-roles`, scope from `x-scope` trong [openapi.yaml](../../api/openapi.yaml); `AuthorizationBehavior` enforces both.
+Every API operation maps to an owning module, Application request (ADR-014), authorization rule, and sequence pattern. This is the implementation index for Step 7. Roles come from `x-roles`, scope from `x-scope` in [openapi.yaml](../../api/openapi.yaml); `AuthorizationBehavior` enforces both.
 
 | API operation | Use case | User story | Application owner | Authorization | Sequence |
 |---|---|---|---|---|---|

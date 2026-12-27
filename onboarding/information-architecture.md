@@ -18,7 +18,7 @@ This document describes the information structure, screens, permissions, and UI 
 
 ## 2. Sitemap
 
-Codes: `P` trang · `D` drawer · `M` modal. The routes are a proposal for the frontend.
+Codes: `P` page · `D` drawer · `M` modal. The routes are a proposal for the frontend.
 
 ```text
 HR Onboarding / HR Admin (web)
@@ -161,7 +161,7 @@ Conceptual level, used to organize the screens. The detailed data model is made 
 | P-ONB-11 Shared tracking: view | Own | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | P-ONB-11 Shared channel: send messages | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Not decided | Not decided | ✓ | — |
 | P-ONB-11 Internal channel | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| P-ONB-11 Ghim tin | — | — | — | ✓ | — | — | — | — | — | — |
+| P-ONB-11 Pin messages | — | — | — | ✓ | — | — | — | — | — | — |
 | P-ONB-12…18 New hire portal | Own | — | — | View on behalf (logged) | — | — | — | — | — | Q&A (waits for Q-27) |
 | P-ONB-19, 20 Integration plan | 👁 | ✓ | 👁 | 👁 | — | — | — | — | — | Drafts |
 | P-ONB-07 Orientation, attendance | — | — | — | ✓ | — | — | — | — | ✓ | — |
@@ -231,7 +231,7 @@ Step New hire case: green when everyone has a full name, job title, and departme
 | State | Display |
 |---|---|
 | Open (assigned to another party) | Empty checkbox · "Waiting for {party} to mark as done" |
-| Done | Checked, text struck through · "Xong · {person} ({role}) · {time}" |
+| Done | Checked, text struck through · "Done · {person} ({role}) · {time}" |
 | Assigned to the new hire | Person icon · strip of names, people who confirmed have ✓ and a green border |
 | Reopened | Back to "Open", the log records who reopened it |
 

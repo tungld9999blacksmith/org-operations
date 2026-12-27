@@ -4,7 +4,7 @@
 >
 > Design status: TARGET V1 · Implementation status: NOT STARTED
 
-Common pattern (ADR-014, ADR-018): Endpoint (Minimal API) → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Request names equal `operationId` trong [openapi.yaml](../../api/openapi.yaml).
+Common pattern (ADR-014, ADR-018): Endpoint (Minimal API) → `ISender` (MediatR) → pipeline (Authorization → Validation → Transaction) → Handler → entity / policy → repository → `HrmDbContext`. Request names equal `operationId` in [openapi.yaml](../../api/openapi.yaml).
 
 ## L4.1 Publish a process (`publishProcess`, BR-ONB-01, 16, 18, 20)
 
@@ -86,7 +86,7 @@ flowchart TB
 - **Domain:** rules are in the aggregate (`OnboardingProcess.Publish`, `ExecutionTicket.Complete`) and return `Result` with an error code from [api/README](../../api/README.md#errors) (`PUBLISH_VALIDATION_FAILED`, `ASSET_CODE_REQUIRED`); no exceptions for business errors.
 - **Repository:** interface in the module (`Application`), implemented with EF Core in `Infrastructure`; parameterized queries that accept a `CancellationToken`.
 - **Concurrency:** updates check `version`; a mismatch returns `409 BUSINESS_CONFLICT (version mismatch)` (ADR-013).
-- **Audit:** `AuditInterceptor` ghi `shared_audit_log` for every entity changed in `SaveChanges`, with sensitive fields masked.
+- **Audit:** `AuditInterceptor` writes `shared_audit_log` for every entity changed in `SaveChanges`, with sensitive fields masked.
 - **Time:** every time comparison uses `IClock` and `IWorkingCalendar`; never call `DateTime.Now`.
 
 **Related:** [UML class](../uml/01-class-diagrams.md) · [Sequence](../uml/02-sequence-diagrams.md) · [07-folder-structure](../../07-folder-structure.md)
