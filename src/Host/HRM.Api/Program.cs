@@ -37,7 +37,7 @@ builder.Services
     .AddAssetsModule()
     .AddTicketManagementModule(builder.Configuration)
     .AddOnboardingModule(builder.Configuration)
-    .AddOffboardingModule()
+    .AddOffboardingModule(builder.Configuration)
     .AddNotificationsModule()
     .AddAssistantModule()
     .AddComplianceInspectionModule()

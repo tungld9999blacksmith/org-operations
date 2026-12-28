@@ -1,4 +1,8 @@
 global using FluentValidation;
+global using HRM.Offboarding.Common;
+global using HRM.Offboarding.Common.Bodies;
+global using HRM.Offboarding.Common.Mappers;
+global using HRM.Offboarding.Common.Responses;
 global using HRM.Offboarding.Domain;
 global using HRM.Offboarding.Domain.Records;
 global using HRM.Offboarding.Domain.Repositories;
