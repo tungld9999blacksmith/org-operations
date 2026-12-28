@@ -60,7 +60,7 @@ public static class ResultHttpExtensions
         ErrorCodes.AccessDenied => (StatusCodes.Status403Forbidden, "Permission denied"),
         ErrorCodes.ResourceNotFound => (StatusCodes.Status404NotFound, "Not found"),
         ErrorCodes.BusinessConflict => (StatusCodes.Status409Conflict, "The current status does not allow this action"),
-        ErrorCodes.CaseAlreadyOpen => (StatusCodes.Status409Conflict, "The new hire already has an open case"),
+        ErrorCodes.CaseAlreadyOpen => (StatusCodes.Status409Conflict, "There is already an open case"),
         ErrorCodes.AssigneeBusy => (StatusCodes.Status409Conflict, "The assignee is busy"),
         ErrorCodes.TicketAlreadyClosed => (StatusCodes.Status409Conflict, "The ticket is closed"),
         ErrorCodes.PublishValidationFailed => (StatusCodes.Status422UnprocessableEntity, "The process is not ready to publish"),
@@ -70,6 +70,9 @@ public static class ResultHttpExtensions
         ErrorCodes.UnresolvedFlags => (StatusCodes.Status422UnprocessableEntity, "Some points must be resolved before accepting"),
         ErrorCodes.MissingFirstDayInfo => (StatusCodes.Status422UnprocessableEntity, "First-day information is missing"),
         ErrorCodes.CloseConditionsNotMet => (StatusCodes.Status422UnprocessableEntity, "The case does not meet the closing conditions"),
+        ErrorCodes.NoticePeriodNotMet => (StatusCodes.Status422UnprocessableEntity, "Notice period not met"),
+        ErrorCodes.HandoverItemsOpen => (StatusCodes.Status422UnprocessableEntity, "The handover is not complete"),
+        ErrorCodes.ClearanceIncomplete => (StatusCodes.Status422UnprocessableEntity, "Some departments have not answered the clearance"),
         ErrorCodes.InternalServerError => (StatusCodes.Status500InternalServerError, "System error"),
         _ => (StatusCodes.Status422UnprocessableEntity, "The action could not be completed"),
     };
