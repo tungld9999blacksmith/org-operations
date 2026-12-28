@@ -132,7 +132,7 @@ flowchart LR
 
 **Document:** Not submitted → Submitted (digital copy) → More information needed / Accepted → Original verified. Side branch: Submit later (with a deadline).
 
-Badge colors use the status table in [CLAUDE.md](../../CLAUDE.md) section 3; a new state must be agreed before the UI is built.
+Màu badge dùng bảng trạng thái ở [CLAUDE.md](../CLAUDE.md) mục 3; trạng thái mới cần thống nhất trước khi dựng UI.
 
 ## 8. Permissions
 
