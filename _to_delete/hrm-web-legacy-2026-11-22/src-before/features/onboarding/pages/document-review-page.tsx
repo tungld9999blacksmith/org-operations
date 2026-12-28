@@ -16,8 +16,8 @@ import { fmtDate } from "@/lib/dates"
 type DocState = { vals: Record<string, string>; conf: Record<string, boolean>; accepted: boolean; originalOk?: boolean }
 
 /**
- * P-ONB-05/06 Kiểm tra giấy tờ (HR Admin): trường tin cậy ≥ ngưỡng được điền sẵn, dưới ngưỡng để trống kèm gợi ý,
- * trường định danh luôn cần xác nhận (BR-DOC-02, 03); còn cờ bất nhất thì không chấp nhận (BR-DOC-04).
+ * P-ONB-05/06 Document review (HR Admin): fields with confidence ≥ the threshold are prefilled; below it they stay empty with a suggestion,
+ * identity fields always need confirmation (BR-DOC-02, 03); documents cannot be accepted while mismatch flags remain (BR-DOC-04).
  */
 export function DocumentReviewPage() {
   const toast = useToast()
@@ -51,11 +51,11 @@ export function DocumentReviewPage() {
   return (
     <Page>
       <PageHeader
-        breadcrumb="Onboarding › Kiểm tra giấy tờ"
-        title="Kiểm tra giấy tờ"
-        description={`Trường có độ tin cậy từ ${TH}% được điền sẵn; dưới ngưỡng để trống kèm gợi ý. Trường định danh luôn cần bạn xác nhận (BR-DOC-02, 03).`}
+        breadcrumb="Onboarding › Document review"
+        title="Document review"
+        description={`Fields with confidence from ${TH}% are prefilled; below the threshold they stay empty with a suggestion. Identity fields always need your confirmation (BR-DOC-02, 03).`}
         actions={
-          <Field label="Hồ sơ" htmlFor="rv-case" className="w-[380px]">
+          <Field label="Case" htmlFor="rv-case" className="w-[380px]">
             <NativeSelect
               id="rv-case"
               value={caseId}
@@ -70,7 +70,7 @@ export function DocumentReviewPage() {
                 const n = REVIEW[id].filter((x) => !state[`${id}|${x.code}`]?.accepted).length
                 return (
                   <option key={id} value={id}>
-                    {cc.name} · {n} giấy tờ chờ · D0 {fmtDate(cc.d0)}
+                    {cc.name} · {n} documents waiting · D0 {fmtDate(cc.d0)}
                   </option>
                 )
               })}
@@ -78,18 +78,18 @@ export function DocumentReviewPage() {
           </Field>
         }
       />
-      {readOnly && <StatusBadge tone="new" icon={User}>Chỉ xem: chỉ HR Admin xác nhận và chấp nhận giấy tờ (BR-DOC-05)</StatusBadge>}
+      {readOnly && <StatusBadge tone="new" icon={User}>View only: only HR Admin can confirm and accept documents (BR-DOC-05)</StatusBadge>}
       <Segmented
-        label="Chế độ kiểm tra"
+        label="Review mode"
         value={mode}
         onChange={setMode}
         options={[
-          { value: "soft", label: "Bản mềm (OCR)" },
-          { value: "hard", label: "Đối chiếu bản gốc ngày đầu" },
+          { value: "soft", label: "Digital copy (OCR)" },
+          { value: "hard", label: "Verify originals on day one" },
         ]}
       />
       <TabBar
-        label="Giấy tờ"
+        label="Documents"
         value={String(docIdx)}
         onChange={(v) => {
           setDocIdx(Number(v))
@@ -101,7 +101,7 @@ export function DocumentReviewPage() {
       {mode === "soft" ? (
         <>
           {flags.length > 0 && (
-            <Panel title="Cờ cần xử lý">
+            <Panel title="Flags to resolve">
               {flags.map((f) => (
                 <div key={f.id} className="flex items-start gap-3">
                   <AlertTriangle className="mt-0.5 size-5 text-err-fg" aria-hidden />
@@ -110,21 +110,21 @@ export function DocumentReviewPage() {
                     <div>{f.detail}</div>
                     <div className="mt-1 flex items-start gap-1 text-[12px] text-sapphire-fg">
                       <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                      Gợi ý của AI: {f.ai}
+                      AI suggestion: {f.ai}
                     </div>
                     {resolved[f.id] && (
                       <div className="hrm-caption mt-1">
-                        Đã xử lý: dùng {resolved[f.id].value}. Ghi chú: {resolved[f.id].note}
+                        Resolved: used {resolved[f.id].value}. Note: {resolved[f.id].note}
                       </div>
                     )}
                   </div>
                   {resolved[f.id] ? (
                     <StatusBadge tone="done" icon={Check}>
-                      Đã xử lý
+                      Resolved
                     </StatusBadge>
                   ) : (
                     <Button variant="outline" disabled={readOnly} onClick={() => setFlagOpen(f.id)}>
-                      Xử lý
+                      Handling
                     </Button>
                   )}
                 </div>
@@ -133,7 +133,7 @@ export function DocumentReviewPage() {
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
             <div className="flex flex-col gap-2">
-              <div role="img" aria-label={`Ảnh ${d.name} (minh hoạ)`} className="relative aspect-[1.58] overflow-hidden rounded-xl border border-stroke2 bg-bg1">
+              <div role="img" aria-label={`Photo ${d.name} (illustration)`} className="relative aspect-[1.58] overflow-hidden rounded-xl border border-stroke2 bg-bg1">
                 <div className="absolute top-[12%] left-[5%] flex h-[60%] w-[28%] items-center justify-center rounded bg-bg4">
                   <User className="size-6 text-fg3" aria-hidden />
                 </div>
@@ -149,24 +149,24 @@ export function DocumentReviewPage() {
                     aria-hidden
                   />
                 )}
-                <span className="hrm-caption absolute bottom-2 left-3">Ảnh giấy tờ (minh hoạ) · nộp 13/11/2026 21:14</span>
+                <span className="hrm-caption absolute bottom-2 left-3">Document photo (illustration) · submitted 13/11/2026 21:14</span>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" onClick={() => toast("Prototype: xem ảnh gốc độ phân giải đầy đủ.", "info")}>
+                <Button variant="outline" onClick={() => toast("Prototype: view the original photo in full resolution.", "info")}>
                   <Search />
-                  Phóng to ảnh
+                  Enlarge photo
                 </Button>
-                <span className="hrm-caption">Bấm vào một trường để thấy vùng tương ứng trên ảnh.</span>
+                <span className="hrm-caption">Select a field to see its area on the photo.</span>
               </div>
             </div>
-            <Panel title={d.name} actions={<span className="hrm-caption">Ngưỡng tự điền {TH}%</span>}>
+            <Panel title={d.name} actions={<span className="hrm-caption">Autofill threshold {TH}%</span>}>
               <div className="flex flex-col divide-y divide-stroke2">
                 {d.fields.map((f) => {
                   if (f.kind === 2)
                     return (
                       <div key={f.key} className="py-2">
                         <div className="font-semibold">{f.label}</div>
-                        <div className="hrm-caption">Văn bản tự do: không tự điền, lưu kèm ảnh để tra cứu.</div>
+                        <div className="hrm-caption">Free text: not filled in automatically; stored with the photo for lookup.</div>
                       </div>
                     )
                   const isLow = f.confidence < TH
@@ -185,14 +185,14 @@ export function DocumentReviewPage() {
                         id={`fv-${f.key}`}
                         value={v}
                         disabled={S.accepted || readOnly}
-                        placeholder={isLow ? "Chưa điền: độ tin cậy thấp" : ""}
+                        placeholder={isLow ? "Not filled in: low confidence" : ""}
                         onChange={(e) => setS({ vals: { ...S.vals, [f.key]: e.target.value }, conf: { ...S.conf, [f.key]: false } })}
                       />
                       <div className="min-w-[96px]">
                         {f.kind === 1 &&
                           (S.conf[f.key] ? (
                             <StatusBadge tone="done" icon={Check}>
-                              Đã xác nhận
+                              Confirmed
                             </StatusBadge>
                           ) : (
                             <Button
@@ -201,22 +201,22 @@ export function DocumentReviewPage() {
                               disabled={S.accepted || readOnly}
                               onClick={(e) => {
                                 e.stopPropagation()
-                                if (!v.trim()) return toast("Điền giá trị trước khi xác nhận.", "error")
+                                if (!v.trim()) return toast("Enter a value before confirming.", "error")
                                 setS({ conf: { ...S.conf, [f.key]: true } })
                               }}
                             >
-                              Xác nhận
+                              Confirm
                             </Button>
                           ))}
                       </div>
                       <div className="col-start-2 flex flex-wrap items-center gap-2 text-[12px]">
-                        <span className={isLow ? "font-semibold text-warn-fg" : "text-fg3"}>Tin cậy {f.confidence}%</span>
-                        {f.kind === 1 && <Tag>Định danh · luôn xác nhận</Tag>}
+                        <span className={isLow ? "font-semibold text-warn-fg" : "text-fg3"}>Confidence {f.confidence}%</span>
+                        {f.kind === 1 && <Tag>Identity · always confirm</Tag>}
                         {isLow && !v && (
                           <>
                             <span className="flex items-center gap-1 text-sapphire-fg">
                               <Sparkles className="size-3" aria-hidden />
-                              Gợi ý: {f.value}
+                              Suggestion: {f.value}
                             </span>
                             <button
                               type="button"
@@ -225,14 +225,14 @@ export function DocumentReviewPage() {
                               onClick={(e) => {
                                 e.stopPropagation()
                                 setS({ vals: { ...S.vals, [f.key]: f.value } })
-                                toast("Đã dùng gợi ý. Kiểm tra lại với ảnh.", "info")
+                                toast("Suggestion used. Check it against the photo.", "info")
                               }}
                             >
-                              Dùng gợi ý
+                              Use suggestion
                             </button>
                           </>
                         )}
-                        {!isLow && v && v !== f.value && <span className="text-fg3">Đã sửa so với OCR (lưu cả hai giá trị, BR-DOC-11)</span>}
+                        {!isLow && v && v !== f.value && <span className="text-fg3">Changed from OCR (both values are stored, BR-DOC-11)</span>}
                       </div>
                     </div>
                   )
@@ -241,34 +241,34 @@ export function DocumentReviewPage() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="hrm-caption flex-1">
                   {S.accepted
-                    ? "Đã chấp nhận giấy tờ này."
+                    ? "This document has been accepted."
                     : [
-                        !okId && `Còn ${ids.filter((f) => !S.conf[f.key]).length} trường định danh chưa xác nhận`,
-                        !okLow && `${low.filter((f) => !S.vals[f.key]?.trim()).length} trường dưới ngưỡng chưa điền`,
-                        !okFlag && "còn cờ chưa xử lý",
+                        !okId && `There are ${ids.filter((f) => !S.conf[f.key]).length} identity fields not confirmed`,
+                        !okLow && `${low.filter((f) => !S.vals[f.key]?.trim()).length} fields below the threshold not filled in`,
+                        !okFlag && "flags still unresolved",
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                 </span>
                 <Button variant="outline" disabled={S.accepted || readOnly} onClick={() => setSupp(true)}>
-                  Yêu cầu bổ sung
+                  Request more information
                 </Button>
                 <Button
                   disabled={!canAccept}
                   onClick={() => {
                     setS({ accepted: true })
-                    toast(`Đã chấp nhận ${d.name} của ${c.name}.`)
+                    toast(`Accepted ${d.name} of ${c.name}.`)
                   }}
                 >
                   <Check />
-                  Chấp nhận giấy tờ
+                  Accept document
                 </Button>
               </div>
             </Panel>
           </div>
         </>
       ) : (
-        <Panel title={`Đối chiếu bản gốc · ${c.name} · ngày ${fmtDate(c.d0)}`}>
+        <Panel title={`Original check · ${c.name} · date ${fmtDate(c.d0)}`}>
           <ul className="divide-y divide-stroke2">
             {docs.map((x) => {
               const st = state[key(x.code)]
@@ -277,26 +277,26 @@ export function DocumentReviewPage() {
                   <span className="flex-1 font-semibold">{x.name}</span>
                   {st?.originalOk ? (
                     <StatusBadge tone="done" icon={Check}>
-                      Đã đối chiếu, đã trả bản gốc
+                      Verified, original returned
                     </StatusBadge>
                   ) : (
                     <>
                       <label className="flex items-center gap-2">
                         <Checkbox id={`ret-${x.code}`} disabled={!st?.accepted || readOnly} />
-                        Đã trả bản gốc (BR-DOC-06)
+                        Originals returned (BR-DOC-06)
                       </label>
                       <Button
                         variant="outline"
                         disabled={!st?.accepted || readOnly}
-                        title={!st?.accepted ? "Chấp nhận bản mềm trước" : undefined}
+                        title={!st?.accepted ? "Accept the soft copy first" : undefined}
                         onClick={() => {
                           const cb = document.getElementById(`ret-${x.code}`) as HTMLInputElement | null
-                          if (!cb?.checked) return toast("Đánh dấu đã trả bản gốc trước khi xác nhận.", "error")
+                          if (!cb?.checked) return toast("Mark the originals as returned before you confirm.", "error")
                           setState((all) => ({ ...all, [key(x.code)]: { ...all[key(x.code)], originalOk: true } }))
-                          toast(`Đã đối chiếu bản gốc ${x.name}.`)
+                          toast(`Originals checked ${x.name}.`)
                         }}
                       >
-                        Đã đối chiếu bản gốc
+                        Original verified
                       </Button>
                     </>
                   )}
@@ -304,7 +304,7 @@ export function DocumentReviewPage() {
               )
             })}
           </ul>
-          {docs.every((x) => !state[key(x.code)]?.accepted) && <EmptyState icon={Check} title="Chưa có giấy tờ được chấp nhận">Chấp nhận bản mềm trước khi đối chiếu bản gốc.</EmptyState>}
+          {docs.every((x) => !state[key(x.code)]?.accepted) && <EmptyState icon={Check} title="No accepted documents yet">Accept the soft copy before you check the original.</EmptyState>}
         </Panel>
       )}
 
@@ -314,16 +314,16 @@ export function DocumentReviewPage() {
         onSave={(id, value, note) => {
           setResolved((r) => ({ ...r, [id]: { value, note } }))
           setFlagOpen(null)
-          toast("Đã xử lý cờ, lưu cách giải quyết vào hồ sơ.")
+          toast("Flag resolved; the resolution was saved to the case.")
         }}
       />
       <SupplementDialog
         open={supp}
-        title={`${d.name} của ${c.name}`}
+        title={`${d.name} of ${c.name}`}
         onClose={() => setSupp(false)}
         onSend={() => {
           setSupp(false)
-          toast(`Đã yêu cầu ${c.name} bổ sung ${d.name}.`, "info")
+          toast(`Asked ${c.name} to complete ${d.name}.`, "info")
         }}
       />
     </Page>
@@ -338,34 +338,34 @@ function FlagDialog({ flag, onClose, onSave }: { flag: { id: string; title: stri
     <Dialog open={!!flag} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Xử lý cờ: {flag?.title}</DialogTitle>
-          <DialogDescription>Chọn giá trị đúng. Giấy tờ sai được ghi chú để đối chiếu bản gốc.</DialogDescription>
+          <DialogTitle>Resolve flag: {flag?.title}</DialogTitle>
+          <DialogDescription>Select the correct value. The incorrect document gets a note for checking against the original.</DialogDescription>
         </DialogHeader>
-        <Field label="Giá trị đúng" htmlFor="fl-v" required error={err.v}>
+        <Field label="Correct value" htmlFor="fl-v" required error={err.v}>
           <NativeSelect id="fl-v" value={v} onChange={(e) => setV(e.target.value)} aria-invalid={!!err.v}>
-            <option value="">Chọn giá trị</option>
+            <option value="">Select value</option>
             {flag?.options.map((o) => (
               <option key={o}>{o}</option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Ghi chú cách giải quyết" htmlFor="fl-n" required error={err.n}>
+        <Field label="Resolution note" htmlFor="fl-n" required error={err.n}>
           <Textarea id="fl-n" value={n} onChange={(e) => setN(e.target.value)} aria-invalid={!!err.n} />
         </Field>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             onClick={() => {
               const e: Record<string, string> = {}
-              if (!v) e.v = "Chọn giá trị đúng."
-              if (!n.trim()) e.n = "Ghi cách giải quyết để lưu vào hồ sơ (BR-DOC-04)."
+              if (!v) e.v = "Select the correct value."
+              if (!n.trim()) e.n = "Describe the resolution to save it to the case (BR-DOC-04)."
               setErr(e)
               if (!Object.keys(e).length && flag) onSave(flag.id, v.split(" (")[0], n.trim())
             }}
           >
-            Lưu cách xử lý
+            Save resolution
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -380,25 +380,25 @@ function SupplementDialog({ open, title, onClose, onSend }: { open: boolean; tit
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Yêu cầu bổ sung</DialogTitle>
-          <DialogDescription>{title} trả về người mới. Người mới nhận thông báo trên cổng và email.</DialogDescription>
+          <DialogTitle>Request more information</DialogTitle>
+          <DialogDescription>{title} returned to the new hire. The new hire is notified on the portal and by email.</DialogDescription>
         </DialogHeader>
-        <Field label="Cần bổ sung gì?" htmlFor="sp-n" required error={err}>
+        <Field label="What is needed?" htmlFor="sp-n" required error={err}>
           <Textarea id="sp-n" value={n} onChange={(e) => setN(e.target.value)} aria-invalid={!!err} />
         </Field>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             onClick={() => {
-              if (!n.trim()) return setErr("Nêu rõ cần chụp lại hoặc bổ sung gì.")
+              if (!n.trim()) return setErr("State clearly what to retake or add.")
               setN("")
               setErr("")
               onSend()
             }}
           >
-            Gửi yêu cầu
+            Send request
           </Button>
         </DialogFooter>
       </DialogContent>

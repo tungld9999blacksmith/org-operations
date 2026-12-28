@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button"
 
 export type AssistantReply = {
   text: string
-  /** Nguồn dữ liệu câu trả lời, hiện dưới câu trả lời. */
+  /** Data source of the answer, shown below it. */
   source?: string
-  /** Nút hành động gợi ý; chỉ thực hiện khi người dùng bấm (AI-1). */
+  /** Suggested action buttons; they run only when the user selects them (AI-1). */
   actions?: { label: string; onClick: () => void }[]
 }
 
@@ -25,10 +25,10 @@ type Props = {
 }
 
 /**
- * Khung trợ lý: trả lời từ dữ liệu của process, có nhãn AI, nút hành động chờ người bấm.
- * Lưu ý Q-27: BR-COM-04 quy định không có assistant chat; khung này giữ lại để HR quyết định.
+ * Assistant panel: answers from process data, with an AI label and action buttons that wait for the user.
+ * Note Q-27: BR-COM-04 forbids an assistant chat; this panel is kept until HR decides.
  */
-export function AssistantChat({ title, subtitle, intro, suggestions, respond, placeholder = "Nhập câu hỏi", className }: Props) {
+export function AssistantChat({ title, subtitle, intro, suggestions, respond, placeholder = "Enter a question", className }: Props) {
   const [msgs, setMsgs] = React.useState<Msg[]>([{ from: "ai", text: intro }])
   const [q, setQ] = React.useState("")
   const listRef = React.useRef<HTMLDivElement>(null)
@@ -64,10 +64,10 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, pl
             <div key={i} className="mr-4 rounded-xl border border-sapphire-stroke bg-sapphire-tint px-3 py-2">
               <div className="mb-0.5 flex items-center gap-1 text-[12px] leading-4 font-semibold text-sapphire-fg">
                 <Sparkles className="size-3" aria-hidden />
-                Gợi ý của AI
+                AI suggestion
               </div>
               <div className="whitespace-pre-line">{m.text}</div>
-              {m.source && <div className="hrm-caption mt-1">Nguồn: {m.source}</div>}
+              {m.source && <div className="hrm-caption mt-1">Source: {m.source}</div>}
               {m.actions && m.actions.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {m.actions.map((a) => (
@@ -117,9 +117,9 @@ export function AssistantChat({ title, subtitle, intro, suggestions, respond, pl
           placeholder={placeholder}
           className="hrm-field-input min-h-0 flex-1 resize-none py-2"
         />
-        <Button type="submit" aria-label="Gửi">
+        <Button type="submit" aria-label="Submit">
           <ArrowUp />
-          Gửi
+          Submit
         </Button>
       </form>
     </section>

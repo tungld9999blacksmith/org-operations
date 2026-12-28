@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useToast } from "@/components/hrm/toast"
 import type { ExportedItem, Process } from "@/features/process-engine/types"
 
-/** Tài liệu đã import (nguồn, dùng ở chặng nào) và đã export (người tạo, có AI hay không) — F-ONB-22, BR-ONB-19. */
+/** Imported documents (source, step where used) and exported documents (creator, with or without AI) — F-ONB-22, BR-ONB-19. */
 export function LibraryPanel({ process: p, onImport }: { process: Process; onImport: (name: string) => void }) {
   const toast = useToast()
   const [open, setOpen] = React.useState(true)
@@ -17,13 +17,13 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
   const usedIn = (id: string) => p.steps.filter((s) => s.docs.includes(id)).length + p.prep.filter((c) => c.docs.includes(id)).length
 
   return (
-    <section className={cn("flex flex-col rounded-xl border border-stroke2 bg-bg1", open && "min-h-0 basis-1/3")} aria-label="Tài liệu">
+    <section className={cn("flex flex-col rounded-xl border border-stroke2 bg-bg1", open && "min-h-0 basis-1/3")} aria-label="Documents">
       <div className="flex items-center border-b border-stroke2 px-2">
-        <div role="tablist" aria-label="Loại tài liệu" className="flex flex-1">
+        <div role="tablist" aria-label="Document type" className="flex flex-1">
           {(
             [
-              ["imp", "Đã import", p.library.length],
-              ["exp", "Đã export", p.exported.length],
+              ["imp", "Imported", p.library.length],
+              ["exp", "Exported", p.exported.length],
             ] as const
           ).map(([k, label, n]) => (
             <button
@@ -42,7 +42,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
             </button>
           ))}
         </div>
-        <Button variant="ghost" size="icon-sm" aria-expanded={open} aria-label={open ? "Thu gọn tài liệu" : "Mở tài liệu"} onClick={() => setOpen(!open)}>
+        <Button variant="ghost" size="icon-sm" aria-expanded={open} aria-label={open ? "Collapse documents" : "Expand documents"} onClick={() => setOpen(!open)}>
           <ChevronDown className={cn("transition-transform", open && "rotate-180")} />
         </Button>
       </div>
@@ -57,7 +57,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                     <span className="block truncate text-[13px]">{l.name}</span>
                     <span className="hrm-caption block truncate">
                       {l.source}
-                      {usedIn(l.id) ? ` · dùng ở ${usedIn(l.id)} chặng` : ""}
+                      {usedIn(l.id) ? ` · used in ${usedIn(l.id)} step` : ""}
                     </span>
                   </span>
                 </li>
@@ -67,23 +67,23 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                   ref={fileRef}
                   type="file"
                   className="sr-only"
-                  aria-label="Tải tài liệu lên"
+                  aria-label="Upload document"
                   onChange={(e) => {
                     const f = e.target.files?.[0]
                     if (f) {
                       onImport(f.name)
-                      toast(`Đã thêm ${f.name} vào tài liệu đã import.`)
+                      toast(`Added ${f.name} to imported documents.`)
                     }
                   }}
                 />
                 <Button variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
                   <Upload />
-                  Tải tài liệu lên
+                  Upload document
                 </Button>
               </li>
             </ul>
           ) : p.exported.length === 0 ? (
-            <p className="hrm-caption p-2">Ticket, email và nội dung AI soạn sẽ hiện ở đây sau khi gửi hoặc áp dụng.</p>
+            <p className="hrm-caption p-2">Tickets, emails, and AI-written content appear here after they are sent or applied.</p>
           ) : (
             <ul className="flex flex-col">
               {p.exported.map((e) => (
@@ -93,7 +93,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px]">{e.name}</span>
                       <span className="hrm-caption flex items-center gap-1 truncate">
-                        {e.ai && <Sparkles className="size-3 text-sapphire-fg" aria-label="Có AI" />}
+                        {e.ai && <Sparkles className="size-3 text-sapphire-fg" aria-label="With AI" />}
                         {e.by} · {e.at}
                       </span>
                     </span>
@@ -110,7 +110,7 @@ export function LibraryPanel({ process: p, onImport }: { process: Process; onImp
             <DialogTitle>{view?.name}</DialogTitle>
             <DialogDescription>
               {view?.by} · {view?.at}
-              {view?.ai ? " · có nội dung AI" : ""}
+              {view?.ai ? " · contains AI content" : ""}
             </DialogDescription>
           </DialogHeader>
           <pre className="max-h-[60vh] overflow-y-auto rounded-lg bg-bg2 p-3 font-sans whitespace-pre-wrap">{view?.body}</pre>

@@ -4,16 +4,16 @@ Starting point for frontend developers: the index of guides and common tasks. Pa
 
 ## Table of contents
 
-1. [Mục lục hướng dẫn](#1-mục-lục-hướng-dẫn)
-2. [Cài đặt và chạy](#2-cài-đặt-và-chạy)
-3. [Thêm một màn hình mới](#3-thêm-một-màn-hình-mới)
-4. [Thêm một package](#4-thêm-một-package)
-5. [Chuyển một màn từ mock sang API](#5-chuyển-một-màn-từ-mock-sang-api)
-6. [Kiểm tra trước khi commit](#6-kiểm-tra-trước-khi-commit)
+1. [Guide index](#1-guide-index)
+2. [Install and run](#2-install-and-run)
+3. [Add a new screen](#3-add-a-new-screen)
+4. [Add a package](#4-add-a-package)
+5. [Move a screen from mock to API](#5-move-a-screen-from-mock-to-api)
+6. [Check before committing](#6-check-before-committing)
 
 ---
 
-## 1. Mục lục hướng dẫn
+## 1. Guide index
 
 | Document | Content |
 |---|---|
@@ -24,72 +24,72 @@ Starting point for frontend developers: the index of guides and common tasks. Pa
 | [guide/api-integration.md](guide/api-integration.md) | Calling the backend: `http-client`, ProblemDetails, TanStack Query hooks, mock mode |
 | [guide/testing-and-quality.md](guide/testing-and-quality.md) | Lint, type checks, test status, checklist |
 
-Quy tắc giao diện (màu, token, trạng thái ticket, component, layout): [../../../CLAUDE.md](../../../CLAUDE.md) và [../../../hrm/src/hrm-web/CLAUDE.md](../../src/hrm-web/CLAUDE.md). Hai tài liệu này là nguồn sự thật; guide ở đây không sao chép lại.
+UI rules (colors, tokens, ticket statuses, components, layout): [../../CLAUDE.md](../../CLAUDE.md) and [../../src/hrm-web/CLAUDE.md](../../src/hrm-web/CLAUDE.md). These two documents are the source of truth; the guides here do not copy them.
 
-Thiết kế kiến trúc: [ADR-001](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (React SPA) và [ADR-018](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (cấu trúc đối xứng với backend).
+Architecture design: [ADR-001](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (React SPA) and [ADR-018](../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (structure that mirrors the backend).
 
-> Thêm hướng dẫn mới? Thêm một dòng vào bảng trên và một liên kết từ [../README.md](../README.md).
+> Adding a new guide? Add a row to the table above and a link from [../README.md](../README.md).
 
 ---
 
-## 2. Cài đặt và chạy
+## 2. Install and run
 
-Chi tiết: [guide/setup-and-commands.md](guide/setup-and-commands.md).
+Details: [guide/setup-and-commands.md](guide/setup-and-commands.md).
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src\hrm-web
-npm install           # lần đầu, hoặc khi package.json đổi
-npm run dev           # http://localhost:5173, proxy /api tới hrm.api:5145
+npm install           # first time, or when package.json changes
+npm run dev           # http://localhost:5173, proxies /api to hrm.api:5145
 ```
 
-Backend cần chạy trước nếu `VITE_API_MODE=http`. Mặc định `mock` (dữ liệu mẫu), không cần backend.
+The backend must run first if `VITE_API_MODE=http`. The default is `mock` (sample data), which needs no backend.
 
 ---
 
-## 3. Thêm một màn hình mới
+## 3. Add a new screen
 
-Ví dụ: màn `P-ONB-XX` thuộc module Onboarding.
+Example: the screen `P-ONB-XX` in the Onboarding module.
 
-1. **Chọn thư mục**: `src/modules/onboarding/features/<tên-feature>/presentation/<tên>-page.tsx`. Tên feature khớp chức năng, kebab-case. Xem [guide/project-structure.md](guide/project-structure.md).
-2. **Viết trang** là component React, export có tên `<Tên>Page`. Trang chỉ gọi hook và render; không gọi `fetch`.
-3. **Khai báo route** trong `src/modules/onboarding/routes.ts` bằng `lazy: async () => ({ Component: ... })`, như các route hiện có.
-4. **Dữ liệu**: lúc đầu lấy từ `mocks/` hoặc store (`services/`). Khi có API, thay bằng hook (mục 5).
-5. **Component dùng chung** đã có trong `src/shared/components/` và `src/shared/components/ui/`. Dùng lại trước khi viết mới.
-6. **Kiểm**: `npm run lint`, `npx tsc -b`, mở màn trong trình duyệt ở cả hai chế độ mock và http.
+1. **Choose the folder**: `src/modules/onboarding/features/<feature-name>/presentation/<name>-page.tsx`. The feature name matches the function, in kebab-case. See [guide/project-structure.md](guide/project-structure.md).
+2. **Write the page** as a React component with a named export `<Name>Page`. The page only calls hooks and renders; it does not call `fetch`.
+3. **Declare the route** in `src/modules/onboarding/routes.ts` with `lazy: async () => ({ Component: ... })`, like the existing routes.
+4. **Data**: at first take it from `mocks/` or a store (`services/`). When the API exists, replace it with a hook (section 5).
+5. **Shared components** already exist in `src/shared/components/` and `src/shared/components/ui/`. Reuse them before writing new ones.
+6. **Check**: `npm run lint`, `npx tsc -b`, open the screen in the browser in both mock and http modes.
 
-Cập nhật `docs/04-information-architecture.md` của module nếu màn mới có mã mới.
-
----
-
-## 4. Thêm một package
-
-1. Kiểm trước trong [guide/packages.md](guide/packages.md) xem đã có package làm việc đó chưa.
-2. Cài: `npm install <tên>` (hoặc `npm install -D <tên>` nếu chỉ dùng khi phát triển).
-3. Dùng trong một feature trước, không đưa vào `shared/` cho đến khi hai nơi cùng dùng.
-4. Cập nhật bảng trong `guide/packages.md`: mục đích, nơi dùng, trạng thái.
-5. Commit `package.json` và `package-lock.json` cùng lúc. Docker build dùng `npm ci`, nên lock file phải khớp.
+Update the `docs/04-information-architecture.md` of the module if the new screen has a new code.
 
 ---
 
-## 5. Chuyển một màn từ mock sang API
+## 4. Add a package
 
-Quy trình đầy đủ: [guide/api-integration.md](guide/api-integration.md). Tóm tắt:
-
-1. Lấy `operationId` và model từ `openapi.yaml`. Sinh model bằng `tools/api_sync` (không viết tay): [../../tools/api_sync/README.md](../../tools/api_sync/README.md).
-2. Viết hàm gọi trong `modules/<module>/api/<resource>.api.ts` dùng `http` từ `shared/api/http-client.ts`.
-3. Viết hook TanStack Query trong `modules/<module>/hooks/` (`use<Resource>Query`, `use<OperationId>Mutation`).
-4. Trong trang, thay lời gọi store bằng hook, giữ nguyên props và chữ ký của trang.
-5. Xử lý lỗi bằng `ApiError` và `errorCode`, như mô tả trong guide.
-6. Chạy cả hai chế độ `VITE_API_MODE=mock` và `http`.
+1. First check in [guide/packages.md](guide/packages.md) whether a package already does this.
+2. Install: `npm install <name>` (or `npm install -D <name>` if it is only used in development).
+3. Use it in one feature first; do not move it to `shared/` until two places use it.
+4. Update the table in `guide/packages.md`: purpose, where it is used, status.
+5. Commit `package.json` and `package-lock.json` at the same time. The Docker build uses `npm ci`, so the lock file must match.
 
 ---
 
-## 6. Kiểm tra trước khi commit
+## 5. Move a screen from mock to API
+
+Full process: [guide/api-integration.md](guide/api-integration.md). Summary:
+
+1. Get the `operationId` and models from `openapi.yaml`. Generate models with `tools/api_sync` (never by hand): [../../tools/api_sync/README.md](../../tools/api_sync/README.md).
+2. Write the call function in `modules/<module>/api/<resource>.api.ts` uses `http` from `shared/api/http-client.ts`.
+3. Write the TanStack Query hook in `modules/<module>/hooks/` (`use<Resource>Query`, `use<OperationId>Mutation`).
+4. In the page, replace the store calls with the hook; keep the page’s props and signature.
+5. Handle errors with `ApiError` and `errorCode`, as described in the guide.
+6. Run both modes `VITE_API_MODE=mock` and `http`.
+
+---
+
+## 6. Check before committing
 
 ```powershell
 npm run lint
 npx tsc -b
-npm run build      # cần Windows để chạy vite build; xem guide/setup-and-commands.md
+npm run build      # vite build needs Windows; see guide/setup-and-commands.md
 ```
 
-Mục 2–6 của [guide/testing-and-quality.md](guide/testing-and-quality.md) có checklist đầy đủ (giao diện, truy cập, tiếng Việt).
+Sections 2–6 of [guide/testing-and-quality.md](guide/testing-and-quality.md) have the full checklist (UI, accessibility, content).

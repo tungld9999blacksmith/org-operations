@@ -1,9 +1,9 @@
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -11,7 +11,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -28,7 +28,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -114,7 +114,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -143,7 +143,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -180,7 +180,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -206,7 +206,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -236,7 +236,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}

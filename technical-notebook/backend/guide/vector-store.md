@@ -1,10 +1,10 @@
-# Vector store cho RAG (Chroma và Qdrant)
+# Vector store for RAG (Chroma and Qdrant)
 
-HRM đưa vector store vào sau cổng `IKnowledgeIndex` (ADR-019). Module nào làm RAG chỉ phụ thuộc vào cổng này, không phụ thuộc Chroma hay Qdrant. Dữ liệu quan hệ (người dùng, hồ sơ, process) vẫn ở PostgreSQL.
+HRM puts the vector store behind the port `IKnowledgeIndex` (ADR-019). A module that does RAG depends only on this port, not on Chroma or Qdrant. Relational data (users, cases, processes) stays in PostgreSQL.
 
-> Trạng thái: hai adapter đã có trong `Platform/HRM.Platform.AI/Knowledge/`. Chưa có module nào gọi `IKnowledgeIndex`. Chưa có tài liệu nguồn nào được nạp.
+> Status: two adapters exist in `Platform/HRM.Platform.AI/Knowledge/`. No module calls `IKnowledgeIndex`yet. No source documents are loaded.
 
-## 1. Cổng
+## 1. Port
 
 `Shared/HRM.Platform.Abstractions/AI/IKnowledgeIndex.cs`:
 
@@ -21,24 +21,24 @@ public sealed record KnowledgeHit(string Id, string Text, double Score, IReadOnl
 
 Key points:
 
-- `Score` là cosine, **cao hơn là gần hơn**. Hai adapter quy đổi về cùng một thang.
-- Tên collection do người gọi chọn. Adapter không tự tạo tên.
-- Metadata giữ nguồn trích dẫn (tên tài liệu, trang, phiên bản). Đây là cách trả lời có dẫn nguồn.
+- `Score` is cosine, **higher is closer**. Both adapters convert to the same scale.
+- The caller chooses the collection name. The adapter does not create names.
+- Metadata keeps the citation source (document name, page, version). This is how answers cite their sources.
 
-## 2. Hai adapter
+## 2. Two adapters
 
 | | Chroma | Qdrant |
 |---|---|---|
-| Khi nào | Dev, chạy cùng AppHost | Staging, production |
-| Lớp | `ChromaKnowledgeIndex` | `QdrantKnowledgeIndex` |
+| When | Dev, running with AppHost | Staging, production |
+| Class | `ChromaKnowledgeIndex` | `QdrantKnowledgeIndex` |
 | Registration | `Ai:VectorStore:Provider = Chroma` (default) | `Provider = Qdrant` |
-| Endpoint | `Ai:VectorStore:Chroma:Endpoint` (mặc định `http://localhost:8000`) | `Ai:VectorStore:Qdrant:Endpoint` (mặc định `http://localhost:6333`) |
+| Endpoint | `Ai:VectorStore:Chroma:Endpoint` (default `http://localhost:8000`) | `Ai:VectorStore:Qdrant:Endpoint` (default `http://localhost:6333`) |
 | Authentication | none | `api-key` header from `Ai:VectorStore:Qdrant:ApiKey` |
 | Image | `chromadb/chroma:1.5.9` (AppHost) | `qdrant/qdrant:v1.19.0` (compose infra) |
 
-Chọn adapter khi khởi động: `AiHostingExtensions` đăng ký `IKnowledgeIndex` theo `Provider`. Đổi provider không tự chuyển dữ liệu; phải nạp lại tài liệu.
+The adapter is chosen at startup: `AiHostingExtensions` registers `IKnowledgeIndex` based on `Provider`. Changing the provider does not move the data; documents must be loaded again.
 
-Cấu hình Qdrant theo compose infra:
+Qdrant configuration for the infra compose:
 
 ```yaml
 # docker-compose.infra.yml
@@ -50,22 +50,22 @@ qdrant:
     - "127.0.0.1:6333:6333"
 ```
 
-API trong container gọi `http://qdrant:6333`; API chạy bằng dotnet gọi `http://localhost:6333` (profile `http-infra` đã đặt `Ai__VectorStore__Qdrant__Endpoint`).
+The API in a container calls `http://qdrant:6333`; the API run with dotnet calls `http://localhost:6333` (profile `http-infra` already sets `Ai__VectorStore__Qdrant__Endpoint`).
 
-## 3. Số chiều và model
+## 3. Dimensions and model
 
-`Ai:VectorStore:Dimensions` (mặc định `1536`) phải khớp model embedding đang dùng. Qdrant cần số chiều khi tạo collection; nếu không khớp, upsert lỗi. Đổi model embedding nghĩa là **nạp lại toàn bộ** collection, không thể trộn hai model trong một collection.
+`Ai:VectorStore:Dimensions` (default `1536`) must match the embedding model in use. Qdrant needs the number of dimensions when a collection is created; if they do not match, the upsert fails. Changing the embedding model means **reloading the whole** collection; two models cannot be mixed in one collection.
 
-## 4. Quy tắc nội dung
+## 4. Content rules
 
-- Chỉ đưa tài liệu **nội bộ đã được duyệt** vào index: chính sách, quy trình, FAQ đã kiểm.
-- Không đưa dữ liệu cá nhân (họ tên, CCCD, email, hồ sơ người lao động) vào chunk hay metadata. Mô tả trong `IKnowledgeIndex` đã nêu điều này.
-- Kiểm tra bản quyền và ngày hiệu lực của tài liệu trước khi nạp. Ghi phiên bản vào metadata.
-- Câu hỏi gửi đi phải qua masker ([security-pii.md](security-pii.md)) nếu chứa dữ liệu người dùng.
+- Only **approved internal** documents go into the index: policies, procedures, reviewed FAQs.
+- Do not put personal data (full names, Citizen IDs, emails, employee records) in chunks or metadata. The description in `IKnowledgeIndex` states this.
+- Check the copyright and effective date of a document before loading it. Record the version in the metadata.
+- A question that contains user data must go through the masker ([security-pii.md](security-pii.md)) before it is sent.
 
-## 5. Kiểm tra
+## 5. Check
 
-Qdrant có API REST:
+Qdrant has a REST API:
 
 ```powershell
 curl http://localhost:6333/readyz                                 # 200
@@ -78,15 +78,15 @@ Chroma (AppHost):
 curl http://localhost:8000/api/v2/heartbeat
 ```
 
-Port contract: không có test tích hợp cho adapter. Khi viết, dùng `HRM.IntegrationTests` với container thật (Testcontainers, chưa thêm vào project). Xem [testing.md](testing.md).
+Port contract: there are no integration tests for the adapters. When you write them, use `HRM.IntegrationTests` with a real container (Testcontainers, not added to the project yet). See [testing.md](testing.md).
 
-## 6. Khi đổi cấu hình
+## 6. When the configuration changes
 
-- Đổi `Provider` hoặc endpoint cần khởi động lại API.
-- Đổi tên collection không xoá collection cũ. Dọn bằng tay sau khi kiểm tra.
-- Không commit `QDRANT_API_KEY` thật. Giá trị trong compose chỉ dành cho máy phát triển ([security-pii.md](security-pii.md) mục 6).
+- Changing `Provider` or the endpoint requires an API restart.
+- Renaming a collection does not delete the old one. Clean it up by hand after checking.
+- Do not commit a real `QDRANT_API_KEY` value. The values in compose are for development machines only ([security-pii.md](security-pii.md) section 6).
 
 ## References
 
-- [Qdrant: query points](https://api.qdrant.tech/api-reference/search/query-points) và [payload indexes](https://qdrant.tech/documentation/manage-data/indexing/).
-- [ai-platform.md](ai-platform.md): cấu hình AI chung.
+- [Qdrant: query points](https://api.qdrant.tech/api-reference/search/query-points) and [payload indexes](https://qdrant.tech/documentation/manage-data/indexing/).
+- [ai-platform.md](ai-platform.md): general AI configuration.

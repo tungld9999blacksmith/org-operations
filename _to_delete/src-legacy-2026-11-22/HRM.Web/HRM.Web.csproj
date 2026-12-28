@@ -17,8 +17,8 @@
   </ItemGroup>
 
   <!--
-    Tự build Tailwind trước mỗi lần build nếu đã chạy "npm install" (có thư mục node_modules).
-    Trong Docker không có node_modules nên bước này bị bỏ qua và dùng wwwroot/css/tailwind.css đã commit.
+    Builds Tailwind automatically before each build if you have run "npm install" (the node_modules folder exists).
+    Docker has no node_modules, so this step is skipped and the committed wwwroot/css/tailwind.css is used.
   -->
   <Target Name="BuildTailwindCss" BeforeTargets="BeforeBuild" Condition="Exists('$(MSBuildProjectDirectory)/node_modules')">
     <Exec Command="npm run build:css" WorkingDirectory="$(MSBuildProjectDirectory)" />

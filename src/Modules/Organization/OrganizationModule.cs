@@ -18,6 +18,7 @@ public static class OrganizationModule
         services.AddModelAssembly(assembly);
 
         services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+        services.AddScoped<IEmploymentRecords, EmploymentRecords>();
         services.AddHostedService<DemoOrganizationSeeder>();
         return services;
     }

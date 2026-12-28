@@ -64,6 +64,11 @@ namespace HRM.Platform.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("issued_by");
 
+                    b.Property<string>("ReturnCondition")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("return_condition");
+
                     b.Property<DateTimeOffset?>("ReturnedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("returned_at");
@@ -147,6 +152,2345 @@ namespace HRM.Platform.Persistence.Migrations
                     b.ToTable("ntf_notification", "hrm", t =>
                         {
                             t.HasCheckConstraint("ck_ntf_notification_target", "(user_id IS NULL) <> (role IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Leaver", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AgreedEarlier")
+                        .HasColumnType("boolean")
+                        .HasColumnName("agreed_earlier");
+
+                    b.Property<long?>("AgreementFileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("agreement_file_id");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("contract_type");
+
+                    b.Property<long?>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("DepartmentName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("department_name");
+
+                    b.Property<DateOnly>("EarliestLwd")
+                        .HasColumnType("date")
+                        .HasColumnName("earliest_lwd");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<long>("EmployeeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("full_name");
+
+                    b.Property<DateTimeOffset?>("HandoverConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("handover_confirmed_at");
+
+                    b.Property<long?>("HandoverConfirmedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("handover_confirmed_by");
+
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("job_title");
+
+                    b.Property<long?>("ManagerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("manager_id");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.Property<long?>("ResignationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("resignation_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("SubmittedAt")
+                        .HasColumnType("date")
+                        .HasColumnName("submitted_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgreementFileId");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_leaver_employee_open")
+                        .HasFilter("status = 'Active'");
+
+                    b.HasIndex("ProcessId");
+
+                    b.HasIndex("ResignationId")
+                        .HasDatabaseName("ix_ofb_leaver_resignation");
+
+                    b.ToTable("ofb_leaver", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingOutcome", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AssigneeRef")
+                        .HasColumnType("bigint")
+                        .HasColumnName("assignee_ref");
+
+                    b.Property<string>("AssigneeType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("assignee_type");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<long?>("CompletedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("completed_by");
+
+                    b.Property<string>("CompletedRole")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("completed_role");
+
+                    b.PrimitiveCollection<List<long>>("DoneByLeaverIds")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("done_by_leaver_ids");
+
+                    b.Property<bool>("OnBehalf")
+                        .HasColumnType("boolean")
+                        .HasColumnName("on_behalf");
+
+                    b.Property<string>("ResultText")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("result_text");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<long>("StepId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("step_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StepId");
+
+                    b.ToTable("ofb_outcome", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingPrepTask", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AssigneeRef")
+                        .HasColumnType("bigint")
+                        .HasColumnName("assignee_ref");
+
+                    b.Property<string>("AssigneeType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("assignee_type");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at");
+
+                    b.Property<long?>("DoneBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("done_by");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<int>("LwdOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("lwd_offset");
+
+                    b.Property<string>("NotApplicableReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("not_applicable_reason");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.Property<long?>("StepId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("step_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessId");
+
+                    b.HasIndex("StepId");
+
+                    b.ToTable("ofb_prep_task", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingProcess", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CloseNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("close_note");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<long?>("ClosedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("closed_by");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("LastWorkingDay")
+                        .HasColumnType("date")
+                        .HasColumnName("last_working_day");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("notes");
+
+                    b.Property<long?>("OutstandingOwnerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("outstanding_owner_id");
+
+                    b.Property<DateOnly>("PaymentDueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_due_date");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<long?>("TemplateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_process_code");
+
+                    b.HasIndex("TemplateId");
+
+                    b.HasIndex("Status", "LastWorkingDay")
+                        .HasDatabaseName("ix_ofb_process_status_lwd");
+
+                    b.ToTable("ofb_process", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_process_outstanding", "status <> 'ClosedWithOutstanding' OR outstanding_owner_id IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_ofb_process_status", "status IN ('Draft','Running','AwaitingSettlement','Closed','ClosedWithOutstanding','Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingStep", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("decline_reason");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<TimeOnly?>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<bool>("IsDeadlineOnly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deadline_only");
+
+                    b.Property<bool>("IsTracked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_tracked");
+
+                    b.Property<string>("LeaverAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("leaver_action");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("location");
+
+                    b.Property<int>("LwdOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("lwd_offset");
+
+                    b.Property<long?>("OwnerDepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("owner_department_id");
+
+                    b.Property<string>("OwnerStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("owner_status");
+
+                    b.Property<long?>("OwnerUserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phase");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("purpose");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.Property<DateTimeOffset?>("TicketDoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ticket_done_at");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessId");
+
+                    b.HasIndex("CompletedAt", "DueAt")
+                        .HasDatabaseName("ix_ofb_step_due");
+
+                    b.ToTable("ofb_step", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_step_owner", "owner_user_id IS NULL OR owner_department_id IS NULL");
+
+                            t.HasCheckConstraint("ck_ofb_step_phase", "phase IN ('BeforeLwd','Lwd','AfterLwd')");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.AccessRevocation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Account")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("account");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at");
+
+                    b.Property<long?>("DoneBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("done_by");
+
+                    b.Property<string>("ForwardTo")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("forward_to");
+
+                    b.Property<long?>("ForwardingRequestedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("forwarding_requested_by");
+
+                    b.Property<DateOnly?>("ForwardingUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("forwarding_until");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<string>("LedgerCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("ledger_code");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_at");
+
+                    b.Property<string>("System")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("system");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_access_revocation_leaver");
+
+                    b.ToTable("ofb_access_revocation", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.CaseMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("AuthorRole")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("author_role");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.Property<string>("TaskCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("task_code");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessId", "Channel", "Id")
+                        .HasDatabaseName("ix_ofb_message_process");
+
+                    b.ToTable("ofb_message", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.Clearance", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Basis")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("basis");
+
+                    b.Property<long>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<bool>("Disputed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("disputed");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<long?>("EvidenceFileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("evidence_file_id");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<long?>("RespondedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("responded_by");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EvidenceFileId");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_clearance_leaver");
+
+                    b.HasIndex("LeaverId", "DepartmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_clearance_leaver_department");
+
+                    b.ToTable("ofb_clearance", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_clearance_outstanding", "status <> 'Outstanding' OR (amount > 0 AND basis IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.ExitInterview", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<byte[]>("EncryptedAnswers")
+                        .HasColumnType("bytea")
+                        .HasColumnName("encrypted_answers");
+
+                    b.Property<string>("GroupName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("group_name");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.PrimitiveCollection<List<string>>("ReasonCodes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("reason_codes");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<long>("RecordedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("result");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_exit_interview_leaver");
+
+                    b.HasIndex("RecordedAt")
+                        .HasDatabaseName("ix_ofb_exit_interview_recorded");
+
+                    b.ToTable("ofb_exit_interview", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("action");
+
+                    b.Property<long>("ActorId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ofb_handover_event", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("CustomDueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("custom_due_date");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("details");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("link");
+
+                    b.Property<string>("Question")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("question");
+
+                    b.Property<long>("ReceiverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("receiver_id");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("return_reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_handover_item_leaver");
+
+                    b.HasIndex("ReceiverId")
+                        .HasDatabaseName("ix_ofb_handover_item_receiver");
+
+                    b.ToTable("ofb_handover_item", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverSession", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("EndAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("end_at");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<string>("Place")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("place");
+
+                    b.Property<long>("ReceiverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("receiver_id");
+
+                    b.Property<DateTimeOffset>("StartAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start_at");
+
+                    b.Property<string>("Topic")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("topic");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_handover_session_leaver");
+
+                    b.HasIndex("ReceiverId")
+                        .HasDatabaseName("ix_ofb_handover_session_receiver");
+
+                    b.ToTable("ofb_handover_session", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_handover_session_range", "end_at > start_at");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.LibraryItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AiGenerated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_generated");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DocType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("doc_type");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessId", "Kind")
+                        .HasDatabaseName("ix_ofb_library_item_process");
+
+                    b.ToTable("ofb_library_item", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.OffboardingDocument", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AiGenerated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_generated");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DocType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("doc_type");
+
+                    b.Property<DateTimeOffset?>("IssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at");
+
+                    b.Property<long?>("IssuedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("issued_by");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<DateTimeOffset?>("OriginalsReturnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("originals_returned_at");
+
+                    b.Property<DateTimeOffset?>("SignatureRecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("signature_recorded_at");
+
+                    b.Property<DateOnly?>("SignedAt")
+                        .HasColumnType("date")
+                        .HasColumnName("signed_at");
+
+                    b.Property<long?>("SignedFileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("signed_file_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_document_leaver");
+
+                    b.HasIndex("SignedFileId");
+
+                    b.HasIndex("LeaverId", "DocType")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_document_draft")
+                        .HasFilter("status = 'Draft'");
+
+                    b.ToTable("ofb_document", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.ReminderEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("ItemType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("item_type");
+
+                    b.Property<string>("Milestone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("milestone");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemType", "ItemId", "DueAt", "Milestone")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_reminder_log");
+
+                    b.ToTable("ofb_reminder_log", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.ReturnItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AddedManuallyBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("added_manually_by");
+
+                    b.Property<string>("AssetCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("asset_code");
+
+                    b.Property<string>("AssetKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("asset_kind");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("condition");
+
+                    b.Property<long>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.PrimitiveCollection<List<long>>("EvidenceFileIds")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("evidence_file_ids");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset?>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<long?>("ReceivedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("received_by");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .HasDatabaseName("ix_ofb_return_item_leaver");
+
+                    b.ToTable("ofb_return_item", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_return_item_received", "(status = 'Received') = (condition IS NOT NULL AND received_at IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.SettlementInput", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ExportFileKey")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("export_file_key");
+
+                    b.Property<DateOnly>("LastWorkingDay")
+                        .HasColumnType("date")
+                        .HasColumnName("last_working_day");
+
+                    b.Property<long>("LeaverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leaver_id");
+
+                    b.Property<DateTimeOffset>("LockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_at");
+
+                    b.Property<DateOnly>("PaymentDueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_due_date");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<long>("SentBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sent_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaverId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_settlement_input_leaver");
+
+                    b.ToTable("ofb_settlement_input", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.SettlementLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("SettlementId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("settlement_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("unit");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SettlementId");
+
+                    b.ToTable("ofb_settlement_line", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.StoredFileRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("FileKey")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<long>("UploadedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("uploaded_by");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ofb_file", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.TaskProgressEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ActorId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("integer")
+                        .HasColumnName("percent");
+
+                    b.Property<long>("ProcessId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("process_id");
+
+                    b.Property<string>("Result")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("result");
+
+                    b.Property<string>("TaskCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("task_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProcessId", "TaskCode", "Id")
+                        .HasDatabaseName("ix_ofb_task_progress_task");
+
+                    b.ToTable("ofb_task_progress", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_task_progress_percent", "percent BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Resignations.ResignationApproval", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool?>("Approved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("approved");
+
+                    b.Property<long?>("ApproverId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("approver_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<long?>("DecidedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("note");
+
+                    b.Property<long>("ResignationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("resignation_id");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("role");
+
+                    b.Property<int>("StepNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("step_no");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResignationId", "StepNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_resignation_approval_step");
+
+                    b.ToTable("ofb_resignation_approval", "hrm");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Resignations.ResignationRequest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AgreedEarlier")
+                        .HasColumnType("boolean")
+                        .HasColumnName("agreed_earlier");
+
+                    b.Property<long?>("AgreementFileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("agreement_file_id");
+
+                    b.Property<DateOnly?>("ApprovedLwd")
+                        .HasColumnType("date")
+                        .HasColumnName("approved_lwd");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("DesiredLwd")
+                        .HasColumnType("date")
+                        .HasColumnName("desired_lwd");
+
+                    b.Property<DateOnly>("EarliestLwd")
+                        .HasColumnType("date")
+                        .HasColumnName("earliest_lwd");
+
+                    b.Property<long>("EmployeeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("employee_id");
+
+                    b.Property<long?>("ManagerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("manager_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("ReasonCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("SubmittedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("submitted_on");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<string>("WithdrawReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("withdraw_reason");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgreementFileId");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ofb_resignation_employee_pending")
+                        .HasFilter("status IN ('Submitted','InApproval')");
+
+                    b.ToTable("ofb_resignation", "hrm", t =>
+                        {
+                            t.HasCheckConstraint("ck_ofb_resignation_approved", "status <> 'Approved' OR approved_lwd IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Templates.OffboardingTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("DefaultForReasons")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("default_for_reasons");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ofb_template", "hrm");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            DefaultForReasons = "Resignation,ContractEnd,MutualAgreement,EntityTransfer",
+                            Name = "Standard departure"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            DefaultForReasons = "ProbationFailed",
+                            Name = "Probation not passed"
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            DefaultForReasons = "Retirement",
+                            Name = "Retirement"
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            DefaultForReasons = "CompanyTermination",
+                            Name = "Company termination"
+                        },
+                        new
+                        {
+                            Id = 5L,
+                            DefaultForReasons = "Abandonment",
+                            Name = "Job abandonment"
+                        });
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Templates.OffboardingTemplateStep", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("DepartmentCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("department_code");
+
+                    b.Property<string>("LeaverAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("leaver_action");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("location");
+
+                    b.Property<int>("LwdOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("lwd_offset");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("OutcomeAssignee")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("outcome_assignee");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phase");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("purpose");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<long>("TemplateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("template_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId");
+
+                    b.ToTable("ofb_template_step", "hrm");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 101L,
+                            Location = "Online",
+                            LwdOffset = -5,
+                            Outcome = "The team and the partners know the last working day and the new contact",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "General",
+                            SortOrder = 1,
+                            TemplateId = 1L,
+                            Title = "Tell the team and partners"
+                        },
+                        new
+                        {
+                            Id = 102L,
+                            DepartmentCode = "FIN",
+                            Location = "Accounting",
+                            LwdOffset = -3,
+                            Outcome = "Advances and debts confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 2,
+                            TemplateId = 1L,
+                            Title = "Confirm advances and debts"
+                        },
+                        new
+                        {
+                            Id = 103L,
+                            DepartmentCode = "LND",
+                            Location = "L&D",
+                            LwdOffset = -3,
+                            Outcome = "Training commitments and repayments confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 3,
+                            TemplateId = 1L,
+                            Title = "Confirm training commitments"
+                        },
+                        new
+                        {
+                            Id = 104L,
+                            LeaverAction = "Remove personal data and collect the assets",
+                            Location = "Workplace",
+                            LwdOffset = -1,
+                            Outcome = "Personal data removed and assets ready to return",
+                            OutcomeAssignee = "Leaver",
+                            Phase = "BeforeLwd",
+                            Purpose = "General",
+                            SortOrder = 4,
+                            TemplateId = 1L,
+                            Title = "Prepare the assets to return"
+                        },
+                        new
+                        {
+                            Id = 105L,
+                            DepartmentCode = "IT",
+                            LeaverAction = "Bring the laptop and other devices",
+                            Location = "IT service desk",
+                            LwdOffset = 0,
+                            Outcome = "Every device is received and its condition is recorded",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 5,
+                            TemplateId = 1L,
+                            Title = "Take back work equipment"
+                        },
+                        new
+                        {
+                            Id = 106L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "Every account is locked",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "AccountLock",
+                            SortOrder = 6,
+                            TemplateId = 1L,
+                            Title = "Lock accounts and email, take back licenses"
+                        },
+                        new
+                        {
+                            Id = 107L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "The new owners have access",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 7,
+                            TemplateId = 1L,
+                            Title = "Transfer ownership of documents, groups and repositories"
+                        },
+                        new
+                        {
+                            Id = 108L,
+                            DepartmentCode = "ADM",
+                            LeaverAction = "Return cards, uniform and the locker key",
+                            Location = "Administration desk",
+                            LwdOffset = 0,
+                            Outcome = "Cards, uniform and locker are received",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 8,
+                            TemplateId = 1L,
+                            Title = "Take back cards, parking pass, uniform and locker"
+                        },
+                        new
+                        {
+                            Id = 109L,
+                            Location = "HR office",
+                            LwdOffset = 0,
+                            Outcome = "The decision and the handover minutes are issued and the originals are returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 9,
+                            TemplateId = 1L,
+                            Title = "Issue the decision and return original papers"
+                        },
+                        new
+                        {
+                            Id = 110L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 3,
+                            Outcome = "The timesheet and the leave balance are closed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 10,
+                            TemplateId = 1L,
+                            Title = "Close the timesheet and unused leave"
+                        },
+                        new
+                        {
+                            Id = 111L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 14,
+                            Outcome = "The insurance period is confirmed and the book is returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 11,
+                            TemplateId = 1L,
+                            Title = "Close the social insurance book"
+                        },
+                        new
+                        {
+                            Id = 201L,
+                            DepartmentCode = "FIN",
+                            Location = "Accounting",
+                            LwdOffset = -3,
+                            Outcome = "Advances and debts confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 1,
+                            TemplateId = 2L,
+                            Title = "Confirm advances and debts"
+                        },
+                        new
+                        {
+                            Id = 202L,
+                            LeaverAction = "Remove personal data and collect the assets",
+                            Location = "Workplace",
+                            LwdOffset = -1,
+                            Outcome = "Personal data removed and assets ready to return",
+                            OutcomeAssignee = "Leaver",
+                            Phase = "BeforeLwd",
+                            Purpose = "General",
+                            SortOrder = 2,
+                            TemplateId = 2L,
+                            Title = "Prepare the assets to return"
+                        },
+                        new
+                        {
+                            Id = 203L,
+                            DepartmentCode = "IT",
+                            LeaverAction = "Bring the laptop and other devices",
+                            Location = "IT service desk",
+                            LwdOffset = 0,
+                            Outcome = "Every device is received and its condition is recorded",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 3,
+                            TemplateId = 2L,
+                            Title = "Take back work equipment"
+                        },
+                        new
+                        {
+                            Id = 204L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "Every account is locked",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "AccountLock",
+                            SortOrder = 4,
+                            TemplateId = 2L,
+                            Title = "Lock accounts and email, take back licenses"
+                        },
+                        new
+                        {
+                            Id = 205L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "The new owners have access",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 5,
+                            TemplateId = 2L,
+                            Title = "Transfer ownership of documents, groups and repositories"
+                        },
+                        new
+                        {
+                            Id = 206L,
+                            DepartmentCode = "ADM",
+                            LeaverAction = "Return cards, uniform and the locker key",
+                            Location = "Administration desk",
+                            LwdOffset = 0,
+                            Outcome = "Cards, uniform and locker are received",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 6,
+                            TemplateId = 2L,
+                            Title = "Take back cards, parking pass, uniform and locker"
+                        },
+                        new
+                        {
+                            Id = 207L,
+                            Location = "HR office",
+                            LwdOffset = 0,
+                            Outcome = "The decision and the handover minutes are issued and the originals are returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 7,
+                            TemplateId = 2L,
+                            Title = "Issue the decision and return original papers"
+                        },
+                        new
+                        {
+                            Id = 208L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 3,
+                            Outcome = "The timesheet and the leave balance are closed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 8,
+                            TemplateId = 2L,
+                            Title = "Close the timesheet and unused leave"
+                        },
+                        new
+                        {
+                            Id = 301L,
+                            Location = "Online",
+                            LwdOffset = -5,
+                            Outcome = "The team and the partners know the last working day and the new contact",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "General",
+                            SortOrder = 1,
+                            TemplateId = 3L,
+                            Title = "Tell the team and partners"
+                        },
+                        new
+                        {
+                            Id = 302L,
+                            DepartmentCode = "FIN",
+                            Location = "Accounting",
+                            LwdOffset = -3,
+                            Outcome = "Advances and debts confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 2,
+                            TemplateId = 3L,
+                            Title = "Confirm advances and debts"
+                        },
+                        new
+                        {
+                            Id = 303L,
+                            DepartmentCode = "LND",
+                            Location = "L&D",
+                            LwdOffset = -3,
+                            Outcome = "Training commitments and repayments confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 3,
+                            TemplateId = 3L,
+                            Title = "Confirm training commitments"
+                        },
+                        new
+                        {
+                            Id = 304L,
+                            LeaverAction = "Remove personal data and collect the assets",
+                            Location = "Workplace",
+                            LwdOffset = -1,
+                            Outcome = "Personal data removed and assets ready to return",
+                            OutcomeAssignee = "Leaver",
+                            Phase = "BeforeLwd",
+                            Purpose = "General",
+                            SortOrder = 4,
+                            TemplateId = 3L,
+                            Title = "Prepare the assets to return"
+                        },
+                        new
+                        {
+                            Id = 305L,
+                            DepartmentCode = "IT",
+                            LeaverAction = "Bring the laptop and other devices",
+                            Location = "IT service desk",
+                            LwdOffset = 0,
+                            Outcome = "Every device is received and its condition is recorded",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 5,
+                            TemplateId = 3L,
+                            Title = "Take back work equipment"
+                        },
+                        new
+                        {
+                            Id = 306L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "Every account is locked",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "AccountLock",
+                            SortOrder = 6,
+                            TemplateId = 3L,
+                            Title = "Lock accounts and email, take back licenses"
+                        },
+                        new
+                        {
+                            Id = 307L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "The new owners have access",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 7,
+                            TemplateId = 3L,
+                            Title = "Transfer ownership of documents, groups and repositories"
+                        },
+                        new
+                        {
+                            Id = 308L,
+                            DepartmentCode = "ADM",
+                            LeaverAction = "Return cards, uniform and the locker key",
+                            Location = "Administration desk",
+                            LwdOffset = 0,
+                            Outcome = "Cards, uniform and locker are received",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 8,
+                            TemplateId = 3L,
+                            Title = "Take back cards, parking pass, uniform and locker"
+                        },
+                        new
+                        {
+                            Id = 309L,
+                            Location = "HR office",
+                            LwdOffset = 0,
+                            Outcome = "The decision and the handover minutes are issued and the originals are returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 9,
+                            TemplateId = 3L,
+                            Title = "Issue the decision and return original papers"
+                        },
+                        new
+                        {
+                            Id = 310L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 3,
+                            Outcome = "The timesheet and the leave balance are closed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 10,
+                            TemplateId = 3L,
+                            Title = "Close the timesheet and unused leave"
+                        },
+                        new
+                        {
+                            Id = 311L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 14,
+                            Outcome = "The insurance period is confirmed and the book is returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 11,
+                            TemplateId = 3L,
+                            Title = "Close the social insurance book"
+                        },
+                        new
+                        {
+                            Id = 401L,
+                            DepartmentCode = "FIN",
+                            Location = "Accounting",
+                            LwdOffset = -3,
+                            Outcome = "Advances and debts confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 1,
+                            TemplateId = 4L,
+                            Title = "Confirm advances and debts"
+                        },
+                        new
+                        {
+                            Id = 402L,
+                            DepartmentCode = "LND",
+                            Location = "L&D",
+                            LwdOffset = -3,
+                            Outcome = "Training commitments and repayments confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 2,
+                            TemplateId = 4L,
+                            Title = "Confirm training commitments"
+                        },
+                        new
+                        {
+                            Id = 403L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "Every account is locked",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "AccountLock",
+                            SortOrder = 3,
+                            TemplateId = 4L,
+                            Title = "Lock accounts and email, take back licenses"
+                        },
+                        new
+                        {
+                            Id = 404L,
+                            DepartmentCode = "IT",
+                            LeaverAction = "Bring the laptop and other devices",
+                            Location = "IT service desk",
+                            LwdOffset = 0,
+                            Outcome = "Every device is received and its condition is recorded",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 4,
+                            TemplateId = 4L,
+                            Title = "Take back work equipment"
+                        },
+                        new
+                        {
+                            Id = 405L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "The new owners have access",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 5,
+                            TemplateId = 4L,
+                            Title = "Transfer ownership of documents, groups and repositories"
+                        },
+                        new
+                        {
+                            Id = 406L,
+                            DepartmentCode = "ADM",
+                            LeaverAction = "Return cards, uniform and the locker key",
+                            Location = "Administration desk",
+                            LwdOffset = 0,
+                            Outcome = "Cards, uniform and locker are received",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 6,
+                            TemplateId = 4L,
+                            Title = "Take back cards, parking pass, uniform and locker"
+                        },
+                        new
+                        {
+                            Id = 407L,
+                            Location = "HR office",
+                            LwdOffset = 0,
+                            Outcome = "The decision and the handover minutes are issued and the originals are returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 7,
+                            TemplateId = 4L,
+                            Title = "Issue the decision and return original papers"
+                        },
+                        new
+                        {
+                            Id = 408L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 3,
+                            Outcome = "The timesheet and the leave balance are closed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 8,
+                            TemplateId = 4L,
+                            Title = "Close the timesheet and unused leave"
+                        },
+                        new
+                        {
+                            Id = 409L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 14,
+                            Outcome = "The insurance period is confirmed and the book is returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 9,
+                            TemplateId = 4L,
+                            Title = "Close the social insurance book"
+                        },
+                        new
+                        {
+                            Id = 501L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "Every account is locked",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "AccountLock",
+                            SortOrder = 1,
+                            TemplateId = 5L,
+                            Title = "Lock accounts and email, take back licenses"
+                        },
+                        new
+                        {
+                            Id = 502L,
+                            DepartmentCode = "FIN",
+                            Location = "Accounting",
+                            LwdOffset = -3,
+                            Outcome = "Advances and debts confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 2,
+                            TemplateId = 5L,
+                            Title = "Confirm advances and debts"
+                        },
+                        new
+                        {
+                            Id = 503L,
+                            DepartmentCode = "LND",
+                            Location = "L&D",
+                            LwdOffset = -3,
+                            Outcome = "Training commitments and repayments confirmed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "BeforeLwd",
+                            Purpose = "Clearance",
+                            SortOrder = 3,
+                            TemplateId = 5L,
+                            Title = "Confirm training commitments"
+                        },
+                        new
+                        {
+                            Id = 504L,
+                            DepartmentCode = "IT",
+                            LeaverAction = "Bring the laptop and other devices",
+                            Location = "IT service desk",
+                            LwdOffset = 0,
+                            Outcome = "Every device is received and its condition is recorded",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 4,
+                            TemplateId = 5L,
+                            Title = "Take back work equipment"
+                        },
+                        new
+                        {
+                            Id = 505L,
+                            DepartmentCode = "IT",
+                            Location = "Online",
+                            LwdOffset = 0,
+                            Outcome = "The new owners have access",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 5,
+                            TemplateId = 5L,
+                            Title = "Transfer ownership of documents, groups and repositories"
+                        },
+                        new
+                        {
+                            Id = 506L,
+                            DepartmentCode = "ADM",
+                            LeaverAction = "Return cards, uniform and the locker key",
+                            Location = "Administration desk",
+                            LwdOffset = 0,
+                            Outcome = "Cards, uniform and locker are received",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "Recovery",
+                            SortOrder = 6,
+                            TemplateId = 5L,
+                            Title = "Take back cards, parking pass, uniform and locker"
+                        },
+                        new
+                        {
+                            Id = 507L,
+                            Location = "HR office",
+                            LwdOffset = 0,
+                            Outcome = "The decision and the handover minutes are issued and the originals are returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "Lwd",
+                            Purpose = "General",
+                            SortOrder = 7,
+                            TemplateId = 5L,
+                            Title = "Issue the decision and return original papers"
+                        },
+                        new
+                        {
+                            Id = 508L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 3,
+                            Outcome = "The timesheet and the leave balance are closed",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 8,
+                            TemplateId = 5L,
+                            Title = "Close the timesheet and unused leave"
+                        },
+                        new
+                        {
+                            Id = 509L,
+                            DepartmentCode = "CNB",
+                            Location = "Online",
+                            LwdOffset = 14,
+                            Outcome = "The insurance period is confirmed and the book is returned",
+                            OutcomeAssignee = "Dept",
+                            Phase = "AfterLwd",
+                            Purpose = "General",
+                            SortOrder = 9,
+                            TemplateId = 5L,
+                            Title = "Close the social insurance book"
                         });
                 });
 
@@ -1893,6 +4237,48 @@ namespace HRM.Platform.Persistence.Migrations
                     b.ToTable("org_employee", "hrm");
                 });
 
+            modelBuilder.Entity("HRM.Organization.Domain.EmploymentRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("contract_type");
+
+                    b.Property<long?>("ManagerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("manager_id");
+
+                    b.Property<DateOnly?>("TimesheetThrough")
+                        .HasColumnType("date")
+                        .HasColumnName("timesheet_through");
+
+                    b.Property<int>("TrainingCommitments")
+                        .HasColumnType("integer")
+                        .HasColumnName("training_commitments");
+
+                    b.Property<decimal>("UnusedLeaveDays")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("unused_leave_days");
+
+                    b.Property<decimal>("WorkedDays")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("worked_days");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManagerId")
+                        .HasDatabaseName("ix_org_employment_manager");
+
+                    b.ToTable("org_employment", "hrm");
+                });
+
             modelBuilder.Entity("HRM.Platform.Persistence.Audit.AuditLogEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -2272,6 +4658,236 @@ namespace HRM.Platform.Persistence.Migrations
                     b.ToTable("tkt_ticket_person", "hrm");
                 });
 
+            modelBuilder.Entity("HRM.Offboarding.Domain.Leaver", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Records.StoredFileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AgreementFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany("_leavers")
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HRM.Offboarding.Domain.Resignations.ResignationRequest", null)
+                        .WithMany()
+                        .HasForeignKey("ResignationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingOutcome", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingStep", null)
+                        .WithMany("_outcomes")
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingPrepTask", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany("_prepTasks")
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingStep", null)
+                        .WithMany()
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingProcess", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Templates.OffboardingTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingStep", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany("_steps")
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.AccessRevocation", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.CaseMessage", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany()
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.Clearance", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Records.StoredFileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("EvidenceFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.ExitInterview", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverEvent", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Records.HandoverItem", null)
+                        .WithMany("_events")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverItem", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverSession", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.LibraryItem", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany()
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.OffboardingDocument", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HRM.Offboarding.Domain.Records.StoredFileRecord", "SignedFile")
+                        .WithMany()
+                        .HasForeignKey("SignedFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Leaver");
+
+                    b.Navigation("SignedFile");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.ReturnItem", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.SettlementInput", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Leaver", "Leaver")
+                        .WithMany()
+                        .HasForeignKey("LeaverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Leaver");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.SettlementLine", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Records.SettlementInput", null)
+                        .WithMany("_lines")
+                        .HasForeignKey("SettlementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.TaskProgressEntry", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.OffboardingProcess", null)
+                        .WithMany()
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Resignations.ResignationApproval", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Resignations.ResignationRequest", null)
+                        .WithMany("_approvals")
+                        .HasForeignKey("ResignationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Resignations.ResignationRequest", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Records.StoredFileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AgreementFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Templates.OffboardingTemplateStep", b =>
+                {
+                    b.HasOne("HRM.Offboarding.Domain.Templates.OffboardingTemplate", null)
+                        .WithMany("_steps")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HRM.Onboarding.Domain.Cases.DataConsent", b =>
                 {
                     b.HasOne("HRM.Onboarding.Domain.OnboardingCase", null)
@@ -2570,6 +5186,20 @@ namespace HRM.Platform.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("HRM.Organization.Domain.EmploymentRecord", b =>
+                {
+                    b.HasOne("HRM.Organization.Domain.Employee", null)
+                        .WithOne()
+                        .HasForeignKey("HRM.Organization.Domain.EmploymentRecord", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HRM.Organization.Domain.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("HRM.TicketManagement.Domain.TicketHistoryEntry", b =>
                 {
                     b.HasOne("HRM.TicketManagement.Domain.ExecutionTicket", null)
@@ -2586,6 +5216,40 @@ namespace HRM.Platform.Persistence.Migrations
                         .HasForeignKey("TicketId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingProcess", b =>
+                {
+                    b.Navigation("_leavers");
+
+                    b.Navigation("_prepTasks");
+
+                    b.Navigation("_steps");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.OffboardingStep", b =>
+                {
+                    b.Navigation("_outcomes");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.HandoverItem", b =>
+                {
+                    b.Navigation("_events");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Records.SettlementInput", b =>
+                {
+                    b.Navigation("_lines");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Resignations.ResignationRequest", b =>
+                {
+                    b.Navigation("_approvals");
+                });
+
+            modelBuilder.Entity("HRM.Offboarding.Domain.Templates.OffboardingTemplate", b =>
+                {
+                    b.Navigation("_steps");
                 });
 
             modelBuilder.Entity("HRM.Onboarding.Domain.Documents.OnboardingDocument", b =>

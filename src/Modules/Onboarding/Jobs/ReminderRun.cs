@@ -36,7 +36,7 @@ internal sealed class ReminderRun(
         var today = schedule.LocalDate(now);
         await AdvanceCasesAsync(process, today, now, cancellationToken);
 
-        var openTickets = (await tickets.ListByProcessAsync(process.Id, cancellationToken)).Where(t => t.IsOpen).ToList();
+        var openTickets = (await tickets.ListByProcessAsync(StepTickets.Modules, process.Id, cancellationToken)).Where(t => t.IsOpen).ToList();
         var link = $"/onboarding/processes/{process.Id}";
         var startIsNear = today < process.StartDate && WorkingDays.Add(today, _options.D1WorkingDays) > process.StartDate;
         foreach (var item in WorkItems.Open(process, openTickets).Where(i => !i.Covered && i.DueAt < now))

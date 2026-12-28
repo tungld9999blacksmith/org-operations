@@ -11,7 +11,7 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
-// /health và /alive (chỉ bật ở Development)
+// /health and /alive (enabled only in Development)
 app.MapDefaultEndpoints();
 
 // Configure the HTTP request pipeline.

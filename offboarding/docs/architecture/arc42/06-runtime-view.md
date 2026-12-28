@@ -1,29 +1,29 @@
 # 6. Runtime View
 
-## 6.1 Gửi đơn và tính LWD sớm nhất (UC-OFB-01)
+## 6.1 Submit a request and calculate the earliest LWD (UC-OFB-01)
 
 ```mermaid
 sequenceDiagram
-    actor L as Người nghỉ
+    actor L as Leaver
     participant API as HTTP API
     participant R as Resignation
     participant Clk as Due & Time Status
     participant Tk as Ticket M3
     L->>API: GET /resignations/earliest-lwd?desiredDate=
-    API->>R: tính theo loại hợp đồng (BR-OFB-01, 02)
-    R->>Clk: cộng ngày / ngày làm việc
+    API->>R: calculate by contract type (BR-OFB-01, 02)
+    R->>Clk: add days / working days
     R-->>L: earliestLwd, noticeDays
     L->>API: POST /resignations
-    API->>R: tạo đơn
-    alt desiredDate < earliestLwd và không có thoả thuận
+    API->>R: create the request
+    alt desiredDate < earliestLwd and no agreement
         R-->>L: 422 NOTICE_PERIOD_NOT_MET
-    else hợp lệ
-        R->>Tk: luồng duyệt Quản lý → Trưởng phòng → HR
+    else valid
+        R->>Tk: approval flow Manager → Department head → HR
         R-->>L: 201
     end
 ```
 
-## 6.2 Đổi LWD (UC-OFB-15)
+## 6.2 Change the LWD (UC-OFB-15)
 
 ```mermaid
 sequenceDiagram
@@ -35,13 +35,13 @@ sequenceDiagram
     participant DB as Database
     HR->>API: POST /offboarding/cases/{id}/lwd
     API->>P: changeLwd
-    P->>Clk: tính lại dueAt mọi việc chưa xong, hạn thanh toán
-    P->>Rec: dời giờ khoá tài khoản về cuối ngày LWD mới
-    P->>DB: lưu tất cả (1 transaction) + outbox thông báo
-    P-->>HR: 200, danh sách người phụ trách bận ở lịch mới
+    P->>Clk: recalculate dueAt of every unfinished task and the payment deadline
+    P->>Rec: move the account locking time to the end of the new LWD
+    P->>DB: save everything (1 transaction) + notification outbox
+    P-->>HR: 200, list of people in charge who are busy in the new schedule
 ```
 
-## 6.3 Cảnh báo tài khoản còn mở sau LWD (BR-OFB-06)
+## 6.3 Alert about accounts still open after the LWD (BR-OFB-06)
 
 ```mermaid
 sequenceDiagram
@@ -49,26 +49,26 @@ sequenceDiagram
     participant Rec as Recovery
     participant DB as Database
     participant M as Email / Teams
-    loop mỗi 5 phút
-        W->>Rec: tài khoản chưa khoá có LWD < hôm nay
-        Rec->>DB: truy vấn
-        Rec-->>W: danh sách
-        W->>M: cảnh báo HR + trưởng bộ phận IT (một lần mỗi mức)
+    loop every 5 minutes
+        W->>Rec: unlocked accounts with LWD < today
+        Rec->>DB: query
+        Rec-->>W: list
+        W->>M: alert HR + IT department lead (once per level)
     end
 ```
 
-## 6.4 Tiến độ chung qua Privacy Filter (UC-OFB-13)
+## 6.4 Shared progress through the Privacy Filter (UC-OFB-13)
 
 ```mermaid
 sequenceDiagram
-    actor L as Người nghỉ
+    actor L as Leaver
     participant API as HTTP API
     participant P as Offboarding Planning
     participant F as Privacy Filter
     L->>API: GET /offboarding/cases/{id}/tracker
-    API->>P: đọc giai đoạn, việc, tin nhắn
-    P-->>F: dữ liệu đầy đủ
-    F->>F: bỏ kênh nội bộ, công nợ, quyết toán người khác, exit interview,<br/>việc quá hạn của bên khác → "Đang chậm"
+    API->>P: read stages, tasks, messages
+    P-->>F: full data
+    F->>F: remove the internal channel, debts, other people’s settlement, exit interview,<br/>overdue task of another party → "Behind schedule"
     F-->>L: 200
 ```
 
@@ -77,8 +77,8 @@ sequenceDiagram
 | Situation | Expected result |
 |---|---|
 | Unauthenticated | `401` |
-| Forbidden | `403`; không phụ thuộc nút bị ẩn |
+| Forbidden | `403`; does not depend on hidden buttons |
 | Invalid input | `400` |
-| Not found / ngoài phạm vi | `404` |
-| Conflict (đã đóng, đã trả, người bận) | `409` |
-| Vi phạm quy tắc (báo trước, phát hành, đóng, clearance chưa đủ) | `422` kèm mã BR |
+| Not found / outside the scope | `404` |
+| Conflict (closed, returned, busy person) | `409` |
+| Rule violation (notice, publishing, closing, incomplete clearance) | `422` with the BR code |

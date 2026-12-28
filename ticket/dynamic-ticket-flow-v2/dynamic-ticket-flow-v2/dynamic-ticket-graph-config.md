@@ -22,7 +22,7 @@
 ```mermaid
 classDiagram
     class TicketType {
-        code, tên
+        code, name
     }
     class ConfigVersion {
         version (2.1.0)
@@ -53,7 +53,7 @@ classDiagram
     class Subscription {
         consumer: role / person / group / channel
         mode: ACT / INFORM
-        kênh: Teams, email, app
+        channel: Teams, email, app
     }
     class Sensor {
         type: time / condition / schedule
@@ -61,12 +61,12 @@ classDiagram
     }
     class Ticket {
         ticket number
-        config version (ghim)
+        config version (pinned)
         revision
         token: current node
     }
     class Event {
-        ai, làm gì, lúc nào
+        who, what, when
         tags
     }
     TicketType "1" --> "*" ConfigVersion
@@ -143,7 +143,7 @@ There are **two ways** to set conditions. Use both for different purposes:
 
 | Method | Where to place it | Use when |
 |---|---|---|
-| **Edge guard** | Each edge has a condition expression | Simple branching: `so_ngay > 5` goes to the department head |
+| **Edge guard** | Each edge has a condition expression | Simple branching: `days > 5` goes to the department head |
 | **Gate node** | A separate node that groups several conditions | Must **hold** until all conditions are met: documents present **and** HR confirmed **and** the pay period is not locked |
 
 **Gate node has 3 modes**
@@ -158,7 +158,7 @@ There are **two ways** to set conditions. Use both for different purposes:
 - Kept as is and re-checked when the data changes (event `ticket.updated`).
 - When overdue, the Gate's sensor handles it (section 6).
 
-**Condition language:** simple expressions on ticket fields and system data, for example `form.so_ngay > 5 && subject.contract_type != "CTV"`. The HR interface is a row-based condition builder: *field · comparison · value*.
+**Condition language:** simple expressions on ticket fields and system data, for example `form.days > 5 && subject.contract_type != "COLLABORATOR"`. The HR interface is a row-based condition builder: *field · comparison · value*.
 
 **Edge evaluation order:** each edge has a `priority`. The engine takes the **first** matching edge. A `default` edge is required so the token is never stuck.
 
@@ -218,7 +218,7 @@ flowchart LR
         C1["HR Ops<br/>ACT: record"]
         C2["Handover recipient<br/>INFORM"]
         C3["Manager's manager<br/>ACT: handle on their behalf"]
-        C4["Kênh Teams #hr-alerts<br/>INFORM"]
+        C4["Teams channel #hr-alerts<br/>INFORM"]
     end
     N1 --> T1
     S1 --> T2
@@ -239,11 +239,11 @@ flowchart LR
 
 | Field | Value |
 |---|---|
-| Topic | `leave.approved` (cho phép wildcard: `leave.*`) |
+| Topic | `leave.approved` (wildcards allowed: `leave.*`) |
 | Filter | `ticket.legal_entity == "VN01"` |
 | Consumer | Role (`hr_ops`), specific person, group, or channel (Teams channel, webhook) |
 | Mode | **ACT**: creates a task in the inbox, must be confirmed as handled, has its own SLA · **INFORM**: sends a notification only |
-| Kênh | Teams, email, in-app, webhook |
+| Channel | Teams, email, in-app, webhook |
 | Grouping | Send immediately / group by hour / end-of-day summary |
 | Reminders off | Outside working hours, public holidays |
 
@@ -342,8 +342,8 @@ flowchart TD
     AG --> G1{"Gate: ALL<br/>enough balance · no overlap · pay period not locked"}
     G1 -- "open" --> M["Human: Manager"]
     G1 -- "closed" --> S
-    M -- "Approve, so_ngay ≤ 5" --> SYS["System: deduct leave, write timesheet"]
-    M -- "Approve, so_ngay > 5" --> H["Human: Department head"]
+    M -- "Approve, days ≤ 5" --> SYS["System: deduct leave, write timesheet"]
+    M -- "Approve, days > 5" --> H["Human: Department head"]
     M -. "Request more information (backward)" .-> S
     M -- "Reject" --> ER(("End: Rejected"))
     H -- "Approve" --> SYS
@@ -369,14 +369,14 @@ Token lifecycle when it is returned once:
 
 ```mermaid
 sequenceDiagram
-    participant NV as Nhân viên
+    participant NV as Employee
     participant AG as Agent
     participant M as Manager
     participant H as Department head
     participant BUS as Topic bus
     NV->>AG: Submit (rev 1, config 2.1.0)
     AG-->>M: AI suggestion: medium risk
-    M->>H: Approve (so_ngay = 7)
+    M->>H: Approve (days = 7)
     H-->>M: Return to Manager: "Who covers task X?"
     M-->>NV: Request more information from the handover recipient
     NV->>AG: Resubmit (rev 2)

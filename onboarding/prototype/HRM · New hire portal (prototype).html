@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRM · New hire portal (prototype)</title>
+<style>
+/* =====================================================================
+   HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
+   ===================================================================== */
+
+:root{
+  color-scheme:light;
+
+  /* ---------- Neutral (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
+  --bg3:#f5f5f5;        /* hover */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* main text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* label, caption */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* divider, card border */
+  --stroke-acc:#616161; /* input bottom border */
+  --white:#ffffff;
+  --scrim:rgba(0,0,0,.4);
+
+  /* ---------- Violet: primary action, selection, current step ---------- */
+  --brand:#6a3fb5;
+  --brand-hover:#582f9e;
+  --brand-pressed:#3f1f78;
+  --brand-fg:#6a3fb5;
+  --brand-bg2:#f1ecfa;
+  --brand-stroke2:#cdbdeb;
+  --on-brand:#ffffff;
+
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
+  --hrm-sapphire:#0b3d91;
+  --hrm-sapphire-hover:#082f70;
+  --hrm-sapphire-pressed:#052052;
+  --hrm-sapphire-fg:#0b3d91;
+  --hrm-sapphire-tint:#e8effa;
+  --hrm-sapphire-stroke:#a9c1e8;
+  --hrm-focus:#0b3d91;
+
+  /* ---------- Semantic (Fluent 2) ---------- */
+  --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
+  --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
+  --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
+
+  /* ---------- Typography ---------- */
+  --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  --hrm-w-regular:400;
+  --hrm-w-semibold:600;
+  --hrm-caption:12px/16px;      /* Caption 1 */
+  --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog, drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
+
+  /* ---------- Spacing: 4px grid ---------- */
+  --hrm-space-0-5:2px;
+  --hrm-space-1:4px;
+  --hrm-space-2:8px;
+  --hrm-space-3:12px;
+  --hrm-space-4:16px;
+  --hrm-space-5:20px;
+  --hrm-space-6:24px;
+  --hrm-space-8:32px;
+
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* button, input, badge */
+  --hrm-radius-md:8px;   /* card, modal, drawer, panel */
+  --hrm-radius-full:999px;
+
+  /* ---------- Border ---------- */
+  --hrm-border:1px;
+  --hrm-border-strong:2px;   /* focus, emphasis */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
+
+  /* ---------- Shadow (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* clickable card on hover */
+  --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
+  --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
+  --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
+
+  /* ---------- Motion ---------- */
+  --hrm-ease:cubic-bezier(.33,0,.67,1);
+  --hrm-dur-fast:100ms;  /* hover */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
+
+  /* ---------- Size ---------- */
+  --hrm-control-h:36px;   /* button, input (Fluent original 32px) */
+  --hrm-control-h-lg:40px;/* full-width button on mobile */
+  --hrm-row-h:40px;       /* table row */
+  --hrm-header-h:48px;
+  --hrm-sidebar-w:248px;
+  --hrm-sidebar-w-compact:64px;
+  --hrm-drawer-w:480px;
+  --hrm-modal-w:480px;
+  --hrm-icon:20px;
+  --hrm-icon-sm:16px;
+  --hrm-content-max:1240px;
+
+  /* ---------- Breakpoints (reference, used in @media) ----------
+     sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
+}
+
+/* ===================== Dark mode ===================== */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
+  --fg1:#ffffff;--fg2:#d6d6d6;--fg3:#adadad;--fg-dis:#5c5c5c;
+  --stroke1:#666666;--stroke2:#525252;--stroke-acc:#adadad;
+  --scrim:rgba(0,0,0,.5);
+  --brand:#6a3fb5;--brand-hover:#7b56c4;--brand-pressed:#582f9e;--brand-fg:#b9a0f0;--brand-bg2:#2a1f40;--brand-stroke2:#4a3570;
+  --hrm-sapphire:#0b3d91;--hrm-sapphire-hover:#1a4fa3;--hrm-sapphire-pressed:#082f70;--hrm-sapphire-fg:#7fa7ea;--hrm-sapphire-tint:#14243f;--hrm-sapphire-stroke:#24457a;--hrm-focus:#7fa7ea;
+  --ok:#54b054;--ok-fg:#54b054;--ok-bg:#052505;--ok-bd:#107c10;
+  --warn:#faa06b;--warn-fg:#faa06b;--warn-bg:#4a1e04;--warn-bd:#da3b01;
+  --err:#dc626d;--err-fg:#dc626d;--err-bg:#3b0509;--err-bd:#c50f1f;
+  --sh2:0 0 2px rgba(0,0,0,.24),0 1px 2px rgba(0,0,0,.28);
+  --sh8:0 0 2px rgba(0,0,0,.24),0 4px 8px rgba(0,0,0,.28);
+  --sh16:0 0 2px rgba(0,0,0,.24),0 8px 16px rgba(0,0,0,.28);
+  --sh28:0 0 8px rgba(0,0,0,.24),0 14px 28px rgba(0,0,0,.28);
+  --sh64:0 0 8px rgba(0,0,0,.24),0 32px 64px rgba(0,0,0,.28);
+}
+
+/* =====================================================================
+   HRM Design System — components.css  ·  v0.1 · 17/11/2026
+   Load after tokens.css. Every class has the hrm- prefix.
+   ===================================================================== */
+
+/* ---------- Base ---------- */
+.hrm, .hrm *{box-sizing:border-box}
+.hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+.hrm a{color:var(--hrm-sapphire-fg)}
+.hrm :focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:2px}
+.hrm [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
+
+/* ---------- Typography ---------- */
+.hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
+.hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
+.hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
+.hrm-subtitle2{font:var(--hrm-w-semibold) var(--hrm-subtitle2) var(--hrm-font);margin:0}
+.hrm-body{font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+.hrm-body-strong{font:var(--hrm-w-semibold) var(--hrm-body) var(--hrm-font)}
+.hrm-caption{font:var(--hrm-w-regular) var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-num{font-variant-numeric:tabular-nums}
+.hrm-mono{font-family:var(--hrm-mono)}
+.hrm-muted{color:var(--fg3)}
+.hrm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Icon ---------- */
+.hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
+
+/* ---------- App shell ---------- */
+.hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
+.hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
+.hrm-header__spacer{flex:1}
+.hrm-shell{display:grid;grid-template-columns:var(--hrm-sidebar-w) minmax(0,1fr);min-height:0}
+.hrm-main{overflow:auto;padding:var(--hrm-space-6) var(--hrm-space-8) 64px}
+.hrm-page{display:flex;flex-direction:column;gap:var(--hrm-space-6);max-width:var(--hrm-content-max)}
+.hrm-page-head{display:flex;flex-wrap:wrap;gap:var(--hrm-space-3);align-items:flex-end}
+.hrm-page-head__text{flex:1;min-width:260px}
+.hrm-page-head__desc{color:var(--fg3);margin:var(--hrm-space-1) 0 0}
+.hrm-breadcrumb{display:flex;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-bottom:var(--hrm-space-1)}
+.hrm-breadcrumb a{color:var(--fg3);text-decoration:none}
+.hrm-breadcrumb a:hover{color:var(--fg1);text-decoration:underline}
+
+/* ---------- Sidebar ---------- */
+.hrm-sidebar{background:var(--bg2);border-right:var(--hrm-border) solid var(--stroke2);padding:var(--hrm-space-3) var(--hrm-space-2);overflow:auto}
+.hrm-sidebar__group{margin:var(--hrm-space-3) var(--hrm-space-3) var(--hrm-space-1);font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-sidebar__item{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:var(--hrm-space-3);width:100%;min-height:var(--hrm-control-h);padding:var(--hrm-space-2) var(--hrm-space-3);border-radius:var(--hrm-radius-sm);color:var(--fg2);cursor:pointer}
+.hrm-sidebar__item:hover{background:var(--bg4);color:var(--fg1)}
+.hrm-sidebar__item:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus)}
+.hrm-sidebar__item[aria-current="page"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:var(--hrm-w-semibold)}
+.hrm-sidebar__item[aria-current="page"]::before{content:"";position:absolute;left:0;top:var(--hrm-space-2);bottom:var(--hrm-space-2);width:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
+.hrm-sidebar__item[disabled]{color:var(--fg-dis);cursor:not-allowed}
+.hrm-sidebar__item[disabled]:hover{background:transparent}
+.hrm-sidebar__count{margin-left:auto;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);background:var(--bg4);color:var(--fg2);border-radius:var(--hrm-radius-sm);padding:0 6px}
+
+/* ---------- Button ---------- */
+.hrm-btn{height:var(--hrm-control-h);padding:0 var(--hrm-space-3);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid var(--stroke1);background:var(--bg1);color:var(--fg1);font:var(--hrm-w-semibold) var(--hrm-body) var(--hrm-font);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-btn:hover{background:var(--bg3)}
+.hrm-btn:active{background:var(--bg4)}
+.hrm-btn--primary{background:var(--brand);border-color:transparent;color:var(--on-brand)}
+.hrm-btn--primary:hover{background:var(--brand-hover)}
+.hrm-btn--primary:active{background:var(--brand-pressed)}
+.hrm-btn--subtle{background:transparent;border-color:transparent}
+.hrm-btn--subtle:hover{background:var(--bg4)}
+.hrm-btn--danger{background:var(--bg1);border-color:var(--err-fg);color:var(--err-fg)}
+.hrm-btn--danger:hover{background:var(--err-bg)}
+.hrm-btn--icon{width:var(--hrm-control-h);padding:0}
+.hrm-btn--lg{height:var(--hrm-control-h-lg);padding:0 var(--hrm-space-4)}
+.hrm-btn--block{width:100%}
+.hrm-btn:disabled,.hrm-btn:disabled:hover{background:var(--bg4);color:var(--fg-dis);border-color:var(--stroke2);cursor:not-allowed}
+
+/* ---------- Field, input ---------- */
+.hrm-field{display:flex;flex-direction:column;gap:var(--hrm-space-1);min-width:0}
+.hrm-field__label{font-weight:var(--hrm-w-semibold)}
+.hrm-field__req{color:var(--err-fg)}
+.hrm-field__hint{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-field__error{display:flex;align-items:center;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--err-fg)}
+.hrm-field__calc{display:flex;align-items:center;gap:6px;font-weight:var(--hrm-w-semibold);color:var(--hrm-sapphire-fg);font-variant-numeric:tabular-nums}
+.hrm-input{height:var(--hrm-control-h);width:100%;padding:0 10px;border:var(--hrm-border) solid var(--stroke1);border-bottom-color:var(--stroke-acc);border-radius:var(--hrm-radius-sm);background:var(--bg1);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
+textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;resize:vertical}
+.hrm-input::placeholder{color:var(--fg3)}
+.hrm-input:focus{outline:none;border-bottom:var(--hrm-border-strong) solid var(--hrm-focus)}
+.hrm-input[aria-invalid="true"]{border-bottom:var(--hrm-border-strong) solid var(--err-fg)}
+.hrm-input:disabled{background:var(--bg3);color:var(--fg-dis);cursor:not-allowed}
+.hrm-search{position:relative}
+.hrm-search .hrm-icon{position:absolute;left:10px;top:10px;color:var(--fg3)}
+.hrm-search .hrm-input{padding-left:34px}
+.hrm-check{display:flex;gap:var(--hrm-space-2);align-items:flex-start;cursor:pointer}
+.hrm-check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.hrm-switch{display:inline-flex;align-items:center;gap:var(--hrm-space-2);cursor:pointer}
+.hrm-switch input{appearance:none;-webkit-appearance:none;width:40px;height:20px;border-radius:var(--hrm-radius-full);border:var(--hrm-border) solid var(--stroke-acc);background:var(--bg1);position:relative;margin:0;cursor:pointer;transition:background var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-switch input::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--fg2);transition:transform var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-switch input:checked{background:var(--brand);border-color:var(--brand)}
+.hrm-switch input:checked::after{background:var(--on-brand);transform:translateX(20px)}
+.hrm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hrm-space-4)}
+.hrm-form-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hrm-form-actions{display:flex;gap:var(--hrm-space-2);justify-content:flex-end;padding-top:var(--hrm-space-4);border-top:var(--hrm-border) solid var(--stroke2)}
+
+/* ---------- Segmented filter ---------- */
+.hrm-seg{display:inline-flex;flex-wrap:wrap;border:var(--hrm-border) solid var(--stroke1);border-radius:var(--hrm-radius-sm);overflow:hidden;background:var(--bg1)}
+.hrm-seg button{all:unset;box-sizing:border-box;height:calc(var(--hrm-control-h) - 2px);padding:0 var(--hrm-space-3);cursor:pointer;color:var(--fg2);display:inline-flex;align-items:center;gap:6px}
+.hrm-seg button+button{border-left:var(--hrm-border) solid var(--stroke2)}
+.hrm-seg button:hover{background:var(--bg3)}
+.hrm-seg button[aria-pressed="true"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:var(--hrm-w-semibold)}
+.hrm-seg button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
+
+/* ---------- Tabs ---------- */
+.hrm-tabs{display:flex;gap:var(--hrm-space-1);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-tabs button{all:unset;box-sizing:border-box;position:relative;height:var(--hrm-control-h);padding:0 var(--hrm-space-3);color:var(--fg2);cursor:pointer}
+.hrm-tabs button:hover{color:var(--fg1)}
+.hrm-tabs button[aria-selected="true"]{color:var(--fg1);font-weight:var(--hrm-w-semibold)}
+.hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
+.hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
+
+/* ---------- Status badge ---------- */
+.hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
+.hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
+.hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.hrm-badge--processing,.hrm-badge--accepted,.hrm-badge--in-progress{background:var(--hrm-sapphire-tint);color:var(--hrm-sapphire-fg);border-color:var(--hrm-sapphire-stroke)}
+.hrm-badge--approved,.hrm-badge--done{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+.hrm-badge--rejected,.hrm-badge--overdue{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+.hrm-badge--violation{background:var(--err-bg);color:var(--err-fg);border:var(--hrm-border-strong) solid var(--err-bd)}
+.hrm-tag{display:inline-flex;align-items:center;gap:var(--hrm-space-1);padding:2px 6px;border-radius:var(--hrm-radius-sm);background:var(--bg3);color:var(--fg2);font:var(--hrm-caption) var(--hrm-font)}
+
+/* ---------- Avatar ---------- */
+.hrm-avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-bg2);color:var(--brand-pressed);display:inline-flex;align-items:center;justify-content:center;font:var(--hrm-w-semibold) 12px/1 var(--hrm-font);flex:none}
+:root[data-theme="dark"] .hrm-avatar{color:var(--brand-fg)}
+
+/* ---------- Card, KPI ---------- */
+.hrm-card{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);padding:var(--hrm-space-4)}
+.hrm-card--interactive{cursor:pointer;transition:box-shadow var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-card--interactive:hover{box-shadow:var(--sh2)}
+.hrm-card--selected{border:var(--hrm-border-strong) solid var(--brand);background:var(--brand-bg2);padding:calc(var(--hrm-space-4) - 1px)}
+.hrm-kpi__label{display:flex;align-items:center;gap:6px;font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-kpi__value{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);font-variant-numeric:tabular-nums}
+.hrm-kpi__unit{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--hrm-space-4)}
+
+/* ---------- Progress ---------- */
+.hrm-progress{height:8px;border-radius:var(--hrm-radius-sm);background:var(--stroke2);overflow:hidden}
+.hrm-progress>i{display:block;height:100%;background:var(--brand)}
+.hrm-progress--warn>i{background:var(--warn-fg)}
+
+/* ---------- Table ---------- */
+.hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
+.hrm-table{width:100%;border-collapse:collapse}
+.hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-table td{height:var(--hrm-row-h);padding:var(--hrm-space-2) var(--hrm-space-3);border-bottom:var(--hrm-border) solid var(--stroke2);vertical-align:middle}
+.hrm-table tr:last-child td{border-bottom:0}
+.hrm-table tbody tr[data-id]{cursor:pointer}
+.hrm-table tbody tr:hover td{background:var(--bg3)}
+.hrm-table tbody tr[aria-selected="true"] td{background:var(--brand-bg2)}
+.hrm-table .hrm-col-check{width:44px}
+.hrm-table .hrm-col-check input{width:18px;height:18px;accent-color:var(--brand)}
+.hrm-table__sub{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);font-variant-numeric:tabular-nums}
+.hrm-bulkbar{display:flex;align-items:center;gap:var(--hrm-space-3);padding:var(--hrm-space-2) var(--hrm-space-3);border:var(--hrm-border) solid var(--brand-stroke2);background:var(--brand-bg2);border-radius:var(--hrm-radius-md)}
+
+/* ---------- Empty state ---------- */
+.hrm-empty{display:flex;flex-direction:column;align-items:center;gap:var(--hrm-space-2);padding:48px var(--hrm-space-4);text-align:center}
+.hrm-empty>.hrm-icon{width:40px;height:40px;color:var(--fg3)}
+
+/* ---------- MessageBar ---------- */
+.hrm-msg{display:flex;gap:var(--hrm-space-2);align-items:flex-start;padding:10px var(--hrm-space-3);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid;color:var(--fg1)}
+.hrm-msg--info{background:var(--hrm-sapphire-tint);border-color:var(--hrm-sapphire-stroke)}
+.hrm-msg--info>.hrm-icon{color:var(--hrm-sapphire-fg)}
+.hrm-msg--success{background:var(--ok-bg);border-color:var(--ok-bd)}
+.hrm-msg--success>.hrm-icon{color:var(--ok-fg)}
+.hrm-msg--warning{background:var(--warn-bg);border-color:var(--warn-bd)}
+.hrm-msg--warning>.hrm-icon{color:var(--warn-fg)}
+.hrm-msg--error{background:var(--err-bg);border-color:var(--err-bd)}
+.hrm-msg--error>.hrm-icon{color:var(--err-fg)}
+
+/* ---------- Panel AI-Agent ---------- */
+.hrm-ai{display:flex;flex-direction:column;gap:var(--hrm-space-2);padding:var(--hrm-space-3) var(--hrm-space-4);border:var(--hrm-border) solid var(--hrm-sapphire-stroke);background:var(--hrm-sapphire-tint);border-radius:var(--hrm-radius-md)}
+.hrm-ai__label{display:flex;align-items:center;gap:6px;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
+.hrm-ai__body{white-space:pre-line}
+.hrm-ai__meta{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
+.hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
+
+/* ---------- Approval stepper ---------- */
+.hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
+.hrm-steps li:last-child{padding-bottom:0}
+.hrm-steps li::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--stroke1)}
+.hrm-steps li:last-child::after{display:none}
+.hrm-steps__dot{width:24px;height:24px;border-radius:50%;border:var(--hrm-border-strong) solid var(--stroke1);background:var(--bg1);display:flex;align-items:center;justify-content:center}
+.hrm-steps__name{font-weight:var(--hrm-w-semibold)}
+.hrm-steps__who{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+.hrm-steps .is-done::after{background:var(--ok)}
+.hrm-steps .is-done .hrm-steps__dot{background:var(--ok);border-color:var(--ok);color:var(--white)}
+.hrm-steps .is-current .hrm-steps__dot{background:var(--brand);border-color:var(--brand)}
+.hrm-steps .is-current .hrm-steps__name{color:var(--brand-fg)}
+.hrm-steps .is-rejected .hrm-steps__dot{background:var(--err-bg);border-color:var(--err-fg);color:var(--err-fg)}
+
+/* ---------- Timeline ---------- */
+.hrm-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--hrm-space-3)}
+.hrm-timeline li{display:grid;grid-template-columns:8px 1fr;gap:10px}
+.hrm-timeline li::before{content:"";width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--stroke-acc)}
+.hrm-timeline li:first-child::before{background:var(--brand)}
+
+/* ---------- Description list ---------- */
+.hrm-dl{display:grid;grid-template-columns:150px 1fr;gap:var(--hrm-space-2) var(--hrm-space-3);margin:0}
+.hrm-dl dt{color:var(--fg3)}
+.hrm-dl dd{margin:0}
+
+/* ---------- Overlays: drawer, modal, toast ---------- */
+.hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
+.hrm-scrim.is-open{opacity:1;pointer-events:auto}
+.hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
+.hrm-drawer.is-open{transform:none}
+.hrm-drawer__head{display:flex;flex-direction:column;gap:var(--hrm-space-2);padding:var(--hrm-space-4) var(--hrm-space-5);border-bottom:var(--hrm-border) solid var(--stroke2)}
+.hrm-drawer__title{display:flex;gap:var(--hrm-space-2);align-items:flex-start}
+.hrm-drawer__title>:first-child{flex:1}
+.hrm-drawer__meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hrm-space-2)}
+.hrm-drawer__meta-k{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-bottom:2px}
+.hrm-drawer__meta-v{font-weight:var(--hrm-w-semibold)}
+.hrm-drawer__body{overflow:auto;padding:var(--hrm-space-4) var(--hrm-space-5);display:flex;flex-direction:column;gap:var(--hrm-space-5)}
+.hrm-drawer__foot{display:flex;gap:var(--hrm-space-2);justify-content:flex-end;padding:var(--hrm-space-3) var(--hrm-space-5);border-top:var(--hrm-border) solid var(--stroke2)}
+.hrm-modal{position:fixed;left:50%;top:50%;z-index:31;width:var(--hrm-modal-w);max-width:calc(100vw - 32px);display:flex;flex-direction:column;gap:var(--hrm-space-4);padding:var(--hrm-space-6);background:var(--bg1);border-radius:var(--hrm-radius-md);box-shadow:var(--sh28);opacity:0;pointer-events:none;transform:translate(-50%,-48%);transition:opacity var(--hrm-dur-mid) var(--hrm-ease),transform var(--hrm-dur-mid) var(--hrm-ease)}
+.hrm-modal.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.hrm-modal__foot{display:flex;gap:var(--hrm-space-2);justify-content:flex-end}
+.hrm-scrim--modal{z-index:30}
+.hrm-toasts{position:fixed;top:calc(var(--hrm-header-h) + 12px);right:var(--hrm-space-4);z-index:40;display:flex;flex-direction:column;gap:var(--hrm-space-2)}
+.hrm-toast{display:flex;gap:var(--hrm-space-2);align-items:flex-start;min-width:300px;max-width:400px;padding:var(--hrm-space-3) var(--hrm-space-4);background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-left:4px solid var(--ok);border-radius:var(--hrm-radius-sm);box-shadow:var(--sh16)}
+.hrm-toast>.hrm-icon{color:var(--ok-fg)}
+.hrm-toast--info{border-left-color:var(--hrm-sapphire)}
+.hrm-toast--info>.hrm-icon{color:var(--hrm-sapphire-fg)}
+.hrm-toast--error{border-left-color:var(--err)}
+.hrm-toast--error>.hrm-icon{color:var(--err-fg)}
+
+/* ---------- Tooltip ---------- */
+.hrm-tip{position:relative;display:inline-flex}
+.hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
+.hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
+
+/* ---------- Attendance calendar ---------- */
+.hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
+.hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
+.hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
+.hrm-cal__d small{font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.hrm-cal__d--weekend{background:var(--bg2);color:var(--fg3)}
+.hrm-cal__d--missing{background:var(--warn-bg);border-color:var(--warn-bd)}
+.hrm-cal__d--explained{background:var(--brand-bg2);border-color:var(--brand-stroke2)}
+.hrm-cal__d--violation{background:var(--err-bg);border-color:var(--err-bd)}
+.hrm-legend{display:flex;flex-wrap:wrap;gap:var(--hrm-space-4);font:var(--hrm-caption) var(--hrm-font);color:var(--fg2)}
+.hrm-legend span{display:inline-flex;align-items:center;gap:6px}
+.hrm-legend i{width:12px;height:12px;border-radius:2px;border:var(--hrm-border) solid var(--stroke1)}
+
+/* ---------- Spinner, skeleton ---------- */
+.hrm-spinner{width:20px;height:20px;border-radius:50%;border:var(--hrm-border-strong) solid var(--brand-bg2);border-top-color:var(--brand);animation:hrm-spin 1s linear infinite}
+.hrm-skeleton{border-radius:var(--hrm-radius-sm);background:var(--bg4);animation:hrm-pulse 1.5s var(--hrm-ease) infinite}
+@keyframes hrm-spin{to{transform:rotate(360deg)}}
+@keyframes hrm-pulse{50%{opacity:.5}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1023px){
+  .hrm-shell{grid-template-columns:var(--hrm-sidebar-w-compact) minmax(0,1fr)}
+  .hrm-sidebar__group,.hrm-sidebar__label,.hrm-sidebar__count{display:none}
+  .hrm-sidebar__item{justify-content:center;padding:var(--hrm-space-2)}
+  .hrm-main{padding:var(--hrm-space-4)}
+}
+@media (max-width:639px){
+  .hrm-shell{grid-template-columns:1fr}
+  .hrm-sidebar{display:none}
+  .hrm-form-grid,.hrm-form-grid--3{grid-template-columns:1fr}
+  .hrm-drawer__meta{grid-template-columns:1fr 1fr}
+}
+
+/* ---- Only for the new hire portal ---- */
+.wrap{max-width:1120px;margin:0 auto;padding:var(--hrm-space-6) var(--hrm-space-4) 120px;display:flex;flex-direction:column;gap:var(--hrm-space-6)}
+.v{display:none;flex-direction:column;gap:var(--hrm-space-5)}.v.is-on{display:flex}
+.row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.stack{display:flex;flex-direction:column;gap:var(--hrm-space-4)}
+.stack-sm{display:flex;flex-direction:column;gap:var(--hrm-space-2)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--hrm-space-6);align-items:start}
+.back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--hrm-sapphire-fg);font:var(--hrm-caption) var(--hrm-font)}
+.back:hover{text-decoration:underline}.back:focus-visible{outline:2px solid var(--hrm-focus)}
+.back .hrm-icon{transform:rotate(180deg)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--hrm-space-4);align-items:center;border-left:4px solid var(--brand)}
+.count{text-align:center;padding:var(--hrm-space-3) var(--hrm-space-5);border-radius:var(--hrm-radius-md);background:var(--brand-bg2)}
+.count b{display:block;font:600 40px/48px var(--hrm-font);color:var(--brand-fg);font-variant-numeric:tabular-nums}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--hrm-space-3)}
+.navc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px 1fr 16px;gap:var(--hrm-space-3);align-items:start;padding:var(--hrm-space-4);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);background:var(--bg1);cursor:pointer;transition:box-shadow var(--hrm-dur-fast) var(--hrm-ease)}
+.navc:hover{box-shadow:var(--sh2)}
+.navc:focus-visible{outline:2px solid var(--hrm-focus);outline-offset:2px}
+.navc .ico{width:40px;height:40px;border-radius:var(--hrm-radius-md);background:var(--brand-bg2);color:var(--brand-fg);display:flex;align-items:center;justify-content:center}
+.navc .t{font-weight:600}
+.navc .d{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-top:2px}
+.navc .s{margin-top:8px}
+.navc .chev{color:var(--fg3);margin-top:12px}
+.navc.is-locked .ico{background:var(--bg4);color:var(--fg3)}
+.todo{display:grid;grid-template-columns:24px 1fr auto;gap:var(--hrm-space-3);align-items:center;padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.todo:last-child{border-bottom:0}
+.todo .mk{width:24px;height:24px;border-radius:50%;border:2px solid var(--stroke1);display:flex;align-items:center;justify-content:center}
+.todo.is-done .mk{background:var(--ok);border-color:var(--ok);color:var(--white)}
+.todo.is-done .tx{color:var(--fg3)}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:6px 12px;margin:0}
+.kv dt{color:var(--fg3)}.kv dd{margin:0}
+.person{display:grid;grid-template-columns:40px 1fr;gap:var(--hrm-space-3)}
+.person .hrm-avatar{width:40px;height:40px}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--hrm-space-2) var(--hrm-space-3);align-items:center;padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.doc:last-child{border-bottom:0}
+.ocr{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;padding:var(--hrm-space-3);border-radius:var(--hrm-radius-md);background:var(--bg2);border:var(--hrm-border) solid var(--stroke2)}
+.sched{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sched li{display:grid;grid-template-columns:64px 1fr;gap:var(--hrm-space-3);padding:var(--hrm-space-2) 0;border-bottom:var(--hrm-border) solid var(--stroke2)}
+.sched li:last-child{border-bottom:0}
+.sched time{font-weight:600;font-variant-numeric:tabular-nums}
+/* Chat */
+.fab{position:fixed;right:24px;bottom:24px;z-index:25;height:48px;padding:0 18px;border-radius:24px;border:0;background:var(--hrm-sapphire);color:var(--white);font:600 14px/20px var(--hrm-font);display:inline-flex;align-items:center;gap:8px;box-shadow:var(--sh16);cursor:pointer}
+.fab:hover{background:var(--hrm-sapphire-hover)}
+.fab:focus-visible{outline:2px solid var(--fg1);outline-offset:3px}
+.chat{position:fixed;right:24px;bottom:24px;z-index:26;width:400px;height:min(640px,calc(100vh - 96px));display:none;flex-direction:column;background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);box-shadow:var(--sh28);overflow:hidden}
+.chat.is-open{display:flex}
+.chat-h{display:flex;align-items:flex-start;gap:var(--hrm-space-2);padding:var(--hrm-space-3) var(--hrm-space-4);border-bottom:var(--hrm-border) solid var(--stroke2);background:var(--hrm-sapphire-tint)}
+.chat-h .ttl{flex:1}
+.chat-b{flex:1;overflow:auto;padding:var(--hrm-space-4);display:flex;flex-direction:column;gap:var(--hrm-space-3)}
+.cm{max-width:88%;padding:var(--hrm-space-2) var(--hrm-space-3);border-radius:var(--hrm-radius-md)}
+.cm .txt{white-space:pre-line}
+h1[tabindex="-1"]:focus{outline:none}
+.cm.u{align-self:flex-end;background:var(--brand-bg2);border:var(--hrm-border) solid var(--brand-stroke2)}
+.cm.b{align-self:flex-start;background:var(--bg2);border:var(--hrm-border) solid var(--stroke2)}
+.cm .lab{display:flex;align-items:center;gap:4px;font:600 12px/16px var(--hrm-font);color:var(--hrm-sapphire-fg);margin-bottom:4px}
+.cm .src{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-top:6px}
+.cm .links{display:flex;flex-direction:column;gap:6px;margin-top:8px;white-space:normal}
+.cm .lk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--hrm-radius-sm);background:var(--bg1);border:var(--hrm-border) solid var(--stroke1);font-weight:600}
+.cm .lk:hover{background:var(--bg3)}
+.cm .lk:focus-visible{outline:2px solid var(--hrm-focus)}
+.cm .lk .hrm-icon:last-child{margin-left:auto;color:var(--fg3)}
+.sugg{display:flex;gap:6px;flex-wrap:wrap}
+.sg{all:unset;cursor:pointer;padding:4px 10px;border-radius:var(--hrm-radius-full);border:var(--hrm-border) solid var(--hrm-sapphire-stroke);color:var(--hrm-sapphire-fg);font:var(--hrm-caption) var(--hrm-font);background:var(--bg1)}
+.sg:hover{background:var(--hrm-sapphire-tint)}
+.sg:focus-visible{outline:2px solid var(--hrm-focus)}
+.chat-f{border-top:var(--hrm-border) solid var(--stroke2);padding:var(--hrm-space-3);display:flex;flex-direction:column;gap:6px}
+.typing{align-self:flex-start;font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+@media (max-width:639px){.chat{inset:0;width:auto;height:auto;border-radius:0}.fab{right:16px;bottom:16px}.wrap{padding:var(--hrm-space-4) var(--hrm-space-3) 96px}}
+</style>
+</head>
+<body class="hrm">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, colored with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular stroke style of Fluent System Icons; replace this file when the official icon set is used. -->
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 20 20"><path d="M3 11l2-7h10l2 7v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 20 20"><path d="M16 8a6 6 0 00-11-2M4 12a6 6 0 0011 2"/><path d="M5 3v3h3M15 17v-3h-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 20 20"><path d="M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5l-1.6-4.4L3 8.5l4.4-1.6z"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M8 4L3 9l5 5"/><path d="M3 9h9a5 5 0 010 10h-2"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 12.5A7 7 0 017.5 4a7 7 0 108.5 8.5z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></symbol>
+  <symbol id="i-time" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8v3h2M8 3h4"/></symbol>
+  <symbol id="i-person" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="3"/><path d="M2 16.5a5.5 5.5 0 0111 0"/><path d="M13 4.2a3 3 0 010 5.6M15 12a5 5 0 013 4.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 20 20"><path d="M8 3H4v14h4"/><path d="M12 6l4 4-4 4M16 10H8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2.5h7l3 3v12H5z"/><path d="M12 2.5v3h3M7.5 10h5M7.5 13h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0110 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.5 1.5 0 003 0"/></symbol>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
+<header class="hrm-header" style="position:sticky;top:0;z-index:10">
+  <span class="hrm-header__logo">HRM</span><span class="hrm-caption">New hire portal</span>
+  <span class="hrm-header__spacer"></span>
+  <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+  <span class="hrm-avatar" title="Phạm Thu Trang">PT</span>
+</header>
+
+<div class="wrap" id="wrap">
+
+<!-- ============ HOME ============ -->
+<section class="v" id="v-home" aria-labelledby="h-home">
+  <div class="hrm-card hero">
+    <div class="stack-sm">
+      <h1 class="hrm-title2" id="h-home">Hello Trang, tomorrow is your first day</h1>
+      <p style="margin:0;color:var(--fg2)">Recruitment specialist · Human Resources · Hanoi. Below are the things you need to do and all the information for your first day.</p>
+      <div class="row" style="margin-top:4px"><div class="hrm-progress grow" style="max-width:360px" role="img" id="homeProgA"><i id="homeProg"></i></div><span class="hrm-caption hrm-num" id="homeProgTx"></span></div>
+    </div>
+    <div class="count" aria-label="1 day left until your first day"><b>1</b><span class="hrm-caption">day left · 18/11/2026</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="stack">
+      <section class="hrm-card" aria-labelledby="h-todo">
+        <div class="row" style="margin-bottom:4px"><h2 class="hrm-subtitle2 grow" id="h-todo">To do</h2><span class="hrm-caption" id="todoCnt"></span></div>
+        <div id="todo"></div>
+      </section>
+      <section aria-labelledby="h-nav" class="stack-sm">
+        <h2 class="hrm-subtitle2" id="h-nav">Go to</h2>
+        <div class="navgrid" id="navgrid"></div>
+      </section>
+    </div>
+    <aside class="stack">
+      <section class="hrm-card stack-sm" aria-labelledby="h-key" style="border-left:4px solid var(--brand)">
+        <h2 class="hrm-subtitle2" id="h-key">First-day information</h2>
+        <dl class="kv" id="keyInfo"></dl>
+        <div class="hrm-caption">Version 2 · updated by Human Resources 16/11/2026 15:10</div>
+        <div id="ackBox"></div>
+      </section>
+      <section class="hrm-card stack-sm" aria-labelledby="h-qc">
+        <div class="row"><h2 class="hrm-subtitle2 grow" id="h-qc">Contacts</h2><button class="back" data-go="contacts" style="text-decoration:none">View all</button></div>
+        <div id="quickContacts" class="stack-sm"></div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SUBMIT DOCUMENTS ============ -->
+<section class="v" id="v-docs" aria-labelledby="h-docs">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-docs">Submit documents</h1><p class="hrm-muted" style="margin:4px 0 0">Take a clear photo with all 4 corners and no glare. The system reads the information for you to check, so you do not have to type it again. Human Resources confirms it afterwards.</p></div>
+  <div class="hrm-msg hrm-msg--info"><svg class="hrm-icon"><use href="#i-shield"/></svg><div>You agreed to the processing of personal data at 11/11/2026 20:14. Only you, Human Resources, and C&amp;B (when needed) can see the photos of your documents. The company does not keep your original documents.</div></div>
+  <div class="hrm-card" id="docList"></div>
+</section>
+
+<!-- ============ PERSONAL INFORMATION ============ -->
+<section class="v" id="v-info" aria-labelledby="h-info">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-info">Additional personal information</h1><p class="hrm-muted" style="margin:4px 0 0">Used to make your card, issue your uniform, register parking, and contact someone in an emergency.</p></div>
+  <form class="hrm-card stack" id="infoForm" novalidate>
+    <h2 class="hrm-subtitle2">Emergency contact</h2>
+    <div class="hrm-form-grid hrm-form-grid--3">
+      <div class="hrm-field"><label class="hrm-field__label" for="eName">Full name <span class="hrm-field__req">*</span></label><input class="hrm-input" id="eName" value="Phạm Văn Hùng"></div>
+      <div class="hrm-field"><label class="hrm-field__label" for="eRel">Relationship <span class="hrm-field__req">*</span></label><select class="hrm-input" id="eRel"><option>Father</option><option>Mother</option><option>Spouse</option><option>Sibling</option><option>Other</option></select></div>
+      <div class="hrm-field"><label class="hrm-field__label" for="ePhone">Phone number <span class="hrm-field__req">*</span></label><input class="hrm-input hrm-num" id="ePhone" inputmode="tel" value="0987 654 321"></div>
+    </div>
+    <h2 class="hrm-subtitle2">Commuting and uniform</h2>
+    <div class="hrm-form-grid hrm-form-grid--3">
+      <div class="hrm-field"><label class="hrm-field__label" for="vType">Vehicle</label><select class="hrm-input" id="vType"><option>Motorbike</option><option>Car</option><option>Bicycle</option><option>Public transport</option></select></div>
+      <div class="hrm-field"><label class="hrm-field__label" for="vPlate">License plate</label><input class="hrm-input" id="vPlate" value="29X1-234.56"><span class="hrm-field__hint">Used to register a monthly parking ticket. Leave blank if you do not park.</span></div>
+      <div class="hrm-field"><label class="hrm-field__label" for="size">Uniform shirt size <span class="hrm-field__req">*</span></label><select class="hrm-input" id="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select></div>
+    </div>
+    <h2 class="hrm-subtitle2">Current address</h2>
+    <div class="hrm-field"><label class="hrm-field__label" for="addr">Address where you live now <span class="hrm-field__req">*</span></label><input class="hrm-input" id="addr" value="12, Lane 45 Hao Nam, O Cho Dua, Dong Da, Hanoi"></div>
+    <div class="hrm-form-actions"><button type="button" class="hrm-btn hrm-btn--subtle" data-go="home">Cancel</button><button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-check"/></svg>Save information</button></div>
+  </form>
+</section>
+
+<!-- ============ POLICY ============ -->
+<section class="v" id="v-policy" aria-labelledby="h-policy">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-policy">Read and confirm policies and work rules</h1><p class="hrm-muted" style="margin:4px 0 0">Open each document, read it, then confirm. Due 23/11/2026.</p></div>
+  <div class="row"><div class="hrm-progress grow" style="max-width:320px" role="img" id="polProgA"><i id="polProg"></i></div><span class="hrm-caption hrm-num" id="polCnt"></span></div>
+  <div class="hrm-card" id="polList"></div>
+</section>
+
+<!-- ============ FIRST-WEEK SCHEDULE ============ -->
+<section class="v" id="v-week" aria-labelledby="h-week">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-week">First-day schedule and roadmap</h1><p class="hrm-muted" style="margin:4px 0 0">Created by your manager Lê Hồng Nhung on 16/11/2026.</p></div>
+  <div class="cols">
+    <div class="stack">
+      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:8px">First day · Wednesday 18/11/2026</h2>
+        <ol class="sched"><li><time>08:30</time><div><b>Meet HR in the lobby, floor 1, Building A</b><div class="hrm-caption">Receive your employee card, verify original documents</div></div></li><li><time>09:00</time><div><b>Orientation session</b><div class="hrm-caption">Sen Room, floor 3 · company, culture, policies, support departments</div></div></li><li><time>11:30</time><div><b>Receive your laptop and accounts</b><div class="hrm-caption">IT hands over the laptop, first password change</div></div></li><li><time>12:00</time><div><b>Lunch with the team</b><div class="hrm-caption">Canteen, floor 2, Building A</div></div></li><li><time>13:30</time><div><b>Sign the probation contract</b><div class="hrm-caption">With Human Resources</div></div></li><li><time>14:30</time><div><b>Meet your manager and buddy</b><div class="hrm-caption">Team introduction, how the department works</div></div></li></ol></section>
+      <section class="hrm-card"><h2 class="hrm-subtitle2" style="margin-bottom:8px">First week</h2>
+        <ol class="sched"><li><time>T5 19</time><div>Get used to the recruitment tool (eHiring), read the recruitment process</div></li><li><time>T6 20</time><div>Integration training: internal processes, 13:30</div></li><li><time>T2 23</time><div>Department policy guidance · deadline to confirm policies and work rules</div></li><li><time>T3 24</time><div>Join 2 interviews with your buddy</div></li><li><time>T4 25</time><div>1-on-1 check-in with your manager · quiz deadline</div></li></ol></section>
+    </div>
+    <aside class="stack">
+      <section class="hrm-card stack-sm"><h2 class="hrm-subtitle2">30-60-90 day goals</h2>
+        <div><b>30 days</b><div class="hrm-caption">Understand the recruitment process, screen CVs for 2 positions on your own</div></div>
+        <div><b>60 days</b><div class="hrm-caption">Own 1 position from job posting to offer</div></div>
+        <div><b>90 days</b><div class="hrm-caption">Propose 1 improvement to the recruitment process</div></div></section>
+      <section class="hrm-card"><div class="person"><span class="hrm-avatar">TH</span><div><b>Đỗ Thanh Hà</b><div class="hrm-caption">Your buddy · Recruitment specialist</div><p style="margin:6px 0 0">Ask Hà about everyday matters: tools, ways of working, contact points.</p></div></div></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ JOURNEY ============ -->
+<section class="v" id="v-journey" aria-labelledby="h-journey">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-journey">Onboarding journey</h1><p class="hrm-muted" style="margin:4px 0 0">6 stages from receiving the offer to completing integration.</p></div>
+  <div class="hrm-card"><ol class="hrm-steps" id="journey"></ol></div>
+</section>
+
+<!-- ============ CONTACTS ============ -->
+<section class="v" id="v-contacts" aria-labelledby="h-contacts">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-contacts">Contacts</h1><p class="hrm-muted" style="margin:4px 0 0">Choose the right person for your question.</p></div>
+  <div class="navgrid" id="contactList" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+</section>
+
+<!-- ============ CONTRACT ============ -->
+<section class="v" id="v-contract" aria-labelledby="h-contract">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-contract">Contract and documents to sign</h1><p class="hrm-muted" style="margin:4px 0 0">You sign in person with Human Resources at 13:30 on 18/11/2026.</p></div>
+  <div class="cols">
+    <div class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Documents to be signed</h2>
+      <div class="todo"><span class="mk"></span><div class="tx"><b>Probation contract</b><div class="hrm-caption">60 days · 18/11/2026 – 16/01/2027 · Hanoi</div></div><span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Sign on 18/11</span></div>
+      <div class="todo"><span class="mk"></span><div class="tx"><b>Confidentiality commitment</b><div class="hrm-caption">Applies to candidate and employee data</div></div><span class="hrm-badge hrm-badge--pending"><svg class="hrm-icon hrm-icon--sm"><use href="#i-clock"/></svg>Sign on 18/11</span></div>
+      <div class="todo"><span class="mk"></span><div class="tx"><b>Confirmation of having read the internal work rules</b><div class="hrm-caption">Read it in advance on the portal under Policies and work rules</div></div><button class="hrm-btn" data-go="policy">Read the work rules</button></div>
+    </div>
+    <div class="hrm-card stack-sm"><h2 class="hrm-subtitle2">Before signing</h2><p style="margin:0">You read the full contract at the signing session. Salary and allowances are stated in the paper contract and are not shown on the portal.</p><p style="margin:0" class="hrm-caption">Questions about salary, insurance, or tax: contact C&amp;B · Lê Thanh Mai.</p><button class="hrm-btn" data-go="contacts">View contacts</button></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="v" id="v-quiz" aria-labelledby="h-quiz">
+  <div><button class="back" data-go="home"><svg class="hrm-icon hrm-icon--sm"><use href="#i-chevron"/></svg>Home</button><h1 class="hrm-title2" id="h-quiz">Orientation quiz</h1></div>
+  <div class="hrm-card"><div class="hrm-empty"><svg class="hrm-icon"><use href="#i-lock"/></svg><div class="hrm-subtitle2">Opens after the orientation session</div><div class="hrm-muted" style="max-width:52ch">The quiz has 10 questions and opens at 11:30 on 18/11/2026 after the orientation session. You need 80% to pass and can retake it at most 2 times. Due 25/11/2026.</div><button class="hrm-btn hrm-btn--primary" disabled>Take the quiz</button></div></div>
+</section>
+
+</div>
+
+<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="chat"><svg class="hrm-icon"><use href="#i-ai"/></svg>Ask about onboarding</button>
+<section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+  <div class="chat-h"><div class="ttl"><div class="hrm-body-strong" id="chatTitle">Ask about onboarding</div><div class="hrm-caption">Answers come from your onboarding information. AI can be wrong; anything that needs a decision goes to Human Resources.</div></div>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="chatClose" aria-label="Close the chat window"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
+  <div class="chat-b" id="chatBody" aria-live="polite"></div>
+  <form class="chat-f" id="chatForm" novalidate>
+    <div class="sugg" id="sugg"></div>
+    <div class="row" style="flex-wrap:nowrap"><label class="hrm-sr" for="chatIn">Question</label><input class="hrm-input" id="chatIn" placeholder="Example: where do I park tomorrow?" autocomplete="off"><button class="hrm-btn hrm-btn--icon" type="submit" aria-label="Send question" style="background:var(--hrm-sapphire);color:var(--white);border-color:transparent"><svg class="hrm-icon"><use href="#i-up"/></svg></button></div>
+  </form>
+</section>
+
+<div class="hrm-scrim hrm-scrim--modal" id="mscrim"></div>
+<div class="hrm-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true" style="width:560px">
+  <h2 class="hrm-subtitle1" id="mTitle"></h2>
+  <div id="mBody" class="stack-sm"></div>
+  <div class="hrm-modal__foot" id="mFoot"></div>
+</div>
+<div class="hrm-toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic=(id,sm=true)=>`<svg class="hrm-icon${sm?' hrm-icon--sm':''}"><use href="#i-${id}"/></svg>`;
+const badge=(cls,icon,txt)=>`<span class="hrm-badge hrm-badge--${cls}">${ic(icon)}${txt}</span>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);t.innerHTML=ic(kind==='ok'?'check':'info',false)+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
+let mm=20*60+40;const now=()=>{mm+=1;return `17/11/2026 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`};
+
+/* ---------- Data ---------- */
+const KEY={time:'08:30, Wednesday 18/11/2026',place:'Lobby, floor 1, Building A, Hanoi',meet:'Mai Phương (HR) · 0912 345 678',park:'Basement B1, motorbike area, East gate. Show the first-day reminder email to the guard to get a temporary ticket.',bring:'Original Citizen ID card and university degree for verification',dress:'Smart, business casual'};
+let ack=null;
+const CONTACTS=[
+ {k:'hr',ini:'MP',name:'Mai Phương',role:'HR Onboarding',phone:'0912 345 678',mail:'phuong.mai@congty.vn',when:'Documents, first day, orientation schedule, and anything you are not sure whom to ask'},
+ {k:'ql',ini:'LN',name:'Lê Hồng Nhung',role:'Direct manager',phone:'0903 222 118',mail:'nhung.le@congty.vn',when:'Work, probation goals, department schedule'},
+ {k:'bd',ini:'TH',name:'Đỗ Thanh Hà',role:'Buddy',phone:'0936 410 552',mail:'ha.do@congty.vn',when:'Everyday matters: tools, ways of working, contact points in other departments'},
+ {k:'it',ini:'IT',name:'IT Helpdesk',role:'IT · Phạm Minh Khoa on duty',phone:'Extension 1900',mail:'it-helpdesk@congty.vn',when:'Laptop, accounts, email, wifi, software'},
+ {k:'cb',ini:'LM',name:'Lê Thanh Mai',role:'C&B',phone:'0904 776 230',mail:'mai.le@congty.vn',when:'Salary, social insurance, tax, bank account for salary'},
+ {k:'lt',ini:'LT',name:'Building A reception',role:'Security, reception',phone:'024 3888 0101',mail:'—',when:'Building access, parking, visitors'}];
+const DOCS=[
+ {k:'cccd',name:'Citizen ID card',st:'nop',note:'Submitted 13/11/2026 · Human Resources is checking'},
+ {k:'syll',name:'Curriculum vitae',st:'nop',note:'Submitted 13/11/2026 · being checked'},
+ {k:'bang',name:'University degree',st:'nop',note:'Submitted 13/11/2026 · being checked'},
+ {k:'ks',name:'Birth certificate',st:'no',note:'Submit later · due 18/12/2026'},
+ {k:'sk',name:'Health certificate',st:'ok',note:'Accepted 15/11/2026'},
+ {k:'anh',name:'3×4 portrait photo',st:'ok',note:'Accepted 15/11/2026'},
+ {k:'nh',name:'Bank account information',st:'nop',note:'Submitted 13/11/2026 · being checked'},
+ {k:'mst',name:'Personal tax code',st:'nop',note:'Submitted 13/11/2026 · being checked'}];
+const DST={chua:['draft','dot','Not submitted'],nop:['pending','clock','Being checked'],doc:['processing','sync','Reading information'],xem:['returned','edit','Needs your check'],no:['new','clock','Submit later'],ok:['approved','check','Accepted']};
+const POL=[['Internal work rules','Working hours 08:30 – 17:30, lunch break 12:00 – 13:00.\nTell your manager before arriving late or leaving early; submit an explanation in the system on the same day.\nActs subject to discipline and how they are handled.'],['Information security regulation','Use candidate and employee data only for assigned work.\nDo not move internal documents to personal email or devices.\nTell IT immediately if you suspect that an account is exposed.'],['Attendance regulation','Tap your card at the Building A gate when you enter and leave.\nForgot to tap: create an explanation ticket within 2 working days.\nThe attendance period closes on the last working day of the month.'],['Leave policy','12 days of annual leave, plus 1 day for every 5 years of service.\nRequest leave through a ticket in the app; your manager approves it.\nDuring probation, leave is calculated by months worked.'],['Code of conduct','Respect colleagues, candidates, and partners.\nDo not accept valuable gifts from candidates or partners.\nReport misconduct to Internal Inspection.'],['Building safety guide','Emergency exits are at both ends of the corridor on each floor.\nAssembly point in a fire alarm: the front yard of Building A.\nWear your employee card while in the building.']].map(p=>({name:p[0],body:p[1],opened:false,ok:null}));
+let info={saved:'13/11/2026 21:05'};
+
+/* ---------- Navigation ---------- */
+const NAV=[
+ {go:'docs',icon:'doc',t:'Submit documents',d:'Upload documents, check the information the system read'},
+ {go:'info',icon:'person',t:'Personal information',d:'Emergency contact, uniform size, license plate'},
+ {go:'policy',icon:'shield',t:'Policies and work rules',d:'Read and confirm 6 documents'},
+ {go:'week',icon:'cal',t:'First-day schedule and roadmap',d:'Schedule for 18/11, first week, 30-60-90 goals'},
+ {go:'journey',icon:'filter',t:'Onboarding journey',d:'6 stages, where you are now'},
+ {go:'contacts',icon:'people',t:'Contacts',d:'HR, manager, buddy, IT, C&B, reception'},
+ {go:'contract',icon:'edit',t:'Contract',d:'Documents to sign on 18/11'},
+ {go:'quiz',icon:'check',t:'Quiz',d:'After the orientation session',locked:true}];
+function navStatus(k){if(k==='docs'){const ok=DOCS.filter(d=>['ok','nop'].includes(d.st)).length;return DOCS.some(d=>d.st==='xem')?badge('returned','edit','Needs your check'):badge('processing','sync',`${ok}/${DOCS.length} submitted`)}
+ if(k==='info')return badge('done','check','Provided');
+ if(k==='policy'){const n=POL.filter(p=>p.ok).length;return n===POL.length?badge('done','check','All confirmed'):badge('pending','clock',`${n}/${POL.length} · due 23/11`)}
+ if(k==='week')return badge('processing','cal','First day 18/11');
+ if(k==='journey')return badge('processing','sync','Stage 2/6');
+ if(k==='contacts')return `<span class="hrm-caption">${CONTACTS.length} people</span>`;
+ if(k==='contract')return badge('pending','clock','Sign on 18/11');
+ if(k==='quiz')return badge('new','lock','Opens 18/11 11:30')}
+function go(v){$$('.v').forEach(x=>x.classList.toggle('is-on',x.id==='v-'+v));window.scrollTo(0,0);
+ ({home:renderHome,docs:renderDocs,info:()=>{},policy:renderPolicy,week:()=>{},journey:renderJourney,contacts:renderContacts,contract:()=>{},quiz:()=>{}})[v]();
+ const h=$('#v-'+v+' h1');if(h&&v!=='home'){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);if(window.innerWidth<640)closeChat()}});
+
+/* ---------- Home ---------- */
+function todos(){const polN=POL.filter(p=>p.ok).length;return [
+ {t:'Agree to the processing of personal data',done:true,when:'11/11'},
+ {t:'Submit digital copies of documents',done:true,when:'13/11',go:'docs'},
+ {t:'Provide additional personal information',done:true,when:'13/11',go:'info'},
+ {t:'Confirm that you have read the first-day information',done:!!ack,when:'today',act:'ack'},
+ {t:'Bring the original Citizen ID card and university degree for verification',done:false,when:'18/11',go:'week'},
+ {t:'Sign the contract and confidentiality commitment',done:false,when:'18/11',go:'contract'},
+ {t:`Read and confirm policies and work rules (${polN}/6)`,done:polN===6,when:'23/11',go:'policy'},
+ {t:'Take the orientation quiz',done:false,when:'25/11',go:'quiz'},
+ {t:'Submit the birth certificate',done:DOCS.find(d=>d.k==='ks').st!=='no',when:'18/12',go:'docs'}]}
+function renderHome(){const T=todos();const d=T.filter(x=>x.done).length;const pct=Math.round(d/T.length*100);
+ $('#homeProg').style.width=pct+'%';$('#homeProgA').setAttribute('aria-label',`${d} of ${T.length} tasks done`);$('#homeProgTx').textContent=`${d}/${T.length} tasks done`;
+ $('#todoCnt').textContent=`${T.length-d} tasks`;
+ const first=T.findIndex(x=>!x.done);
+ $('#todo').innerHTML=T.map((x,i)=>`<div class="todo ${x.done?'is-done':''}"><span class="mk">${x.done?ic('check'):''}</span><div class="tx"><div>${x.t}</div><div class="hrm-caption">${x.done?'Done':'Due '+x.when}</div></div>
+  <div>${x.done?'':x.act==='ack'?`<button class="hrm-btn ${i===first?'hrm-btn--primary':''}" id="ackTodo">${ic('check')}Confirm</button>`:x.go?`<button class="hrm-btn hrm-btn--subtle" data-go="${x.go}">Open ${ic('chevron')}</button>`:''}</div></div>`).join('');
+ $('#navgrid').innerHTML=NAV.map(n=>`<button class="navc ${n.locked?'is-locked':''}" data-go="${n.go}"><span class="ico">${ic(n.icon,false)}</span><span><span class="t">${n.t}</span><span class="d" style="display:block">${n.d}</span><span class="s" style="display:block">${navStatus(n.go)}</span></span><span class="chev">${ic('chevron')}</span></button>`).join('');
+ $('#keyInfo').innerHTML=[['Arrive at',KEY.time],['Location',KEY.place],['Met by',KEY.meet],['Parking',KEY.park],['Bring',KEY.bring],['Dress code',KEY.dress]].map(([k,v])=>`<dt>${k}</dt><dd>${k==='Arrive at'?'<b>'+v+'</b>':v}</dd>`).join('');
+ $('#ackBox').innerHTML=ack?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>You confirmed reading this at ${ack}.</div></div>`:'';
+ const a=$('#ackTodo');if(a)a.onclick=()=>{ack=now();toast('Recorded. Human Resources can see that you have read the first-day information.');renderHome()};
+ $('#quickContacts').innerHTML=CONTACTS.slice(0,3).map(c=>`<div class="person"><span class="hrm-avatar">${c.ini}</span><div><b>${c.name}</b><div class="hrm-caption">${c.role} · ${c.phone}</div></div></div>`).join('')}
+
+/* ---------- Submit documents ---------- */
+const OCR={ks:[['Full name','PHẠM THU TRANG',99],['Date of birth','14/03/1995',97],['Place of birth','Hai Hau, Nam Dinh',93],['Father’s name','Phạm Văn Hùng',91],['Mother’s name','',72,'Vũ Thị Lan']]};
+function renderDocs(){$('#docList').innerHTML=DOCS.map(d=>{const s=DST[d.st];const canUp=['chua','no','xem'].includes(d.st)||d.st==='nop';
+ return `<div class="doc"><div><div class="hrm-body-strong">${d.name}</div><div class="hrm-caption">${d.note}</div></div>
+  <div class="row">${badge(s[0],s[1],s[2])}${d.st==='ok'?'':`<label class="hrm-btn ${d.st==='no'?'':'hrm-btn--subtle'}" for="f-${d.k}">${ic('up')}${d.st==='no'||d.st==='chua'?'Upload':'Upload again'}</label><input type="file" id="f-${d.k}" accept="image/*,.pdf" class="hrm-sr" data-up="${d.k}">`}</div>
+  ${d.st==='xem'?ocrBox(d):''}</div>`}).join('');
+ $$('[data-up]').forEach(i=>i.onchange=()=>{if(!i.files.length)return;const d=DOCS.find(x=>x.k===i.dataset.up);d.st='doc';d.note=`File ${i.files[0].name} · reading information`;renderDocs();
+  setTimeout(()=>{if(OCR[d.k]){d.st='xem';d.note='Check the information the system read, then send'}else{d.st='nop';d.note='Submitted '+now().slice(0,10)+' · being checked'}renderDocs()},1200)});
+ $$('[data-ocrsend]').forEach(b=>b.onclick=()=>{const d=DOCS.find(x=>x.k===b.dataset.ocrsend);const empty=$$(`[data-of="${d.k}"]`).filter(i=>!i.value.trim());
+  if(empty.length){empty[0].setAttribute('aria-invalid','true');empty[0].focus();toast('Fill in the empty fields before sending.','info');return}
+  d.st='nop';d.note='Submitted '+now()+' · Human Resources is checking';renderDocs();toast(`Sent ${d.name.toLowerCase()} to Human Resources.`)});
+ $$('[data-sugg]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.sugg);i.value=b.dataset.v;i.removeAttribute('aria-invalid');b.closest('.hrm-field').querySelector('.hrm-ai-flag').remove()})}
+function ocrBox(d){return `<div class="ocr"><div class="hrm-ai__label" style="display:flex;gap:6px;align-items:center;font:600 12px/16px var(--hrm-font);color:var(--hrm-sapphire-fg)">${ic('ai')}Information read by the system · check it and correct any mistakes</div>
+ ${OCR[d.k].map((f,i)=>`<div class="hrm-field"><label class="hrm-field__label" for="o-${d.k}-${i}">${f[0]}</label><input class="hrm-input" id="o-${d.k}-${i}" data-of="${d.k}" value="${esc(f[1])}" ${f[2]<85?'placeholder="Not read clearly, please fill it in"':''}>
+  ${f[2]<85&&f[3]?`<span class="hrm-ai-flag">${ic('ai')}It may be "${f[3]}". <button type="button" class="back" data-sugg="o-${d.k}-${i}" data-v="${esc(f[3])}">Use</button></span>`:''}</div>`).join('')}
+ <div class="row" style="justify-content:flex-end"><button class="hrm-btn hrm-btn--primary" data-ocrsend="${d.k}">${ic('check')}Send to Human Resources</button></div></div>`}
+
+/* ---------- Policy ---------- */
+function renderPolicy(){const n=POL.filter(p=>p.ok).length;$('#polProg').style.width=(n/POL.length*100)+'%';$('#polProgA').setAttribute('aria-label',`${n} of ${POL.length} documents`);$('#polCnt').textContent=`${n}/${POL.length} documents confirmed`;
+ $('#polList').innerHTML=POL.map((p,i)=>`<div class="doc"><div><div class="hrm-body-strong">${p.name}</div><div class="hrm-caption">${p.ok?'Confirmed '+p.ok:p.opened?'Opened, not confirmed':'Not opened'}</div></div>
+  <div class="row">${p.ok?badge('done','check','Read and understood'):`<button class="hrm-btn" data-pol="${i}">${ic('doc')}Open document</button>`}</div></div>`).join('');
+ $$('[data-pol]').forEach(b=>b.onclick=()=>openPolicy(+b.dataset.pol))}
+function openPolicy(i){const p=POL[i];p.opened=true;
+ openModal(p.name,`<div class="hrm-caption">Summary for the prototype · Human Resources provides the full document</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${p.body.split('\n').map(l=>`<li>${l}</li>`).join('')}</ul>
+  <label class="hrm-check" style="margin-top:8px"><input type="checkbox" id="polChk"><span>I have read and understood this document</span></label>`,
+  `<button class="hrm-btn hrm-btn--subtle" id="mClose">Close</button><button class="hrm-btn hrm-btn--primary" id="mOk" disabled>Confirm</button>`);
+ $('#polChk').onchange=e=>$('#mOk').disabled=!e.target.checked;
+ $('#mClose').onclick=()=>{closeModal();renderPolicy()};
+ $('#mOk').onclick=()=>{p.ok=now();closeModal();renderPolicy();toast(`Confirmed "${p.name}".`)}}
+
+/* ---------- Journey ---------- */
+function renderJourney(){const PH=[['Case creation','06/11/2026','Human Resources opens the case and sends the portal invitation','done'],['Preparation before the first day','06/11 – 17/11','You submit documents; the company prepares your laptop, accounts, card, and seat','cur'],['First day','18/11/2026','Meet HR, orientation, receive your laptop, sign the contract, meet the team',''],['First week','19/11 – 25/11','Integration training, policies, quiz, check-in with your manager',''],['30-60-90 integration','26/11 – 06/01/2027','Follow the roadmap with your buddy’s support, check-ins at 30 and 60 days',''],['Onboarding completed','06/01/2027','Move on to the end-of-probation review','']];
+ $('#journey').innerHTML=PH.map(p=>`<li class="${p[3]==='done'?'is-done':p[3]==='cur'?'is-current':''}"><span class="hrm-steps__dot">${p[3]==='done'?ic('check'):''}</span><div><div class="hrm-steps__name">${p[0]} ${p[3]==='cur'?'<span class="hrm-caption">· you are here</span>':''}</div><div class="hrm-steps__who">${p[1]}</div><div style="margin-top:2px">${p[2]}</div></div></li>`).join('')}
+
+/* ---------- Contacts ---------- */
+function renderContacts(){$('#contactList').innerHTML=CONTACTS.map(c=>`<div class="hrm-card stack-sm"><div class="person"><span class="hrm-avatar">${c.ini}</span><div><b>${c.name}</b><div class="hrm-caption">${c.role}</div></div></div>
+ <div><span class="hrm-caption">Ask about:</span> ${c.when}</div><dl class="kv"><dt>Phone</dt><dd class="hrm-num">${c.phone}</dd><dt>Email</dt><dd>${c.mail}</dd></dl>
+ <div class="row"><button class="hrm-btn" data-copy="${esc(c.phone)}">${ic('doc')}Copy number</button></div></div>`).join('');
+ $$('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Copied '+b.dataset.copy+'.','info')}catch(e){toast('Could not copy. Number: '+b.dataset.copy,'info')}})}
+
+/* ---------- Personal information ---------- */
+$('#infoForm').onsubmit=e=>{e.preventDefault();let ok=true;$$('#infoForm .hrm-field__error').forEach(x=>x.remove());
+ const bad=(id,msg)=>{const el=$('#'+id);el.setAttribute('aria-invalid','true');el.insertAdjacentHTML('afterend',`<span class="hrm-field__error">${ic('warn')}${msg}</span>`);if(ok)el.focus();ok=false};
+ $$('#infoForm .hrm-input').forEach(i=>i.removeAttribute('aria-invalid'));
+ if(!$('#eName').value.trim())bad('eName','Enter the name of your emergency contact.');
+ if(!/^0\d{9}$/.test($('#ePhone').value.replace(/\s/g,'')))bad('ePhone','Enter a 10-digit phone number that starts with 0.');
+ if(!$('#addr').value.trim())bad('addr','Enter your current address.');
+ if(!ok)return;info.saved=now();toast('Information saved. Administration uses your shirt size and license plate to prepare for you.');go('home')};
+
+/* ---------- Modal ---------- */
+let mLast;
+function openModal(title,body,foot){mLast=document.activeElement;$('#mTitle').textContent=title;$('#mBody').innerHTML=body;$('#mFoot').innerHTML=foot;$('#modal').classList.add('is-open');$('#modal').setAttribute('aria-hidden','false');$('#mscrim').classList.add('is-open');setTimeout(()=>{const f=$('#modal input,#modal button');f&&f.focus()},60)}
+function closeModal(){$('#modal').classList.remove('is-open');$('#modal').setAttribute('aria-hidden','true');$('#mscrim').classList.remove('is-open');mLast&&mLast.focus&&mLast.focus()}
+$('#mscrim').onclick=()=>{closeModal();renderPolicy()};
+
+/* ---------- Onboarding question chat ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const SRC_KEY='First-day information · version 2, updated 16/11/2026';
+const contactLine=k=>{const c=CONTACTS.find(x=>x.k===k);return `${c.name} (${c.role}) · ${c.phone}`};
+const INTENTS=[
+ {k:['what time','when do i start','arrive','first day','tomorrow','location','address'],a:()=>`Your first day is ${KEY.time}.\nArrive at ${KEY.place}. You will be met by: ${KEY.meet}.\nThen the orientation session starts at 09:00 in Sen Room, floor 3.`,src:SRC_KEY,go:[['week','First-day schedule and roadmap','cal']]},
+ {k:['park','where do i park','parking','motorbike','vehicle'],a:()=>`Parking: ${KEY.park}\nThe monthly ticket is registered with the license plate you provided (29X1-234.56).`,src:SRC_KEY,go:[['info','Personal information (license plate)','person']]},
+ {k:['bring','what should i bring','document','original','prepare'],a:()=>`On 18/11, bring ${KEY.bring.toLowerCase()}. HR returns them right after verification; the company does not keep originals.\nYou chose to submit the birth certificate later, due 18/12/2026.`,src:SRC_KEY+' · Document list',go:[['docs','Submit documents','doc']]},
+ {k:['laptop','bring a laptop','computer','account','email','wifi','password'],a:()=>'You do not need to bring a personal laptop. IT is preparing your laptop and company email account and hands them over at 11:30 on 18/11; you change the password when you receive the laptop.\nNeed help: IT Helpdesk, extension 1900.',src:'First-day schedule · Contacts',go:[['contacts','Contacts','people']]},
+ {k:['contact','whom','who ','phone number','call','buddy','manager','help'],a:()=>`People you can contact:\n• Documents, first day: ${contactLine('hr')}\n• Work: ${contactLine('ql')}\n• Everyday matters: ${contactLine('bd')}\n• Laptop, accounts: IT Helpdesk · extension 1900`,src:'Contact list',go:[['contacts','View all contacts','people']]},
+ {k:['contract','sign','probation'],a:()=>'You sign the 60-day probation contract (18/11/2026 – 16/01/2027) and the confidentiality commitment at 13:30 on 18/11 with Human Resources. You read the full contract at the signing session.',src:'Contract and documents to sign',go:[['contract','Contract','edit']]},
+ {k:['still have to','have to do','to-do','remaining','missing'],a:()=>{const T=todos().filter(x=>!x.done);return `You have ${T.length} tasks:\n${T.map(x=>`• ${x.t} · due ${x.when}`).join('\n')}`},src:'Your to-do list',go:[['home','Home · to do','home']]},
+ {k:['policy','policies','work rules','regulation'],a:()=>`You need to read and confirm 6 documents before 23/11/2026. Confirmed so far: ${POL.filter(p=>p.ok).length}/6.`,src:'Policies and work rules',go:[['policy','Read policies and work rules','shield']]},
+ {k:['uniform','dress','wear','shirt'],a:()=>`First-day dress code: ${KEY.dress.toLowerCase()}. Your size ${$('#size').value} uniform is issued on 18/11, based on the size you provided.`,src:SRC_KEY,go:[['info','Change uniform size','person']]},
+ {k:['quiz','test'],a:()=>'The quiz has 10 questions and opens at 11:30 on 18/11 after the orientation session. You need 80% to pass and can retake it at most 2 times, due 25/11/2026.',src:'Orientation quiz',go:[['quiz','Quiz','check']]},
+ {k:['lunch','food','canteen'],a:()=>'On your first day you have lunch with the team at 12:00 in the canteen, floor 2, Building A.',src:'First-day schedule',go:[['week','First-day schedule','cal']]},
+ {k:['leave','day off','time off'],a:()=>'General policy: 12 days of annual leave, requested through a ticket in the app and approved by your manager. C&B confirms your exact leave days during probation.',src:'Leave policy',go:[['policy','Leave policy','shield']],esc:'cb'}];
+const ESC_ONLY=[['salary','payroll','income','allowance','bonus','insurance','tax'],'cb'];
+let chatLog=[],asked=new Set();
+const SUGG=['What time should I arrive tomorrow?','Where do I park?','Which documents should I bring?','Do I need to bring a laptop?','What do I still have to do?','Whom do I contact for help?','When is salary paid?'];
+function answer(q){const n=norm(q);
+ if(ESC_ONLY[0].some(k=>n.includes(k)))return {txt:'C&B must answer questions about salary, insurance, and tax based on your case. I do not answer for them, to avoid mistakes.',src:null,go:[['contacts','Contacts (C&B)','people']],esc:'cb'};
+ let it=null,best=0;INTENTS.forEach((x,i)=>{const sc=x.k.filter(k=>n.includes(k)).reduce((a,k)=>a+k.length,0)-(i===0?3:0);if(sc>best){best=sc;it=x}});
+ if(it)return {txt:it.a(),src:it.src,go:it.go,esc:it.esc};
+ return {txt:'I do not have reliable information for this question in your onboarding data.',src:null,go:[],esc:'hr'}}
+function renderChat(){$('#chatBody').innerHTML=`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div>Hello Trang. You can ask about your first day, documents, parking, contacts, or remaining tasks. I answer from your onboarding information and point you to the right screen.</div>`+
+ chatLog.map((m,i)=>m.u?`<div class="cm u">${esc(m.u)}</div>`:m.typing?`<div class="typing">Answering…</div>`:`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div><div class="txt">${esc(m.txt)}</div>${m.src?`<div class="src">Source: ${m.src}</div>`:''}
+  ${m.go.length||m.esc?`<div class="links">${m.go.map(g=>`<button class="lk" data-go="${g[0]}">${ic(g[2])}${g[1]}${ic('chevron')}</button>`).join('')}${m.esc&&!m.sent?`<button class="lk" data-esc="${i}">${ic('people')}Send the question to ${m.esc==='cb'?'C&B · Lê Thanh Mai':'Human Resources · Mai Phương'}${ic('chevron')}</button>`:''}</div>`:''}
+  ${m.sent?`<div class="src">${ic('check')} Sent at ${m.sent}. You will receive the answer in Messages and by email.</div>`:''}</div>`).join('');
+ $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
+ $$('#chatBody [data-esc]').forEach(b=>b.onclick=()=>{const m=chatLog[+b.dataset.esc];m.sent=now();renderChat();toast(`Question sent to ${m.esc==='cb'?'C&B':'Human Resources'}.`)});
+ $('#sugg').innerHTML=SUGG.filter(s=>!asked.has(s)).slice(0,4).map(s=>`<button type="button" class="sg">${s}</button>`).join('');
+ $$('#sugg .sg').forEach(b=>b.onclick=()=>ask(b.textContent))}
+function ask(q){q=q.trim();if(!q)return;asked.add(q);
+ const prev=chatLog.length?chatLog[chatLog.length-1]:null;
+ chatLog.push({u:q});const typ={typing:true};chatLog.push(typ);renderChat();
+ setTimeout(()=>{const r=answer(q);const ix=chatLog.indexOf(typ);chatLog[ix]={...r,q};renderChat()},600)}
+$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value;$('#chatIn').value='';ask(v)};
+function openChat(){$('#chat').classList.add('is-open');$('#fab').hidden=true;renderChat();$('#chatIn').focus()}
+function closeChat(){$('#chat').classList.remove('is-open');$('#fab').hidden=false;$('#fab').focus()}
+$('#fab').onclick=openChat;$('#chatClose').onclick=closeChat;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('is-open')){closeModal();renderPolicy()}else if($('#chat').classList.contains('is-open'))closeChat()}});
+$('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'};
+
+go('home');
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 # HRM · Offboarding
 
-HRM · Offboarding giúp HR đưa một người hoặc một đợt người nghỉ việc từ lúc có đơn tới khi đóng hồ sơ theo một kế hoạch gắn với ngày làm việc cuối (LWD): bàn giao có xác nhận, thu hồi đủ theo Sổ cấp phát, khoá tài khoản đúng giờ, clearance không mặc định "không tồn", đầu vào quyết toán trong hạn luật định. Module dùng chung engine, Sổ cấp phát và nền tảng ticket với Onboarding, có cổng cho người nghỉ, màn cho người nhận bàn giao và màn tiến độ chung theo vai trò.
+HRM · Offboarding helps HR take one person or a batch of leavers from the request to the closed case with one plan tied to the last working day (LWD): confirmed handover, full recovery by the Asset ledger, accounts locked on time, clearance that never defaults to "none outstanding", and settlement inputs within the legal deadline. The module shares the engine, the Asset ledger, and the ticket platform with Onboarding, and has a portal for leavers, a screen for handover recipients, and a role-based shared progress screen.
 
-> Bộ tài liệu theo `docs-templates/templates`, làm tới **bước 7 – sẵn sàng code** (requirements, IA, C4 C1–C4 + arc42, database + API, cấu trúc thư mục, UML, traceability, specs). Stack chốt 22/11/2026: ASP.NET Core .NET 10 + React 19, một người làm. [Requirements gốc](01-requirements.md) giữ nguyên; bộ `docs/` dùng lại mã `F-OFB`, `UC-OFB`, `US-OFB`, `BR-OFB` và thêm `D-OFB-xx` cho **7 quyết định thiết kế đang chờ chốt** (chưa đưa vào backlog).
+> The documents follow `docs-templates/templates`, up to **step 7 – ready to code** (requirements, IA, C4 C1–C4 + arc42, database + API, folder structure, UML, traceability, specs). The stack was fixed on 22/11/2026: ASP.NET Core .NET 10 + React 19, with one developer. The [original requirements](01-requirements.md) are unchanged; the `docs/` set reuses the codes `F-OFB`, `UC-OFB`, `US-OFB`, `BR-OFB` and adds `D-OFB-xx` for **7 design decisions waiting to be settled** (not in the backlog yet).
 
 ## 1. Requirements — INVEST, Use Cases, and Acceptance Criteria
 
@@ -14,25 +14,25 @@ Requirements define what HRM · Offboarding must do, who uses it, the value deli
 
 ### 1.2 INVEST requirements
 
-The V1 backlog includes 25 user stories (Must 17 / 77 SP · Should 6 / 26 · Could 2 / 10) covering đơn nghỉ việc, hồ sơ theo LWD, bàn giao, thu hồi, clearance, quyết toán, giấy tờ, exit interview, tiến độ chung và trạng thái thời gian. Sáu story US-OFB-26…31 chờ quyết định D-OFB.
+The V1 backlog includes 25 user stories (Must 17 / 77 SP · Should 6 / 26 · Could 2 / 10) covering resignation requests, cases by LWD, handover, recovery, clearance, settlement, documents, the exit interview, shared progress, and time status. Six stories, US-OFB-26…31, wait for the D-OFB decisions.
 
 | Criterion       | Meaning in HRM · Offboarding |
 | --------------- | ---------------------------- |
-| **Independent** | Engine hồ sơ (US-OFB-14) dùng chung với Onboarding; story khác phụ thuộc ghi rõ |
-| **Negotiable**  | Thời hạn luật định cố định; ngưỡng nhắc, Sắp đến hạn là cấu hình; D-OFB để ngoài backlog |
-| **Valuable**    | Gắn GO1–GO5 hoặc nghĩa vụ pháp lý |
+| **Independent** | The case engine (US-OFB-14) is shared with Onboarding; other stories state their dependencies |
+| **Negotiable**  | Legal deadlines are fixed; reminder and Due soon thresholds are configurable; D-OFB stays outside the backlog |
+| **Valuable**    | Linked to GO1–GO5 or a legal obligation |
 | **Estimable**   | Story point Fibonacci |
-| **Small**       | Không story nào > 8 SP |
-| **Testable**    | AC quan sát được, kèm mã lỗi và quy tắc ẩn thông tin |
+| **Small**       | No story is > 8 SP |
+| **Testable**    | ACs are observable, with error codes and rules for hiding information |
 
 ```text
-US-OFB-01, 02, 13              Đơn nghỉ việc, duyệt, rút đơn
-US-OFB-03, 14, 15, 16, 22, 24  Hồ sơ theo LWD, chỉ định, ticket, kết quả, đổi LWD
-US-OFB-05, 18, 19              Bàn giao
-US-OFB-06, 07, 25              Thu hồi tài sản, khoá tài khoản
-US-OFB-08, 09, 11              Clearance, quyết toán, giấy tờ
-US-OFB-04, 17, 20              Cổng nghỉ việc, trợ lý, tiến độ chung
-US-OFB-10, 21, 23              Thời gian, quá hạn, đóng hồ sơ
+US-OFB-01, 02, 13              Resignation request, approval, withdrawal
+US-OFB-03, 14, 15, 16, 22, 24  Case by LWD, assignment, tickets, results, LWD change
+US-OFB-05, 18, 19              Handover
+US-OFB-06, 07, 25              Asset recovery, account locking
+US-OFB-08, 09, 11              Clearance, settlement, documents
+US-OFB-04, 17, 20              Leaver portal, assistant, shared progress
+US-OFB-10, 21, 23              Time, overdue, case closure
 US-OFB-12                      Exit interview
 ```
 
@@ -45,18 +45,18 @@ flowchart TB
     subgraph roles["Actors"]
         direction LR
         hr(["HR / HRBP"])
-        lv(["Người nghỉ"])
-        mg(["Quản lý / Approver"])
-        rc(["Người nhận bàn giao"])
+        lv(["Leaver"])
+        mg(["Manager / Approver"])
+        rc(["Handover recipient"])
         bo(["Back-office, C&B"])
     end
 
     subgraph system["HRM · Offboarding — System Boundary"]
         direction LR
         hrC["<b>HR</b><br/><br/>UC-OFB-02 · 07 · 08 · 09<br/>UC-OFB-10 · 11 · 14 · 15"]
-        lvC["<b>Người nghỉ</b><br/><br/>UC-OFB-01 · 03 · 04 · 12 · 13"]
-        mgC["<b>Quản lý / Approver</b><br/><br/>UC-OFB-01 · 03 · 13"]
-        rcC["<b>Người nhận</b><br/><br/>UC-OFB-03 · 13"]
+        lvC["<b>Leaver</b><br/><br/>UC-OFB-01 · 03 · 04 · 12 · 13"]
+        mgC["<b>Manager / Approver</b><br/><br/>UC-OFB-01 · 03 · 13"]
+        rcC["<b>Recipient</b><br/><br/>UC-OFB-03 · 13"]
         boC["<b>Back-office, C&B</b><br/><br/>UC-OFB-04 · 05 · 06 · 07 · 12"]
     end
 
@@ -78,16 +78,16 @@ For detailed actors, permissions, and business flows, see [Actors, roles, and us
 
 ### 1.4 Roles and permissions
 
-| Capability | HR | Người nghỉ | Quản lý | Người nhận | C&B | Back-office |
+| Capability | HR | Leaver | Manager | Recipient | C&B | Back-office |
 | ---------- | -- | ---------- | ------- | ---------- | --- | ----------- |
-| Gửi / rút đơn | On behalf | Own | No (chờ D-OFB-01) | No | No | No |
-| Duyệt đơn | Step | No | Step | No | No | No |
-| Lập, phát hành, đổi LWD, đóng hồ sơ | Yes | No | No | No | No | No |
-| Lập bàn giao / xác nhận hạng mục / xác nhận hoàn tất | View | Own | Hoàn tất | Own items | No | No |
-| Thu tài sản, khoá tài khoản | View | No | Chuyển tiếp email | No | No | Assigned |
+| Submit / withdraw a request | On behalf | Own | No (waiting for D-OFB-01) | No | No | No |
+| Approve a request | Step | No | Step | No | No | No |
+| Create, publish, change LWD, close the case | Yes | No | No | No | No | No |
+| Prepare handover / confirm items / confirm completion | View | Own | Completion | Own items | No | No |
+| Recover assets, lock accounts | View | No | Email forwarding | No | No | Assigned |
 | Clearance | View | View own | No | No | Yes | Assigned |
-| Đầu vào quyết toán | View | Own (sau khi chốt) | No | No | Yes | No |
-| Exit interview | Tổng hợp | Own | No | No | No | No |
+| Settlement inputs | View | Own (after finalization) | No | No | Yes | No |
+| Exit interview | Aggregate | Own | No | No | No | No |
 
 The backend must enforce role, data scope and the privacy filter; hiding frontend controls serves UI/UX only.
 
@@ -97,48 +97,48 @@ The backend must enforce role, data scope and the privacy filter; hiding fronten
 
 ```text
 Public
-└── Đăng nhập (SSO · tài khoản tạm sau LWD — OPEN)
+└── Sign in (SSO · temporary account after the LWD — OPEN)
 
 Authenticated
-├── HR: Hồ sơ offboarding · Soạn hồ sơ · Đơn nghỉ việc · Exit interview · Mẫu
-├── Người nghỉ: Cổng nghỉ việc
-├── Người nhận: Nhận bàn giao
-├── Chung: Tiến độ chung
-├── Back-office: Hộp ticket (nền tảng M3)
-├── C&B: Đầu vào quyết toán
+├── HR: Offboarding cases · Case editor · Resignation requests · Exit interview · Templates
+├── Leaver: Leaver portal
+├── Recipient: Receive handover
+├── Shared: Shared progress
+├── Back-office: Ticket inbox (M3 platform)
+├── C&B: Settlement inputs
 └── 403 / 404
 ```
 
 ### 2.2 Screen hierarchy
 
-HR đi từ danh sách hồ sơ (theo LWD, có cột Quá hạn và hạn thanh toán) vào màn soạn giống Onboarding nhưng stepper theo LWD. Người nghỉ làm mọi việc trên cổng nghỉ việc; người nhận làm trên màn nhận bàn giao; mọi bên gặp nhau ở tiến độ chung, nơi thông tin riêng tư được lọc theo vai trò.
+HR goes from the case list (by LWD, with Overdue and payment deadline columns) to an editor like the one in Onboarding, but with a stepper based on the LWD. The leaver does everything on the leaver portal; the recipient works on the receive handover screen; all parties meet in shared progress, where private information is filtered by role.
 
 Detailed screen IDs, user flows, screen states, accessibility rules, and API mappings are maintained in [Information Architecture](docs/04-information-architecture.md).
 
 ### 2.3 Current UI prototype
 
-Prototype: [module theo vai trò](prototype/module/index.html) (dropdown "Xem với vai trò", 8 vai trò).
-Bản React: `hrm/src/hrm-web` (route và component: [docs/04-information-architecture.md](docs/04-information-architecture.md#hiện-thực-react-hrm-web)).
+Prototype: [module by role](prototype/module/index.html) (dropdown "View as role", 8 roles).
+React version: `hrm/src/hrm-web` (routes and components: [docs/04-information-architecture.md](docs/04-information-architecture.md#react-implementation-hrm-web)).
 
-#### Hồ sơ offboarding (HR)
+#### Offboarding cases (HR)
 
-![Hồ sơ offboarding](docs/images/hr/01-cases.png)
+![Offboarding cases](docs/images/hr/01-cases.png)
 
-#### Soạn hồ sơ — stepper theo LWD, chặng quá hạn (HR)
+#### Case editor — stepper by LWD, overdue step (HR)
 
-![Soạn hồ sơ](docs/images/hr/01b-case-editor.png)
+![Case editor](docs/images/hr/01b-case-editor.png)
 
-#### Cổng nghỉ việc
+#### Leaver portal
 
-![Cổng nghỉ việc](docs/images/leaving-employee/01-portal.png)
+![Leaver portal](docs/images/leaving-employee/01-portal.png)
 
-#### Nhận bàn giao
+#### Receive handover
 
-![Nhận bàn giao](docs/images/handover-receiver/01-handover.png)
+![Receive handover](docs/images/handover-receiver/01-handover.png)
 
-#### Tiến độ chung
+#### Shared progress
 
-![Tiến độ chung](docs/images/common/01-tracker.png)
+![Shared progress](docs/images/common/01-tracker.png)
 
 ## 3. C4 Architecture
 
@@ -149,21 +149,21 @@ This README presents only C1–C3. C4 Level 4 and detailed UML belong to step 6 
 ```mermaid
 flowchart LR
     hr(["HR"])
-    lv(["Người nghỉ, người nhận"])
-    bo(["Quản lý, back-office, C&B"])
-    sys["HRM · Offboarding<br/><i>[Software System]</i><br/>LWD, bàn giao, thu hồi, clearance, quyết toán"]
+    lv(["Leaver, recipient"])
+    bo(["Manager, back-office, C&B"])
+    sys["HRM · Offboarding<br/><i>[Software System]</i><br/>LWD, handover, recovery, clearance, settlement"]
     ext["SSO · Email/Teams · Payroll · AI<br/><i>[External]</i>"]
-    hr -- "lập, điều phối, đóng" --> sys
-    lv -- "bàn giao, xác nhận" --> sys
-    bo -- "duyệt, thu hồi, clearance" --> sys
-    sys -- "xác thực, thông báo, file quyết toán" --> ext
+    hr -- "create, coordinate, close" --> sys
+    lv -- "hand over, confirm" --> sys
+    bo -- "approve, recover, clearance" --> sys
+    sys -- "authentication, notifications, settlement file" --> ext
     style sys fill:#1168bd,color:#fff
     style ext fill:#999,color:#fff
 ```
 
 ### C2 — Container
 
-Dùng chung container HRM với Onboarding: React SPA → `hrm-api` (ASP.NET Core, job nền trong cùng tiến trình) → PostgreSQL `hrm` + Redis + kho tệp; Worker xuất file quyết toán cho Payroll. Xem [C2](docs/architecture/c4/02-container.md).
+Shares the HRM containers with Onboarding: React SPA → `hrm-api` (ASP.NET Core, background jobs in the same process) → PostgreSQL `hrm` + Redis + file store; a Worker exports the settlement file for Payroll. See [C2](docs/architecture/c4/02-container.md).
 
 ### C3 — Component
 
@@ -212,15 +212,15 @@ erDiagram
     }
 ```
 
-See the [detailed database diagram](docs/DATABASE.md) and [data model](docs/05-data-model.md). PostgreSQL 18, schema `hrm`, EF Core migrations (ADR-004, ADR-013); SQL sinh từ migration ở Sprint 1.
+See the [detailed database diagram](docs/DATABASE.md) and [data model](docs/05-data-model.md). PostgreSQL 18, schema `hrm`, EF Core migrations (ADR-004, ADR-013); SQL is generated from the migrations in Sprint 1.
 
 ### 4.2 OpenAPI API documentation
 
 ```text
 48 paths
-53 operations (+ ticket, lịch rảnh, AI dùng chung từ Onboarding API)
+53 operations (+ tickets, availability, and AI shared from the Onboarding API)
 Bearer JWT (SSO)
-RFC 7807 Problem Details; 422 kèm mã BR vi phạm
+RFC 7807 Problem Details; 422 with the violated BR code
 ```
 
 - [OpenAPI specification](docs/api/openapi.yaml)
@@ -228,11 +228,11 @@ RFC 7807 Problem Details; 422 kèm mã BR vi phạm
 
 ## 5. Frontend and Backend Folder Structures
 
-Xem [Folder structure](docs/07-folder-structure.md): React SPA `hrm/src/hrm-web` (feature folder, `VITE_API_MODE` mock/http) và modular monolith `hrm/src/HRM.slnx` (`HRM.Api`, `HRM.Onboarding`, `HRM.Offboarding`, `HRM.TicketManagement`, …).
+See [Folder structure](docs/07-folder-structure.md): React SPA `hrm/src/hrm-web` (feature folder, `VITE_API_MODE` mock/http) and a modular monolith `hrm/src/HRM.slnx` (`HRM.Api`, `HRM.Onboarding`, `HRM.Offboarding`, `HRM.TicketManagement`, …).
 
 ## 6. Detailed Class and Sequence Design
 
-Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) và [C4 Code](docs/architecture/c4/04-code.md). Truy vết: [master-traceability](docs/traceability/master-traceability.md). Kế hoạch code: [09-step-7-readiness](docs/09-step-7-readiness.md); spec chi tiết: [specs](docs/specs/README.md) (Sprint 5–6: FEAT-OFB-001, FEAT-OFB-002).
+See [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) and [C4 Code](docs/architecture/c4/04-code.md). Traceability: [master-traceability](docs/traceability/master-traceability.md). Coding plan: [09-step-7-readiness](docs/09-step-7-readiness.md); detailed specs: [specs](docs/specs/README.md) (Sprint 5–6: FEAT-OFB-001, FEAT-OFB-002).
 
 ## Documentation
 
@@ -242,7 +242,7 @@ Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) v
 - Architecture: [C4](docs/architecture/c4/README.md), [arc42](docs/architecture/arc42/README.md).
 - Database: [Data model](docs/05-data-model.md), [ER diagram](docs/DATABASE.md).
 - API contract: [OpenAPI specification](docs/api/openapi.yaml) and [API documentation](docs/api/README.md).
-- Bước 5–7: [Folder structure](docs/07-folder-structure.md), [UML](docs/architecture/uml/README.md), [Master traceability](docs/traceability/master-traceability.md), [Step 7 readiness](docs/09-step-7-readiness.md), [Specs](docs/specs/README.md).
+- Steps 5–7: [Folder structure](docs/07-folder-structure.md), [UML](docs/architecture/uml/README.md), [Master traceability](docs/traceability/master-traceability.md), [Step 7 readiness](docs/09-step-7-readiness.md), [Specs](docs/specs/README.md).
 
 ## Project Progress
 
@@ -250,16 +250,16 @@ Xem [UML](docs/architecture/uml/README.md) (class, sequence, API traceability) v
 - [x] Write the feature list and use cases
 - [x] Write user stories following INVEST
 - [x] Write acceptance criteria and business rules
-- [x] Write non-functional requirements (ngưỡng còn đề xuất)
+- [x] Write non-functional requirements (thresholds are still proposed)
 - [x] Design the information architecture and screen permissions
 - [x] Design the screen hierarchy, task flows, and UI states
-- [x] Build the UI prototype for each role (chưa có: đơn nghỉ việc, exit interview, quyết toán, hộp ticket)
+- [x] Build the UI prototype for each role (missing: resignation request, exit interview, settlement, ticket inbox)
 - [x] Convert ver-2 prototype to React UI components and pages (`hrm/src/hrm-web`, mock data)
 - [x] Design the C4 System Context, Container, Component
-- [x] Write the arc42 documentation (stack chốt: ASP.NET Core + React + PostgreSQL)
-- [x] Design the database schema and data relationships (thiết kế, chưa có SQL)
+- [x] Write the arc42 documentation (fixed stack: ASP.NET Core + React + PostgreSQL)
+- [x] Design the database schema and data relationships (design only, no SQL yet)
 - [x] Write the API documentation in OpenAPI
-- [ ] Chốt 7 quyết định D-OFB-01…07
+- [ ] Settle the 7 decisions D-OFB-01…07
 - [x] Design the frontend and backend folder structures
 - [x] Design class diagrams and sequence diagrams
 - [x] Create traceability between requirements, screens, API, and database

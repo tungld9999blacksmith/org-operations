@@ -1,15 +1,15 @@
-# Package frontend: dùng để làm gì và dùng thế nào
+# Frontend packages: what they are for and how to use them
 
-Tài liệu này liệt kê mọi package trong `hrm/src/hrm-web/package.json`, nơi chúng được dùng thật, và trạng thái. Trạng thái lấy từ việc tìm import trong `src/` tại thời điểm viết. Khi thêm hoặc bỏ package, cập nhật bảng này.
+This document lists every package in `hrm/src/hrm-web/package.json`, where it is really used, and its status. The status comes from searching for imports in `src/` at the time of writing. Update this table when you add or remove a package.
 
-Trạng thái:
+Status:
 
-- **Đang dùng**: có import trong `src/`.
-- **Khai báo, chưa dùng**: có trong `package.json` nhưng chưa có import. Đừng dùng cho đến khi có kế hoạch cụ thể; nếu bỏ, xoá khỏi `package.json`.
+- **In use**: imported in `src/`.
+- **Declared, not used**: present in `package.json` but never imported. Do not use it until there is a concrete plan; if you drop it, remove it from `package.json`.
 
 ## 1. Dependency runtime
 
-| Package | Phiên bản | Trạng thái | Dùng để | Dùng thế nào |
+| Package | Version | Status | Purpose | How to use |
 |---|---|---|---|---|
 | `react` | ^19.3.1 | In use | UI library | Function components, hooks (`useState`, `useMemo`, `useSyncExternalStore`…) |
 | `react-dom` | ^19.3.1 | In use | Renders into the DOM | `createRoot` in `main.tsx` |
@@ -32,12 +32,12 @@ Trạng thái:
 | `@xyflow/react` | ^13.0.2 | **Not used yet** | Node–edge diagrams | Planned for process diagrams |
 | `recharts` | ^3.11.0 | **Not used yet** | Charts | Planned for dashboards |
 
-## 2. Dependency phát triển
+## 2. Development dependencies
 
-| Package | Phiên bản | Dùng để |
+| Package | Version | Purpose |
 |---|---|---|
 | `vite` | ^8.3.6 | Dev server, build |
-| `@vitejs/plugin-react` | ^6.1.2 | Plugin React cho Vite |
+| `@vitejs/plugin-react` | ^6.1.2 | React plugin for Vite |
 | `typescript` | ~6.0.3 | Type checking, `tsc -b` |
 | `@types/react`, `@types/react-dom` | ^19.3.0 | React types |
 | `@types/node` | ^24.19.2 | Node types (for `vite.config.ts`) |
@@ -48,37 +48,37 @@ Trạng thái:
 | `eslint-plugin-react-refresh` | ^0.5.7 | Fast Refresh rules (only export components from component files) |
 | `globals` | ^17.13.0 | Browser global variables for ESLint |
 
-## 3. Thêm component shadcn
+## 3. Add a shadcn component
 
-`components.json` cấu hình style `base-nova`, base color `neutral`, icon `lucide`, alias `@/shared/components/ui`. Dùng công cụ của shadcn để sinh file, rồi kiểm lại:
+`components.json` configures the style `base-nova`, base color `neutral`, icon `lucide`, alias `@/shared/components/ui`. Use the shadcn tool to generate the file, then check it:
 
 ```powershell
-npx shadcn@latest add <tên-component>
+npx shadcn@latest add <component-name>
 npm run lint
 npx tsc -b
 ```
 
-Sau khi sinh, kiểm: class màu trong component phải dùng token của HRM (`bg-brand`, `text-fg1`…), không để màu mặc định của shadcn. Xem [coding-conventions.md](coding-conventions.md) mục "Màu và token".
+After generating, check that color classes in the component use HRM tokens (`bg-brand`, `text-fg1`…), not the shadcn default colors. See [coding-conventions.md](coding-conventions.md) section "Colors and tokens".
 
-Lưu ý: `components.json` khai báo alias `hooks: "@/shared/hooks"`, nhưng thư mục này chưa tồn tại. Tạo khi có hook dùng chung ở `shared/`.
+Note: `components.json` declares the alias `hooks: "@/shared/hooks"`, but this folder does not exist yet. Create it when there is a shared hook in `shared/`.
 
-## 4. Store mock và TanStack Query
+## 4. Mock store and TanStack Query
 
-Hiện có hai cách giữ trạng thái, và chúng khác nhau về mục đích:
+There are two ways to hold state, and they serve different purposes:
 
-| Cách | File | Khi nào |
+| Way | File | When |
 |---|---|---|
-| Store mock | `shared/lib/store.ts` (`createStore`) | Dữ liệu prototype trong `services/*.store.ts`. Đọc bằng `useStore()` qua `useSyncExternalStore` |
-| TanStack Query | `app/providers.tsx` (đã cấu hình) | Dữ liệu từ backend. Mục tiêu sau khi nối API |
+| Store mock | `shared/lib/store.ts` (`createStore`) | Prototype data in `services/*.store.ts`. Read with `useStore()` through `useSyncExternalStore` |
+| TanStack Query | `app/providers.tsx` (configured) | Data from the backend. The goal after the API is connected |
 
-Khi nối API, thay store mock bằng hook TanStack Query nhưng giữ nguyên chữ ký hook ở trang. Mỗi màn chuyển một lần, không chuyển cả module. Xem [api-integration.md](api-integration.md).
+When you connect the API, replace the mock store with a TanStack Query hook but keep the hook signature in the page. Move one screen at a time, not a whole module. See [api-integration.md](api-integration.md).
 
-Cấu hình mặc định của query trong `app/providers.tsx`: `retry: 2`, `staleTime: 30_000`, `refetchOnWindowFocus: false`; mutation `retry: false`. Mutation không tự retry vì có thể ghi trùng dữ liệu.
+The default query configuration is in `app/providers.tsx`: `retry: 2`, `staleTime: 30_000`, `refetchOnWindowFocus: false`; mutation `retry: false`. Mutations do not retry by themselves because data could be written twice.
 
-## 5. Quy trình thêm package mới
+## 5. Process for adding a package
 
-1. Tìm trong bảng này xem đã có package làm được việc đó chưa.
-2. Cài: `npm install <tên>`; dev-only: `npm install -D <tên>`.
-3. Dùng ở một feature trước. Chuyển lên `shared/` khi hai nơi cùng cần.
-4. Cập nhật bảng này trong cùng thay đổi.
-5. Commit `package.json` và `package-lock.json` cùng lúc. Docker build dùng `npm ci`.
+1. Check this table for a package that already does the job.
+2. Install: `npm install <name>`; dev-only: `npm install -D <name>`.
+3. Use it in one feature first. Move it to `shared/` when two places need it.
+4. Update this table in the same change.
+5. Commit `package.json` and `package-lock.json` at the same time. The Docker build uses `npm ci`.

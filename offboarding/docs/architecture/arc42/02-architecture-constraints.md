@@ -6,18 +6,18 @@ Only constraints grounded in the repository or architecture baseline are include
 
 | Constraint | Source | Type |
 | ---------- | ------ | ---- |
-| Frontend React, backend ASP.NET Core, REST + OpenAPI, PostgreSQL, ticket M3; EF Core, MediatR, một container, OIDC, kiểm thử | ADR-001…005, ADR-013…017 ([Onboarding arc42 mục 9](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md)) | DECISION (dùng chung) |
-| Dùng chung engine process, Due & Time Status, Sổ cấp phát với Onboarding | ADR-006, ADR-009 | DECISION |
-| Payroll nhận đầu vào bằng file ở V1 | NFR-INT-01 | DECISION (mâu thuẫn D-OFB-05) |
+| Frontend React, backend ASP.NET Core, REST + OpenAPI, PostgreSQL, ticket M3; EF Core, MediatR, one container, OIDC, testing | ADR-001…005, ADR-013…017 ([Onboarding arc42 section 9](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md)) | DECISION (shared) |
+| Share the process engine, Due & Time Status, and asset ledger with Onboarding | ADR-006, ADR-009 | DECISION |
+| Payroll receives input as a file in V1 | NFR-INT-01 | DECISION (conflicts with D-OFB-05) |
 
 ## 2.2 Organizational Constraints
 
 | Constraint | Source |
 | ---------- | ------ |
-| AI không duyệt, không xác nhận clearance, không tính số quyết toán | AI-1, AI-2, BR-OFB-13 |
-| Không assistant chat (đang xem lại) | BR-COM-04, Q-27 |
-| Căn cứ pháp lý cần Pháp chế xác nhận | Q-14 |
-| Tám quyết định thiết kế ngày 18/11 chưa chốt | D-OFB-01…08 |
+| AI does not approve, confirm clearance, or calculate settlement figures | AI-1, AI-2, BR-OFB-13 |
+| No assistant chat (under review) | BR-COM-04, Q-27 |
+| The legal basis must be confirmed by Legal | Q-14 |
+| Eight design decisions of 18/11 are not confirmed | D-OFB-01…08 |
 
 ## 2.3 Conventions
 
@@ -27,21 +27,21 @@ Only constraints grounded in the repository or architecture baseline are include
 | Case status | `DRAFT`, `RUNNING`, `AWAITING_SETTLEMENT`, `CLOSED`, `CLOSED_WITH_OUTSTANDING`, `CANCELLED` |
 | Resignation status | `SUBMITTED`, `IN_APPROVAL`, `APPROVED`, `REJECTED`, `WITHDRAWN` |
 | Time status | `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` |
-| Mã nghiệp vụ | `F-OFB`, `UC-OFB`, `US-OFB`, `BR-OFB`, `P/D/M-OFB`, `D-OFB` (quyết định chờ) |
+| Business codes | `F-OFB`, `UC-OFB`, `US-OFB`, `BR-OFB`, `P/D/M-OFB`, `D-OFB` (pending decisions) |
 | Routes | `/offboarding/*`, `/my-offboarding`, `/handover/*`; API `/api/v1/offboarding/*`, `/api/v1/resignations/*` |
 
 ## 2.4 Business Constraints
 
 | Constraint | Details |
 | ---------- | ------- |
-| Thời hạn báo trước | 45 / 30 / 3 ngày làm việc theo hợp đồng; thử việc không cần (BLLĐ 2019 Đ.35, 27) |
-| Thanh toán | Trong 14 ngày làm việc từ ngày chấm dứt (Đ.48) |
-| Phép chưa nghỉ | Thanh toán khi thôi việc (Đ.113) |
-| Khấu trừ | Có căn cứ, người nghỉ được xem (Đ.102, 129) |
+| Notice period | 45 / 30 / 3 working days by contract; none for probation (Labor Code 2019 Art. 35, 27) |
+| Payment | Within 14 working days of the termination date (Art. 48) |
+| Unused leave | Paid out on leaving (Art. 113) |
+| Deductions | Have a basis, visible to the leaver (Art. 102, 129) |
 
 ## Team
 
 | Constraint | Source |
 |---|---|
-| **Một người** phát triển, kiểm thử và vận hành cả Onboarding và Offboarding | Chủ dự án, 22/11/2026 |
-| Offboarding làm sau Onboarding, dùng lại engine process và màn theo dõi (ADR-009) | [09-step-7-readiness](../../09-step-7-readiness.md) |
+| **One person** develops, tests, and operates both Onboarding and Offboarding | Project owner, 22/11/2026 |
+| Offboarding comes after Onboarding and reuses the process engine and tracking screen (ADR-009) | [09-step-7-readiness](../../09-step-7-readiness.md) |

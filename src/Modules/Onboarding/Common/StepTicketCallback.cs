@@ -7,7 +7,11 @@ internal sealed class StepTicketCallback(
     IProcessRepository processes, ICaseRecordRepository records, NameBookFactory names, IAuditLog audit, IClock clock, WorkSchedule schedule)
     : IStepTicketCallback
 {
-    public bool Handles(string sourceModule) => sourceModule is StepTickets.StepModule or StepTickets.RecoveryModule;
+    public bool Handles(string sourceModule) => StepTickets.Modules.Contains(sourceModule);
+
+    public string HrRole => OnboardingRoles.OnbHr;
+
+    public string ProcessLink(long processId) => $"/onboarding/processes/{processId}";
 
     public async Task<IReadOnlyDictionary<long, IReadOnlyList<OutcomeResponse>>> GetOutcomesAsync(
         IReadOnlyCollection<long> sourceRefs, CancellationToken cancellationToken)

@@ -1,93 +1,93 @@
-# Nền tảng AI: Microsoft.Extensions.AI, Semantic Kernel và RAG
+# AI platform: Microsoft.Extensions.AI, Semantic Kernel, and RAG
 
-Tài liệu này thay thế ba tài liệu AI của EV Care (quy ước agent, hướng dẫn dev agent, định tuyến LLM và quản lý prompt). Ở HRM, phần AI **mới có hạ tầng**; module `Assistant` còn trống. Đọc mục 1 trước để biết những gì đã có và những gì chưa.
+This document replaces three EV Care AI documents (agent conventions, agent developer guide, LLM routing and prompt management). In HRM, the AI part **only has infrastructure so far**; the module `Assistant` is still empty. Read section 1 first to know what exists and what does not.
 
-> Trạng thái: hạ tầng đã có trong `Platform/HRM.Platform.AI`. Chưa có tool, agent, prompt hay eval nào chạy trong backend. Module `Modules/Assistant` mới có khung.
+> Status: the infrastructure exists in `Platform/HRM.Platform.AI`. No tool, agent, prompt, or eval runs in the backend yet. The module `Modules/Assistant` is only a skeleton.
 
-## 1. Đã có gì
+## 1. What exists
 
-| Thành phần | Vị trí | Trạng thái |
+| Component | Location | Status |
 |---|---|---|
 | `IChatClient` (M.E.AI) through an OpenAI-compatible endpoint | `AiHostingExtensions.AddHrmAi` | Registered; works only when `Ai:Enabled = true` |
-| Pipeline `IChatClient`: che dữ liệu → cache phản hồi (Redis) → gọi tool → OpenTelemetry → log | `MaskingChatClient`, `UseDistributedCache`, `UseFunctionInvocation`, `UseOpenTelemetry`, `UseLogging` | Đã đăng ký |
+| Pipeline `IChatClient`: data masking → response cache (Redis) → tool calls → OpenTelemetry → logs | `MaskingChatClient`, `UseDistributedCache`, `UseFunctionInvocation`, `UseOpenTelemetry`, `UseLogging` | Registered |
 | `IEmbeddingGenerator` | `AddEmbeddingGenerator` | Registered when AI is enabled |
-| Semantic Kernel | `AddKernel()` | Đã đăng ký; chưa có plugin nào |
-| Che dữ liệu (`IDataMasker`) | `Masking/RegexDataMasker.cs` | Luôn đăng ký, kể cả khi AI tắt |
+| Semantic Kernel | `AddKernel()` | Registered; no plugins yet |
+| Data masking (`IDataMasker`) | `Masking/RegexDataMasker.cs` | Always registered, even when AI is off |
 | Vector store for RAG (`IKnowledgeIndex`) | `Knowledge/ChromaKnowledgeIndex.cs`, `QdrantKnowledgeIndex.cs` | Two adapters exist; no module calls them yet |
-| MCP server | `MapMcp` khi `Ai:Mcp:Enabled = true` | Khung có sẵn; chưa có tool (`[McpServerToolType]`) |
-| A2A (Agent Card, task endpoint) | — | Chưa triển khai (ADR-019, bước sau) |
-| Module Assistant (gợi ý AI, agent) | `Modules/Assistant/` | Chỉ có README khung |
+| MCP server | `MapMcp` when `Ai:Mcp:Enabled = true` | Skeleton exists; no tools yet (`[McpServerToolType]`) |
+| A2A (Agent Card, task endpoint) | — | Not implemented (ADR-019, later step) |
+| Assistant module (AI suggestions, agents) | `Modules/Assistant/` | Only a skeleton README |
 
-Nguyên tắc chung: [ADR-019](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (nền tảng AI), [ADR-007](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (AI Gateway).
+General principles: [ADR-019](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (AI platform), [ADR-007](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) (AI Gateway).
 
 ## 2. Configuration
 
-Section `Ai` trong `appsettings` (mặc định trong `appsettings.json`: `Enabled = false`):
+Section `Ai` in `appsettings` (default in `appsettings.json`: `Enabled = false`):
 
-| Khoá | Ý nghĩa | Ghi chú |
+| Key | Meaning | Notes |
 |---|---|---|
 | `Ai:Enabled` | Enables `IChatClient` and embeddings | With `false`, every manual flow still works (NFR-AI-05) |
-| `Ai:Endpoint` | Endpoint tương thích OpenAI, ví dụ `https://api.openai.com/v1` hoặc Ollama | |
+| `Ai:Endpoint` | OpenAI-compatible endpoint, for example `https://api.openai.com/v1` or Ollama | |
 | `Ai:ApiKey` | Model API key | **Do not** put it in `appsettings`; use user-secrets or environment variables |
 | `Ai:ChatModel`, `Ai:EmbeddingModel` | Model names | No specific model is settled in the repo yet |
 | `Ai:VectorStore:Provider` | `Chroma` (dev) or `Qdrant` (staging, production) | See [vector-store.md](vector-store.md) |
 | `Ai:VectorStore:Dimensions` | Vector dimension | Must match the embedding model |
 | `Ai:Mcp:Enabled`, `Ai:Mcp:Path` | Enables MCP and its path (default `/mcp`) | Enable only when authentication exists (ADR-016) |
 
-Ghi đè bằng biến môi trường dùng dấu gạch dưới kép: `Ai__Enabled=true`, `Ai__VectorStore__Provider=Qdrant`.
+Override with environment variables that use a double underscore: `Ai__Enabled=true`, `Ai__VectorStore__Provider=Qdrant`.
 
-## 3. Ràng buộc nghiệp vụ AI
+## 3. AI business constraints
 
-Các quy tắc này lấy từ [onboarding/docs/api/README.md](../../../onboarding/docs/api/README.md) (mục AI policy) và [BR-COM-01…04](../../../onboarding/docs/requirements/business-rules.md). Mọi tính năng AI của HRM phải tuân thủ:
+These rules come from [onboarding/docs/api/README.md](../../../onboarding/docs/api/README.md) (AI policy section) and [BR-COM-01…04](../../../onboarding/docs/requirements/business-rules.md). Every HRM AI feature must follow them:
 
-1. **Gợi ý, không tự thực hiện.** `requestAiSuggestion` chỉ tạo bản ghi `PENDING`, không đổi dữ liệu nghiệp vụ. Người dùng phải chấp nhận (`applyAiSuggestion`) để ghi dữ liệu, và ghi đó đi qua module sở hữu với quyền người gọi.
-2. **Danh tính từ phiên, không từ model.** `user_id` và quyền lấy từ `ICurrentUser`, không từ tham số do LLM sinh. Model không được chọn người dùng khác hoặc hồ sơ khác.
-3. **Tính toán tất định nằm ngoài model.** Hạn, trạng thái thời gian, số liệu ngày công do domain tính. LLM chỉ diễn giải.
-4. **Đánh dấu nội dung AI.** Thư, ticket hay tài liệu có nội dung AI mang cờ `aiGenerated = true` (BR-ONB-19).
-5. **Che dữ liệu trước khi gửi model.** Mọi input đi qua `IDataMasker` (NFR-AI-02). Xem [security-pii.md](security-pii.md).
-6. **Không gửi bệnh lý cho AI.** Chỉ lưu kết luận đủ/không đủ (BR-DOC-09).
-7. **Không có chat tự do** trong phạm vi hiện tại (BR-COM-04, còn mâu thuẫn với prototype: Q-27).
+1. **Suggest, never act alone.** `requestAiSuggestion` only creates a record `PENDING`and does not change business data. The user must accept (`applyAiSuggestion`) to write data, and that write goes through the owning module with the caller’s permissions.
+2. **Identity comes from the session, not the model.** `user_id` and permissions come from `ICurrentUser`, not from parameters generated by the LLM. The model cannot choose another user or another case.
+3. **Deterministic calculation stays outside the model.** Due dates, time status, and attendance figures are calculated by the domain. The LLM only explains.
+4. **Mark AI content.** Emails, tickets, or documents with AI content carry the flag `aiGenerated = true` (BR-ONB-19).
+5. **Mask data before it reaches the model.** Every input goes through `IDataMasker` (NFR-AI-02). See [security-pii.md](security-pii.md).
+6. **Do not send medical details to AI.** Only the fit/unfit conclusion is stored (BR-DOC-09).
+7. **No free chat** in the current scope (BR-COM-04, still conflicts with the prototype: Q-27).
 
-## 4. Che dữ liệu
+## 4. Data masking
 
-`RegexDataMasker` là bộ che mặc định, theo ba mẫu:
+`RegexDataMasker` is the default masker, with three patterns:
 
-| Mẫu | Thay bằng |
+| Pattern | Replaced with |
 |---|---|
 | Email `[\w.+-]+@[\w-]+\.[\w.-]+` | `[EMAIL]` |
-| Dãy số từ 9 chữ số trở lên (CCCD, số tài khoản) | `[SỐ]` |
-| Số điện thoại Việt Nam `(+84|0)…` | `[ĐIỆN_THOẠI]` |
+| Digit sequences of 9 or more digits (Citizen ID, account numbers) | `[NUMBER]` |
+| Vietnamese phone numbers `(+84|0)…` | `[PHONE]` |
 
-Giới hạn đã biết: bộ từ điển tên người và chặn từ khoá sức khoẻ (Sprint 4 trong comment của lớp) **chưa có**. Không dùng regex làm lớp bảo vệ duy nhất cho dữ liệu nhạy cảm; xem [security-pii.md](security-pii.md).
+Known limits: the person name dictionary and the health keyword block (Sprint 4 in the class comment) do **not exist yet**. Do not rely on regex as the only protection for sensitive data; see [security-pii.md](security-pii.md).
 
-## 5. Thêm một tool (khi module Assistant có nhu cầu)
+## 5. Add a tool (when the Assistant module needs one)
 
-Quy ước theo ADR-019 và [src/README.md](../../../src/README.md) mục 5 (MCP):
+Conventions from ADR-019 and [src/README.md](../../../src/README.md) section 5 (MCP):
 
-- Một tool là một file `<UseCase>Tool.cs` trong slice của module, dùng `[McpServerToolType]` và `[McpServerTool]`.
-- Tool gọi lại **cùng command** qua `ISender` mà endpoint HTTP dùng. Quyền được kiểm trong handler, không trong tool.
-- Lấy danh tính từ `ICurrentUser`, không nhận `userId` làm tham số của tool.
-- Đăng ký assembly của module trong `builder.AddHrmAi(...)` (đã làm cho Onboarding).
-- Bật `Ai:Mcp:Enabled` chỉ khi xác thực đã hoạt động.
+- One tool is one file `<UseCase>Tool.cs` in the module slice, using `[McpServerToolType]` and `[McpServerTool]`.
+- The tool calls **the same command** through `ISender` that the HTTP endpoint uses. Permissions are checked in the handler, not in the tool.
+- Take the identity from `ICurrentUser`, never accept `userId` as a tool parameter.
+- Register the module assembly in `builder.AddHrmAi(...)` (done for Onboarding).
+- Turn on `Ai:Mcp:Enabled` only when authentication works.
 
-Trạng thái: chưa có tool nào; khung đã sẵn sàng.
+Status: no tools yet; the skeleton is ready.
 
 ## 6. RAG
 
-Luồng dự kiến: chunk tài liệu đã duyệt → embedding → `IKnowledgeIndex.UpsertAsync` → khi truy vấn, `SearchAsync` lấy `top` đoạn gần nhất → đưa vào prompt cùng nguồn. Chi tiết adapter ở [vector-store.md](vector-store.md).
+Planned flow: chunk approved documents → embedding → `IKnowledgeIndex.UpsertAsync` → at query time, `SearchAsync` takes the `top` nearest passages → they go into the prompt with their sources. Adapter details are in [vector-store.md](vector-store.md).
 
-Chỉ lưu tài liệu nội bộ đã duyệt, không lưu dữ liệu cá nhân (xem mô tả `IKnowledgeIndex` trong `Shared/HRM.Platform.Abstractions/AI/IKnowledgeIndex.cs`).
+Store only approved internal documents, never personal data (see the description of `IKnowledgeIndex` in `Shared/HRM.Platform.Abstractions/AI/IKnowledgeIndex.cs`).
 
 ## 7. Telemetry AI
 
-- Nguồn đo `ActivitySource`/`Meter` là `HRM.AI` (`AiTelemetry.SourceName`).
-- `ServiceDefaults` thu thêm các nguồn `Experimental.Microsoft.Extensions.AI`, `Microsoft.SemanticKernel*`, `Experimental.ModelContextProtocol`.
-- `EnableSensitiveData = false`: span không ghi nội dung prompt hay câu trả lời.
-- Xem trace trên Grafana: [../../observability/observability-usage.md](../../observability/observability-usage.md).
+- The telemetry source `ActivitySource`/`Meter` is `HRM.AI` (`AiTelemetry.SourceName`).
+- `ServiceDefaults` also collects the sources `Experimental.Microsoft.Extensions.AI`, `Microsoft.SemanticKernel*`, `Experimental.ModelContextProtocol`.
+- `EnableSensitiveData = false`: spans do not record prompt or answer content.
+- View traces in Grafana: [../../observability/observability-usage.md](../../observability/observability-usage.md).
 
-## 8. Những thứ chưa có (đừng giả định là đã có)
+## 8. What does not exist yet (do not assume it does)
 
-- Quản lý prompt có phiên bản, eval và đo chi phí theo lượt: EV Care có, HRM chưa.
-- Định tuyến model theo giai đoạn và fallback: chưa có. Hiện một `Ai:ChatModel` cho tất cả.
-- Hàng đợi gợi ý AI và bảng `shared_ai_suggestion`: thiết kế ở [data model](../../../onboarding/docs/05-data-model.md), chưa tạo migration.
-- Đánh giá chất lượng gợi ý (red-team, bias): chưa có.
+- Versioned prompt management, evals, and cost per call: EV Care has them, HRM does not.
+- Model routing by stage and fallback: not yet. Currently one `Ai:ChatModel` for everything.
+- The AI suggestion queue and the table `shared_ai_suggestion`: designed in the [data model](../../../onboarding/docs/05-data-model.md), no migration yet.
+- Suggestion quality evaluation (red-team, bias): not yet.

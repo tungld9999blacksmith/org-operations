@@ -4,29 +4,29 @@ Starting point for backend and infrastructure developers: the index of all guide
 
 ## Table of contents
 
-1. [Mục lục hướng dẫn dev](#1-mục-lục-hướng-dẫn-dev)
-2. [Đăng nhập giả lập khi phát triển](#2-đăng-nhập-giả-lập-khi-phát-triển)
-3. [Chạy môi trường local](#3-chạy-môi-trường-local)
-4. [Viết một use case mới](#4-viết-một-use-case-mới)
+1. [Developer guide index](#1-developer-guide-index)
+2. [Simulated sign-in for development](#2-simulated-sign-in-for-development)
+3. [Run the local environment](#3-run-the-local-environment)
+4. [Write a new use case](#4-write-a-new-use-case)
 5. [Migration database](#5-migration-database)
-6. [Test API Onboarding bằng HTTP](#6-test-api-onboarding-bằng-http)
-7. [Đồng bộ model TypeScript và dữ liệu mẫu (`api_sync`)](#7-đồng-bộ-model-typescript-và-dữ-liệu-mẫu-api_sync)
-8. [Tài liệu không áp dụng cho HRM](#8-tài-liệu-không-áp-dụng-cho-hrm)
+6. [Test the Onboarding API over HTTP](#6-test-the-onboarding-api-over-http)
+7. [Sync TypeScript models and sample data (`api_sync`)](#7-sync-typescript-models-and-sample-data-api_sync)
+8. [Documents that do not apply to HRM](#8-documents-that-do-not-apply-to-hrm)
 
 ---
 
-## 1. Mục lục hướng dẫn dev
+## 1. Developer guide index
 
-### Bắt đầu và chạy local
+### Getting started and running locally
 
 | Document | Content |
 |---|---|
 | [README.md](README.md) | Four local environments and the startup order |
 | [RUN_LOCAL_DEBUG_INFRA.md](RUN_LOCAL_DEBUG_INFRA.md) | Docker infrastructure: PostgreSQL, Redis, RedisInsight, Qdrant |
-| [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) | Debug `HRM.Api` trong Visual Studio 2026 |
-| [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) | Stack LGTM và OpenTelemetry Collector |
+| [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) | Debug `HRM.Api` in Visual Studio 2026 |
+| [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) | LGTM stack and OpenTelemetry Collector |
 | [RUN_LOCAL_DEBUG_FRONTEND.md](RUN_LOCAL_DEBUG_FRONTEND.md) | `hrm-web`: Vite or an nginx container |
-| [local-scripts.md](local-scripts.md) | Script `infra-stack`, `dev-stack`, `compose-build` (PowerShell và sh) |
+| [local-scripts.md](local-scripts.md) | Script `infra-stack`, `dev-stack`, `compose-build` (PowerShell and sh) |
 | [../src/RUNNING_LOCAL_BACKEND.MD](../src/RUNNING_LOCAL_BACKEND.MD) | Running the backend, quick test flow, current scope |
 | [../CLAUDE.md](../CLAUDE.md) · [../src/README.md](../src/README.md) | UI design rules; backend structure and rules |
 
@@ -39,8 +39,8 @@ Starting point for backend and infrastructure developers: the index of all guide
 | [backend/guide/migrations.md](backend/guide/migrations.md) | EF Core tools: create, apply, verify migrations; commands; incidents |
 | [backend/guide/background-jobs.md](backend/guide/background-jobs.md) | `BackgroundService` in the same process, distributed locks |
 | [backend/guide/outbox.md](backend/guide/outbox.md) | Transactional outbox (design, not yet implemented) |
-| [backend/guide/redis.md](backend/guide/redis.md) | Redis: cache, khoá, pub/sub |
-| [backend/guide/vector-store.md](backend/guide/vector-store.md) | `IKnowledgeIndex`, Chroma và Qdrant |
+| [backend/guide/redis.md](backend/guide/redis.md) | Redis: cache, locks, pub/sub |
+| [backend/guide/vector-store.md](backend/guide/vector-store.md) | `IKnowledgeIndex`, Chroma and Qdrant |
 | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) | AI platform: M.E.AI, Semantic Kernel, MCP, RAG; status |
 | [backend/guide/security-pii.md](backend/guide/security-pii.md) | Personal data in logs, telemetry, AI; secrets |
 | [backend/guide/swagger.md](backend/guide/swagger.md) | OpenAPI JSON, the `HRM.Api.http` file, error format |
@@ -48,31 +48,31 @@ Starting point for backend and infrastructure developers: the index of all guide
 | [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) | Manual testing of the Onboarding API: a 24-step flow |
 | [backend/guide/reference.md](backend/guide/reference.md) | ADR table, library versions, official links |
 
-### Quan sát (observability)
+### Observability
 
 | Document | Content |
 |---|---|
 | [observability/observability-usage.md](observability/observability-usage.md) | Finding traces, logs, metrics; TraceQL, LogQL, PromQL; handling when no data is found |
 
-### Vận hành
+### Operations
 
 | Document | Content |
 |---|---|
 | [operations/deployment.md](operations/deployment.md) | Images, compose, environment variables, migrations, post-deployment checks |
 | [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) | Backup, restore, rollback of migrations and images |
 
-### Nghiệp vụ, đặc tả và hợp đồng
+### Business rules, specifications, and contracts
 
 | Document | Content |
 |---|---|
 | [../00-overview.md](../00-overview.md) · [../01-prd.md](../01-prd.md) | Overview and PRD |
 | [../onboarding/docs/api/openapi.yaml](../onboarding/docs/api/openapi.yaml) | Onboarding API contract (source of truth for paths, bodies, errors) |
 | [../onboarding/docs/api/README.md](../onboarding/docs/api/README.md) | API description: errors, paging, roles, AI policy |
-| [../onboarding/docs/requirements/business-rules.md](../onboarding/docs/requirements/business-rules.md) | Quy tắc nghiệp vụ `BR-ONB-*` |
+| [../onboarding/docs/requirements/business-rules.md](../onboarding/docs/requirements/business-rules.md) | Business rules `BR-ONB-*` |
 | [../onboarding/docs/specs/README.md](../onboarding/docs/specs/README.md) | Feature specifications (ff, entity, api, fe) |
 | [../onboarding/docs/architecture/arc42/09-architecture-decisions.md](../onboarding/docs/architecture/arc42/09-architecture-decisions.md) | ADR-001 to ADR-030 |
 
-### Công cụ và frontend
+### Tools and frontend
 
 | Document | Content |
 |---|---|
@@ -81,13 +81,13 @@ Starting point for backend and infrastructure developers: the index of all guide
 
 ### Frontend (`frontend/`)
 
-Hướng dẫn riêng cho `hrm-web`, bắt đầu từ [frontend/DEV_GUIDE.md](frontend/DEV_GUIDE.md): lệnh, cấu trúc, package, quy ước viết code, gọi API, kiểm thử.
+Separate guides for `hrm-web`, starting from [frontend/DEV_GUIDE.md](frontend/DEV_GUIDE.md): commands, structure, packages, coding conventions, API calls, testing.
 
-> Thêm hướng dẫn mới? Thêm một dòng vào bảng phù hợp ở trên, và thêm liên kết từ [README.md](README.md) nếu là môi trường mới.
+> Adding a new guide? Add a row to the right table above, and a link from [README.md](README.md) if it is a new environment.
 
 ---
 
-## 2. Đăng nhập giả lập khi phát triển
+## 2. Simulated sign-in for development
 
 In `Development`, the API receives identity through headers (no signature, never use outside a dev machine):
 
@@ -96,50 +96,50 @@ X-Dev-User-Id: 1
 X-Dev-Roles: ONB_HR
 ```
 
-- `ONB_HR`: đọc và ghi. `ONB_HR_ADMIN`: chỉ đọc.
-- Thiếu `X-Dev-User-Id` hoặc giá trị không hợp lệ: `401`.
-- Bật bằng `Authentication:DevHeader:Enabled = true` (đã bật trong `appsettings.Development.json`). Ở môi trường khác ứng dụng không khởi động.
+- `ONB_HR`: read and write. `ONB_HR_ADMIN`: read only.
+- A missing `X-Dev-User-Id` or an invalid value: `401`.
+- Turned on with `Authentication:DevHeader:Enabled = true` (already on in `appsettings.Development.json`). In any other environment the application does not start.
 
-Chi tiết và ví dụ PowerShell: [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) mục 2–3.
+Details and PowerShell examples: [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md) sections 2–3.
 
 ---
 
-## 3. Chạy môi trường local
+## 3. Run the local environment
 
-Thứ tự (từ `hrm\src`):
+Order (from `hrm\src`):
 
 ```powershell
-docker compose -f docker-compose.infra.yml up -d          # 1. hạ tầng
-dotnet run --project Host\HRM.Api --launch-profile http-infra   # 2a. API bằng dotnet
-# hoặc: F5 trong Visual Studio 2026 với profile http-infra
-# hoặc: docker compose up -d --build                      # 2b. API trong container
-docker compose -f observability/docker-compose.yml up -d  # 3. (tuỳ chọn) observability
-cd hrm-web; npm run dev                                   # 4. (tuỳ chọn) frontend
+docker compose -f docker-compose.infra.yml up -d          # 1. infrastructure
+dotnet run --project Host\HRM.Api --launch-profile http-infra   # 2a. API with dotnet
+# or: F5 in Visual Studio 2026 with the http-infra profile
+# or: docker compose up -d --build                      # 2b. API in a container
+docker compose -f observability/docker-compose.yml up -d  # 3. (optional) observability
+cd hrm-web; npm run dev                                   # 4. (optional) frontend
 ```
 
-Kiểm tra nhanh: `curl http://localhost:5145/health` trả `200` khi PostgreSQL và Redis chạy.
+Quick check: `curl http://localhost:5145/health` returns `200` when PostgreSQL and Redis are running.
 
-Chi tiết từng môi trường: [README.md](README.md).
+Details of each environment: [README.md](README.md).
 
 ---
 
-## 4. Viết một use case mới
+## 4. Write a new use case
 
-Quy trình đầy đủ và quy tắc: [backend/guide/api.md](backend/guide/api.md) mục "Cách thêm một use case". Tóm tắt:
+Full process and rules: [backend/guide/api.md](backend/guide/api.md) section "How to add a use case". Summary:
 
-1. Đọc `operationId`, path, body, mã lỗi trong [openapi.yaml](../onboarding/docs/api/openapi.yaml).
-2. Đặt rule nghiệp vụ vào aggregate (trả `Result`).
-3. Thêm port vào `Domain/Repositories` nếu cần truy vấn mới; cài đặt trong `Infrastructure/Persistence`.
-4. Tạo `Features/<UseCase>/` với command, validator, handler, endpoint.
-5. Viết unit test cho aggregate ([testing.md](backend/guide/testing.md) mục 3).
-6. Thử bằng HTTP ([testing-onboarding-api.md](backend/guide/testing-onboarding-api.md)).
-7. Cập nhật trạng thái triển khai trong `onboarding/docs/api/README.md` và [RUNNING_LOCAL_BACKEND.MD](../src/RUNNING_LOCAL_BACKEND.MD).
+1. Read the `operationId`, path, body, and error codes in [openapi.yaml](../onboarding/docs/api/openapi.yaml).
+2. Put the business rule in the aggregate (returns `Result`).
+3. Add a port to `Domain/Repositories` if a new query is needed; implement it in `Infrastructure/Persistence`.
+4. Create `Features/<UseCase>/` with command, validator, handler, endpoint.
+5. Write unit tests for the aggregate ([testing.md](backend/guide/testing.md) section 3).
+6. Try it over HTTP ([testing-onboarding-api.md](backend/guide/testing-onboarding-api.md)).
+7. Update the implementation status in `onboarding/docs/api/README.md` and [RUNNING_LOCAL_BACKEND.MD](../src/RUNNING_LOCAL_BACKEND.MD).
 
 ---
 
 ## 5. Migration database
 
-Sau khi đổi entity hoặc cấu hình EF Core (chạy từ `hrm\src`, cần `dotnet-ef` 10.0.15):
+After changing an entity or EF Core configuration (run from `hrm\src`, requires `dotnet-ef` 10.0.15):
 
 ```powershell
 $env:ConnectionStrings__hrm = "Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password"
@@ -151,47 +151,47 @@ Review the generated file before committing, then apply and verify it following 
 
 ---
 
-## 6. Test API Onboarding bằng HTTP
+## 6. Test the Onboarding API over HTTP
 
-Luồng 24 bước có mong đợi từng bước, body mẫu và cách kiểm DB: [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md).
+The 24-step flow with the expected result of each step, sample bodies, and how to check the DB: [backend/guide/testing-onboarding-api.md](backend/guide/testing-onboarding-api.md).
 
-Test tự động (unit): `dotnet test Tests\HRM.UnitTests` từ `hrm\src`. Hiện 16 test. Xem [backend/guide/testing.md](backend/guide/testing.md).
+Automated tests (unit): `dotnet test Tests\HRM.UnitTests` from `hrm\src`. Currently 16 tests. See [backend/guide/testing.md](backend/guide/testing.md).
 
 ---
 
-## 7. Đồng bộ model TypeScript và dữ liệu mẫu (`api_sync`)
+## 7. Sync TypeScript models and sample data (`api_sync`)
 
-Công cụ `tools/api_sync` đọc `/openapi/v1.json` của API đang chạy (ở Development) và sinh model cho `hrm-web`. Quy trình và quy tắc: [CLAUDE.md](../CLAUDE.md) mục 12. Hướng dẫn chi tiết: [tools/api_sync/README.md](../tools/api_sync/README.md).
+The tool `tools/api_sync` reads `/openapi/v1.json` of the running API (in Development) and generates models for `hrm-web`. Process and rules: [CLAUDE.md](../CLAUDE.md) section 12. Detailed guide: [tools/api_sync/README.md](../tools/api_sync/README.md).
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm
 python tools\api_sync\api_sync.py config     # Backend: UP?
-python tools\api_sync\api_sync.py check      # DTO nào đổi (exit 1 nếu có đổi)
-python tools\api_sync\api_sync.py sync       # sinh TypeScript vào hrm-web
+python tools\api_sync\api_sync.py check      # which DTOs changed (exit 1 if any)
+python tools\api_sync\api_sync.py sync       # generate TypeScript into hrm-web
 ```
 
-Không sửa tay file sinh ra. Dữ liệu mẫu cho test backend viết vào `src/Tests/HRM.IntegrationTests/TestData/`, không vào thư mục mock của frontend.
+Do not edit generated files by hand. Sample data for backend tests is written to `src/Tests/HRM.IntegrationTests/TestData/`, not to the frontend mock folder.
 
 ---
 
-## 8. Tài liệu không áp dụng cho HRM
+## 8. Documents that do not apply to HRM
 
-Bộ tài liệu của EV Care (`P-146/DEV_GUIDE.md`) được rà soát khi dựng bộ này. Các mục sau **không được chuyển** và lý do:
+The EV Care document set (`P-146/DEV_GUIDE.md`) was reviewed when this set was created. The items below were **not carried over**, for these reasons:
 
 | Documents of EV Care | Reason | Replaced by |
 |---|---|---|
-| `backend/guide/SUPABASE.MD` | HRM dùng PostgreSQL trong Docker, không dùng Supabase | [database.md](backend/guide/database.md) |
+| `backend/guide/SUPABASE.MD` | HRM uses PostgreSQL in Docker, not Supabase | [database.md](backend/guide/database.md) |
 | `backend/guide/alembic.md`, `backend/guide/data-access.md` | Other tools (Alembic, SQLModel repository); HRM uses EF Core | [database.md](backend/guide/database.md) |
 | `backend/guide/agent.md`, `backend/guide/agent-memory.md` | Agent conventions and memory specific to EV Care | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) |
 | `backend/guide/swagger.md` (Swagger UI section) | HRM does not install Swagger UI | [backend/guide/swagger.md](backend/guide/swagger.md) |
-| `docs/technology/celery-background-jobs.md` | HRM không dùng Celery | [backend/guide/background-jobs.md](backend/guide/background-jobs.md) |
+| `docs/technology/celery-background-jobs.md` | HRM does not use Celery | [backend/guide/background-jobs.md](backend/guide/background-jobs.md) |
 | `docs/technology/llm-routing-and-fallback.md`, `docs/technology/prompt-management.md` | Not needed yet; recorded in the "not yet" section | [backend/guide/ai-platform.md](backend/guide/ai-platform.md) section 8 |
 | `docs/technology/oem-m2m-auth.md` | No vehicle-manufacturer system | — |
 | `docs/technology/observability.md` | Duplicates the observability setup guide | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
 | `docs/observability/OBSERVABILITY_SETUP.md`, `LOCAL_TESTING_GUIDE.md` | Duplicates `RUN_LOCAL_DEBUG_OBSERVABILITY.md` | [RUN_LOCAL_DEBUG_OBSERVABILITY.md](RUN_LOCAL_DEBUG_OBSERVABILITY.md) |
 | `docs/observability/GRAFANA_ALERTING.md`, `AGENT_COST_LATENCY.md` | No alerts or agents to measure yet | Recorded in [observability-usage.md](observability/observability-usage.md) section 7 |
 | `docs/deployments/RAILWAY_*`, `VERCEL_*` | HRM does not use Railway or Vercel | [operations/deployment.md](operations/deployment.md) |
-| `docs/RUN_LOCAL_BACKEND*.md`, `RUN_FIREBASE_REAL.md` | Firebase và Railway không dùng | [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) |
+| `docs/RUN_LOCAL_BACKEND*.md`, `RUN_FIREBASE_REAL.md` | Firebase and Railway are not used | [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md) |
 | `docs/runbooks/LOAD_SLO_ROLLBACK_BACKUP.md` | Rewritten for PostgreSQL and Docker | [operations/runbook-backup-rollback.md](operations/runbook-backup-rollback.md) |
 | `backend/guide/qdrant.md` | Rewritten for `IKnowledgeIndex` | [backend/guide/vector-store.md](backend/guide/vector-store.md) |
 | `backend/guide/outbox.md`, `redis.md`, `api.md`, `reference.md`, `testing.md` | Exists, rewritten for HRM | Same names in `backend/guide/` |

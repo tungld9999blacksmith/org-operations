@@ -1,21 +1,21 @@
-# Frontend Technical Specification — Soạn process onboarding (P-ONB-03)
+# Frontend Technical Specification — Edit onboarding process (P-ONB-03)
 
 ## 1. Document Information
 
 | Field | Value |
 | --- | --- |
-| Feature | [FEAT-ONB-001](uk-001-sprint-2-spec.ff.md) Lập và phát hành process |
-| Screen | `P-ONB-03` Soạn process (kèm `M-ONB-01` tạo process trên `P-ONB-02`, `M-ONB-03` lỗi phát hành) |
+| Feature | [FEAT-ONB-001](uk-001-sprint-2-spec.ff.md) Prepare and publish a process |
+| Screen | `P-ONB-03` Edit process (with `M-ONB-01` create process on `P-ONB-02`, `M-ONB-03` publish errors) |
 | Route | `/onboarding/processes/:processId` |
 | Version | `v1.0` |
-| Author | Chủ dự án |
+| Author | Project owner |
 | Status | `Draft` |
 | Related PRD | [onboarding-prd.md](../../onboarding-prd.md) |
 | Related User Flow | [04-information-architecture](../04-information-architecture.md) (TF US-ONB-18, 29) |
 | Related API | [uk-001-sprint-2-spec.api.md](uk-001-sprint-2-spec.api.md), [openapi.yaml](../api/openapi.yaml) |
 | Last Updated | `2026-11-22` |
 
-Hiện trạng: màn đã dựng bằng React với dữ liệu mẫu (`features/onboarding/pages/process-editor-page.tsx` → `features/process-engine/components/process-editor.tsx`). Spec này mô tả việc nối API thật ở Sprint 2.
+Current state: the screen is built in React with sample data (`features/onboarding/pages/process-editor-page.tsx` → `features/process-engine/components/process-editor.tsx`). This spec describes how the real API is connected in Sprint 2.
 
 ---
 
@@ -23,27 +23,27 @@ Hiện trạng: màn đã dựng bằng React với dữ liệu mẫu (`features
 
 ## 2.1 Purpose
 
-HR lập toàn bộ kế hoạch onboarding cho một đợt trên một màn và phát hành.
+HR prepares the whole onboarding plan of a batch on one screen and publishes it.
 
 ## 2.2 Entry Points
 
 | Entry Point | Condition | Action |
 | --- | --- | --- |
-| P-ONB-02 Danh sách process | Bấm một dòng | Mở `/onboarding/processes/{id}` |
-| M-ONB-01 Tạo process | Tạo thành công | Điều hướng tới process mới |
-| P-ONB-04 Hồ sơ | Bấm "Mở process" | Mở process của hồ sơ |
+| P-ONB-02 Process list | Select a row | Opens `/onboarding/processes/{id}` |
+| M-ONB-01 Create process | Created successfully | Navigates to the new process |
+| P-ONB-04 Case | Press "Open process" | Opens the process of the case |
 
 ## 2.3 Exit Points
 
 | Condition / Action | Destination |
 | --- | --- |
 | Breadcrumb "Process onboarding" | `/onboarding/processes` |
-| Process không tồn tại (404) | Empty state "Không tìm thấy process" + link danh sách |
-| Chưa đăng nhập | OIDC login, quay lại route cũ |
+| Process does not exist (404) | Empty state "Process not found:" + link to the list |
+| Not signed in | OIDC login, back to the previous route |
 
 ## 2.4 Preconditions
 
-- Người dùng có vai trò `ONB_HR` (sửa) hoặc `ONB_HR_ADMIN` (chỉ xem).
+- The user has the role `ONB_HR` (edit) or `ONB_HR_ADMIN` (view only).
 
 ---
 
@@ -52,19 +52,19 @@ HR lập toàn bộ kế hoạch onboarding cho một đợt trên một màn v�
 ## 3.1 Layout
 
 ```text
-┌ Header: breadcrumb · tên (input) · badge trạng thái · loại · D0 (date) · còn N ngày làm việc ┐
-│                                   [Xem như người mới] [Lưu nháp] [Phát hành|Cập nhật]       │
+┌ Header: breadcrumb · name (input) · status badge · type · D0 (date) · N working days left    ┐
+│                                   [View as new hire] [Save draft] [Publish|Update]          │
 ├──────────────────────────────────────────────┬──────────────────────────────┤
-│ Checklist chuẩn bị (thu gọn, tiến độ, quá hạn)│ Thư viện tài liệu (import/export)│
-│ Timeline các chặng (stepper theo nhóm)        │ Trợ lý (ẩn nếu Q-27 bỏ chat)     │
-│ Chi tiết chặng (form, phụ trách, kết quả)     │                                  │
+│ Preparation checklist (collapsible, progress, overdue)│ Document library (import/export) │
+│ Step timeline (stepper by group)              │ Assistant (hidden if Q-27 drops chat) │
+│ Step details (form, assignee, outcomes)       │                                  │
 └──────────────────────────────────────────────┴──────────────────────────────┘
 ```
 
 ## 3.2 Screen Layout Notes
 
-- Lưới `xl:grid-cols-[minmax(0,1fr)_360px]`; dưới `xl` cột phải xuống dưới.
-- Một nút chính duy nhất (violet): "Phát hành" (DRAFT) / "Cập nhật" (RUNNING).
+- Grid `xl:grid-cols-[minmax(0,1fr)_360px]`; below `xl` the right column moves to the bottom.
+- Exactly one primary button (violet): "Publish" (DRAFT) / "Update the" (RUNNING).
 
 ---
 
@@ -76,52 +76,52 @@ HR lập toàn bộ kế hoạch onboarding cho một đợt trên một màn v�
 | --- | --- |
 | Component | `ProcessEditor` header |
 | Data Source | `GET /onboarding/processes/{id}` (`useProcess`) |
-| Disabled When | Vai trò không phải `ONB_HR` |
+| Disabled When | The role is not `ONB_HR` |
 
 ### Behavior
 
-- Đổi tên: lưu khi bấm "Lưu nháp" (`updateProcess`, kèm `version`).
-- Đổi D0: hộp xác nhận "Dời mọi hạn chưa xong?" rồi gọi `changeProcessStartDate`.
+- Rename: saved when you press "Save draft" (`updateProcess`, with `version`).
+- Change D0: confirmation dialog "Move every open due date?" then call `changeProcessStartDate`.
 
 ### Validation
 
-- D0 > hôm nay (giờ máy chủ trả qua header `Date`; client chỉ kiểm sơ bộ).
+- D0 > today (server time returned in the header `Date`; the client only does a preliminary check).
 
 ### UI Error
 
-- Lỗi tại trường D0: "Chọn ngày sau hôm nay".
+- Error at the D0 field: "Select a date after today".
 
 ## 4.2 Step timeline
 
 | Property | Value |
 | --- | --- |
 | Component | `StepTimeline` |
-| Data Source | `process.steps[]` (đã có `dueAt`, `timeStatus`, `ownerStatus`) |
-| Visibility | Luôn |
+| Data Source | `process.steps[]` (already has `dueAt`, `timeStatus`, `ownerStatus`) |
+| Visibility | Always |
 
 ### Behavior
 
-- Nhóm Bước đầu / Trước ngày đầu / Ngày đầu / Tuần đầu theo `phase`, `dayOffset`.
-- Vòng tròn chặng: màu theo `ownerStatus` (ok / chờ / cần xử lý) kèm chấm; "!" đỏ khi `timeStatus = OVERDUE`.
-- Bàn phím: `role=tablist`, mũi tên trái/phải, Home/End.
+- Groups Initial steps / Before the first day / First day / First week by `phase`, `dayOffset`.
+- Step circle: color by `ownerStatus` (ok / waiting / needs attention) with a dot; "!" red when `timeStatus = OVERDUE`.
+- Keyboard: `role=tablist`, left/right arrows, Home/End.
 
 ## 4.3 Step details
 
 | Property | Value |
 | --- | --- |
 | Component | `StepDetails` |
-| Data Source | chặng đang chọn |
+| Data Source | the selected step |
 
 ### Behavior
 
-- Sửa tiêu đề, ngày (offset), giờ bắt đầu/kết thúc, "Việc có hạn", địa điểm, việc người mới làm → `updateStep` (debounce 600 ms hoặc khi rời trường; kèm `version` của process).
-- Bật "khác nhau theo người" → bảng giá trị theo người → `setStepVariants`.
-- Xoá chặng → hộp xác nhận → `deleteStep` (chỉ DRAFT).
+- Edit the title, date (offset), start/end time, "Task with a deadline", location, new hire tasks → `updateStep` (debounce 600 ms or on blur; with `version` of the process).
+- Turn on "values per person" → per-person value table → `setStepVariants`.
+- Delete a step → confirmation dialog → `deleteStep` (DRAFT only).
 
 ### Validation
 
-- Địa điểm bắt buộc trước khi phát hành (hiện cảnh báo vàng tại trường khi trống).
-- Giờ kết thúc > giờ bắt đầu.
+- A location is required before publishing (a yellow warning shows at the field when it is empty).
+- End time > start time.
 
 ## 4.4 Prep checklist
 
@@ -132,7 +132,7 @@ HR lập toàn bộ kế hoạch onboarding cho một đợt trên một màn v�
 
 ### Behavior
 
-- Thêm việc → `createPrepTask`; tick → `updatePrepTask {done:true}`; "Không áp dụng" mở ô lý do bắt buộc.
+- Add a task → `createPrepTask`; tick → `updatePrepTask {done:true}`; "Not applicable" opens the required reason input.
 
 ## 4.5 Publish button + M-ONB-03
 
@@ -143,7 +143,7 @@ HR lập toàn bộ kế hoạch onboarding cho một đợt trên một màn v�
 
 ### Behavior
 
-- Bấm → `publishProcess`. 422 → mở `M-ONB-03` liệt kê `violations[]`; bấm một dòng → chọn chặng `step:{id}` hoặc mở drawer người `person:{id}`.
+- Press → `publishProcess`. 422 → opens `M-ONB-03` that lists `violations[]`; selecting a row → selects the step `step:{id}` or opens the person drawer `person:{id}`.
 
 ---
 
@@ -157,16 +157,16 @@ sequenceDiagram
     participant UI as ProcessEditor
     participant Q as TanStack Query
     participant API as /api/v1
-    HR->>UI: Mở trang
+    HR->>UI: Open the page
     UI->>Q: useProcess(id)
     Q->>API: GET /onboarding/processes/{id}
     API-->>Q: ProcessDetail
-    HR->>UI: Sửa chặng
+    HR->>UI: Edit a step
     UI->>Q: useUpdateStep().mutate
     Q->>API: PUT .../steps/{stepId}
     API-->>Q: Step
-    Q-->>UI: cập nhật cache process
-    HR->>UI: Phát hành
+    Q-->>UI: update the process cache
+    HR->>UI: Publish
     UI->>Q: usePublishProcess().mutate
     Q->>API: POST .../publish
     alt 422
@@ -174,7 +174,7 @@ sequenceDiagram
         UI-->>HR: M-ONB-03
     else 200
         API-->>Q: ProcessDetail RUNNING
-        UI-->>HR: Toast "Đã phát hành"
+        UI-->>HR: Toast "Published"
     end
 ```
 
@@ -182,11 +182,11 @@ sequenceDiagram
 
 | User action | UI response | API |
 |---|---|---|
-| Mở trang | Skeleton rồi nội dung | `getProcess` |
-| Sửa trường chặng | Lưu ngầm, chỉ báo "Đã lưu" | `updateStep` |
-| Thêm người mới | Drawer người mới | `addProcessPeople` |
-| Đổi D0 | Xác nhận, timeline vẽ lại | `changeProcessStartDate` |
-| Phát hành | Nút loading; toast hoặc M-ONB-03 | `publishProcess` |
+| Open the page | Skeleton, then content | `getProcess` |
+| Edit a step field | Saves in the background, indicator "Saved" | `updateStep` |
+| Add new hire | New hire drawer | `addProcessPeople` |
+| Change D0 | Confirm, the timeline is redrawn | `changeProcessStartDate` |
+| Publish | Button loading; toast or M-ONB-03 | `publishProcess` |
 
 ---
 
@@ -194,17 +194,17 @@ sequenceDiagram
 
 ## 6.1 State Model
 
-- Dữ liệu server: TanStack Query, key `['onboarding','process',id]`.
-- Trạng thái UI cục bộ: chặng đang chọn (`selectedStepId`, giữ trên URL `?step=`), drawer đang mở, bản nháp form.
-- Bỏ `onbProcessStore` (mock) cho màn này — TD-04.
+- Server data: TanStack Query, key `['onboarding','process',id]`.
+- Local UI state: selected step (`selectedStepId`, kept in the URL `?step=`), open drawer, form draft.
+- Remove `onbProcessStore` (mock) for this screen — TD-04.
 
 ## 6.2 State Fields
 
 | Field | Source | Note |
 |---|---|---|
-| `process` | Query | Gồm `version` |
-| `selectedStepId` | URL search param | Mặc định chặng đầu chưa xong |
-| `dirty` | Form | Cảnh báo khi rời trang có thay đổi chưa lưu |
+| `process` | Query | Contains `version` |
+| `selectedStepId` | URL search param | Default: the first open step |
+| `dirty` | Form | Warn when leaving the page with unsaved changes |
 
 ---
 
@@ -218,55 +218,55 @@ Mount route.
 
 ### Mapping
 
-`ProcessDetail` → `Process` (type UI ở `process-engine/types.ts`): `startDate → anchorDate`, `steps[].dayOffset → offset`, `ownerStatus` → `owner.state` (`PENDING`→`pending`, `SENT`→`sent`, …).
+`ProcessDetail` → `Process` (UI types in `process-engine/types.ts`): `startDate → anchorDate`, `steps[].dayOffset → offset`, `ownerStatus` → `owner.state` (`PENDING`→`pending`, `SENT`→`sent`, …).
 
 ### Loading
 
-Skeleton header + 6 vòng chặng.
+Skeleton header + 6 step circles.
 
 ### Success
 
-Hiển thị; chọn chặng theo URL.
+Display; select the step from the URL.
 
 ### Failure
 
-404 → empty state; 403 → "Không có quyền"; lỗi khác → MessageBar error + "Thử lại".
+404 → empty state; 403 → "No permission"; other errors → error MessageBar + "Retry".
 
 ## 7.2 Update step
 
 ### Trigger
 
-Rời trường / debounce.
+Blur / debounce.
 
 ### Request Mapping
 
-Gửi toàn bộ `StepWrite` của chặng (PUT) kèm `version` process (header `If-Match` hoặc trường `version` theo hợp đồng).
+Send the whole `StepWrite` of the step (PUT) with `version` process (header `If-Match` or the field `version` per the contract).
 
 ### Success
 
-Ghi đè chặng trong cache; cập nhật `version`.
+Overwrite the step in the cache; update `version`.
 
 ### Failure
 
-409 → MessageBar "Process vừa được cập nhật" + nút "Tải lại"; 400 → lỗi tại trường.
+409 → MessageBar "The process has just been updated" + button "Upload again"; 400 → error at the field.
 
 ## 7.3 Publish
 
 ### Trigger
 
-Bấm "Phát hành".
+Press "Publish".
 
 ### Request Mapping
 
-Không body; header `Idempotency-Key` (UUID mới mỗi lần bấm).
+No body; header `Idempotency-Key` (a new UUID for each press).
 
 ### Success
 
-Thay cache bằng `ProcessDetail`; invalidate `['onboarding','processes']`; toast thành công.
+Replace the cache with `ProcessDetail`; invalidate `['onboarding','processes']`; success toast.
 
 ### Failure
 
-422 → M-ONB-03; 409 `CASE_ALREADY_OPEN` → MessageBar nêu người trùng; 403 → toast lỗi.
+422 → M-ONB-03; 409 `CASE_ALREADY_OPEN` → MessageBar names the duplicate person; 403 → error toast.
 
 ---
 
@@ -276,14 +276,14 @@ Thay cache bằng `ProcessDetail`; invalidate `['onboarding','processes']`; toas
 
 | Field | Rule | Message |
 |---|---|---|
-| Tên process | 1–200 ký tự | "Nhập tên process" |
-| D0 | > hôm nay | "Chọn ngày sau hôm nay" |
-| Giờ kết thúc | > giờ bắt đầu | "Giờ kết thúc phải sau giờ bắt đầu" |
-| Lý do Không áp dụng | bắt buộc | "Nhập lý do" |
+| Process name | 1–200 characters | "Enter the process name" |
+| D0 | > today | "Select a date after today" |
+| End time | > start time | "The end time must be after the start time" |
+| Not applicable reason | required | "Enter a reason" |
 
 ## 8.2 Validation Timing
 
-Khi rời trường và khi bấm lưu/phát hành. Client chỉ hỗ trợ UX; backend là nguồn quyết định.
+On blur and when saving/publishing. The client only supports UX; the backend is the source of truth.
 
 ---
 
@@ -293,27 +293,27 @@ Khi rời trường và khi bấm lưu/phát hành. Client chỉ hỗ trợ UX; 
 
 ### Condition
 
-Query lần đầu.
+First query.
 
 ### UI
 
-Skeleton; không chặn breadcrumb.
+Skeleton; the breadcrumb is not blocked.
 
 ## 9.2 Submit Loading
 
 ### Condition
 
-Đang phát hành / đổi D0.
+Publishing / changing D0.
 
 ### UI
 
-Nút ở trạng thái loading, khoá nút chính; các trường khác vẫn đọc được.
+The button shows the loading state and the primary button is locked; the other fields stay readable.
 
 ---
 
 # 10. Empty States
 
-## 10.1 Process chưa có người mới
+## 10.1 Process without new hires
 
 ### Condition
 
@@ -321,11 +321,11 @@ Nút ở trạng thái loading, khoá nút chính; các trường khác vẫn đ
 
 ### UI
 
-Thẻ "Chưa có người mới" trong chặng Hồ sơ người mới + nút "Thêm người mới".
+The card "No new hires yet" in the New hire documents step + the button "Add new hire".
 
 ### Action
 
-Mở drawer thêm người.
+Opens the add person drawer.
 
 ---
 
@@ -333,17 +333,17 @@ Mở drawer thêm người.
 
 ## 11.1 General Error
 
-MessageBar error đầu trang với `detail` từ ProblemDetails và mã `traceId` thu gọn.
+Error MessageBar at the top of the page with `detail` from ProblemDetails and the code `traceId` collapsed.
 
 ## 11.2 Error Mapping
 
 | HTTP / errorCode | UI |
 |---|---|
-| 400 `VALIDATION_FAILED` | Lỗi tại trường theo `errors` |
-| 403 `ACCESS_DENIED` | Toast "Bạn không có quyền thao tác này" |
+| 400 `VALIDATION_FAILED` | Error at the field by `errors` |
+| 403 `ACCESS_DENIED` | Toast "You do not have permission for this action" |
 | 404 `RESOURCE_NOT_FOUND` | Empty state |
-| 409 `BUSINESS_CONFLICT` | MessageBar + "Tải lại" |
-| 409 `CASE_ALREADY_OPEN` | MessageBar nêu người, process đang mở |
+| 409 `BUSINESS_CONFLICT` | MessageBar + "Upload again" |
+| 409 `CASE_ALREADY_OPEN` | MessageBar names the person and the open process |
 | 422 `PUBLISH_VALIDATION_FAILED` | M-ONB-03 |
 | 500 | MessageBar + `traceId` |
 
@@ -353,15 +353,15 @@ MessageBar error đầu trang với `detail` từ ProblemDetails và mã `traceI
 
 ## 12.1 Field-level Error
 
-Hiển thị dưới trường, `aria-invalid`, focus trường lỗi đầu tiên.
+Shown below the field, `aria-invalid`, focus the first invalid field.
 
 ## 12.2 Screen-level Error
 
-MessageBar; không mất dữ liệu đang nhập.
+MessageBar; the data being entered is not lost.
 
 ## 12.3 Retry Behavior
 
-Query GET retry 2 lần với lỗi mạng/5xx; mutation không tự retry.
+GET queries retry twice on network/5xx errors; mutations do not retry automatically.
 
 ---
 
@@ -378,15 +378,15 @@ Query GET retry 2 lần với lỗi mạng/5xx; mutation không tự retry.
 
 ### Success
 
-Ở lại trang sau phát hành.
+Stay on the page after publishing.
 
 ### Authentication Required
 
-Chuyển OIDC, giữ `returnUrl`.
+Redirect to OIDC, keep `returnUrl`.
 
 ### Back Action
 
-Có thay đổi chưa lưu → hỏi xác nhận.
+Unsaved changes → ask for confirmation.
 
 ---
 
@@ -396,9 +396,9 @@ Có thay đổi chưa lưu → hỏi xác nhận.
 
 | Role | Behavior |
 |---|---|
-| `ONB_HR` | Toàn quyền trên màn |
-| `ONB_HR_ADMIN` | Chỉ xem; ẩn Phát hành, Lưu nháp; trường chỉ đọc (trừ thông tin người mới) |
-| Khác | Route bị chặn bởi `RequireRole` → EmptyState "Không có quyền" |
+| `ONB_HR` | Full access to the screen |
+| `ONB_HR_ADMIN` | View only; Publish and Save draft are hidden; fields are read-only (except new hire information) |
+| Other | The route is blocked by `RequireRole` → EmptyState "No permission" |
 
 ---
 
@@ -406,49 +406,49 @@ Có thay đổi chưa lưu → hỏi xác nhận.
 
 ## Mobile
 
-Không hỗ trợ soạn trên điện thoại (màn HR); hiển thị thông báo dùng máy tính.
+Editing on a phone is not supported (HR screen); show a message to use a computer.
 
 ## Tablet
 
-Một cột; timeline cuộn ngang.
+One column; the timeline scrolls horizontally.
 
 ## Desktop
 
-Hai cột từ `xl` (≥ 1280 px).
+Two columns from `xl` (≥ 1280 px).
 
 ---
 
 # 16. Accessibility
 
-- Mọi trạng thái hiện icon + chữ (NFR-ACC-001).
-- Stepper dùng `role=tablist`, focus nhìn thấy (sapphire).
-- Dialog có tiêu đề, focus trap, Esc đóng.
+- Every status shows an icon + text (NFR-ACC-001).
+- The stepper uses `role=tablist`, visible focus (sapphire).
+- Dialogs have a title, a focus trap, and close with Esc.
 
 ---
 
 # 17. Analytics / Tracking
 
-Không thu analytics người dùng ở V1; chỉ log phía server.
+No user analytics are collected in V1; only server logs.
 
 ---
 
 # 18. Acceptance Criteria
 
-## AC-01 — Phát hành thành công
+## AC-01 — Publish successfully
 
-**Given** process DRAFT hợp lệ **When** bấm Phát hành **Then** badge chuyển "Đang chạy", nút thành "Cập nhật", toast thành công, danh sách process cập nhật khi quay lại.
+**Given** a valid DRAFT process **When** Publish is pressed **Then** the badge changes to "Running", the button becomes "Update the", a success toast shows, and the process list is updated on return.
 
-## AC-02 — Phát hành có lỗi
+## AC-02 — Publish with errors
 
-**Given** một chặng thiếu địa điểm **When** bấm Phát hành **Then** M-ONB-03 hiện lỗi; bấm lỗi đưa tới chặng và focus trường Địa điểm.
+**Given** a step without a location **When** Publish is pressed **Then** M-ONB-03 shows the error; selecting it goes to the step and focuses the Location field.
 
-## AC-03 — Đổi D0
+## AC-03 — Change D0
 
-**Given** process RUNNING **When** đổi D0 và xác nhận **Then** nhãn ngày các chặng và badge thời gian cập nhật theo dữ liệu backend trả về.
+**Given** a RUNNING process **When** D0 is changed and confirmed **Then** the step date labels and the time badges update to the data returned by the backend.
 
-## AC-04 — Chỉ xem
+## AC-04 — View only
 
-**Given** `ONB_HR_ADMIN` **When** mở màn **Then** không thấy nút Phát hành, Lưu nháp.
+**Given** `ONB_HR_ADMIN` **When** the screen opens **Then** the Publish and Save draft buttons are not visible.
 
 ---
 
@@ -466,15 +466,15 @@ features/process-engine/
 ├── api/mutations.ts     useUpdateProcess, useChangeProcessStartDate, usePublishProcess,
 │                        useCreateStep, useUpdateStep, useDeleteStep, useSetStepVariants,
 │                        useCreatePrepTask, useUpdatePrepTask
-├── components/process-editor.tsx (đã có) …
+├── components/process-editor.tsx (exists) …
 └── mappers.ts           ProcessDetail ↔ Process (UI)
 features/onboarding/pages/process-editor-page.tsx
 ```
 
 ## Implementation Notes
 
-- Kiểu request/response import từ `services/api-types.ts` (sinh từ OpenAPI).
-- `ProcessConfig` của Onboarding giữ nguyên; `update(fn)` hiện tại được thay bằng các mutation cụ thể.
+- Request/response types are imported from `services/api-types.ts` (generated from OpenAPI).
+- `ProcessConfig` of Onboarding stays the same; `update(fn)` currently is replaced by specific mutations.
 
 ---
 
@@ -482,8 +482,8 @@ features/onboarding/pages/process-editor-page.tsx
 
 | ID | Question |
 |---|---|
-| FE-ONB-001-Q1 | Giữ khối Trợ lý ở cột phải (Q-27)? Nếu bỏ, thay bằng nút "Kiểm tra kế hoạch". |
-| FE-ONB-001-Q2 | Tự lưu từng trường hay chỉ lưu khi bấm "Lưu nháp"? Spec chọn tự lưu chặng, lưu tay tên/D0. |
+| FE-ONB-001-Q1 | Keep the Assistant block in the right column (Q-27)? If dropped, replace it with the button "Check the plan". |
+| FE-ONB-001-Q2 | Auto-save each field or save only when pressing "Save draft"? The spec chooses auto-save for steps and manual save for name/D0. |
 
 ---
 
@@ -497,4 +497,4 @@ features/onboarding/pages/process-editor-page.tsx
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |

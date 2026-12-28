@@ -1,164 +1,164 @@
 # Business Rules — HRM · Offboarding V1
 
 > Design status: TARGET V1  
-> Implementation status: NOT STARTED (prototype mô phỏng một phần)
+> Implementation status: NOT STARTED (the prototype simulates a part)
 
-Only rules confirmed by project documentation are catalogued here. Nguồn: [hrm/requirements/business-rules.md](../../../requirements/business-rules.md) mục 3 (BR-OFB-01…16). BR-OFB-17…20 là quy tắc của engine dùng chung với Onboarding (BR-ONB-15…17, 20), áp cho offboarding. Căn cứ pháp lý cần Pháp chế xác nhận (Q-14).
+Only rules confirmed by project documentation are catalogued here. Source: [hrm/requirements/business-rules.md](../../../requirements/business-rules.md) section 3 (BR-OFB-01…16). BR-OFB-17…20 are rules of the engine shared with Onboarding (BR-ONB-15…17, 20), applied to offboarding. The legal basis must be confirmed by Legal (Q-14).
 
-## BR-OFB-01 — LWD sớm nhất theo thời hạn báo trước
+## BR-OFB-01 — Earliest LWD by notice period
 
-- **Source:** BLLĐ 2019 Đ.35 · AC-UC-OFB-01
+- **Source:** Labor Code 2019 Art. 35 · AC-UC-OFB-01
 - **Related US:** US-OFB-01
 - **Related API:** `calculateEarliestLastWorkingDay`, `createResignationRequest`
-- **Rule:** LWD sớm nhất: 45 ngày (HĐ không xác định thời hạn), 30 ngày (HĐ 12–36 tháng), 3 ngày làm việc (HĐ dưới 12 tháng). Sớm hơn cần thoả thuận hai bên. Ngành đặc thù theo quy định riêng.
+- **Rule:** Earliest LWD: 45 days (indefinite-term contract), 30 days (12–36 month contract), 3 working days (contract under 12 months). An earlier date needs an agreement by both parties. Special industries follow their own regulations.
 
-## BR-OFB-02 — Thử việc không cần báo trước
+## BR-OFB-02 — No notice during probation
 
-- **Source:** BLLĐ 2019 Đ.27
+- **Source:** Labor Code 2019 Art. 27
 - **Related US:** US-OFB-01
 - **Related API:** `calculateEarliestLastWorkingDay`
-- **Rule:** Trong thời gian thử việc, mỗi bên được huỷ thoả thuận mà không cần báo trước.
+- **Rule:** During probation, each party may cancel the agreement without notice.
 
-## BR-OFB-03 — Không tự duyệt
+## BR-OFB-03 — No self-approval
 
 - **Source:** BR-01 (spec ticket) · AC-UC-OFB-01
 - **Related US:** US-OFB-02
 - **Related API:** `decideResignationRequest`
-- **Rule:** Không ai duyệt đơn nghỉ việc của chính mình.
+- **Rule:** Nobody approves their own resignation request.
 
-## BR-OFB-04 — Rút đơn
+## BR-OFB-04 — Withdrawal
 
-- **Source:** BLLĐ 2019 Đ.38
+- **Source:** Labor Code 2019 Art. 38
 - **Related US:** US-OFB-13
 - **Related API:** `withdrawResignationRequest`
-- **Rule:** Được rút đơn trước LWD nếu công ty đồng ý. Rút đơn thì huỷ hồ sơ, đóng ticket thu hồi, giữ nguyên quyền.
+- **Rule:** A request may be withdrawn before the LWD if the company agrees. Withdrawal cancels the case, closes the recovery tickets, and leaves access unchanged.
 
-## BR-OFB-05 — Danh sách thu hồi từ Sổ cấp phát
+## BR-OFB-05 — Recovery list from the asset ledger
 
-- **Source:** Kiểm soát · AC-UC-OFB-02
+- **Source:** Control · AC-UC-OFB-02
 - **Related US:** US-OFB-03
 - **Related API:** `createOffboarding`, `listReturnItems`
-- **Rule:** Danh sách thu hồi lấy từ Sổ cấp phát; hạng mục thêm tay ghi người thêm.
+- **Rule:** The recovery list comes from the asset ledger; an item added by hand records who added it.
 
-## BR-OFB-06 — Thu hồi quyền chậm nhất cuối ngày LWD
+## BR-OFB-06 — Access revoked no later than the end of the LWD
 
-- **Source:** An toàn thông tin · AC-UC-OFB-05
+- **Source:** Information security · AC-UC-OFB-05
 - **Related US:** US-OFB-06, 07
 - **Related API:** `listAccessRevocations`, `completeAccessRevocation`
-- **Rule:** Quyền truy cập thu hồi chậm nhất cuối ngày LWD; nghỉ ngay thì thu hồi tức thì. Sau LWD còn quyền mở thì cảnh báo HR và IT.
+- **Rule:** Access is revoked no later than the end of the LWD; immediate leaving means immediate revocation. If access is still open after the LWD, HR and IT are alerted.
 
-## BR-OFB-07 — Chuyển tiếp email có thời hạn
+## BR-OFB-07 — Time-limited email forwarding
 
-- **Source:** An toàn thông tin
+- **Source:** Information security
 - **Related US:** US-OFB-06
 - **Related API:** `requestMailForwarding`
-- **Rule:** Giữ email / chuyển tiếp sau LWD cần quản lý đề nghị, có thời hạn, ghi log.
+- **Rule:** Keeping / forwarding email after the LWD must be requested by the manager, is time-limited, and is logged.
 
-## BR-OFB-08 — Clearance không mặc định "không tồn"
+## BR-OFB-08 — Clearance never defaults to "none outstanding"
 
-- **Source:** Kiểm soát · AC-UC-OFB-06
+- **Source:** Control · AC-UC-OFB-06
 - **Related US:** US-OFB-08
 - **Related API:** `submitClearance`
-- **Rule:** Clearance quá hạn không trả lời thì leo thang, không mặc định "không tồn".
+- **Rule:** An overdue clearance without an answer escalates; it never defaults to "none outstanding".
 
-## BR-OFB-09 — Khấu trừ phải có căn cứ
+## BR-OFB-09 — Deductions must have a basis
 
-- **Source:** BLLĐ 2019 Đ.102, 129
+- **Source:** Labor Code 2019 Art. 102, 129
 - **Related US:** US-OFB-09
 - **Related API:** `getSettlementInput`, `sendSettlementInput`
-- **Rule:** Khoản khấu trừ phải có căn cứ (chứng từ, quy chế, cam kết đã ký) và người nghỉ được xem. Khoản tranh chấp tách riêng.
+- **Rule:** A deduction must have a basis (supporting document, regulation, signed commitment) and the leaver can see it. A disputed item is separated.
 
-## BR-OFB-10 — Thanh toán trong 14 ngày làm việc
+## BR-OFB-10 — Payment within 14 working days
 
-- **Source:** BLLĐ 2019 Đ.48 · AC-UC-OFB-14
+- **Source:** Labor Code 2019 Art. 48 · AC-UC-OFB-14
 - **Related US:** US-OFB-10
 - **Related API:** `getOffboarding`, `listOffboardings`
-- **Rule:** Thanh toán đầy đủ trong 14 ngày làm việc kể từ ngày chấm dứt (đặc biệt không quá 30 ngày). Hệ thống đếm hạn, cảnh báo khi còn 3 ngày.
+- **Rule:** Full payment within 14 working days of the termination date (in special cases no more than 30 days). The system counts the deadline and alerts when 3 days are left.
 
-## BR-OFB-11 — Xác nhận BHXH, trả giấy tờ gốc
+## BR-OFB-11 — Confirm social insurance, return original documents
 
-- **Source:** BLLĐ 2019 Đ.48
+- **Source:** Labor Code 2019 Art. 48
 - **Related US:** US-OFB-11
 - **Related API:** `issueOffboardingDocument`
-- **Rule:** Công ty hoàn thành xác nhận thời gian đóng BHXH, BHTN và trả lại cùng bản chính giấy tờ đang giữ.
+- **Rule:** The company completes the confirmation of the social and unemployment insurance contribution period and returns it together with any original documents it holds.
 
-## BR-OFB-12 — Thanh toán phép chưa nghỉ
+## BR-OFB-12 — Pay out unused leave
 
-- **Source:** BLLĐ 2019 Đ.113
+- **Source:** Labor Code 2019 Art. 113
 - **Related US:** US-OFB-09
 - **Related API:** `getSettlementInput`
-- **Rule:** Ngày phép năm chưa nghỉ được thanh toán khi thôi việc. Số ngày do code tính.
+- **Rule:** Unused annual leave is paid out on leaving. The number of days is calculated by code.
 
-## BR-OFB-13 — Số quyết toán do code / Payroll tính
+## BR-OFB-13 — Settlement figures calculated by code / Payroll
 
 - **Source:** AI-2
 - **Related US:** US-OFB-09
 - **Related API:** `getSettlementInput`
-- **Rule:** Con số quyết toán do code / Payroll tính. AI chỉ giải thích.
+- **Rule:** Settlement figures are calculated by code / Payroll. AI only explains them.
 
-## BR-OFB-14 — Tài sản thiếu, hỏng
+## BR-OFB-14 — Missing or damaged assets
 
-- **Source:** BLLĐ 2019 Đ.129 · AC-UC-OFB-04
+- **Source:** Labor Code 2019 Art. 129 · AC-UC-OFB-04
 - **Related US:** US-OFB-25
 - **Related API:** `recordAssetReturn`
-- **Rule:** Ghi nhận tình trạng; mức bồi thường theo quy chế do Kế toán và người có thẩm quyền xác định. Hệ thống không tự tính.
+- **Rule:** Record the condition; Accounting and the authorized person determine the compensation by regulation. The system does not calculate it.
 
-## BR-OFB-15 — Điều kiện đóng hồ sơ
+## BR-OFB-15 — Conditions for closing a case
 
-- **Source:** Vận hành · AC-UC-OFB-09
+- **Source:** Operations · AC-UC-OFB-09
 - **Related US:** US-OFB-23
 - **Related API:** `closeOffboarding`
-- **Rule:** "Đã đóng" khi: bàn giao được quản lý xác nhận, mọi ticket thu hồi xong hoặc ghi tồn, clearance đủ, đầu vào quyết toán đã chuyển, giấy tờ đã phát hành. Thiếu thì chỉ "Đóng có tồn đọng" kèm người theo dõi.
+- **Rule:** "Closed" when: the manager has confirmed the handover, every recovery ticket is done or recorded as outstanding, clearance is complete, the settlement input has been sent, and documents have been issued. Otherwise only "Close with open items" with a person who follows up.
 
-## BR-OFB-16 — Exit interview ẩn danh
+## BR-OFB-16 — Anonymous exit interview
 
-- **Source:** Bảo mật, trung thực phản hồi · AC-UC-OFB-08
+- **Source:** Confidentiality, honest feedback · AC-UC-OFB-08
 - **Related US:** US-OFB-12
 - **Related API:** `getExitInterviewReport`
-- **Rule:** Báo cáo chỉ ở mức tổng hợp; nhóm < 5 người không hiện riêng (cấu hình). Quản lý trực tiếp không xem bản của nhân viên mình.
+- **Rule:** Reports are summaries only; groups of < 5 people are not shown separately (configurable). A direct manager does not see the answers of their own employee.
 
-## BR-OFB-17 — Trạng thái thời gian do hệ thống tính
+## BR-OFB-17 — Time statuses calculated by the system
 
-- **Source:** Quyết định D-OFB-08 (18/11/2026) · BR-ONB-20
+- **Source:** Decision D-OFB-08 (18/11/2026) · BR-ONB-20
 - **Related US:** US-OFB-21
-- **Related API:** mọi phản hồi có `timeStatus`; `listOffboardings`
-- **Status:** OPEN (ngưỡng; quá hạn có chặn đóng hồ sơ không)
-- **Rule:** Chặng, kết quả, việc chuẩn bị, ticket có `dueAt` tính từ LWD và trạng thái Đúng hạn, Sắp đến hạn, Quá hạn, Xong đúng hạn, Xong trễ; cuộn lên hồ sơ. Với người nghỉ, việc quá hạn của bên khác hiện "Đang chậm".
-- **Execution:** Ngưỡng Sắp đến hạn đề xuất ≤ 1 ngày làm việc / ≤ 2 giờ (việc có giờ); cấu hình.
+- **Related API:** every response with `timeStatus`; `listOffboardings`
+- **Status:** OPEN (threshold; does overdue block closing the case)
+- **Rule:** Steps, results, prep tasks, and tickets have a `dueAt` calculated from the LWD and a status On time, Due soon, Overdue, Done on time, or Done late; rolled up to the case. For the leaver, an overdue task of another party is shown as "Behind schedule".
+- **Execution:** Proposed Due soon threshold ≤ 1 working day / ≤ 2 hours (tasks with a time); configurable.
 
-## BR-OFB-18 — Ai được đánh done kết quả cần đạt
+## BR-OFB-18 — Who may mark an expected result as done
 
 - **Source:** BR-ONB-15 · AC-UC-OFB-12
 - **Related US:** US-OFB-16
 - **Related API:** `completeOffboardingOutcome`, `reopenOffboardingOutcome`
 - **Status:** ACCEPTED
-- **Rule:** Bên được giao, HR, hoặc người nghỉ (việc của mình) đánh done; ghi người, vai trò, thời điểm; HR đánh thay ghi rõ; chỉ HR mở lại.
+- **Rule:** The assigned party, HR, or the leaver (own tasks) marks it as done; the person, role, and time are recorded; HR marking on behalf is stated clearly; only HR reopens.
 
-## BR-OFB-19 — Điều kiện phát hành hồ sơ
+## BR-OFB-19 — Conditions for publishing a case
 
 - **Source:** UC-OFB-10 · AC-UC-OFB-10
 - **Related US:** US-OFB-14
 - **Related API:** `publishOffboarding`
 - **Status:** ACCEPTED
-- **Rule:** Phát hành khi mọi người nghỉ có lý do, loại hợp đồng, quản lý; LWD không sớm hơn LWD sớm nhất trừ khi có thoả thuận; mọi chặng có địa điểm; không chặng nào đang bị từ chối.
+- **Rule:** Publish when every leaver has a reason, contract type, and manager; the LWD is not earlier than the earliest LWD unless there is an agreement; every step has a location; no step is declined.
 
-## BR-OFB-20 — Hạn chấp nhận ticket
+## BR-OFB-20 — Ticket acceptance deadline
 
 - **Source:** BR-ONB-17 · AC-UC-OFB-11
 - **Related US:** US-OFB-15
-- **Related API:** `acceptTicket`, `declineTicket` (dùng chung)
+- **Related API:** `acceptTicket`, `declineTicket` (shared)
 - **Status:** ACCEPTED
-- **Rule:** Ticket tới người cụ thể phải được chấp nhận trước 17:00 ngày làm việc kế tiếp (cấu hình); quá hạn thì nhắc, sau đó báo HR.
+- **Rule:** A ticket sent to a specific person must be accepted before 17:00 on the next working day (configurable); when overdue, the person is reminded, then HR is informed.
 
-## Quyết định đang chờ (chưa là quy tắc)
+## Pending decisions (not rules yet)
 
-| ID | Nội dung đề xuất | Status |
+| ID | Proposal | Status |
 |---|---|---|
-| D-OFB-01 | Quản lý được tạo đề xuất nghỉ; duyệt xong sinh hồ sơ | OPEN |
-| D-OFB-03 | Giấy tờ ký bản cứng phải tải lại bản đã ký làm bằng chứng | OPEN |
-| D-OFB-04 | HRM không lưu nội dung bàn giao dự án; chỉ kết quả xác nhận | OPEN |
-| D-OFB-05 | Thanh toán phép theo form chính sách, gửi Payroll qua API | OPEN — trái NFR-INT-01 |
-| D-OFB-06 | Hoàn trả tài sản cần bằng chứng của cả hai bên | OPEN |
-| D-OFB-07 | Trợ lý AI hướng dẫn việc tiếp theo | OPEN — trái BR-COM-04 (Q-27) |
+| D-OFB-01 | A manager may create a leaving proposal; approval generates a case | OPEN |
+| D-OFB-03 | Documents signed on paper must be uploaded as evidence | OPEN |
+| D-OFB-04 | HRM does not store project handover content; only the confirmation result | OPEN |
+| D-OFB-05 | Leave payout by policy form, sent to Payroll through an API | OPEN — conflicts with NFR-INT-01 |
+| D-OFB-06 | Asset return needs evidence from both parties | OPEN |
+| D-OFB-07 | AI assistant that guides the next task | OPEN — conflicts with BR-COM-04 (Q-27) |
 
-BR-COM-01…04 (AI, nhãn AI, audit, không chat) áp dụng như ở [Onboarding](../../../onboarding/docs/requirements/business-rules.md).
+BR-COM-01…04 (AI, AI label, audit, no chat) apply as in [Onboarding](../../../onboarding/docs/requirements/business-rules.md).

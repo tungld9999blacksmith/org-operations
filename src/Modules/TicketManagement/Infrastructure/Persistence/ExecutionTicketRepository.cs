@@ -18,14 +18,18 @@ internal sealed class ExecutionTicketRepository(HrmDbContext db) : IExecutionTic
             .Where(t => t.SourceModule == sourceModule && t.SourceRef == sourceRef && !Closed.Contains(t.Status))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<ExecutionTicket>> ListOpenByPersonAsync(long processId, long personId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<ExecutionTicket>> ListOpenByPersonAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, long personId, CancellationToken cancellationToken) =>
         await Tickets
-            .Where(t => t.ProcessId == processId && !Closed.Contains(t.Status)
+            .Where(t => sourceModules.Contains(t.SourceModule) && t.ProcessId == processId && !Closed.Contains(t.Status)
                         && EF.Property<List<TicketPerson>>(t, "_people").Any(p => p.PersonId == personId))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<TicketSummary>> ListSummariesAsync(long? processId, bool openOnly, CancellationToken cancellationToken) =>
-        await db.Set<ExecutionTicket>()
+    public async Task<IReadOnlyList<TicketSummary>> ListSummariesAsync(
+        IReadOnlyCollection<string>? sourceModules, long? processId, bool openOnly, CancellationToken cancellationToken) =>
+        await (sourceModules is null
+                ? db.Set<ExecutionTicket>()
+                : db.Set<ExecutionTicket>().Where(t => sourceModules.Contains(t.SourceModule)))
             .AsNoTracking()
             .Where(t => (processId == null || t.ProcessId == processId) && (!openOnly || !Closed.Contains(t.Status)))
             .OrderBy(t => t.Id)

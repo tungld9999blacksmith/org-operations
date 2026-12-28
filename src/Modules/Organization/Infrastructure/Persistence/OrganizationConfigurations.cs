@@ -38,6 +38,26 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
     }
 }
 
+internal sealed class EmploymentRecordConfiguration : IEntityTypeConfiguration<EmploymentRecord>
+{
+    public void Configure(EntityTypeBuilder<EmploymentRecord> builder)
+    {
+        builder.ToTable("org_employment");
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id).HasColumnName("employee_id").ValueGeneratedNever();
+        builder.Property(e => e.ContractType).HasColumnName("contract_type").HasConversion<string>().HasMaxLength(20).IsRequired();
+        builder.Property(e => e.ManagerId).HasColumnName("manager_id");
+        builder.Property(e => e.UnusedLeaveDays).HasColumnName("unused_leave_days").HasPrecision(6, 2).IsRequired();
+        builder.Property(e => e.TrainingCommitments).HasColumnName("training_commitments").IsRequired();
+        builder.Property(e => e.WorkedDays).HasColumnName("worked_days").HasPrecision(6, 2).IsRequired();
+        builder.Property(e => e.TimesheetThrough).HasColumnName("timesheet_through");
+        builder.HasOne<Employee>().WithOne().HasForeignKey<EmploymentRecord>(e => e.Id).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Employee>().WithMany().HasForeignKey(e => e.ManagerId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => e.ManagerId).HasDatabaseName("ix_org_employment_manager");
+        builder.Ignore(e => e.DomainEvents);
+    }
+}
+
 internal sealed class BusySlotConfiguration : IEntityTypeConfiguration<BusySlot>
 {
     public void Configure(EntityTypeBuilder<BusySlot> builder)

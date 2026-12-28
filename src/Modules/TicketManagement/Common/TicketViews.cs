@@ -34,7 +34,9 @@ internal sealed class TicketViews(
         var now = clock.UtcNow;
         return items.Select(t => new ExecutionTicketResponse(
             t.Id, t.Code, t.Title, t.ProcessName,
-            t.Kind == TicketKind.Recovery ? null : t.SourceRef,
+            t.Kind == TicketKind.Recovery || callbacks.FirstOrDefault(c => c.Handles(t.SourceModule))?.RefersToStep(t.SourceModule) == false
+                ? null
+                : t.SourceRef,
             t.Status, t.Kind,
             t.AssigneeId is { } a ? people.GetValueOrDefault(a)?.FullName : null,
             t.DepartmentId is { } d ? departments.GetValueOrDefault(d) : null,

@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="MediatR" Version="15.0.0" />
   </ItemGroup>
 
@@ -14,6 +15,12 @@
     <ProjectReference Include="..\..\Shared\HRM.SharedKernel\HRM.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Shared\HRM.Platform.Abstractions\HRM.Platform.Abstractions.csproj" />
     <ProjectReference Include="..\..\Platform\HRM.Platform.Persistence\HRM.Platform.Persistence.csproj" />
-    <ProjectReference Include="..\\..\\Shared\\HRM.ProcessKernel\\HRM.ProcessKernel.csproj" />
+    <ProjectReference Include="..\..\Shared\HRM.ProcessKernel\HRM.ProcessKernel.csproj" />
+    <ProjectReference Include="..\Assets\HRM.Assets.csproj" />
+    <ProjectReference Include="..\Organization\HRM.Organization.csproj" />
+    <ProjectReference Include="..\Notifications\HRM.Notifications.csproj" />
+    <ProjectReference Include="..\TicketManagement\HRM.TicketManagement.csproj" />
+    <ProjectReference Include="..\Onboarding\HRM.Onboarding.csproj" />
+    <ProjectReference Include="..\..\Platform\HRM.Platform.Infrastructure\HRM.Platform.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

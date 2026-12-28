@@ -2,161 +2,161 @@
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về README](../README.md) · [Business rules](../requirements/business-rules.md) · Dùng chung engine và Sổ cấp phát với [Onboarding](../onboarding/01-requirements.md)
+[← Back to README](../README.md) · [Business rules](../requirements/business-rules.md) · Shares the engine and the Asset ledger with [Onboarding](../onboarding/01-requirements.md)
 
-## 1. Phạm vi
+## 1. Scope
 
-**Bắt đầu:** có sự kiện chấm dứt hợp đồng (đơn nghỉ việc được gửi, hoặc HR khởi tạo).
-**Kết thúc:** bàn giao xong, thu hồi đủ, giấy tờ đã trả, quyết toán đã chuyển Payroll, hồ sơ đóng.
+**Start:** a contract termination event occurs (a resignation request is submitted, or HR creates the case).
+**End:** the handover is done, everything is recovered, documents are returned, the settlement is transferred to Payroll, and the case is closed.
 
 | In-scope | Out-of-scope |
 |---|---|
-| Đơn nghỉ việc và luồng duyệt; tính ngày làm việc cuối (LWD) | Quyết định kỷ luật sa thải (quy trình riêng, chỉ nhận kết quả) |
-| Hồ sơ offboarding theo lý do nghỉ | Tính lương, trợ cấp thôi việc (Payroll / C&B) |
-| Bàn giao công việc; hoàn trả tài sản; thu hồi quyền | Nộp hồ sơ BHXH lên cơ quan bảo hiểm |
-| Xác nhận công nợ các bộ phận (clearance) | Thu hồi quyền tự động trên hệ thống IT (V1 qua ticket) |
-| Bộ giấy tờ nghỉ việc; gom đầu vào quyết toán | Chữ ký số có giá trị pháp lý (Q-08) |
-| Exit interview; thông báo; bảng theo dõi | Đánh giá "có tuyển lại không" (Q-12) |
+| Resignation request and approval flow; calculation of the last working day (LWD) | Disciplinary dismissal decisions (separate process, only the result is received) |
+| Offboarding case by reason for leaving | Salary and severance calculation (Payroll / C&B) |
+| Work handover; asset return; access revocation | Filing social insurance records with the insurance agency |
+| Debt confirmation by each department (clearance) | Automatic access revocation in IT systems (through tickets in V1) |
+| Leaving document set; collection of settlement inputs | Digital signatures with legal value (Q-08) |
+| Exit interview; notifications; tracking board | The assessment of "eligibility for rehire" (Q-12) |
 
-## 2. Lý do nghỉ và khác biệt xử lý
+## 2. Reasons for leaving and differences in handling
 
-| Lý do | Ai khởi tạo | Điểm khác |
+| Reason | Created by | Difference |
 |---|---|---|
-| Nhân viên xin nghỉ | Nhân viên | Kiểm tra thời hạn báo trước; có luồng duyệt và giữ người |
-| Hết hạn hợp đồng, không gia hạn | HR | Nhắc trước ngày hết hạn; không cần đơn |
-| Không đạt thử việc | Quản lý → HR | Thời gian ngắn; checklist rút gọn |
-| Thoả thuận chấm dứt | HR | LWD theo thoả thuận |
-| Công ty đơn phương chấm dứt, cắt giảm | HR (có quyết định) | Cần căn cứ; Pháp chế tham gia |
-| Nghỉ hưu | HR | Thêm thủ tục hưu trí |
-| Chuyển sang pháp nhân khác trong tập đoàn | HR hai bên | Offboarding bên đi + onboarding bên đến; có thể giữ một phần tài sản, tài khoản (Q-11) |
-| Nhân viên tự ý bỏ việc | Quản lý → HR | Thu hồi quyền ngay; bàn giao do quản lý chỉ định người làm thay |
+| Employee resigns | Employee | The notice period is checked; there is an approval and retention flow |
+| Contract expires without renewal | HR | Reminder before the expiry date; no request needed |
+| Probation not passed | Manager → HR | Short lead time; reduced checklist |
+| Mutual agreement to terminate | HR | LWD as agreed |
+| Unilateral termination by the company, downsizing | HR (with a decision) | Grounds are required; Legal takes part |
+| Retirement | HR | Retirement procedures are added |
+| Transfer to another legal entity in the group | HR on both sides | Offboarding at the origin + onboarding at the destination; some assets and accounts can be kept (Q-11) |
+| Employee abandons the job | Manager → HR | Access is revoked immediately; the manager assigns a substitute for the handover |
 
 ## 3. Actor
 
-| Actor | Việc trong offboarding |
+| Actor | Tasks in offboarding |
 |---|---|
-| **Nhân viên nghỉ việc** | Nộp đơn, bàn giao công việc, hoàn trả tài sản, ký biên bản, exit interview |
-| **Quản lý trực tiếp** | Duyệt đơn, chỉ định người nhận bàn giao, xác nhận bàn giao xong |
-| **Người nhận bàn giao** | Nhận và xác nhận từng hạng mục |
-| **Trưởng phòng / Giám đốc** | Duyệt theo cấp |
-| **HR / HRBP** | Điều phối, exit interview, giấy tờ, đóng hồ sơ |
-| **C&B** | Công, phép chưa nghỉ, BHXH, quyết toán |
-| **IT, Hành chính, An ninh** | Thu hồi thiết bị, tài khoản, thẻ, vé xe, đồng phục |
-| **Kế toán** | Xác nhận tạm ứng, công nợ |
-| **L&D** | Xác nhận cam kết đào tạo còn hiệu lực |
-| **AI-Agent** | Soạn nháp, tóm tắt, chỉ ra thứ còn mở. Không duyệt, không xác nhận |
+| **Leaver** | Submits the request, hands over work, returns assets, signs the minutes, attends the exit interview |
+| **Direct manager** | Approves the request, assigns the handover recipient, confirms that the handover is done |
+| **Handover recipient** | Receives and confirms each item |
+| **Department head / Director** | Approves by level |
+| **HR / HRBP** | Coordinates, runs the exit interview, handles documents, closes the case |
+| **C&B** | Attendance, unused leave, social insurance, settlement |
+| **IT, Administration, Security** | Recover devices, accounts, badges, parking passes, uniforms |
+| **Accounting** | Confirms advances and debts |
+| **L&D** | Confirms training commitments that are still in effect |
+| **AI-Agent** | Drafts, summarizes, points out what is still open. Does not approve or confirm |
 
-## 4. Luồng chính
+## 4. Main flow
 
 ```mermaid
 flowchart TD
-    A["Nhân viên gửi đơn nghỉ việc<br/>(hoặc HR khởi tạo)"] --> B["Code: tính thời hạn báo trước,<br/>LWD sớm nhất"]
-    B --> C["Quản lý trao đổi, duyệt"]
-    C --> D["Trưởng phòng / HR duyệt,<br/>chốt LWD"]
-    D --> E["Tạo hồ sơ offboarding<br/>từ mẫu + Sổ cấp phát"]
-    E --> F["Bàn giao công việc"]
-    E --> G["Ticket thu hồi tài sản"]
-    E --> H["Lịch thu hồi quyền<br/>(theo LWD)"]
-    E --> I["Clearance: Kế toán,<br/>L&D, Hành chính, IT"]
+    A["Employee submits resignation request<br/>(or HR creates the case)"] --> B["Code: calculate the notice period,<br/>earliest LWD"]
+    B --> C["Manager discusses, approves"]
+    C --> D["Department head / HR approve,<br/>set the LWD"]
+    D --> E["Create the offboarding case<br/>from template + Asset ledger"]
+    E --> F["Work handover"]
+    E --> G["Asset recovery tickets"]
+    E --> H["Access revocation schedule<br/>(by LWD)"]
+    E --> I["Clearance: Accounting,<br/>L&D, Administration, IT"]
     E --> J["Exit interview"]
-    F --> K{"LWD: đủ điều kiện?"}
+    F --> K{"LWD: conditions met?"}
     G --> K
     I --> K
-    K -- "Còn mở" --> L["Cảnh báo HR,<br/>ghi nhận tồn đọng"]
-    K -- "Đủ" --> M["Khoá tài khoản, thẻ<br/>tại LWD"]
+    K -- "Still open" --> L["Alert HR,<br/>record open items"]
+    K -- "Met" --> M["Lock accounts and badge<br/>on the LWD"]
     L --> M
-    M --> N["C&B: gom đầu vào quyết toán,<br/>chốt BHXH"]
-    N --> O["Giấy tờ: quyết định, biên bản,<br/>trả giấy tờ gốc"]
-    O --> P["Đóng hồ sơ<br/>(trong hạn luật định)"]
-    C -. "Nhân viên rút đơn" .-> X["Huỷ: thu hồi mọi ticket,<br/>giữ nguyên quyền"]
+    M --> N["C&B: collect settlement inputs,<br/>finalize social insurance"]
+    N --> O["Documents: decision, minutes,<br/>return original documents"]
+    O --> P["Close the case<br/>(within the legal deadline)"]
+    C -. "Employee withdraws the request" .-> X["Cancel: withdraw all tickets,<br/>keep access unchanged"]
 ```
 
 ## 5. Features
 
-| ID | Tính năng | Mô tả |
+| ID | Feature | Description |
 |---|---|---|
-| F-OFB-01 | Đơn nghỉ việc và duyệt | Form lý do, ngày mong muốn; code tính thời hạn báo trước và LWD sớm nhất; luồng duyệt trên nền tảng ticket; rút đơn |
-| F-OFB-02 | Hồ sơ offboarding | Sinh từ mẫu theo lý do nghỉ; danh sách thu hồi lấy từ Sổ cấp phát |
-| F-OFB-03 | Bàn giao công việc | Danh mục việc đang làm, tài liệu, đầu mối, quyền quản trị; người nhận xác nhận từng hạng mục |
-| F-OFB-04 | Hoàn trả tài sản | Ticket thu hồi theo từng tài sản; ghi tình trạng; thiếu/hỏng chuyển Kế toán |
-| F-OFB-05 | Thu hồi quyền truy cập | Lịch khoá tài khoản, email, thẻ, vé xe theo LWD; đổi LWD thì lịch đổi theo |
-| F-OFB-06 | Clearance | Từng bộ phận xác nhận "không còn công nợ" hoặc ghi khoản tồn |
-| F-OFB-07 | Đầu vào quyết toán | Gom công đến LWD, phép chưa nghỉ, khoản khấu trừ đã xác nhận; chuyển C&B / Payroll |
-| F-OFB-08 | Bộ giấy tờ nghỉ việc | Quyết định/thông báo chấm dứt, biên bản bàn giao, xác nhận công tác; AI soạn nháp từ mẫu; theo dõi ký và trả giấy tờ gốc |
-| F-OFB-09 | Exit interview | Bộ câu hỏi, ghi nhận; báo cáo tổng hợp ẩn danh |
-| F-OFB-10 | Thông báo | Thư tới nhân viên, team, các bên liên quan; HR bấm gửi |
-| F-OFB-11 | Bảng theo dõi | Hồ sơ theo LWD, việc trễ, hạn quyết toán |
-| F-OFB-12 | AI hỗ trợ | Tóm tắt bàn giao; chỉ ra việc, tài sản, quyền còn mở; tổng hợp lý do nghỉ |
+| F-OFB-01 | Resignation request and approval | Form with reason and desired date; code calculates the notice period and the earliest LWD; approval flow on the ticket platform; withdrawal |
+| F-OFB-02 | Offboarding case | Generated from the template for the reason for leaving; the recovery list comes from the Asset ledger |
+| F-OFB-03 | Work handover | List of current work, documents, contacts, admin rights; the recipient confirms each item |
+| F-OFB-04 | Asset return | One recovery ticket per asset; condition is recorded; missing or damaged items go to Accounting |
+| F-OFB-05 | Access revocation | Schedule for locking accounts, email, badge, and parking pass by LWD; when the LWD changes, the schedule follows |
+| F-OFB-06 | Clearance | Each department confirms "no debts remaining" or records an outstanding item |
+| F-OFB-07 | Settlement inputs | Collects attendance up to the LWD, unused leave, and confirmed deductions; transfers them to C&B / Payroll |
+| F-OFB-08 | Leaving document set | Termination decision/notice, handover minutes, employment confirmation; AI drafts from templates; signing and return of original documents are tracked |
+| F-OFB-09 | Exit interview | Question set, records; anonymous aggregate report |
+| F-OFB-10 | Notifications | Emails to the employee, the team, and stakeholders; HR presses send |
+| F-OFB-11 | Tracking board | Cases by LWD, late tasks, settlement deadline |
+| F-OFB-12 | AI support | Summarizes the handover; points out open tasks, assets, and access; aggregates reasons for leaving |
 
 ## 6. Use cases
 
-| ID | Use case | Actor chính | Luồng chính | Ngoại lệ | Vai trò AI |
+| ID | Use case | Main actor | Main flow | Exceptions | AI role |
 |---|---|---|---|---|---|
-| UC-OFB-01 | Gửi và duyệt đơn nghỉ việc | Nhân viên, Quản lý | Chọn lý do, ngày mong muốn → hệ thống hiện LWD sớm nhất theo loại hợp đồng → gửi → Quản lý → Trưởng phòng → HR chốt LWD | Ngày mong muốn sớm hơn thời hạn báo trước: cần thoả thuận, ghi rõ · Rút đơn trước LWD: cần công ty đồng ý | Tóm tắt cho người duyệt: việc đang giữ, tài sản, cam kết còn hiệu lực |
-| UC-OFB-02 | Khởi tạo hồ sơ offboarding | HR | Đơn được duyệt hoặc HR tạo → chọn mẫu theo lý do → hệ thống nạp Sổ cấp phát → HR chốt → phát ticket, lịch thu hồi | Sổ cấp phát trống (nhân viên vào trước khi có hệ thống): HR và quản lý kê khai bổ sung | Gợi ý hạng mục có thể bị sót theo vị trí |
-| UC-OFB-03 | Bàn giao công việc | Nhân viên, Người nhận, Quản lý | Quản lý chỉ định người nhận → nhân viên lập danh mục → người nhận xác nhận từng hạng mục → quản lý xác nhận hoàn tất | Chưa có người nhận: quản lý tạm nhận · Nhân viên không hợp tác: quản lý lập thay | Soạn nháp danh mục từ mô tả công việc; tóm tắt biên bản |
-| UC-OFB-04 | Hoàn trả tài sản | Nhân viên, IT, Hành chính | Ticket theo từng tài sản → bên nhận kiểm tra, ghi tình trạng → cập nhật Sổ cấp phát | Thiếu hoặc hỏng: ghi nhận, chuyển Kế toán xác định khoản bồi thường theo quy chế | — |
-| UC-OFB-05 | Thu hồi quyền truy cập | IT, An ninh | Hệ thống tạo ticket có giờ thực hiện gắn với LWD → IT khoá → xác nhận | Nghỉ ngay (bỏ việc, sa thải): thu hồi tức thì · Cần giữ email chuyển tiếp: quản lý đề nghị, có thời hạn | Chỉ ra quyền chưa nằm trong Sổ cấp phát nhưng có dấu vết trong ticket cũ |
-| UC-OFB-06 | Clearance | Kế toán, L&D, Hành chính, IT | Mỗi bộ phận nhận yêu cầu → xác nhận "không tồn" hoặc ghi khoản tồn kèm căn cứ | Quá hạn không trả lời: leo thang; **không** tự coi là "không tồn" | — |
-| UC-OFB-07 | Quyết toán và giấy tờ | C&B, HR | Code gom đầu vào → C&B kiểm tra → chuyển Payroll → HR phát hành giấy tờ, trả giấy tờ gốc | Còn tranh chấp khoản khấu trừ: tách riêng, không chặn phần không tranh chấp | Soạn nháp văn bản; giải thích con số |
-| UC-OFB-08 | Exit interview | HR | Gửi bộ câu hỏi → phỏng vấn → ghi nhận | Nhân viên từ chối: ghi nhận, không chặn | Tổng hợp xu hướng theo phòng ban (ẩn danh, đủ cỡ mẫu) |
-| UC-OFB-09 | Đóng hồ sơ | HR | Kiểm tra điều kiện → đóng → chuyển trạng thái nhân viên | Còn tồn đọng: đóng có điều kiện, ghi rõ khoản tồn và người theo dõi | — |
+| UC-OFB-01 | Submit and approve a resignation request | Employee, Manager | Choose the reason and desired date → the system shows the earliest LWD by contract type → submit → Manager → Department head → HR sets the LWD | Desired date earlier than the notice period: an agreement is required and recorded · Withdrawal before the LWD: company consent is required | Summarizes for the approver: work held, assets, commitments still in effect |
+| UC-OFB-02 | Create an offboarding case | HR | The request is approved or HR creates the case → choose the template by reason → the system loads the Asset ledger → HR finalizes → tickets and the recovery schedule are issued | Empty Asset ledger (employee joined before the system existed): HR and the manager declare the items | Suggests items that may be missed for the position |
+| UC-OFB-03 | Work handover | Employee, Recipient, Manager | The manager assigns the recipient → the employee prepares the list → the recipient confirms each item → the manager confirms completion | No recipient yet: the manager receives temporarily · Employee does not cooperate: the manager prepares the list instead | Drafts the list from the job description; summarizes the minutes |
+| UC-OFB-04 | Asset return | Employee, IT, Administration | One ticket per asset → the receiving side checks and records the condition → the Asset ledger is updated | Missing or damaged: recorded, then Accounting determines the compensation under the policy | — |
+| UC-OFB-05 | Access revocation | IT, Security | The system creates a ticket with an execution time tied to the LWD → IT locks → confirms | Immediate leaving (job abandonment, dismissal): access is revoked at once · Email forwarding needed: requested by the manager, time-limited | Points out access that is not in the Asset ledger but has traces in old tickets |
+| UC-OFB-06 | Clearance | Accounting, L&D, Administration, IT | Each department receives a request → confirms "none outstanding" or records an outstanding item with evidence | No answer by the deadline: escalated; **never** treated as "none outstanding" | — |
+| UC-OFB-07 | Settlement and documents | C&B, HR | Code collects the inputs → C&B checks → transfer to Payroll → HR issues the documents and returns the originals | Disputed deduction: separated, does not block the undisputed part | Drafts documents; explains the figures |
+| UC-OFB-08 | Exit interview | HR | Send the question set → interview → record | Employee declines: recorded, does not block | Aggregates trends by department (anonymous, with a sufficient sample) |
+| UC-OFB-09 | Close the case | HR | Check the conditions → close → change the employee status | Open items remain: conditional close, with the outstanding item and the follow-up owner recorded | — |
 
 ## 7. User stories (I.N.V.E.S.T)
 
 | ID | User story | Acceptance criteria | INVEST |
 |---|---|---|---|
-| US-OFB-01 | Là **nhân viên**, tôi muốn nộp đơn nghỉ việc và biết ngày làm việc cuối sớm nhất | Given hợp đồng không xác định thời hạn, When gửi đơn ngày 01/12, Then hệ thống hiện LWD sớm nhất theo thời hạn báo trước 45 ngày; chọn ngày sớm hơn thì báo "cần thoả thuận với công ty" | Đạt |
-| US-OFB-02 | Là **quản lý**, tôi muốn thấy bối cảnh khi duyệt đơn nghỉ | Given đơn của nhân viên, When mở, Then thấy việc đang phụ trách, tài sản đang giữ, phép còn lại, cam kết đào tạo; có tóm tắt gắn nhãn "AI gợi ý" | Đạt |
-| US-OFB-03 | Là **HR**, tôi muốn hồ sơ offboarding tự lấy danh sách phải thu hồi | Given Sổ cấp phát có laptop, thẻ, 3 tài khoản, vé xe, When tạo hồ sơ, Then có đủ 6 đầu việc thu hồi tương ứng | Đạt |
-| US-OFB-04 | Là **nhân viên nghỉ việc**, tôi muốn có một danh sách rõ ràng các việc phải làm trước ngày cuối | Given hồ sơ đã chốt, When mở, Then thấy việc của mình (bàn giao, hoàn trả, ký), hạn và trạng thái | Đạt |
-| US-OFB-05 | Là **người nhận bàn giao**, tôi muốn xác nhận từng hạng mục | Given danh mục 8 hạng mục, When xác nhận 7 và trả lại 1 kèm lý do, Then bàn giao chưa hoàn tất; quản lý thấy hạng mục còn mở | Đạt |
-| US-OFB-06 | Là **nhân viên IT**, tôi muốn nhận ticket thu hồi có thời điểm rõ ràng | Given LWD 15/01, Then ticket khoá tài khoản có giờ thực hiện cuối ngày 15/01; LWD đổi sang 20/01 thì ticket đổi theo và tôi được báo | Đạt |
-| US-OFB-07 | Là **HR**, tôi muốn được cảnh báo nếu sau LWD còn tài khoản mở | Given LWD đã qua, ticket khoá tài khoản chưa xong, Then cảnh báo HR và trưởng bộ phận IT ngay | Đạt |
-| US-OFB-08 | Là **kế toán**, tôi muốn xác nhận công nợ của người nghỉ việc | Given yêu cầu clearance, When ghi "còn tạm ứng 5.000.000đ" kèm chứng từ, Then khoản này vào đầu vào quyết toán; không trả lời trong hạn thì bị leo thang, không tự thành "không tồn" | Đạt |
-| US-OFB-09 | Là **C&B**, tôi muốn có bảng đầu vào quyết toán đã gom sẵn | Given hồ sơ đủ clearance, Then thấy công đến LWD, phép chưa nghỉ, khoản khấu trừ đã xác nhận; mỗi con số có nguồn; số do code tính | I: cần US-OFB-08 |
-| US-OFB-10 | Là **HR**, tôi muốn theo dõi hạn quyết toán | Given LWD 15/01, Then bảng theo dõi hiện hạn thanh toán (14 ngày làm việc) và cảnh báo khi còn 3 ngày | Đạt |
-| US-OFB-11 | Là **HR**, tôi muốn có giấy tờ nghỉ việc soạn sẵn | Given mẫu "Quyết định chấm dứt HĐLĐ", Then dữ liệu do hệ thống điền; HR sửa, phát hành; theo dõi trạng thái ký và ngày trả giấy tờ gốc | Đạt |
-| US-OFB-12 | Là **HR**, tôi muốn ghi nhận exit interview và xem xu hướng | Given 20 exit interview của một khối, Then có tổng hợp lý do theo nhóm; phòng ban dưới 5 người nghỉ không hiện riêng | Đạt |
-| US-OFB-13 | Là **nhân viên**, tôi muốn rút đơn khi đổi ý | Given đơn đã duyệt, chưa tới LWD, When xin rút và công ty đồng ý, Then hồ sơ huỷ, ticket thu hồi đóng, quyền giữ nguyên | Đạt |
+| US-OFB-01 | As an **employee**, I want to submit a resignation request and know my earliest last working day | Given an indefinite-term contract, When I submit the request on 01/12, Then the system shows the earliest LWD based on the 45-day notice period; if I choose an earlier date, it says "an agreement with the company is required" | Pass |
+| US-OFB-02 | As a **manager**, I want to see the context when I approve a resignation | Given an employee’s request, When I open it, Then I see the work in charge, assets held, remaining leave, and training commitments; with a summary labeled "AI suggestion" | Pass |
+| US-OFB-03 | As **HR**, I want the offboarding case to load the recovery list automatically | Given the Asset ledger has a laptop, a badge, 3 accounts, and a parking pass, When I create the case, Then it has the 6 matching recovery tasks | Pass |
+| US-OFB-04 | As a **leaver**, I want one clear list of what I must do before my last day | Given a finalized case, When I open it, Then I see my tasks (handover, return, signing), their due dates, and statuses | Pass |
+| US-OFB-05 | As a **handover recipient**, I want to confirm each item | Given a list of 8 items, When I confirm 7 and return 1 with a reason, Then the handover is not complete; the manager sees the open item | Pass |
+| US-OFB-06 | As an **IT staff member**, I want recovery tickets with a clear execution time | Given LWD 15/01, Then the account locking ticket is timed for the end of 15/01; when the LWD changes to 20/01, the ticket changes with it and I am notified | Pass |
+| US-OFB-07 | As **HR**, I want an alert if an account is still open after the LWD | Given the LWD has passed and the account locking ticket is not done, Then HR and the IT lead are alerted at once | Pass |
+| US-OFB-08 | As an **accountant**, I want to confirm the leaver’s debts | Given a clearance request, When I record "outstanding advance of 5,000,000 VND" with evidence, Then this item goes into the settlement inputs; no answer by the deadline is escalated and never becomes "none outstanding" | Pass |
+| US-OFB-09 | As **C&B**, I want the settlement inputs already collected in one table | Given a case with full clearance, Then I see attendance up to the LWD, unused leave, and confirmed deductions; every figure has a source; figures are calculated by code | I: needs US-OFB-08 |
+| US-OFB-10 | As **HR**, I want to track the settlement deadline | Given LWD 15/01, Then the tracking board shows the payment deadline (14 working days) and alerts when 3 days are left | Pass |
+| US-OFB-11 | As **HR**, I want leaving documents drafted in advance | Given the template "Labor contract termination decision", Then the system fills in the data; HR edits and issues it; the signing status and the return date of original documents are tracked | Pass |
+| US-OFB-12 | As **HR**, I want to record exit interviews and see trends | Given 20 exit interviews in one division, Then there is a summary of reasons by group; departments with fewer than 5 leavers are not shown separately | Pass |
+| US-OFB-13 | As an **employee**, I want to withdraw my request if I change my mind | Given an approved request before the LWD, When I ask to withdraw and the company agrees, Then the case is canceled, the recovery tickets are closed, and access is unchanged | Pass |
 
-## 8. Checklist mẫu
+## 8. Template checklist
 
-| Mã | Đầu việc | Bên | Hạn (theo LWD) | Loại |
+| Code | Task | Party | Due (by LWD) | Type |
 |---|---|---|---|---|
-| OF-01 | Chỉ định người nhận bàn giao | Quản lý | Trong 3 ngày từ khi duyệt | BB |
-| OF-02 | Lập danh mục bàn giao: việc đang làm, tài liệu, đầu mối, mật khẩu hệ thống dùng chung, quyền quản trị | Nhân viên | LWD-10 | BB |
-| OF-03 | Nhận và xác nhận bàn giao | Người nhận | LWD-2 | BB |
-| OF-04 | Xác nhận bàn giao hoàn tất | Quản lý | LWD-1 | BB |
-| OF-05 | Thu hồi thiết bị làm việc | IT | LWD | BB · Ticket |
-| OF-06 | Khoá tài khoản, email, thu hồi license | IT | LWD (cuối ngày) | BB · Ticket |
-| OF-07 | Chuyển quyền sở hữu tài liệu, nhóm, kho dữ liệu | IT + Quản lý | LWD | BB · Ticket |
-| OF-08 | Thu hồi thẻ nhân viên, thẻ ra vào, vé xe, đồng phục, tủ cá nhân | Hành chính / An ninh | LWD | BB · Ticket |
-| OF-09 | Xác nhận tạm ứng, công nợ | Kế toán | LWD-3 | BB · Ticket |
-| OF-10 | Xác nhận cam kết đào tạo, khoản hoàn trả (nếu có) | L&D | LWD-3 | BB · Ticket |
-| OF-11 | Chốt công, phép chưa nghỉ | C&B | LWD+3 | BB · Ticket |
-| OF-12 | Chốt và trả sổ BHXH, báo giảm lao động | C&B | Theo hạn luật định | BB · Ticket |
-| OF-13 | Phát hành quyết định/thông báo chấm dứt, biên bản bàn giao | HR | LWD | BB |
-| OF-14 | Trả giấy tờ gốc công ty đang giữ; cấp xác nhận công tác nếu được yêu cầu | HR | LWD | BB |
+| OF-01 | Assign the handover recipient | Manager | Within 3 days of approval | BB |
+| OF-02 | Prepare the handover list: current work, documents, contacts, passwords of shared systems, admin rights | Employee | LWD-10 | BB |
+| OF-03 | Receive and confirm the handover | Recipient | LWD-2 | BB |
+| OF-04 | Confirm that the handover is complete | Manager | LWD-1 | BB |
+| OF-05 | Recover work devices | IT | LWD | BB · Ticket |
+| OF-06 | Lock accounts and email, revoke licenses | IT | LWD (end of day) | BB · Ticket |
+| OF-07 | Transfer ownership of documents, groups, and data stores | IT + Manager | LWD | BB · Ticket |
+| OF-08 | Recover the employee badge, access card, parking pass, uniform, and locker | Administration / Security | LWD | BB · Ticket |
+| OF-09 | Confirm advances and debts | Accounting | LWD-3 | BB · Ticket |
+| OF-10 | Confirm training commitments and repayments (if any) | L&D | LWD-3 | BB · Ticket |
+| OF-11 | Finalize attendance and unused leave | C&B | LWD+3 | BB · Ticket |
+| OF-12 | Finalize and return the social insurance book, report the labor decrease | C&B | By the legal deadline | BB · Ticket |
+| OF-13 | Issue the termination decision/notice and the handover minutes | HR | LWD | BB |
+| OF-14 | Return original documents held by the company; issue an employment confirmation on request | HR | LWD | BB |
 | OF-15 | Exit interview | HR | LWD-3 | TC |
-| OF-16 | Thông báo cho team và đối tác liên quan | Quản lý / HR | LWD-5 | TC |
-| OF-17 | Chuyển đầu vào quyết toán sang Payroll | C&B | Trong hạn luật định | BB |
-| OF-18 | Đóng hồ sơ | HR | Sau OF-17 | BB |
+| OF-16 | Notify the team and related partners | Manager / HR | LWD-5 | TC |
+| OF-17 | Transfer the settlement inputs to Payroll | C&B | Within the legal deadline | BB |
+| OF-18 | Close the case | HR | After OF-17 | BB |
 
-## 9. Trạng thái
+## 9. Statuses
 
-**Hồ sơ offboarding:** Chờ duyệt → Đang bàn giao → Chờ quyết toán → Đã đóng. Nhánh phụ: Đã huỷ (rút đơn), Đóng có tồn đọng.
+**Offboarding case:** Pending approval → Handover in progress → Awaiting settlement → Closed. Side branches: Canceled (withdrawal), Closed with open items.
 
-## 10. Phân quyền
+## 10. Permissions
 
-| Chức năng | Nhân viên nghỉ | Quản lý | Người nhận | HR | C&B | Back-office / Kế toán | AI-Agent |
+| Function | Leaver | Manager | Recipient | HR | C&B | Back-office / Accounting | AI-Agent |
 |---|---|---|---|---|---|---|---|
-| Gửi, rút đơn | Own | — | — | Tạo thay (có căn cứ) | — | — | — |
-| Duyệt đơn | — | Step | — | Step | — | — | **Không** |
-| Xem hồ sơ offboarding | Việc của mình | Nhân viên của mình | Phần bàn giao | All | Phần C&B | Ticket của mình | Theo quyền người dùng |
-| Xác nhận bàn giao | Lập | Xác nhận cuối | Xác nhận hạng mục | Xem | — | — | Tóm tắt |
-| Xác nhận clearance | — | — | — | Xem | ✓ | ✓ | **Không** |
-| Xem đầu vào quyết toán | Phần của mình (sau khi chốt) | — | — | Xem | ✓ | — | Chỉ giải thích |
-| Xem lý do nghỉ, exit interview | Own | Lý do trên đơn | — | ✓ | — | — | Chỉ tổng hợp ẩn danh |
+| Submit, withdraw a request | Own | — | — | Create on behalf (with grounds) | — | — | — |
+| Approve a request | — | Step | — | Step | — | — | **No** |
+| View the offboarding case | Own tasks | Own employees | Handover part | All | C&B part | Own tickets | By the user’s permissions |
+| Confirm the handover | Prepare | Final confirmation | Confirm items | View | — | — | Summarize |
+| Confirm clearance | — | — | — | View | ✓ | ✓ | **No** |
+| View settlement inputs | Own part (after finalization) | — | — | View | ✓ | — | Explain only |
+| View the reason for leaving, exit interview | Own | Reason on the request | — | ✓ | — | — | Anonymous aggregate only |
 
-Quản lý **không** xem nội dung exit interview của nhân viên mình.
+Managers do **not** see the exit interview content of their own employees.

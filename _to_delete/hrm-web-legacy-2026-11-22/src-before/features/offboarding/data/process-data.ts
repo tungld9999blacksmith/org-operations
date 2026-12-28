@@ -2,56 +2,56 @@ import type { LibraryItem, Member, Outcome, Person, PrepTask, Process, Step, Var
 import { addWorkingDays, normalize } from "@/lib/dates"
 import { uid } from "@/lib/store"
 
-/** Dữ liệu mẫu chuyển từ prototype offboarding hr.html ver-2. */
+/** Sample data ported from the offboarding prototype hr.html ver-2. */
 
-export const LEAVER = "Người nghỉ"
+export const LEAVER = "Person on leave"
 export const HR_NAME = "Mai Phương"
 
-export const DEPTS = ["Phòng Nhân sự", "Phòng Kế toán", "Phòng Phát triển phần mềm", "Phòng Hạ tầng", "Phòng Kiểm thử", "Phòng Kinh doanh", "Phòng Vận hành"]
-export const OWNER_DEPTS = ["Phòng Nhân sự", "Quản lý trực tiếp", "IT", "Hành chính", "An ninh", "Kế toán", "L&D", "C&B", "Pháp chế"]
+export const DEPTS = ["Human Resources", "Accounting", "Software Development", "Infrastructure", "Quality Assurance", "Sales", "Operations"]
+export const OWNER_DEPTS = ["Human Resources", "Direct manager", "IT", "Administration", "An ninh", "Accounting", "L&D", "C&B", "Legal"]
 
 export const MEMBERS: Member[] = (
   [
-    ["Mai Phương", "Phòng Nhân sự", "HRBP"],
-    ["Ngô Thị Lan Anh", "Phòng Nhân sự", "HRBP"],
-    ["Phạm Minh Khoa", "IT", "Hỗ trợ kỹ thuật"],
-    ["Đinh Công Sơn", "IT", "Hỗ trợ kỹ thuật"],
-    ["Vũ Thị Hằng", "IT", "Quản trị hệ thống"],
-    ["Nguyễn Thị Hoa", "Hành chính", "Hành chính"],
-    ["Lương Văn Tú", "Hành chính", "Hành chính"],
-    ["Trịnh Văn Hải", "An ninh", "Trưởng ca an ninh"],
-    ["Đỗ Thị Thanh", "Kế toán", "Kế toán công nợ"],
-    ["Bùi Quang Huy", "Kế toán", "Kế toán trưởng"],
-    ["Trần Quốc Việt", "L&D", "Chuyên viên đào tạo"],
+    ["Mai Phương", "Human Resources", "HRBP"],
+    ["Ngô Thị Lan Anh", "Human Resources", "HRBP"],
+    ["Phạm Minh Khoa", "IT", "Technical Support"],
+    ["Đinh Công Sơn", "IT", "Technical Support"],
+    ["Vũ Thị Hằng", "IT", "System Administrator"],
+    ["Nguyễn Thị Hoa", "Administration", "Administration"],
+    ["Lương Văn Tú", "Administration", "Administration"],
+    ["Trịnh Văn Hải", "An ninh", "Security Shift Lead"],
+    ["Đỗ Thị Thanh", "Accounting", "Accounts receivable accountant"],
+    ["Bùi Quang Huy", "Accounting", "Chief Accountant"],
+    ["Trần Quốc Việt", "L&D", "Training Specialist"],
     ["Lê Thanh Mai", "C&B", "C&B"],
     ["Hoàng Mỹ Linh", "C&B", "C&B"],
-    ["Nguyễn Hải Yến", "Pháp chế", "Chuyên viên pháp chế"],
+    ["Nguyễn Hải Yến", "Legal", "Legal Specialist"],
   ] as const
 ).map(([name, dept, role]) => ({ name, dept, role }))
 
 export const BUSY: Record<string, string> = {
-  "Lê Thanh Mai": "Nghỉ phép 11/12 – 15/12",
-  "Phạm Minh Khoa": "Bận 09:00 – 11:00 · triển khai hệ thống",
-  "Đỗ Thị Thanh": "Bận chốt sổ ngày 12/12",
+  "Lê Thanh Mai": "On leave 11/12 – 15/12",
+  "Phạm Minh Khoa": "Busy 09:00 – 11:00 · system deployment",
+  "Đỗ Thị Thanh": "Busy with month-end closing on 12/12",
 }
 
 export const REASONS = [
-  "Nhân viên xin nghỉ",
-  "Hết hạn hợp đồng, không gia hạn",
-  "Không đạt thử việc",
-  "Thoả thuận chấm dứt",
-  "Công ty đơn phương chấm dứt, cắt giảm",
-  "Nghỉ hưu",
-  "Chuyển sang pháp nhân khác",
-  "Tự ý bỏ việc",
+  "Employee resignation",
+  "Contract expired, not renewed",
+  "Probation not passed",
+  "Mutual termination",
+  "Unilateral termination by the company, downsizing",
+  "Retirement",
+  "Transfer to another legal entity",
+  "Job abandonment",
 ]
-export const CONTRACTS = ["HĐ không xác định thời hạn", "HĐ xác định thời hạn 12–36 tháng", "HĐ dưới 12 tháng", "Thử việc"]
-/** Thời hạn báo trước theo loại hợp đồng (BR-OFB-01): [số ngày, "cal" ngày lịch | "biz" ngày làm việc]. */
+export const CONTRACTS = ["Indefinite-term contract", "Fixed-term contract, 12–36 months", "Contract under 12 months", "Probation"]
+/** Notice period by contract type (BR-OFB-01): [number of days, "cal" calendar days | "biz" working days]. */
 export const NOTICE: Record<string, [number, "cal" | "biz"]> = {
-  "HĐ không xác định thời hạn": [45, "cal"],
-  "HĐ xác định thời hạn 12–36 tháng": [30, "cal"],
-  "HĐ dưới 12 tháng": [3, "biz"],
-  "Thử việc": [0, "cal"],
+  "Indefinite-term contract": [45, "cal"],
+  "Fixed-term contract, 12–36 months": [30, "cal"],
+  "Contract under 12 months": [3, "biz"],
+  "Probation": [0, "cal"],
 }
 export function earliestLWD(submit: Date, contract: string): Date {
   const [n, k] = NOTICE[contract] ?? [45, "cal"]
@@ -65,118 +65,118 @@ const sel = (key: string, label: string, options: string[]) => ({ key, label, ki
 const txt = (key: string, label: string) => ({ key, label, kind: "text" as const })
 
 export const VARIANTS: Record<string, VariantDef> = {
-  ho: { label: "Bàn giao công việc theo người", columns: [txt("recv", "Người nhận bàn giao"), txt("items", "Hạng mục chính")], defaultValue: (c, p) => (c === "recv" ? p.extra?.recv || "Chưa chỉ định" : p.extra?.items || "Chưa lập danh mục") },
-  debt: { label: "Clearance theo người", columns: [txt("debt", "Khoản tồn do bộ phận ghi")], defaultValue: (_c, p) => p.extra?.debt || "Chưa xác nhận" },
+  ho: { label: "Work handover per person", columns: [txt("recv", "Handover recipient"), txt("items", "Main items")], defaultValue: (c, p) => (c === "recv" ? p.extra?.recv || "Not assigned" : p.extra?.items || "List not created") },
+  debt: { label: "Clearance per person", columns: [txt("debt", "Outstanding items recorded by departments")], defaultValue: (_c, p) => p.extra?.debt || "Not confirmed" },
   asset: {
-    label: "Thiết bị thu hồi theo người (Sổ cấp phát)",
-    columns: [txt("dev", "Thiết bị"), sel("cond", "Tình trạng khi nhận lại", ["Chưa kiểm tra", "Tốt", "Hỏng, chuyển Kế toán", "Thiếu, chuyển Kế toán"])],
-    defaultValue: (c, p) => (c === "dev" ? p.extra?.dev || (/ky su|devops/.test(normalize(p.title)) ? "Laptop kỹ sư 32GB" : "Laptop văn phòng 16GB") : "Chưa kiểm tra"),
+    label: "Devices to recover per person (asset ledger)",
+    columns: [txt("dev", "Device"), sel("cond", "Condition on return", ["Not checked", "Good", "Damaged, forwarded to Accounting", "Missing, forwarded to Accounting"])],
+    defaultValue: (c, p) => (c === "dev" ? p.extra?.dev || (/ky su|devops/.test(normalize(p.title)) ? "Engineering laptop 32GB" : "Office laptop 16GB") : "Not checked"),
   },
-  hc: { label: "Thu hồi hậu cần theo người", columns: [txt("card", "Thẻ, vé xe"), txt("uni", "Đồng phục, tủ cá nhân")], defaultValue: (c, p) => (c === "card" ? p.extra?.card || "Thẻ nhân viên, vé xe máy" : p.extra?.uni || "Đồng phục, tủ cá nhân") },
+  hc: { label: "Logistics recovery per person", columns: [txt("card", "Badge, parking pass"), txt("uni", "Uniform, personal locker")], defaultValue: (c, p) => (c === "card" ? p.extra?.card || "Employee badge, motorbike parking pass" : p.extra?.uni || "Uniform, personal locker") },
   acc: {
-    label: "Tài khoản, quyền cần khoá theo người",
-    columns: [txt("acc", "Tài khoản, license"), sel("fwd", "Chuyển tiếp email", ["Không", "30 ngày, quản lý đề nghị", "60 ngày, quản lý đề nghị"])],
+    label: "Accounts and access to lock per person",
+    columns: [txt("acc", "Accounts, licenses"), sel("fwd", "Email forwarding", ["No", "30 days, requested by the manager", "60 days, requested by the manager"])],
     defaultValue: (c, p) =>
       c === "fwd"
-        ? p.extra?.fwd || "Không"
-        : p.extra?.acc || (/Phát triển/.test(p.dept) ? "Email, GitLab, Jira, VPN" : /Hạ tầng/.test(p.dept) ? "Email, quyền quản trị máy chủ, VPN" : /Kế toán/.test(p.dept) ? "Email, MISA" : "Email, Office 365"),
+        ? p.extra?.fwd || "No"
+        : p.extra?.acc || (/Development/.test(p.dept) ? "Email, GitLab, Jira, VPN" : /Infrastructure/.test(p.dept) ? "Email, server admin rights, VPN" : /Accounting/.test(p.dept) ? "Email, MISA" : "Email, Office 365"),
   },
 }
 
 export const LIBRARY = (): LibraryItem[] => [
-  { id: "d-resign", name: "Đơn nghỉ việc đã duyệt.pdf", type: "PDF", source: "Đơn nghỉ việc · đã duyệt 05/11/2026" },
-  { id: "d-asset", name: "Sổ cấp phát (trích xuất).xlsx", type: "XLS", source: "Sổ cấp phát" },
-  { id: "d-handover", name: "Mẫu biên bản bàn giao công việc.docx", type: "DOC", source: "Mẫu của Phòng Nhân sự" },
-  { id: "d-decision", name: "Mẫu quyết định chấm dứt HĐLĐ.docx", type: "DOC", source: "Mẫu của C&B" },
-  { id: "d-exit", name: "Bộ câu hỏi exit interview 2026.pdf", type: "PDF", source: "SharePoint · Offboarding" },
-  { id: "d-policy", name: "Quy chế tài sản, bồi thường.pdf", type: "PDF", source: "Tải lên 10/11/2026" },
-  { id: "d-folder", name: "Thư mục Offboarding 2026", type: "LINK", source: "SharePoint" },
+  { id: "d-resign", name: "Approved resignation request.pdf", type: "PDF", source: "Resignation request · approved 05/11/2026" },
+  { id: "d-asset", name: "Asset ledger (extract).xlsx", type: "XLS", source: "Asset ledger" },
+  { id: "d-handover", name: "Work handover minutes template.docx", type: "DOC", source: "Human Resources template" },
+  { id: "d-decision", name: "Contract termination decision template.docx", type: "DOC", source: "C&B template" },
+  { id: "d-exit", name: "Exit interview questions 2026.pdf", type: "PDF", source: "SharePoint · Offboarding" },
+  { id: "d-policy", name: "Asset and compensation policy.pdf", type: "PDF", source: "Uploaded 10/11/2026" },
+  { id: "d-folder", name: "Offboarding 2026 folder", type: "LINK", source: "SharePoint" },
 ]
 
 const OUTCOME_TEMPLATES: [RegExp, [string, string][]][] = [
-  [/^ho so nguoi nghi/, [["Đủ lý do nghỉ, loại hợp đồng, quản lý; LWD đã chốt", HR_NAME]]],
-  [/^phap che/, [["Rà soát căn cứ, ý kiến bằng văn bản", "Pháp chế"]]],
-  [/^thong bao nghi viec/, [["Gửi thông báo tới team và các bên", HR_NAME], ["Thống nhất lịch bàn giao", "Quản lý trực tiếp"]]],
-  [/huu tri/, [["Hoàn tất hồ sơ hưởng lương hưu", "C&B"], ["Nộp giấy tờ cá nhân", LEAVER]]],
-  [/lap danh muc ban giao/, [["Chỉ định người nhận bàn giao", "Quản lý trực tiếp"], ["Lập danh mục: việc, tài liệu, đầu mối, quyền quản trị", LEAVER]]],
-  [/tam ung/, [["Xác nhận không tồn, hoặc ghi khoản tồn kèm chứng từ", "Kế toán"]]],
-  [/cam ket dao tao/, [["Xác nhận cam kết đào tạo còn hiệu lực hoặc không có", "L&D"]]],
-  [/^exit interview/, [["Phỏng vấn, ghi nhận (chỉ tổng hợp ẩn danh)", HR_NAME], ["Tham gia hoặc từ chối", LEAVER]]],
-  [/^xac nhan ban giao/, [["Người nhận xác nhận từng hạng mục", "Quản lý trực tiếp"], ["Quản lý xác nhận bàn giao hoàn tất", "Quản lý trực tiếp"]]],
-  [/^hoan tra thiet bi/, [["Nhận lại thiết bị, ghi tình trạng", "IT"], ["Cập nhật Sổ cấp phát", "IT"], ["Bàn giao thiết bị, nhận biên bản", LEAVER]]],
-  [/^thu hoi the/, [["Thu thẻ nhân viên, thẻ ra vào", "Hành chính"], ["Huỷ vé xe tháng", "Hành chính"], ["Nhận lại đồng phục, tủ cá nhân", "Hành chính"]]],
-  [/^ky bien ban/, [["Phát hành quyết định chấm dứt HĐLĐ", "C&B"], ["Ký biên bản bàn giao, nhận quyết định", LEAVER]]],
-  [/^khoa tai khoan/, [["Khoá email, tài khoản hệ thống cuối ngày LWD", "IT"], ["Thu hồi license", "IT"], ["Chuyển quyền sở hữu tài liệu, nhóm cho quản lý", "IT"]]],
-  [/chuyen tiep email/, [["Bật chuyển tiếp có thời hạn, ghi log", "IT"]]],
-  [/phap nhan moi/, [["Chốt tài sản, tài khoản được giữ lại", HR_NAME], ["Gửi hồ sơ sang HR pháp nhân mới", HR_NAME]]],
-  [/quyet toan/, [["Gom công đến LWD, phép chưa nghỉ, khoản khấu trừ đã xác nhận", "C&B"], ["Chuyển Payroll", "C&B"]]],
-  [/^thanh toan/, [["Thanh toán trong 14 ngày làm việc (BR-OFB-10)", "C&B"], ["Trả sổ BHXH đã xác nhận, giấy tờ gốc", "C&B"], ["Nhận giấy tờ", LEAVER]]],
+  [/^ho so nguoi nghi/, [["Reason for leaving, contract type and manager complete; LWD confirmed", HR_NAME]]],
+  [/^phap che/, [["Review the legal basis, written opinion", "Legal"]]],
+  [/^thong bao nghi viec/, [["Send the announcement to the team and other parties", HR_NAME], ["Agree on the handover schedule", "Direct manager"]]],
+  [/huu tri/, [["Complete the pension file", "C&B"], ["Submit personal documents", LEAVER]]],
+  [/lap danh muc ban giao/, [["Assign the handover recipient", "Direct manager"], ["Create the list: tasks, documents, contacts, admin rights", LEAVER]]],
+  [/tam ung/, [["Confirm clear, or record outstanding items with documents", "Accounting"]]],
+  [/cam ket dao tao/, [["Confirm whether a training commitment is in effect", "L&D"]]],
+  [/^exit interview/, [["Interview and record (anonymous aggregation only)", HR_NAME], ["Attend or decline", LEAVER]]],
+  [/^xac nhan ban giao/, [["Recipient confirms each item", "Direct manager"], ["Manager confirms the handover is complete", "Direct manager"]]],
+  [/^hoan tra thiet bi/, [["Take back devices, record their condition", "IT"], ["Update the asset ledger", "IT"], ["Hand over devices, receive the minutes", LEAVER]]],
+  [/^thu hoi the/, [["Collect employee badge and access card", "Administration"], ["Cancel the monthly parking pass", "Administration"], ["Take back uniform and personal locker", "Administration"]]],
+  [/^ky bien ban/, [["Issue the contract termination decision", "C&B"], ["Sign the handover minutes, receive the decision", LEAVER]]],
+  [/^khoa tai khoan/, [["Lock email and system accounts at the end of the LWD", "IT"], ["Revoke licenses", "IT"], ["Transfer ownership of documents and groups to the manager", "IT"]]],
+  [/chuyen tiep email/, [["Turn on time-limited forwarding, write a log", "IT"]]],
+  [/phap nhan moi/, [["Finalize the assets and accounts to keep", HR_NAME], ["Send the case to HR of the new legal entity", HR_NAME]]],
+  [/quyet toan/, [["Collect attendance up to the LWD, unused leave and confirmed deductions", "C&B"], ["Send to Payroll", "C&B"]]],
+  [/^thanh toan/, [["Pay within 14 working days (BR-OFB-10)", "C&B"], ["Return the confirmed social insurance book and original documents", "C&B"], ["Receive documents", LEAVER]]],
 ]
 
 export function outcomesFor(title: string, fallbackOwner: string): Outcome[] {
   const t = normalize(title)
   const hit = OUTCOME_TEMPLATES.find(([re]) => re.test(t))
-  const list = hit ? hit[1] : [[`Hoàn thành: ${title}`, fallbackOwner], ["Xác nhận đã hoàn tất phần của mình", LEAVER]]
+  const list = hit ? hit[1] : [[`Complete: ${title}`, fallbackOwner], ["Confirm that your part is done", LEAVER]]
   return list.map(([text, who]) => ({ id: uid("o"), text, who, done: null, acks: {} }))
 }
 
 type StepSeed = Omit<Step, "id" | "values" | "outcomes" | "end" | "deadlineOnly" | "variant" | "docs"> & { id?: string; end?: string; deadlineOnly?: boolean; variant?: string | null; docs?: string[] }
 export const step = (s: StepSeed): Step => {
   const full: Step = { end: "", deadlineOnly: false, variant: null, docs: [], ...s, id: s.id ?? uid("s"), values: {}, outcomes: [] }
-  full.outcomes = outcomesFor(full.kind === "people" ? "Hồ sơ người nghỉ" : full.title, full.owner?.person || full.owner?.dept || HR_NAME)
+  full.outcomes = outcomesFor(full.kind === "people" ? "Leaver profiles" : full.title, full.owner?.person || full.owner?.dept || HR_NAME)
   return full
 }
 const dept = (d: string, demo: boolean, demoState: "none" | "sent", person: string) => (demo ? { mode: "dept" as const, dept: d, state: demoState } : { mode: "dept" as const, dept: d, state: "deptAssigned" as const, person })
 
-/** Chặng mẫu theo lý do nghỉ (tplSteps của prototype; BR-OFB-02, 06). */
+/** Template steps by reason for leaving (tplSteps of the prototype; BR-OFB-02, 06). */
 export function templateSteps(demo: boolean, reason: string): Step[] {
   const S: Step[] = [
-    step({ id: uid("s-people"), kind: "people", title: "Hồ sơ người nghỉ", offset: -15, start: "", place: "", personAction: "", owner: null }),
-    step({ title: "Thông báo nghỉ việc tới team và các bên", offset: -10, start: "09:00", place: "Email nội bộ", personAction: "Thống nhất lịch bàn giao với quản lý", owner: { mode: "person", dept: "Phòng Nhân sự", person: HR_NAME, state: "accepted" } }),
-    step({ title: "Chỉ định người nhận, lập danh mục bàn giao", offset: -8, start: "17:00", deadlineOnly: true, place: "Tại phòng ban", personAction: "Lập danh mục việc đang làm, tài liệu, đầu mối, mật khẩu dùng chung, quyền quản trị", owner: dept("Quản lý trực tiếp", demo, "sent", "Quản lý trực tiếp"), docs: ["d-handover"], variant: "ho" }),
-    step({ title: "Clearance: tạm ứng, công nợ", offset: -3, start: "17:00", deadlineOnly: true, place: "Phòng Kế toán, tầng 4 Toà A", personAction: "Hoàn ứng hoặc nộp chứng từ còn thiếu", owner: dept("Kế toán", demo, "none", "Đỗ Thị Thanh"), variant: "debt" }),
-    step({ title: "Clearance: cam kết đào tạo", offset: -3, start: "17:00", deadlineOnly: true, place: "L&D", personAction: "Không cần làm gì nếu không có cam kết đào tạo", owner: dept("L&D", demo, "none", "Trần Quốc Việt") }),
-    step({ title: "Exit interview", offset: -2, start: "14:00", end: "14:45", place: "Phòng Lan, tầng 3 Toà A", personAction: "Tham gia trao đổi; có thể từ chối, không ảnh hưởng thủ tục", owner: { mode: "person", dept: "Phòng Nhân sự", person: HR_NAME, state: "accepted" }, docs: ["d-exit"] }),
-    step({ title: "Xác nhận bàn giao hoàn tất", offset: -1, start: "17:00", deadlineOnly: true, place: "Tại phòng ban", personAction: "Cùng người nhận rà từng hạng mục", owner: dept("Quản lý trực tiếp", demo, "sent", "Quản lý trực tiếp"), docs: ["d-handover"], variant: "ho" }),
-    step({ title: "Hoàn trả thiết bị", offset: 0, start: "10:00", end: "10:30", place: "Phòng IT, tầng 5 Toà A", personAction: "Sao lưu dữ liệu cá nhân, mang thiết bị và sạc", owner: dept("IT", demo, "none", "Đinh Công Sơn"), docs: ["d-asset"], variant: "asset" }),
-    step({ title: "Thu hồi thẻ, vé xe, đồng phục, tủ cá nhân", offset: 0, start: "11:00", end: "11:30", place: "Hành chính, tầng 1 Toà A", personAction: "Dọn tủ cá nhân, mang thẻ và vé xe", owner: dept("Hành chính", demo, "sent", "Nguyễn Thị Hoa"), variant: "hc" }),
+    step({ id: uid("s-people"), kind: "people", title: "Leaver profiles", offset: -15, start: "", place: "", personAction: "", owner: null }),
+    step({ title: "Announce the departure to the team and other parties", offset: -10, start: "09:00", place: "Internal email", personAction: "Agree on the handover schedule with the manager", owner: { mode: "person", dept: "Human Resources", person: HR_NAME, state: "accepted" } }),
+    step({ title: "Assign recipients, create the handover list", offset: -8, start: "17:00", deadlineOnly: true, place: "In the department", personAction: "List current tasks, documents, contacts, shared passwords and admin rights", owner: dept("Direct manager", demo, "sent", "Direct manager"), docs: ["d-handover"], variant: "ho" }),
+    step({ title: "Clearance: advances, debts", offset: -3, start: "17:00", deadlineOnly: true, place: "Accounting, floor 4, Building A", personAction: "Repay the advance or submit missing documents", owner: dept("Accounting", demo, "none", "Đỗ Thị Thanh"), variant: "debt" }),
+    step({ title: "Clearance: training commitments", offset: -3, start: "17:00", deadlineOnly: true, place: "L&D", personAction: "Nothing to do if you have no training commitment", owner: dept("L&D", demo, "none", "Trần Quốc Việt") }),
+    step({ title: "Exit interview", offset: -2, start: "14:00", end: "14:45", place: "Lan Room, floor 3, Building A", personAction: "Join the conversation; you can decline without affecting your offboarding", owner: { mode: "person", dept: "Human Resources", person: HR_NAME, state: "accepted" }, docs: ["d-exit"] }),
+    step({ title: "Confirm the handover is complete", offset: -1, start: "17:00", deadlineOnly: true, place: "In the department", personAction: "Review each item with the recipient", owner: dept("Direct manager", demo, "sent", "Direct manager"), docs: ["d-handover"], variant: "ho" }),
+    step({ title: "Return devices", offset: 0, start: "10:00", end: "10:30", place: "IT Department, floor 5, Building A", personAction: "Back up personal data, bring the devices and charger", owner: dept("IT", demo, "none", "Đinh Công Sơn"), docs: ["d-asset"], variant: "asset" }),
+    step({ title: "Collect badge, parking pass, uniform and personal locker", offset: 0, start: "11:00", end: "11:30", place: "Administration, floor 1, Building A", personAction: "Clear the personal locker, bring the badge and parking pass", owner: dept("Administration", demo, "sent", "Nguyễn Thị Hoa"), variant: "hc" }),
     step({
-      title: "Ký biên bản bàn giao, nhận quyết định chấm dứt",
+      title: "Sign the handover minutes, receive the termination decision",
       offset: 0,
       start: "15:00",
       end: "15:30",
-      place: "Phòng Nhân sự, tầng 4 Toà A",
-      personAction: "Đọc và ký; nhận bản sao quyết định",
-      owner: demo ? { mode: "person", dept: "C&B", person: "Lê Thanh Mai", state: "declined", reason: "Nghỉ phép 11/12 – 15/12" } : { mode: "person", dept: "C&B", person: "Hoàng Mỹ Linh", state: "accepted" },
+      place: "Human Resources, floor 4, Building A",
+      personAction: "Read and sign; receive a copy of the decision",
+      owner: demo ? { mode: "person", dept: "C&B", person: "Lê Thanh Mai", state: "declined", reason: "On leave 11/12 – 15/12" } : { mode: "person", dept: "C&B", person: "Hoàng Mỹ Linh", state: "accepted" },
       docs: ["d-decision"],
     }),
-    step({ title: "Khoá tài khoản, email, thu hồi license", offset: 0, start: "17:30", deadlineOnly: true, place: "Hệ thống IT", personAction: "Chuyển tài liệu cá nhân ra ngoài trước 17:00", owner: { mode: "person", dept: "IT", person: "Vũ Thị Hằng", state: demo ? "pending" : "accepted" }, variant: "acc" }),
-    step({ title: "Gom đầu vào quyết toán, chốt BHXH", offset: 5, start: "17:00", deadlineOnly: true, place: "C&B", personAction: "Xem bảng quyết toán trên cổng, phản hồi nếu có sai lệch", owner: dept("C&B", demo, "none", "Hoàng Mỹ Linh") }),
-    step({ title: "Thanh toán, trả giấy tờ gốc, xác nhận BHXH", offset: 14, start: "17:00", deadlineOnly: true, place: "Phòng Nhân sự, tầng 4 Toà A", personAction: "Nhận sổ BHXH đã xác nhận và giấy tờ gốc", owner: { mode: "person", dept: "C&B", person: "Hoàng Mỹ Linh", state: demo ? "none" : "accepted" } }),
+    step({ title: "Lock accounts and email, revoke licenses", offset: 0, start: "17:30", deadlineOnly: true, place: "IT systems", personAction: "Move personal files out before 17:00", owner: { mode: "person", dept: "IT", person: "Vũ Thị Hằng", state: demo ? "pending" : "accepted" }, variant: "acc" }),
+    step({ title: "Collect settlement input, finalize social insurance", offset: 5, start: "17:00", deadlineOnly: true, place: "C&B", personAction: "Review the settlement statement in the portal and report any errors", owner: dept("C&B", demo, "none", "Hoàng Mỹ Linh") }),
+    step({ title: "Pay, return original documents, confirm social insurance", offset: 14, start: "17:00", deadlineOnly: true, place: "Human Resources, floor 4, Building A", personAction: "Receive the confirmed social insurance book and original documents", owner: { mode: "person", dept: "C&B", person: "Hoàng Mỹ Linh", state: demo ? "none" : "accepted" } }),
   ]
-  if (reason === "Nghỉ hưu")
-    S.splice(2, 0, step({ title: "Thủ tục hưu trí với BHXH", offset: -5, start: "17:00", deadlineOnly: true, place: "C&B", personAction: "Nộp giấy tờ cá nhân cho thủ tục hưởng lương hưu", owner: { mode: "dept", dept: "C&B", state: "none" } }))
-  if (reason === "Công ty đơn phương chấm dứt, cắt giảm")
-    S.splice(1, 0, step({ title: "Pháp chế rà soát căn cứ chấm dứt", offset: -15, start: "17:00", deadlineOnly: true, place: "Pháp chế", personAction: "", owner: { mode: "dept", dept: "Pháp chế", state: "none" }, docs: ["d-decision"] }))
-  if (reason === "Chuyển sang pháp nhân khác")
-    S.splice(S.length - 2, 0, step({ title: "Bàn giao sang pháp nhân mới, giữ tài sản theo thoả thuận", offset: 0, start: "16:00", end: "16:30", place: "Phòng Nhân sự, tầng 4 Toà A", personAction: "Nhận lịch onboarding bên pháp nhân mới", owner: { mode: "person", dept: "Phòng Nhân sự", person: HR_NAME, state: "none" } }))
-  if (reason === "Tự ý bỏ việc") {
-    const k = S.find((x) => /^Khoá tài khoản/.test(x.title))!
+  if (reason === "Retirement")
+    S.splice(2, 0, step({ title: "Retirement procedure with the social insurance agency", offset: -5, start: "17:00", deadlineOnly: true, place: "C&B", personAction: "Submit personal documents for the pension procedure", owner: { mode: "dept", dept: "C&B", state: "none" } }))
+  if (reason === "Unilateral termination by the company, downsizing")
+    S.splice(1, 0, step({ title: "Legal reviews the basis for termination", offset: -15, start: "17:00", deadlineOnly: true, place: "Legal", personAction: "", owner: { mode: "dept", dept: "Legal", state: "none" }, docs: ["d-decision"] }))
+  if (reason === "Transfer to another legal entity")
+    S.splice(S.length - 2, 0, step({ title: "Hand over to the new legal entity, keep assets as agreed", offset: 0, start: "16:00", end: "16:30", place: "Human Resources, floor 4, Building A", personAction: "Receive the onboarding schedule from the new legal entity", owner: { mode: "person", dept: "Human Resources", person: HR_NAME, state: "none" } }))
+  if (reason === "Job abandonment") {
+    const k = S.find((x) => /^Lock accounts/.test(x.title))!
     k.offset = -15
-    k.personAction = "Thu hồi quyền ngay khi xác nhận bỏ việc (BR-OFB-06)"
+    k.personAction = "Revoke access as soon as job abandonment is confirmed (BR-OFB-06)"
   }
   return S
 }
 
 const PREP: [string, boolean, string, number][] = [
-  ["Xác nhận đơn đã duyệt, chốt LWD", true, HR_NAME, -10],
-  ["Trích Sổ cấp phát: thiết bị, thẻ, tài khoản", true, HR_NAME, -8],
-  ["Soạn nháp quyết định chấm dứt HĐLĐ", false, "C&B", -10],
-  ["Đối chiếu số ngày phép còn lại", false, "C&B", -5],
-  ["Hỏi quản lý có cần giữ chuyển tiếp email", true, HR_NAME, -12],
-  ["Chuẩn bị bộ câu hỏi exit interview", false, HR_NAME, -5],
-  ["Kiểm tra tài sản ngoài Sổ cấp phát", false, "Quản lý trực tiếp", -3],
-  ["Lập danh mục việc đang làm", false, LEAVER, -1],
+  ["Confirm the approved request, finalize the LWD", true, HR_NAME, -10],
+  ["Extract the asset ledger: devices, badge, accounts", true, HR_NAME, -8],
+  ["Draft the contract termination decision", false, "C&B", -10],
+  ["Reconcile the remaining leave days", false, "C&B", -5],
+  ["Ask the manager whether email forwarding is needed", true, HR_NAME, -12],
+  ["Prepare the exit interview questions", false, HR_NAME, -5],
+  ["Check for assets outside the asset ledger", false, "Direct manager", -3],
+  ["List current tasks", false, LEAVER, -1],
 ]
 export const prepTasks = (allDone: boolean): PrepTask[] => PREP.map(([text, done, who, offset]) => ({ id: uid("c"), text, done: allDone || done, who, offset, stepId: null, notes: [], docs: [] }))
 
@@ -186,41 +186,41 @@ export type OfbProcessSeed = Omit<Process, "steps" | "prep" | "library" | "expor
 export const PROCESS_SEEDS: OfbProcessSeed[] = [
   {
     id: "OFB-2612-001",
-    name: "Nghỉ việc · Lê Văn Đức",
+    name: "Resignation · Lê Văn Đức",
     type: "single",
-    reason: "Nhân viên xin nghỉ",
+    reason: "Employee resignation",
     anchorDate: "2026-12-15",
     status: "draft",
     updatedAt: "17/11/2026 16:40",
     demo: true,
     people: [
-      person("Lê Văn Đức", "Kỹ sư phần mềm", "Phòng Phát triển phần mềm", "Trần Thị Bình", "Đơn nghỉ việc", {
-        reason: "Nhân viên xin nghỉ",
-        contract: "HĐ không xác định thời hạn",
+      person("Lê Văn Đức", "Software engineer", "Software Development", "Trần Thị Bình", "Resignation request", {
+        reason: "Employee resignation",
+        contract: "Indefinite-term contract",
         submit: "2026-10-30",
         leave: "4,5",
-        dev: 'Laptop kỹ sư 32GB (TS-0412), màn hình 27" (TS-0977)',
-        acc: "Email, GitLab (maintainer), Jira, VPN, tài khoản dịch vụ CI",
-        fwd: "30 ngày, quản lý đề nghị",
+        dev: 'Engineering laptop 32GB (TS-0412), monitor 27" (TS-0977)',
+        acc: "Email, GitLab (maintainer), Jira, VPN, CI service account",
+        fwd: "30 days, requested by the manager",
         recv: "Lê Minh Châu",
-        items: "3 dự án, 2 kho mã, pipeline CI",
-        card: "Thẻ nhân viên, vé xe máy 29B1-123.45",
-        uni: "2 áo đồng phục, tủ số 14",
+        items: "3 projects, 2 repositories, CI pipeline",
+        card: "Employee badge, motorbike parking pass 29B1-123.45",
+        uni: "2 uniform shirts, locker no. 14",
       }),
     ],
   },
   {
     id: "OFB-2612-004",
-    name: "Hết hạn HĐ 31/12/2026 · Vận hành Hải Phòng",
+    name: "Contract expiry 31/12/2026 · Operations Hai Phong",
     type: "multi",
-    reason: "Hết hạn hợp đồng, không gia hạn",
+    reason: "Contract expired, not renewed",
     anchorDate: "2026-12-31",
     status: "draft",
     updatedAt: "17/11/2026 11:05",
-    people: [person("Lý Minh Khang", "Nhân viên vận hành", "Phòng Vận hành", "Ngô Đức Hùng", "Excel", { contract: "HĐ dưới 12 tháng" }), person("Cao Văn Lực", "Nhân viên vận hành", "Phòng Vận hành", "Ngô Đức Hùng", "Excel", { contract: "HĐ dưới 12 tháng" })],
+    people: [person("Lý Minh Khang", "Operations Staff", "Operations", "Ngô Đức Hùng", "Excel", { contract: "Contract under 12 months" }), person("Cao Văn Lực", "Operations Staff", "Operations", "Ngô Đức Hùng", "Excel", { contract: "Contract under 12 months" })],
   },
-  { id: "OFB-2611-012", name: "Nghỉ việc · Phạm Quỳnh Anh", type: "single", reason: "Nhân viên xin nghỉ", anchorDate: "2026-11-20", status: "running", updatedAt: "17/11/2026 08:20", people: [person("Phạm Quỳnh Anh", "Chuyên viên kinh doanh", "Phòng Kinh doanh", "Đặng Văn Toàn", "Đơn nghỉ việc", { contract: "HĐ xác định thời hạn 12–36 tháng", submit: "2026-10-20" })] },
-  { id: "OFB-2611-010", name: "Không đạt thử việc · Vũ Đức Tài", type: "single", reason: "Không đạt thử việc", anchorDate: "2026-11-19", status: "running", updatedAt: "16/11/2026 17:05", people: [person("Vũ Đức Tài", "Chuyên viên dữ liệu", "Phòng Phát triển phần mềm", "Trần Thị Bình", "Quản lý đề xuất", { contract: "Thử việc" })] },
-  { id: "OFB-2612-007", name: "Chuyển pháp nhân · Đỗ Minh Quân", type: "single", reason: "Chuyển sang pháp nhân khác", anchorDate: "2026-12-31", status: "draft", updatedAt: "15/11/2026 10:30", people: [person("Đỗ Minh Quân", "Trưởng nhóm kiểm thử", "Phòng Kiểm thử", "Phan Quốc Bảo", "Nhập tay", { contract: "HĐ không xác định thời hạn" })] },
-  { id: "OFB-2611-006", name: "Nghỉ hưu · Nguyễn Văn Bình", type: "single", reason: "Nghỉ hưu", anchorDate: "2026-11-13", status: "done", updatedAt: "14/11/2026 10:00", people: [person("Nguyễn Văn Bình", "Kế toán viên", "Phòng Kế toán", "Bùi Quang Huy", "Nhập tay", { contract: "HĐ không xác định thời hạn" })] },
+  { id: "OFB-2611-012", name: "Resignation · Phạm Quỳnh Anh", type: "single", reason: "Employee resignation", anchorDate: "2026-11-20", status: "running", updatedAt: "17/11/2026 08:20", people: [person("Phạm Quỳnh Anh", "Sales Specialist", "Sales", "Đặng Văn Toàn", "Resignation request", { contract: "Fixed-term contract, 12–36 months", submit: "2026-10-20" })] },
+  { id: "OFB-2611-010", name: "Probation not passed · Vũ Đức Tài", type: "single", reason: "Probation not passed", anchorDate: "2026-11-19", status: "running", updatedAt: "16/11/2026 17:05", people: [person("Vũ Đức Tài", "Data Specialist", "Software Development", "Trần Thị Bình", "Proposed by the manager", { contract: "Probation" })] },
+  { id: "OFB-2612-007", name: "Entity transfer · Đỗ Minh Quân", type: "single", reason: "Transfer to another legal entity", anchorDate: "2026-12-31", status: "draft", updatedAt: "15/11/2026 10:30", people: [person("Đỗ Minh Quân", "QA Lead", "Quality Assurance", "Phan Quốc Bảo", "Manual entry", { contract: "Indefinite-term contract" })] },
+  { id: "OFB-2611-006", name: "Retirement · Nguyễn Văn Bình", type: "single", reason: "Retirement", anchorDate: "2026-11-13", status: "done", updatedAt: "14/11/2026 10:00", people: [person("Nguyễn Văn Bình", "Accountant", "Accounting", "Bùi Quang Huy", "Manual entry", { contract: "Indefinite-term contract" })] },
 ]

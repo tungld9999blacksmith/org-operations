@@ -3,7 +3,7 @@
 <title>Product mind-map — HRM</title>
 <rect x="0" y="0" width="1400" height="1434" fill="#fbf7f4"/>
 <text x="30" y="34" font-size="18" font-weight="700" fill="#2a1a16">Product mind-map · HRM</text>
-<text x="30" y="56" font-size="12" fill="#6e5a53">Đọc từ HRM ra hai bên: module → use case → feature / user story. Nét đứt: chưa có use case riêng.</text>
+<text x="30" y="56" font-size="12" fill="#6e5a53">Read from HRM outwards: module → use case → feature / user story. Dashed: no use case of its own yet.</text>
 <path d="M570.0,78.0 H540" fill="none" stroke="#a08c83" stroke-width="1.5"/>
 <path d="M540,78.0 V898.0" fill="none" stroke="#a08c83" stroke-width="1.5"/>
 <path d="M540,176.0 H520" fill="none" stroke="#a08c83" stroke-width="1.5"/>
@@ -68,134 +68,134 @@
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="214.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="220.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="231.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-01 Quản lý mẫu onboarding</text>
-<text x="54" y="247.0" font-size="11" fill="#6e5a53">F-ONB-01 · BR-ONB-02 · Mẫu theo vị trí, phòng ban, địa điểm</text>
+<text x="54" y="231.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-01 Manage onboarding templates</text>
+<text x="54" y="247.0" font-size="11" fill="#6e5a53">F-ONB-01 · BR-ONB-02 · Templates by position, department, location</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="262.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="268.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="279.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-02 Khởi tạo hồ sơ onboarding</text>
-<text x="54" y="295.0" font-size="11" fill="#6e5a53">F-ONB-02, 03 · US-ONB-01, 02 · Chọn mẫu, chốt checklist, phát ticket</text>
+<text x="54" y="279.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-02 Create an onboarding case</text>
+<text x="54" y="295.0" font-size="11" fill="#6e5a53">F-ONB-02, 03 · US-ONB-01, 02 · Pick template, set checklist, issue tickets</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="310.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="316.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="327.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-03 Thực hiện ticket back-office</text>
-<text x="54" y="343.0" font-size="11" fill="#6e5a53">F-ONB-04 · US-ONB-03 · IT, Hành chính, An ninh, C&amp;B ghi kết quả vào Sổ cấp phát</text>
+<text x="54" y="327.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-03 Carry out back-office tickets</text>
+<text x="54" y="343.0" font-size="11" fill="#6e5a53">F-ONB-04 · US-ONB-03 · Back office records results in the Asset ledger</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="358.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="364.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="375.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-04 Nhân viên mới nộp hồ sơ</text>
-<text x="54" y="391.0" font-size="11" fill="#6e5a53">F-ONB-05, 06 · US-ONB-05, 06 · Cổng nhân viên, OCR, xem thông tin ngày đầu</text>
+<text x="54" y="375.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-04 New employee submits documents</text>
+<text x="54" y="391.0" font-size="11" fill="#6e5a53">F-ONB-05, 06 · US-ONB-05, 06 · Employee portal, OCR, first-day info</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="406.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="412.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="423.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-05 HR Admin kiểm tra hồ sơ</text>
-<text x="54" y="439.0" font-size="11" fill="#6e5a53">F-ONB-06 · US-ONB-07, 08 · Trường dưới ngưỡng, cờ Bất nhất</text>
+<text x="54" y="423.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-05 HR Admin checks documents</text>
+<text x="54" y="439.0" font-size="11" fill="#6e5a53">F-ONB-06 · US-ONB-07, 08 · Fields below threshold, Mismatch flag</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="454.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="460.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="471.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-06 Đối chiếu bản cứng – bản mềm</text>
-<text x="54" y="487.0" font-size="11" fill="#6e5a53">F-ONB-07 · US-ONB-09 · Đánh dấu đã đối chiếu, ghi đã trả bản gốc</text>
+<text x="54" y="471.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-06 Compare paper and digital copies</text>
+<text x="54" y="487.0" font-size="11" fill="#6e5a53">F-ONB-07 · US-ONB-09 · Mark as compared, record originals returned</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="502.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="508.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="519.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-07 Gửi thông tin onboarding</text>
-<text x="54" y="535.0" font-size="11" fill="#6e5a53">F-ONB-08 · US-ONB-10 · HR bấm gửi, AI soạn nháp</text>
+<text x="54" y="519.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-07 Send onboarding information</text>
+<text x="54" y="535.0" font-size="11" fill="#6e5a53">F-ONB-08 · US-ONB-10 · HR presses send, AI drafts</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="550.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="556.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="567.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-08 Định hướng và đào tạo hội nhập</text>
-<text x="54" y="583.0" font-size="11" fill="#6e5a53">F-ONB-09, 10 · US-ONB-13, 14 · Điểm danh, bài thu hoạch</text>
+<text x="54" y="567.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-08 Orientation and induction training</text>
+<text x="54" y="583.0" font-size="11" fill="#6e5a53">F-ONB-09, 10 · US-ONB-13, 14 · Attendance, quiz</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="598.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="604.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="615.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-09 Kế hoạch hội nhập phòng ban</text>
-<text x="54" y="631.0" font-size="11" fill="#6e5a53">F-ONB-11 · US-ONB-11, 12, 17 · Buddy, lộ trình 30-60-90, policy</text>
+<text x="54" y="615.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-09 Department induction plan</text>
+<text x="54" y="631.0" font-size="11" fill="#6e5a53">F-ONB-11 · US-ONB-11, 12, 17 · Buddy, 30-60-90 plan, policy</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="646.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="652.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="663.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-10 Theo dõi và can thiệp</text>
-<text x="54" y="679.0" font-size="11" fill="#6e5a53">F-ONB-13 · US-ONB-04, 15 · Sẵn sàng D-1, leo thang trễ hạn</text>
+<text x="54" y="663.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-10 Track and intervene</text>
+<text x="54" y="679.0" font-size="11" fill="#6e5a53">F-ONB-13 · US-ONB-04, 15 · D-1 readiness, late escalation</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="694.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="700.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="711.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-11 Đổi ngày, huỷ onboarding</text>
-<text x="54" y="727.0" font-size="11" fill="#6e5a53">F-ONB-14 · US-ONB-16 · Dời hạn, thu hồi thứ đã cấp</text>
+<text x="54" y="711.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-11 Change date, cancel onboarding</text>
+<text x="54" y="727.0" font-size="11" fill="#6e5a53">F-ONB-14 · US-ONB-16 · Move due dates, recover issued items</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="742.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="748.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="759.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-12 Đóng hồ sơ</text>
-<text x="54" y="775.0" font-size="11" fill="#6e5a53">F-ONB-15 · Kiểm tra điều kiện, nhắc đánh giá thử việc</text>
+<text x="54" y="759.0" font-size="13" font-weight="600" fill="#2a1a16">UC-ONB-12 Close the case</text>
+<text x="54" y="775.0" font-size="11" fill="#6e5a53">F-ONB-15 · Check conditions, remind about probation review</text>
 </g></a>
 <a href="onboarding/01-requirements.md"><g>
 <rect x="40" y="790.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#a08c83" stroke-width="1" stroke-dasharray="5 4"/>
 <rect x="40" y="796.0" width="4" height="30" fill="#1f5fa8"/>
-<text x="54" y="807.0" font-size="13" font-weight="600" fill="#2a1a16">Chưa có UC riêng: theo dõi ký giấy tờ</text>
-<text x="54" y="823.0" font-size="11" fill="#6e5a53">F-ONB-12 · Giấy tờ phải ký, trạng thái, bản đã ký</text>
+<text x="54" y="807.0" font-size="13" font-weight="600" fill="#2a1a16">No use case yet: document signing tracking</text>
+<text x="54" y="823.0" font-size="11" fill="#6e5a53">F-ONB-12 · Papers to sign, status, signed copies</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="300" y="872.0" width="220" height="52" rx="10" fill="#ffffff" stroke="#a08c83" stroke-width="1.5"/>
 <rect x="300" y="880.0" width="5" height="36" fill="#b4541f"/>
-<text x="316" y="894.0" font-size="14" font-weight="700" fill="#2a1a16">M4 · Thanh tra</text>
-<text x="316" y="912.0" font-size="11" fill="#6e5a53">1 UC · 7 US · 5 kiến nghị</text>
+<text x="316" y="894.0" font-size="14" font-weight="700" fill="#2a1a16">M4 · Inspection</text>
+<text x="316" y="912.0" font-size="11" fill="#6e5a53">1 UC · 7 US · 5 recommendations</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="936.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="942.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="953.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 1–2 Phản ánh và thụ lý</text>
-<text x="54" y="969.0" font-size="11" fill="#6e5a53">US-T01 · Phân loại, kiểm tra trùng, giao vụ không xung đột lợi ích</text>
+<text x="54" y="953.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Steps 1–2 Report and intake</text>
+<text x="54" y="969.0" font-size="11" fill="#6e5a53">US-T01 · Classify, check duplicates, assign without conflict of interest</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="984.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="990.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1001.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 3–5 Khoá chứng cứ và đối soát</text>
-<text x="54" y="1017.0" font-size="11" fill="#6e5a53">US-T02, T03 · Bảng D1–D12, dòng thời gian có link chứng cứ</text>
+<text x="54" y="1001.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Steps 3–5 Lock evidence and cross-check</text>
+<text x="54" y="1017.0" font-size="11" fill="#6e5a53">US-T02, T03 · Table D1–D12, timeline with evidence links</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1032.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1038.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1049.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 6–7 Giải trình và kết luận</text>
-<text x="54" y="1065.0" font-size="11" fill="#6e5a53">US-T04 · BR-12 · Thanh tra viên ký kết luận, AI không kết luận</text>
+<text x="54" y="1049.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Steps 6–7 Explanation and conclusion</text>
+<text x="54" y="1065.0" font-size="11" fill="#6e5a53">US-T04 · BR-12 · The inspector signs the conclusion, AI does not conclude</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1080.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1086.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1097.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 8–9 Kiến nghị và quyết định</text>
-<text x="54" y="1113.0" font-size="11" fill="#6e5a53">K1–K5 · Trưởng Thanh tra ký kiến nghị; người có thẩm quyền quyết định</text>
+<text x="54" y="1097.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Steps 8–9 Recommendation and decision</text>
+<text x="54" y="1113.0" font-size="11" fill="#6e5a53">K1–K5 · Head of Inspection signs; the competent person decides</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1128.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1134.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1145.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 10 Khắc phục bằng phiếu điều chỉnh</text>
-<text x="54" y="1161.0" font-size="11" fill="#6e5a53">US-T06 · BR-10, BR-13 · Ghi kỳ sau, số tiền do code tính</text>
+<text x="54" y="1145.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Step 10 Correct with an adjustment slip</text>
+<text x="54" y="1161.0" font-size="11" fill="#6e5a53">US-T06 · BR-10, BR-13 · Booked next period, amount calculated by code</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1176.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1182.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1193.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Bước 11 Theo dõi và đóng hồ sơ</text>
-<text x="54" y="1209.0" font-size="11" fill="#6e5a53">US-T07 · Nhắc kiến nghị quá hạn, báo Ban kiểm soát</text>
+<text x="54" y="1193.0" font-size="13" font-weight="600" fill="#2a1a16">UC-08 · Step 11 Follow up and close the case</text>
+<text x="54" y="1209.0" font-size="11" fill="#6e5a53">US-T07 · Remind overdue recommendations, report to the Supervisory Board</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1224.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1230.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1241.0" font-size="13" font-weight="600" fill="#2a1a16">Ngoại lệ E1–E10</text>
-<text x="54" y="1257.0" font-size="11" fill="#6e5a53">Lỗi cấu hình hệ thống, cấp trên liên đới, phạt cố định (Đ.127), xung đột lợi ích</text>
+<text x="54" y="1241.0" font-size="13" font-weight="600" fill="#2a1a16">Exceptions E1–E10</text>
+<text x="54" y="1257.0" font-size="11" fill="#6e5a53">Configuration errors, superior involved, fixed fine (Art. 127), conflict of interest</text>
 </g></a>
 <a href="infringement/README.md"><g>
 <rect x="40" y="1272.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="40" y="1278.0" width="4" height="30" fill="#b4541f"/>
-<text x="54" y="1289.0" font-size="13" font-weight="600" fill="#2a1a16">Ràng buộc và mở rộng</text>
-<text x="54" y="1305.0" font-size="11" fill="#6e5a53">BR-09, BR-11 · Mở rộng loại phản ánh I-01…I-04 cho onboarding, offboarding</text>
+<text x="54" y="1289.0" font-size="13" font-weight="600" fill="#2a1a16">Constraints and extensions</text>
+<text x="54" y="1305.0" font-size="11" fill="#6e5a53">BR-09, BR-11 · Extra report types I-01…I-04 for onboarding, offboarding</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="880" y="150.0" width="220" height="52" rx="10" fill="#ffffff" stroke="#a08c83" stroke-width="1.5"/>
@@ -206,129 +206,129 @@
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="214.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="220.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="231.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-01 Gửi và duyệt đơn nghỉ việc</text>
-<text x="914" y="247.0" font-size="11" fill="#6e5a53">F-OFB-01 · US-OFB-01, 02, 13 · LWD sớm nhất, rút đơn</text>
+<text x="914" y="231.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-01 Submit and approve a resignation</text>
+<text x="914" y="247.0" font-size="11" fill="#6e5a53">F-OFB-01 · US-OFB-01, 02, 13 · Earliest LWD, withdrawal</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="262.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="268.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="279.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-02 Khởi tạo hồ sơ offboarding</text>
-<text x="914" y="295.0" font-size="11" fill="#6e5a53">F-OFB-02 · US-OFB-03 · Nạp Sổ cấp phát, lịch thu hồi</text>
+<text x="914" y="279.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-02 Create an offboarding case</text>
+<text x="914" y="295.0" font-size="11" fill="#6e5a53">F-OFB-02 · US-OFB-03 · Load Asset ledger, recovery schedule</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="310.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="316.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="327.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-03 Bàn giao công việc</text>
-<text x="914" y="343.0" font-size="11" fill="#6e5a53">F-OFB-03 · US-OFB-04, 05 · Người nhận xác nhận từng hạng mục</text>
+<text x="914" y="327.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-03 Hand over work</text>
+<text x="914" y="343.0" font-size="11" fill="#6e5a53">F-OFB-03 · US-OFB-04, 05 · Recipient confirms each item</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="358.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="364.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="375.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-04 Hoàn trả tài sản</text>
-<text x="914" y="391.0" font-size="11" fill="#6e5a53">F-OFB-04 · US-OFB-03 · Ticket theo từng tài sản, ghi tình trạng</text>
+<text x="914" y="375.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-04 Return assets</text>
+<text x="914" y="391.0" font-size="11" fill="#6e5a53">F-OFB-04 · US-OFB-03 · One ticket per asset, record condition</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="406.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="412.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="423.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-05 Thu hồi quyền truy cập</text>
-<text x="914" y="439.0" font-size="11" fill="#6e5a53">F-OFB-05 · US-OFB-06, 07 · Khoá theo LWD, cảnh báo sau LWD</text>
+<text x="914" y="423.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-05 Revoke access</text>
+<text x="914" y="439.0" font-size="11" fill="#6e5a53">F-OFB-05 · US-OFB-06, 07 · Lock at LWD, alert after LWD</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="454.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="460.0" width="4" height="30" fill="#6e5a53"/>
 <text x="914" y="471.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-06 Clearance</text>
-<text x="914" y="487.0" font-size="11" fill="#6e5a53">F-OFB-06 · US-OFB-08 · Xác nhận công nợ, không trả lời thì leo thang</text>
+<text x="914" y="487.0" font-size="11" fill="#6e5a53">F-OFB-06 · US-OFB-08 · Confirm debts, escalate if no reply</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="502.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="508.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="519.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-07 Quyết toán và giấy tờ nghỉ việc</text>
-<text x="914" y="535.0" font-size="11" fill="#6e5a53">F-OFB-07, 08 · US-OFB-09, 10, 11 · Đầu vào Payroll, hạn 14 ngày làm việc</text>
+<text x="914" y="519.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-07 Settlement and leaving documents</text>
+<text x="914" y="535.0" font-size="11" fill="#6e5a53">F-OFB-07, 08 · US-OFB-09, 10, 11 · Payroll input, due in 14 working days</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="550.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="556.0" width="4" height="30" fill="#6e5a53"/>
 <text x="914" y="567.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-08 Exit interview</text>
-<text x="914" y="583.0" font-size="11" fill="#6e5a53">F-OFB-09 · US-OFB-12 · Tổng hợp ẩn danh</text>
+<text x="914" y="583.0" font-size="11" fill="#6e5a53">F-OFB-09 · US-OFB-12 · Anonymous summary</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="598.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="604.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="615.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-09 Đóng hồ sơ</text>
-<text x="914" y="631.0" font-size="11" fill="#6e5a53">F-OFB-11 · Đóng hoặc đóng có tồn đọng (BR-OFB-15)</text>
+<text x="914" y="615.0" font-size="13" font-weight="600" fill="#2a1a16">UC-OFB-09 Close the case</text>
+<text x="914" y="631.0" font-size="11" fill="#6e5a53">F-OFB-11 · Close or close with open items (BR-OFB-15)</text>
 </g></a>
 <a href="offboarding/01-requirements.md"><g>
 <rect x="900" y="646.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#a08c83" stroke-width="1" stroke-dasharray="5 4"/>
 <rect x="900" y="652.0" width="4" height="30" fill="#6e5a53"/>
-<text x="914" y="663.0" font-size="13" font-weight="600" fill="#2a1a16">Chưa có UC riêng: thông báo, AI hỗ trợ</text>
-<text x="914" y="679.0" font-size="11" fill="#6e5a53">F-OFB-10 thông báo · F-OFB-12 tóm tắt bàn giao, chỉ ra việc còn mở</text>
+<text x="914" y="663.0" font-size="13" font-weight="600" fill="#2a1a16">No use case yet: notifications, AI support</text>
+<text x="914" y="679.0" font-size="11" fill="#6e5a53">F-OFB-10 notifications · F-OFB-12 handover summary, open work</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="880" y="728.0" width="220" height="52" rx="10" fill="#ffffff" stroke="#a08c83" stroke-width="1.5"/>
 <rect x="880" y="736.0" width="5" height="36" fill="#f2b01e"/>
-<text x="896" y="750.0" font-size="14" font-weight="700" fill="#2a1a16">M3 · Xử lý ticket</text>
-<text x="896" y="768.0" font-size="11" fill="#6e5a53">7 UC · 14 US · 6 mục bổ sung</text>
+<text x="896" y="750.0" font-size="14" font-weight="700" fill="#2a1a16">M3 · Ticket handling</text>
+<text x="896" y="768.0" font-size="11" fill="#6e5a53">7 UC · 14 US · 6 additions</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="792.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="798.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="809.0" font-size="13" font-weight="600" fill="#2a1a16">UC-01 Tạo ticket nghỉ</text>
-<text x="914" y="825.0" font-size="11" fill="#6e5a53">US-01…05 · BR-02, 03, 04 · Phép năm, việc riêng, không lương, thai sản</text>
+<text x="914" y="809.0" font-size="13" font-weight="600" fill="#2a1a16">UC-01 Create a leave ticket</text>
+<text x="914" y="825.0" font-size="11" fill="#6e5a53">US-01…05 · BR-02, 03, 04 · Annual, personal, unpaid, maternity</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="840.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="846.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="857.0" font-size="13" font-weight="600" fill="#2a1a16">UC-02 Đăng ký OT</text>
-<text x="914" y="873.0" font-size="11" fill="#6e5a53">US-06, 07 · BR-05, 06 · Chặn vượt trần 40h/tháng, 200h/năm</text>
+<text x="914" y="857.0" font-size="13" font-weight="600" fill="#2a1a16">UC-02 Request overtime</text>
+<text x="914" y="873.0" font-size="11" fill="#6e5a53">US-06, 07 · BR-05, 06 · Blocks above 40h/month, 200h/year</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="888.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="894.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="905.0" font-size="13" font-weight="600" fill="#2a1a16">UC-03 Xác nhận giờ OT, giải trình công</text>
-<text x="914" y="921.0" font-size="11" fill="#6e5a53">US-08, 09 · BR-07 · Khai giờ thực tế, nhắc ngày thiếu chấm</text>
+<text x="914" y="905.0" font-size="13" font-weight="600" fill="#2a1a16">UC-03 Confirm overtime, explain attendance</text>
+<text x="914" y="921.0" font-size="11" fill="#6e5a53">US-08, 09 · BR-07 · Declare actual hours, remind missing days</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="936.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="942.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="953.0" font-size="13" font-weight="600" fill="#2a1a16">UC-04 Yêu cầu tuyển dụng</text>
-<text x="914" y="969.0" font-size="11" fill="#6e5a53">US-11…14 · BR-08 · Định biên, JD, bước Tài chính khi vượt</text>
+<text x="914" y="953.0" font-size="13" font-weight="600" fill="#2a1a16">UC-04 Recruitment request</text>
+<text x="914" y="969.0" font-size="11" fill="#6e5a53">US-11…14 · BR-08 · Headcount, JD, Finance step when over</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="984.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="990.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="1001.0" font-size="13" font-weight="600" fill="#2a1a16">UC-05 Duyệt / từ chối ticket</text>
-<text x="914" y="1017.0" font-size="11" fill="#6e5a53">US-10 · BR-01 · Không tự duyệt; AI gắn cờ, không bấm Duyệt</text>
+<text x="914" y="1001.0" font-size="13" font-weight="600" fill="#2a1a16">UC-05 Approve / reject tickets</text>
+<text x="914" y="1017.0" font-size="11" fill="#6e5a53">US-10 · BR-01 · No self-approval; AI flags, never approves</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="1032.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="1038.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="1049.0" font-size="13" font-weight="600" fill="#2a1a16">UC-06 Cấu hình luồng duyệt và chính sách</text>
-<text x="914" y="1065.0" font-size="11" fill="#6e5a53">Không có US riêng · Có ngày hiệu lực, ticket đang chạy giữ luồng cũ</text>
+<text x="914" y="1049.0" font-size="13" font-weight="600" fill="#2a1a16">UC-06 Configure approval flows and policies</text>
+<text x="914" y="1065.0" font-size="11" fill="#6e5a53">No US of its own · Effective date, running tickets keep the old flow</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="1080.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="1086.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="1097.0" font-size="13" font-weight="600" fill="#2a1a16">UC-07 Chốt kỳ công, xuất Payroll</text>
-<text x="914" y="1113.0" font-size="11" fill="#6e5a53">BR-07 · Chặn chốt khi còn ticket chờ (BR-09 ở M4)</text>
+<text x="914" y="1097.0" font-size="13" font-weight="600" fill="#2a1a16">UC-07 Close attendance period, export Payroll</text>
+<text x="914" y="1113.0" font-size="11" fill="#6e5a53">BR-07 · Blocked while tickets are pending (BR-09 in M4)</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="1128.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="1134.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="1145.0" font-size="13" font-weight="600" fill="#2a1a16">Ticket thực hiện (bổ sung)</text>
-<text x="914" y="1161.0" font-size="11" fill="#6e5a53">T-01…T-06 · Giao cho hàng đợi bộ phận, hạn theo mốc, trường kết quả</text>
+<text x="914" y="1145.0" font-size="13" font-weight="600" fill="#2a1a16">Execution ticket (addition)</text>
+<text x="914" y="1161.0" font-size="11" fill="#6e5a53">T-01…T-06 · Department queue, due by milestone, result field</text>
 </g></a>
 <a href="ticket/README.md"><g>
 <rect x="900" y="1176.0" width="460" height="42" rx="8" fill="#ffffff" stroke="#e4d8d1" stroke-width="1"/>
 <rect x="900" y="1182.0" width="4" height="30" fill="#f2b01e"/>
-<text x="914" y="1193.0" font-size="13" font-weight="600" fill="#2a1a16">Nền tảng duyệt chung</text>
-<text x="914" y="1209.0" font-size="11" fill="#6e5a53">Nhắc 24h, leo thang 48h, uỷ quyền, audit log, AI-1…AI-5</text>
+<text x="914" y="1193.0" font-size="13" font-weight="600" fill="#2a1a16">Shared approval platform</text>
+<text x="914" y="1209.0" font-size="11" fill="#6e5a53">24h reminder, 48h escalation, delegation, audit log, AI-1…AI-5</text>
 </g></a>
 <rect x="30" y="1394" width="12" height="12" rx="2" fill="#1f5fa8"/>
 <text x="48" y="1405" font-size="12" fill="#2a1a16">M1 Onboarding</text>
 <rect x="200" y="1394" width="12" height="12" rx="2" fill="#6e5a53"/>
 <text x="218" y="1405" font-size="12" fill="#2a1a16">M2 Offboarding</text>
 <rect x="370" y="1394" width="12" height="12" rx="2" fill="#f2b01e"/>
-<text x="388" y="1405" font-size="12" fill="#2a1a16">M3 Xử lý ticket</text>
+<text x="388" y="1405" font-size="12" fill="#2a1a16">M3 Ticket handling</text>
 <rect x="540" y="1394" width="12" height="12" rx="2" fill="#b4541f"/>
-<text x="558" y="1405" font-size="12" fill="#2a1a16">M4 Thanh tra</text>
+<text x="558" y="1405" font-size="12" fill="#2a1a16">M4 Inspection</text>
 </svg>

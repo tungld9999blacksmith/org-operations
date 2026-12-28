@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRM · Ticket management (prototype)</title>
+<style>
+/* ===== Token Fluent 2 (design/microsoft-design/.../css/fluent2-tokens.css) ===== */
+:root{
+  --bg1:#ffffff;--bg2:#fafafa;--bg3:#f5f5f5;--bg4:#f0f0f0;
+  --fg1:#242424;--fg2:#424242;--fg3:#616161;--fg-dis:#bdbdbd;
+  --stroke1:#d1d1d1;--stroke2:#e0e0e0;--stroke-acc:#616161;
+  --ok-fg:#0e700e;--ok-bg:#f1faf1;--ok-bd:#9fd89f;--ok:#107c10;
+  --warn-fg:#bc4b09;--warn-bg:#fff9f5;--warn-bd:#fdcfb4;
+  --err-fg:#b10e1c;--err-bg:#fdf3f4;--err-bd:#eeacb2;
+  --scrim:rgba(0,0,0,.4);--white:#ffffff;
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
+  --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14);
+  --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --ease:cubic-bezier(.33,0,.67,1);
+  --on-brand:#ffffff;
+/* ===== HRM overrides (design/ui-ux/skills/hrm-ui-design/reference/hrm-tokens.css) ===== */
+  --brand:#6a3fb5;--brand-hover:#582f9e;--brand-pressed:#3f1f78;--brand-fg:#6a3fb5;--brand-bg2:#f1ecfa;--brand-stroke2:#cdbdeb;
+  --hrm-sapphire:#0b3d91;--hrm-sapphire-fg:#0b3d91;--hrm-sapphire-tint:#e8effa;--hrm-sapphire-stroke:#a9c1e8;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
+  --fg1:#ffffff;--fg2:#d6d6d6;--fg3:#adadad;--fg-dis:#5c5c5c;
+  --stroke1:#666666;--stroke2:#525252;--stroke-acc:#adadad;
+  --ok-fg:#54b054;--ok-bg:#052505;--ok-bd:#107c10;--ok:#54b054;
+  --warn-fg:#faa06b;--warn-bg:#4a1e04;--warn-bd:#da3b01;
+  --err-fg:#dc626d;--err-bg:#3b0509;--err-bd:#c50f1f;
+  --scrim:rgba(0,0,0,.5);
+  --brand:#6a3fb5;--brand-hover:#7b56c4;--brand-pressed:#582f9e;--brand-fg:#b9a0f0;--brand-bg2:#2a1f40;--brand-stroke2:#4a3570;
+  --hrm-sapphire:#0b3d91;--hrm-sapphire-fg:#7fa7ea;--hrm-sapphire-tint:#14243f;--hrm-sapphire-stroke:#24457a;
+}
+
+/* ===== Base ===== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg2);color:var(--fg1);font:400 14px/20px var(--font)}
+a{color:var(--hrm-sapphire-fg)}
+:focus-visible{outline:2px solid var(--hrm-sapphire);outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:var(--hrm-sapphire-fg)}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:16px;height:16px}
+.muted{color:var(--fg3)}
+.cap{font-size:12px;line-height:16px;color:var(--fg3)}
+.num{font-variant-numeric:tabular-nums}
+.t2{font:600 28px/36px var(--font)}
+.t3{font:600 20px/28px var(--font)}
+.sub2{font:600 16px/22px var(--font)}
+.strong{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Frame ===== */
+.app{display:grid;grid-template-rows:48px 1fr;height:100vh}
+.hdr{display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--bg1);border-bottom:1px solid var(--stroke2)}
+.logo{font:600 20px/28px var(--font)}
+.logo small{font:400 12px/16px var(--font);color:var(--fg3);margin-left:8px}
+.hdr .sp{flex:1}
+.role{display:flex;align-items:center;gap:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-bg2);color:var(--brand-pressed);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 var(--font)}
+:root[data-theme="dark"] .avatar{color:var(--brand-fg)}
+.body{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:0}
+.nav{background:var(--bg2);border-right:1px solid var(--stroke2);padding:12px 8px;overflow:auto}
+.nav h4{margin:12px 12px 4px;font:600 12px/16px var(--font);color:var(--fg3)}
+.nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:8px 12px;border-radius:4px;color:var(--fg2);cursor:pointer;position:relative}
+.nav button:hover{background:var(--bg4);color:var(--fg1)}
+.nav button:focus-visible{outline:2px solid var(--hrm-sapphire)}
+.nav button[aria-current="page"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:600}
+.nav button[aria-current="page"]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand)}
+.nav button[disabled]{color:var(--fg-dis);cursor:not-allowed}
+.nav button[disabled]:hover{background:transparent}
+.nav .cnt{margin-left:auto;font:600 12px/16px var(--font);background:var(--bg4);color:var(--fg2);border-radius:4px;padding:0 6px}
+.main{overflow:auto;padding:24px 32px 64px}
+.view{display:none;flex-direction:column;gap:24px;max-width:1240px}
+.view.on{display:flex}
+.vhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.vhead .ttl{flex:1;min-width:260px}
+.vhead p{color:var(--fg3);margin-top:4px}
+.bc{font-size:12px;line-height:16px;color:var(--fg3);margin-bottom:4px}
+
+/* ===== Button ===== */
+.btn{height:36px;padding:0 12px;border-radius:4px;border:1px solid var(--stroke1);background:var(--bg1);color:var(--fg1);font:600 14px/20px var(--font);display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .1s var(--ease);white-space:nowrap}
+.btn:hover{background:var(--bg3)}
+.btn.primary{background:var(--brand);border-color:transparent;color:var(--on-brand)}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn.primary:active{background:var(--brand-pressed)}
+.btn.subtle{background:transparent;border-color:transparent}
+.btn.subtle:hover{background:var(--bg4)}
+.btn.danger{background:var(--bg1);border-color:var(--err-fg);color:var(--err-fg)}
+.btn.danger:hover{background:var(--err-bg)}
+.btn:disabled,.btn:disabled:hover{background:var(--bg4);color:var(--fg-dis);border-color:var(--stroke2);cursor:not-allowed}
+.btn.icon{width:36px;padding:0;justify-content:center}
+
+/* ===== Card, KPI ===== */
+.card{background:var(--bg1);border:1px solid var(--stroke2);border-radius:8px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.kpi .v{font:600 28px/36px var(--font);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--fg3);font-size:12px;line-height:16px;display:flex;align-items:center;gap:6px}
+.prog{height:8px;border-radius:4px;background:var(--stroke2);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--brand)}
+.prog.warn i{background:var(--warn-fg)}
+
+/* ===== Badge ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:4px;border:1px solid transparent;font:600 12px/16px var(--font);white-space:nowrap}
+.st-nhap{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
+.st-cho{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.st-xuly{background:var(--hrm-sapphire-tint);color:var(--hrm-sapphire-fg);border-color:var(--hrm-sapphire-stroke)}
+.st-duyet{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+.st-tuchoi{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+.st-vipham{background:var(--err-bg);color:var(--err-fg);border:2px solid var(--err-bd)}
+.flag{display:inline-flex;align-items:flex-start;gap:4px;font-size:12px;line-height:16px;color:var(--hrm-sapphire-fg)}
+.flag .ic{margin-top:0}
+
+/* ===== Toolbar, input ===== */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--stroke1);border-radius:4px;overflow:hidden;background:var(--bg1)}
+.seg button{all:unset;box-sizing:border-box;height:34px;padding:0 12px;cursor:pointer;color:var(--fg2);display:inline-flex;align-items:center;gap:6px}
+.seg button+button{border-left:1px solid var(--stroke2)}
+.seg button:hover{background:var(--bg3)}
+.seg button[aria-pressed="true"]{background:var(--brand-bg2);color:var(--brand-fg);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--hrm-sapphire);outline-offset:-2px}
+.search{position:relative}
+.search .ic{position:absolute;left:10px;top:10px;color:var(--fg3)}
+.search input{padding-left:34px;width:280px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label,.field>.lbl{font-weight:600}
+.req{color:var(--err-fg)}
+.in{height:36px;padding:0 10px;border:1px solid var(--stroke1);border-bottom-color:var(--stroke-acc);border-radius:4px;background:var(--bg1);color:var(--fg1);font:400 14px/20px var(--font);width:100%}
+textarea.in{height:auto;min-height:96px;padding:8px 10px;resize:vertical}
+.in:focus{outline:none;border-bottom:2px solid var(--hrm-sapphire)}
+:root[data-theme="dark"] .in:focus{border-bottom-color:var(--hrm-sapphire-fg)}
+.in:disabled{background:var(--bg3);color:var(--fg-dis)}
+.in[aria-invalid="true"]{border-bottom:2px solid var(--err-fg)}
+.err{display:none;color:var(--err-fg);font-size:12px;line-height:16px;align-items:center;gap:4px}
+.err.on{display:flex}
+.hint{font-size:12px;line-height:16px;color:var(--fg3)}
+.calc{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--hrm-sapphire-fg);font-variant-numeric:tabular-nums;min-height:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+
+/* ===== Tables ===== */
+.tblwrap{background:var(--bg1);border:1px solid var(--stroke2);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:880px}
+th{height:40px;text-align:left;font:600 12px/16px var(--font);color:var(--fg3);padding:0 12px;border-bottom:1px solid var(--stroke2);white-space:nowrap}
+td{height:44px;padding:8px 12px;border-bottom:1px solid var(--stroke2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover td{background:var(--bg3)}
+tbody tr.sel td,tbody tr.sel:hover td{background:var(--brand-bg2)}
+td .id{font-variant-numeric:tabular-nums;color:var(--fg3);font-size:12px;line-height:16px}
+th.chkc,td.chkc{width:44px}
+th.chkc input,td.chkc input{width:18px;height:18px;accent-color:var(--brand)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 16px;text-align:center}
+.empty>.ic{width:40px;height:40px;color:var(--fg3)}
+
+.bulk{display:none;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--brand-stroke2);background:var(--brand-bg2);border-radius:8px}
+.bulk.on{display:flex}
+
+/* ===== MessageBar ===== */
+.mb{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:4px;border:1px solid}
+.mb>.ic{margin-top:0}
+.mb.info{background:var(--hrm-sapphire-tint);border-color:var(--hrm-sapphire-stroke)}
+.mb.info>.ic{color:var(--hrm-sapphire-fg)}
+.mb.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.mb.warn>.ic{color:var(--warn-fg)}
+.mb.err{background:var(--err-bg);border-color:var(--err-bd)}
+.mb.err>.ic{color:var(--err-fg)}
+.mb.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+.mb.ok>.ic{color:var(--ok-fg)}
+
+/* ===== Panel AI ===== */
+.ai{border:1px solid var(--hrm-sapphire-stroke);background:var(--hrm-sapphire-tint);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.ai .aihd{display:flex;align-items:center;gap:6px;font:600 12px/16px var(--font);color:var(--hrm-sapphire-fg)}
+.ai .aitx{white-space:pre-line}
+.ai .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ai .meta{font-size:12px;line-height:16px;color:var(--fg3)}
+
+/* ===== Create ticket ===== */
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tp{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--stroke2);border-radius:8px;background:var(--bg1);cursor:pointer}
+.tp:hover{box-shadow:var(--sh2)}
+.tp:focus-visible{outline:2px solid var(--hrm-sapphire);outline-offset:2px}
+.tp[aria-pressed="true"]{border:2px solid var(--brand);padding:15px;background:var(--brand-bg2)}
+.tp>.ic{color:var(--brand-fg);width:24px;height:24px}
+.tp[aria-disabled="true"]{color:var(--fg-dis);cursor:not-allowed}
+.tp[aria-disabled="true"]:hover{box-shadow:none}
+.tp[aria-disabled="true"]>.ic,.tp[aria-disabled="true"] .cap{color:var(--fg-dis)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.form{display:flex;flex-direction:column;gap:16px}
+.fsec{display:flex;flex-direction:column;gap:16px}
+.factions{display:flex;gap:8px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--stroke2)}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:0}
+.dbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.dbox div{background:var(--bg3);border-radius:4px;padding:8px}
+.dbox b{display:block;font:600 20px/28px var(--font);font-variant-numeric:tabular-nums}
+
+/* ===== Stepper ===== */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:24px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.steps li:last-child{padding-bottom:0}
+.steps li::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--stroke1)}
+.steps li:last-child::after{display:none}
+.steps li.done::after{background:var(--ok)}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--stroke1);background:var(--bg1);display:flex;align-items:center;justify-content:center}
+.steps .done .dot{background:var(--ok);border-color:var(--ok);color:var(--white)}
+.steps .cur .dot{border-color:var(--brand);background:var(--brand)}
+.steps .cur .stn{color:var(--brand-fg)}
+.steps .stn{font-weight:600}
+.steps .who{font-size:12px;line-height:16px;color:var(--fg3)}
+
+/* ===== Timeline ===== */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.tl li{display:grid;grid-template-columns:8px 1fr;gap:10px}
+.tl li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--stroke-acc);margin-top:6px}
+.tl li:first-child::before{background:var(--brand)}
+
+/* ===== Drawer, modal, toast ===== */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s var(--ease);z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform .2s var(--ease);z-index:21;display:grid;grid-template-rows:auto 1fr auto}
+.drawer.on{transform:none}
+.dhd{padding:16px 20px;border-bottom:1px solid var(--stroke2);display:flex;flex-direction:column;gap:8px}
+.dhd .row1{display:flex;gap:8px;align-items:flex-start}
+.dhd .row1 .t3{flex:1}
+.meta3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.meta3 .k{font-size:12px;line-height:16px;color:var(--fg3);margin-bottom:2px}
+.meta3 .v{font-weight:600}
+.dbd{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:20px}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}
+.dl dt{color:var(--fg3)}
+.dl dd{margin:0}
+.dft{padding:12px 20px;border-top:1px solid var(--stroke2);display:flex;gap:8px;justify-content:flex-end;background:var(--bg1)}
+.modal{position:fixed;left:50%;top:50%;width:480px;max-width:calc(100vw - 32px);transform:translate(-50%,-48%);opacity:0;pointer-events:none;background:var(--bg1);border-radius:8px;box-shadow:var(--sh28);z-index:31;transition:opacity .15s var(--ease),transform .15s var(--ease);padding:24px;display:flex;flex-direction:column;gap:16px}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal .mft{display:flex;gap:8px;justify-content:flex-end}
+.mscrim{z-index:30}
+.toasts{position:fixed;top:60px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:40}
+.toast{min-width:300px;max-width:400px;background:var(--bg1);border:1px solid var(--stroke2);border-left:4px solid var(--ok);border-radius:4px;box-shadow:var(--sh16);padding:12px 16px;display:flex;gap:8px;align-items:flex-start}
+.toast>.ic{color:var(--ok-fg)}
+.toast.info{border-left-color:var(--hrm-sapphire)}
+.toast.info>.ic{color:var(--hrm-sapphire-fg)}
+
+.pend{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--stroke2)}
+.pend:last-child{border-bottom:0}
+.pend .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+@media (max-width:1180px){.split{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:1023px){
+  .body{grid-template-columns:64px minmax(0,1fr)}
+  .nav h4,.nav .lbl,.nav .cnt{display:none}
+  .nav button{justify-content:center;padding:8px}
+  .types{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{padding:16px}
+  .role label{display:none}
+}
+@media (max-width:639px){
+  .body{grid-template-columns:1fr}
+  .nav{display:none}
+  .grid2,.grid3,.types{grid-template-columns:1fr}
+  .search,.search input{width:100%}
+  .logo small{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 20 20"><path d="M3 11l2-7h10l2 7v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 20 20"><path d="M16 8a6 6 0 00-11-2M4 12a6 6 0 0011 2"/><path d="M5 3v3h3M15 17v-3h-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.5v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 20 20"><path d="M9 2.5l1.6 4.4 4.4 1.6-4.4 1.6L9 14.5l-1.6-4.4L3 8.5l4.4-1.6z"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M8 4L3 9l5 5"/><path d="M3 9h9a5 5 0 010 10h-2"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 12.5A7 7 0 017.5 4a7 7 0 108.5 8.5z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 3v3M13 3v3"/></symbol>
+  <symbol id="i-time" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8v3h2M8 3h4"/></symbol>
+  <symbol id="i-person" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0113 0"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="3"/><path d="M2 16.5a5.5 5.5 0 0111 0"/><path d="M13 4.2a3 3 0 010 5.6M15 12a5 5 0 013 4.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 20 20"><path d="M8 3H4v14h4"/><path d="M12 6l4 4-4 4M16 10H8"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="hdr">
+    <span class="logo">HRM<small>Ticket management · prototype</small></span>
+    <span class="sp"></span>
+    <div class="role">
+      <label for="roleSel" class="cap">View as role</label>
+      <select id="roleSel" class="in" style="width:auto">
+        <option value="nv">Employee · Nguyễn Văn An</option>
+        <option value="ql" selected>Manager · Trần Thị Bình</option>
+        <option value="it">IT · Phạm Minh Khoa</option>
+        <option value="cb">C&amp;B · Lê Thanh Mai</option>
+      </select>
+    </div>
+    <button class="btn icon subtle" id="themeBtn" aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <span class="avatar" id="avatar" aria-hidden="true">TB</span>
+  </header>
+
+  <div class="body">
+    <nav class="nav" aria-label="Main navigation">
+      <h4>Ticket</h4>
+      <button data-view="mine" data-roles="nv,ql,it,cb"><svg class="ic"><use href="#i-ticket"/></svg><span class="lbl">My tickets</span></button>
+      <button data-view="create" data-roles="nv,ql,it,cb"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Create ticket</span></button>
+      <button data-view="inbox" data-roles="ql"><svg class="ic"><use href="#i-inbox"/></svg><span class="lbl">Approval inbox</span><span class="cnt num" id="inboxCnt">6</span></button>
+      <button data-view="queue" data-roles="it"><svg class="ic"><use href="#i-box"/></svg><span class="lbl">Department work</span><span class="cnt num" id="queueCnt">4</span></button>
+      <button data-view="close" data-roles="cb"><svg class="ic"><use href="#i-lock"/></svg><span class="lbl">Close attendance period</span></button>
+      <h4>Other modules</h4>
+      <button disabled title="Outside the prototype scope"><svg class="ic"><use href="#i-person"/></svg><span class="lbl">Onboarding</span></button>
+      <button disabled title="Outside the prototype scope"><svg class="ic"><use href="#i-exit"/></svg><span class="lbl">Offboarding</span></button>
+      <button disabled title="Outside the prototype scope"><svg class="ic"><use href="#i-shield"/></svg><span class="lbl">Inspection</span></button>
+    </nav>
+
+    <main class="main" id="main">
+
+      <!-- ============ MY TICKETS ============ -->
+      <section class="view" id="v-mine" aria-labelledby="h-mine">
+        <div class="vhead">
+          <div class="ttl"><div class="bc">Ticket</div><h1 class="t2" id="h-mine">My tickets</h1><p>Track the status, current holder and due date of the tickets you have submitted.</p></div>
+          <button class="btn primary" data-go="create"><svg class="ic s"><use href="#i-plus"/></svg>Create ticket</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="l"><svg class="ic s"><use href="#i-clock"/></svg>Pending approval</div><div class="v" id="kCho">2</div></div>
+          <div class="card kpi"><div class="l"><svg class="ic s"><use href="#i-cal"/></svg>Annual leave balance 2026</div><div class="v">5 <span class="cap">/ 12 days</span></div><div class="prog" role="img" aria-label="5 of 12 days left"><i style="width:41.7%"></i></div></div>
+          <div class="card kpi"><div class="l"><svg class="ic s"><use href="#i-time"/></svg>Overtime in November 2026</div><div class="v">38 <span class="cap">/ 40 hours</span></div><div class="prog warn" role="img" aria-label="38 of 40 hours"><i style="width:95%"></i></div><div class="cap" style="margin-top:4px">2 hours left before the monthly cap (BR-05)</div></div>
+          <div class="card kpi"><div class="l"><svg class="ic s"><use href="#i-time"/></svg>Overtime in 2026</div><div class="v">162 <span class="cap">/ 200 hours</span></div><div class="prog" role="img" aria-label="162 of 200 hours"><i style="width:81%"></i></div></div>
+        </div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Filter by status" id="mineFilter">
+            <button aria-pressed="true" data-f="all">All</button>
+            <button aria-pressed="false" data-f="nhap">Draft</button>
+            <button aria-pressed="false" data-f="cho">Pending approval</button>
+            <button aria-pressed="false" data-f="xuly">In progress</button>
+            <button aria-pressed="false" data-f="duyet">Approved</button>
+            <button aria-pressed="false" data-f="tuchoi">Rejected</button>
+          </div>
+          <span style="flex:1"></span>
+          <div class="search"><svg class="ic s"><use href="#i-search"/></svg><label for="mineQ" class="sr">Search tickets</label><input id="mineQ" class="in" placeholder="Search by ID, type or content"></div>
+        </div>
+        <div class="tblwrap">
+          <table aria-label="My ticket list">
+            <thead><tr><th>Type · ID</th><th>Content</th><th>Status</th><th>Current holder</th><th>Due date</th><th>Submitted on</th></tr></thead>
+            <tbody id="mineBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CREATE TICKET ============ -->
+      <section class="view" id="v-create" aria-labelledby="h-create">
+        <div class="vhead">
+          <div class="ttl"><div class="bc">Ticket › Create ticket</div><h1 class="t2" id="h-create">Create ticket</h1><p>The system calculates the days, hours and approvers. AI only makes suggestions in the form; you are the one who submits.</p></div>
+        </div>
+        <div class="types" role="group" aria-label="Ticket type" id="types">
+          <button class="tp" data-t="leave" aria-pressed="true"><svg class="ic"><use href="#i-cal"/></svg><span class="sub2">Leave</span><span class="cap">Annual leave, paid personal leave, unpaid, maternity</span></button>
+          <button class="tp" data-t="ot" aria-pressed="false"><svg class="ic"><use href="#i-time"/></svg><span class="sub2">Request overtime</span><span class="cap">Request in advance; blocked when over the cap</span></button>
+          <button class="tp" data-t="exp" aria-pressed="false"><svg class="ic"><use href="#i-clock"/></svg><span class="sub2">Attendance explanation</span><span class="cap">Missed clock-in or clock-out, late arrival, early departure</span></button>
+          <button class="tp" data-t="rec" aria-pressed="false" id="tpRec"><svg class="ic"><use href="#i-people"/></svg><span class="sub2">Recruitment request</span><span class="cap" id="recCap">Propose headcount, check the headcount plan</span></button>
+        </div>
+
+        <div class="split">
+          <form class="card form" id="frm" novalidate>
+            <!-- Leave -->
+            <div class="fsec" data-sec="leave">
+              <h3 class="sub2">Leave information</h3>
+              <div class="grid2">
+                <div class="field"><label for="lvType">Leave type <span class="req">*</span></label>
+                  <select id="lvType" class="in">
+                    <option value="pn">Annual leave</option>
+                    <option value="vr">Paid personal leave</option>
+                    <option value="kl">Unpaid</option>
+                    <option value="ts">Maternity</option>
+                  </select></div>
+                <div class="field" id="vrWrap" hidden><label for="lvVr">Case <span class="req">*</span></label>
+                  <select id="lvVr" class="in">
+                    <option value="3">Own marriage · up to 3 days</option>
+                    <option value="1">Child’s marriage · up to 1 day</option>
+                    <option value="3">Death of a parent, spouse or child · up to 3 days</option>
+                  </select></div>
+              </div>
+              <div class="grid3">
+                <div class="field"><label for="lvFrom">From date <span class="req">*</span></label><input type="date" id="lvFrom" class="in" value="2026-11-20"></div>
+                <div class="field"><label for="lvTo">To date <span class="req">*</span></label><input type="date" id="lvTo" class="in" value="2026-11-23"></div>
+                <div class="field"><label for="lvPart">Part of day</label>
+                  <select id="lvPart" class="in" disabled><option value="full">Full day</option><option value="am">Morning</option><option value="pm">Afternoon</option></select>
+                  <span class="hint">Available when the leave is within 1 day</span></div>
+              </div>
+              <div class="calc" id="lvCalc" aria-live="polite"></div>
+              <div class="err" id="lvErr" role="alert"><svg class="ic s"><use href="#i-warn"/></svg><span></span></div>
+              <div class="field"><label for="lvReason">Reason <span class="req">*</span></label><textarea id="lvReason" class="in" placeholder="For example: Going to my hometown for my own wedding">Medical appointment scheduled by the hospital</textarea>
+                <div class="err" id="lvReasonErr"><svg class="ic s"><use href="#i-warn"/></svg><span>Enter the reason for leave.</span></div></div>
+              <div class="field"><span class="lbl">Attached documents</span><button type="button" class="btn" style="align-self:flex-start" data-toast="Prototype: files are not really uploaded."><svg class="ic s"><use href="#i-up"/></svg>Upload a file</button><span class="hint">Only the sender, the approver and HR can see medical and maternity documents. Medical data is masked before it is sent to AI.</span></div>
+            </div>
+            <!-- OT -->
+            <div class="fsec" data-sec="ot" hidden>
+              <h3 class="sub2">Request overtime work</h3>
+              <div class="grid3">
+                <div class="field"><label for="otDate">Overtime date <span class="req">*</span></label><input type="date" id="otDate" class="in" value="2026-11-19"></div>
+                <div class="field"><label for="otFrom">From time <span class="req">*</span></label><input type="time" id="otFrom" class="in" value="18:00"></div>
+                <div class="field"><label for="otTo">To time <span class="req">*</span></label><input type="time" id="otTo" class="in" value="20:00"></div>
+              </div>
+              <div class="calc" id="otCalc" aria-live="polite"></div>
+              <div class="err" id="otErr" role="alert"><svg class="ic s"><use href="#i-warn"/></svg><span></span></div>
+              <div class="field"><label for="otReason">Work description <span class="req">*</span></label><textarea id="otReason" class="in">Finish the sprint 24 closing report before the customer demo</textarea></div>
+              <label class="chk"><input type="checkbox" id="otConsent"><span><span class="strong">I agree to work overtime</span><br><span class="cap">Required by the Labor Code 2019, Article 107. Only confirmed actual hours are passed to Payroll.</span></span></label>
+              <div class="err" id="otConsentErr"><svg class="ic s"><use href="#i-warn"/></svg><span>Tick the overtime consent box to submit.</span></div>
+            </div>
+            <!-- Explanation -->
+            <div class="fsec" data-sec="exp" hidden>
+              <h3 class="sub2">Attendance explanation</h3>
+              <div class="mb info"><svg class="ic"><use href="#i-info"/></svg><div>The system found <b>2 days</b> with anomalies in attendance period 11/2026. Period 10/2026 is closed, so it is view-only (BR-07).</div></div>
+              <div class="grid2">
+                <div class="field"><label for="exDay">Date to explain <span class="req">*</span></label>
+                  <select id="exDay" class="in">
+                    <option value="05">05/11/2026 · in 07:58, clock-out missing</option>
+                    <option value="12">12/11/2026 · in 08:20, 20 minutes late</option>
+                    <option value="21" disabled>21/10/2026 · period 10/2026 is closed</option>
+                  </select></div>
+                <div class="field"><label for="exKind">Explanation type <span class="req">*</span></label>
+                  <select id="exKind" class="in"><option>Missed clock-in or clock-out</option><option>Late arrival</option><option>Early departure</option></select></div>
+              </div>
+              <div class="field"><label for="exReason">Explanation <span class="req">*</span></label><textarea id="exReason" class="in" placeholder="State the reason and the actual working hours"></textarea>
+                <div class="err" id="exErr"><svg class="ic s"><use href="#i-warn"/></svg><span>Enter the explanation, or apply the AI draft and edit it.</span></div></div>
+            </div>
+            <!-- Recruitment -->
+            <div class="fsec" data-sec="rec" hidden>
+              <h3 class="sub2">Recruitment request</h3>
+              <div class="grid3">
+                <div class="field" style="grid-column:span 2"><label for="rcTitle">Job title <span class="req">*</span></label><input id="rcTitle" class="in" value="Tax accountant"></div>
+                <div class="field"><label for="rcQty">Quantity <span class="req">*</span></label><input id="rcQty" class="in num" type="number" min="1" value="2"></div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label for="rcDate">Needed by <span class="req">*</span></label><input id="rcDate" type="date" class="in" value="2027-01-04"></div>
+                <div class="field"><label for="rcWhy">Reason <span class="req">*</span></label><select id="rcWhy" class="in"><option>New position</option><option>Replacement for a leaver</option></select></div>
+              </div>
+              <div class="field"><label for="rcBullets">Main requirements</label><input id="rcBullets" class="in" value="Tax accountant, 3 years of experience, knows MISA">
+                <span class="hint">AI drafts the JD from these points using the company JD template. AI does not suggest a salary.</span></div>
+              <button type="button" class="btn" id="rcDraft" style="align-self:flex-start"><svg class="ic s"><use href="#i-ai"/></svg>Draft JD</button>
+              <div class="field"><label for="rcJd">Job description (JD) <span class="req">*</span></label><textarea id="rcJd" class="in" style="min-height:160px"></textarea>
+                <div class="err" id="rcErr"><svg class="ic s"><use href="#i-warn"/></svg><span>Add a JD before submitting.</span></div></div>
+            </div>
+
+            <div class="factions">
+              <button type="button" class="btn subtle" id="saveDraft">Save draft</button>
+              <button type="submit" class="btn primary" id="submitBtn"><svg class="ic s"><use href="#i-check"/></svg>Submit for approval</button>
+            </div>
+          </form>
+
+          <aside class="side" aria-label="Supporting information">
+            <div class="card" id="dbCard" hidden>
+              <div class="sub2" style="margin-bottom:8px">Accounting headcount plan</div>
+              <div class="dbox"><div><span class="cap">Current</span><b>6</b></div><div><span class="cap">2027 plan</span><b>7</b></div><div><span class="cap">Open</span><b>1</b></div></div>
+              <div class="mb warn" id="dbWarn" style="margin-top:12px"><svg class="ic"><use href="#i-warn"/></svg><div id="dbWarnTx"></div></div>
+            </div>
+            <div class="card">
+              <div class="sub2" style="margin-bottom:12px">Expected approval flow</div>
+              <ol class="steps" id="flowPreview"></ol>
+            </div>
+            <div class="ai" id="aiBox" aria-live="polite" hidden></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ APPROVAL INBOX ============ -->
+      <section class="view" id="v-inbox" aria-labelledby="h-inbox">
+        <div class="vhead">
+          <div class="ttl"><div class="bc">Ticket › Approval inbox</div><h1 class="t2" id="h-inbox">Approval inbox</h1><p>Tickets waiting for you at the current step. Reminder after 24 hours, escalation to the next level after 48 hours.</p></div>
+        </div>
+        <div class="mb info"><svg class="ic"><use href="#i-ai"/></svg><div><b>AI suggestion:</b> 3 tickets show anomalies that need a closer look. AI only flags them with a reason; it does not approve for you.</div></div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Filter by type" id="inboxFilter">
+            <button aria-pressed="true" data-f="all">All</button>
+            <button aria-pressed="false" data-f="leave">Leave</button>
+            <button aria-pressed="false" data-f="ot">OT</button>
+            <button aria-pressed="false" data-f="exp">Explanation</button>
+            <button aria-pressed="false" data-f="flag"><svg class="ic s"><use href="#i-ai"/></svg>Flagged by AI</button>
+          </div>
+        </div>
+        <div class="bulk" id="bulk" role="region" aria-label="Bulk actions">
+          <span class="strong num" id="bulkN">0 tickets selected</span>
+          <span style="flex:1"></span>
+          <button class="btn subtle" id="bulkClear">Clear selection</button>
+          <button class="btn primary" id="bulkApprove"><svg class="ic s"><use href="#i-check"/></svg>Approve selected tickets</button>
+        </div>
+        <div class="tblwrap">
+          <table aria-label="Tickets pending approval">
+            <thead><tr><th class="chkc"><label class="sr" for="chkAll">Select all</label><input type="checkbox" id="chkAll"></th><th>Sender · ID</th><th>Type · Content</th><th>Status</th><th>Due date</th><th>AI suggestion</th></tr></thead>
+            <tbody id="inboxBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ DEPARTMENT WORK ============ -->
+      <section class="view" id="v-queue" aria-labelledby="h-queue">
+        <div class="vhead">
+          <div class="ttl"><div class="bc">Ticket › IT department work</div><h1 class="t2" id="h-queue">Department work</h1><p>Execution tickets created from onboarding and offboarding cases. No approval step: accept, do, record the result (T-01…T-05).</p></div>
+        </div>
+        <div class="mb warn"><svg class="ic"><use href="#i-warn"/></svg><div><b>TH-2611-188</b> locking Lý Văn Sơn’s account must happen at <b class="num">18:00 20/11/2026</b>, the last working day. If the last working day changes, the scheduled time changes with it.</div></div>
+        <div class="tblwrap">
+          <table aria-label="Department execution tickets">
+            <thead><tr><th>Work · ID</th><th>Case</th><th>Milestone</th><th>Status</th><th>Assignee</th><th>Due</th><th>Actions</th></tr></thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CLOSE ATTENDANCE PERIOD ============ -->
+      <section class="view" id="v-close" aria-labelledby="h-close">
+        <div class="vhead">
+          <div class="ttl"><div class="bc">Ticket › Close attendance period</div><h1 class="t2" id="h-close">Close attendance period 11/2026</h1><p>Period 01/11/2026 – 30/11/2026 · Technology Division · 412 employees</p></div>
+          <button class="btn primary" id="closeBtn" disabled><svg class="ic s"><use href="#i-lock"/></svg>Close attendance period</button>
+        </div>
+        <div class="mb err" id="closeMb"><svg class="ic"><use href="#i-warn" id="closeMbIc"/></svg><div id="closeMbTx"></div></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="sub2" style="margin-bottom:4px">Tickets still pending in the period</div>
+            <p class="cap" style="margin-bottom:8px">The period cannot be closed while explanation or overtime tickets are pending (BR-09). Resolve each ticket: escalate it or record a reason.</p>
+            <div id="pendList"></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div class="sub2">Attendance and ticket comparison</div>
+            <dl class="dl num">
+              <dt>Standard working days</dt><dd>21 days</dd>
+              <dt>Approved leave tickets</dt><dd>58</dd>
+              <dt>Confirmed overtime hours</dt><dd>1,284.5 hours</dd>
+              <dt>Unexplained differences</dt><dd>4 cases</dd>
+            </dl>
+            <div class="ai"><div class="aihd"><svg class="ic s"><use href="#i-ai"/></svg>AI suggestion</div>
+              <div class="aitx">In 4 cases the time clock recorded a presence on an approved leave day. 3 cases were returns to the office of under 15 minutes. Đặng Văn Phúc was present for 8 hours on 14/11: check with the manager before closing.</div>
+              <div class="meta">Figures are calculated by the system. AI only explains the differences.</div>
+              <div class="acts"><button class="btn" data-toast="Prototype: list of the 4 differences.">View list</button><button class="btn subtle" data-dismiss>Dismiss</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dhd">
+    <div class="row1"><h2 class="t3" id="dTitle"></h2><button class="btn icon subtle" id="dClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="cap" id="dSub"></div>
+    <div class="meta3">
+      <div><div class="k">Status</div><div id="dStatus"></div></div>
+      <div><div class="k">Current holder</div><div class="v" id="dHolder"></div></div>
+      <div><div class="k">Due date</div><div class="v num" id="dDue"></div></div>
+    </div>
+  </div>
+  <div class="dbd" id="dBody"></div>
+  <div class="dft" id="dFoot"></div>
+</aside>
+
+<div class="scrim mscrim" id="mscrim"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true">
+  <h2 class="t3" id="mTitle"></h2>
+  <p id="mDesc" class="muted"></p>
+  <div class="field"><label for="mInput" id="mLabel"></label><textarea id="mInput" class="in"></textarea>
+    <div class="err" id="mErr"><svg class="ic s"><use href="#i-warn"/></svg><span id="mErrTx"></span></div></div>
+  <div class="mft"><button class="btn subtle" id="mCancel">Cancel</button><button class="btn" id="mOk"></button></div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ico=(id,s='s')=>`<svg class="ic ${s}"><use href="#i-${id}"/></svg>`;
+const ST={nhap:['Draft','edit','st-nhap'],cho:['Pending approval','clock','st-cho'],xuly:['In progress','sync','st-xuly'],duyet:['Approved','check','st-duyet'],tuchoi:['Rejected','x','st-tuchoi'],vipham:['Violation','warn','st-vipham'],
+  moi:['New','dot','st-nhap'],danhan:['Accepted','sync','st-xuly'],danglam:['In progress','sync','st-xuly'],hoanthanh:['Completed','check','st-duyet'],trave:['Returned','back','st-cho']};
+const badge=k=>`<span class="badge ${ST[k][2]}">${ico(ST[k][1])}${ST[k][0]}</span>`;
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='toast'+(kind==='info'?' info':'');t.innerHTML=ico(kind==='info'?'info':'check','')+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
+function bindToasts(root=document){root.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast,'info'))}
+
+/* ---------- Roles, navigation ---------- */
+const ROLES={nv:{n:'Nguyễn Văn An',a:'NA',home:'mine'},ql:{n:'Trần Thị Bình',a:'TB',home:'inbox'},it:{n:'Phạm Minh Khoa',a:'PK',home:'queue'},cb:{n:'Lê Thanh Mai',a:'LM',home:'close'}};
+let role='ql',curType='leave';
+function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  $$('.nav button[data-view]').forEach(b=>{if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#main').scrollTop=0}
+function applyRole(r){role=r;$('#roleSel').value=r;$('#avatar').textContent=ROLES[r].a;
+  $$('.nav button[data-roles]').forEach(b=>b.hidden=!b.dataset.roles.split(',').includes(r));
+  $('#tpRec').setAttribute('aria-disabled',r==='ql'?'false':'true');$('#recCap').textContent=r==='ql'?'Propose headcount, check the headcount plan':'Only department heads can create this';
+  if(r!=='ql'&&curType==='rec')setType('leave');else update();
+  renderMine();go(ROLES[r].home)}
+$('#roleSel').addEventListener('change',e=>applyRole(e.target.value));
+$$('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('#themeBtn').addEventListener('click',()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'});
+
+/* ---------- My tickets ---------- */
+const MINE={
+ nv:[
+  {id:'NP-2611-014',type:'Annual leave',c:'20/11 – 23/11/2026 · 2 days',st:'cho',h:'Trần Thị Bình',d:'19/11/2026 09:00',sent:'17/11/2026 08:40'},
+  {id:'OT-2611-031',type:'Request overtime',c:'18/11/2026 · 18:00–20:00 · 2 hours',st:'cho',h:'Trần Thị Bình',d:'18/11/2026 12:00',sent:'16/11/2026 17:05'},
+  {id:'GT-2611-009',type:'Attendance explanation',c:'05/11/2026 · missed clock-out',st:'nhap',h:'Nguyễn Văn An',d:'—',sent:'—'},
+  {id:'NP-2610-088',type:'Paid personal leave',c:'Own marriage · 3 days',st:'duyet',h:'—',d:'—',sent:'02/10/2026 10:12'},
+  {id:'GT-2610-122',type:'Attendance explanation',c:'21/10/2026 · 55 minutes late',st:'vipham',h:'Inspection · Hồ Văn Tâm',d:'26/11/2026',sent:'21/10/2026 09:10'},
+  {id:'OT-2610-054',type:'Request overtime',c:'25/10/2026 · Sunday · 4 hours',st:'tuchoi',h:'—',d:'—',sent:'23/10/2026 16:30'}],
+ ql:[
+  {id:'NP-2611-021',type:'Annual leave',c:'27/11/2026 · afternoon · 0.5 day',st:'xuly',h:'Ngô Đức Hùng (Department lead)',d:'20/11/2026 17:00',sent:'17/11/2026 07:55'},
+  {id:'TD-2611-003',type:'Recruitment request',c:'.NET developer · 2 people',st:'xuly',h:'Finance · Vũ Thị Lan',d:'21/11/2026 17:00',sent:'12/11/2026 14:20'},
+  {id:'OT-2611-018',type:'Request overtime for the team',c:'14/11/2026 · 5 people · 3 hours/person',st:'duyet',h:'—',d:'—',sent:'12/11/2026 09:00'}],
+ it:[{id:'NP-2611-030',type:'Annual leave',c:'01/12/2026 · 1 day',st:'cho',h:'Đinh Quang Vinh',d:'21/11/2026 17:00',sent:'17/11/2026 10:00'}],
+ cb:[{id:'OT-2611-060',type:'Request overtime',c:'28/11/2026 · Saturday · 4 hours',st:'cho',h:'Hoàng Mỹ Linh',d:'25/11/2026 17:00',sent:'17/11/2026 11:30'}]};
+let mineF='all';
+function renderMine(){const q=$('#mineQ').value.toLowerCase();const rows=MINE[role].filter(t=>(mineF==='all'||t.st===mineF)&&(t.id+t.type+t.c).toLowerCase().includes(q));
+  $('#kCho').textContent=MINE[role].filter(t=>t.st==='cho').length;
+  $('#mineBody').innerHTML=rows.length?rows.map(t=>`<tr data-id="${t.id}" tabindex="0"><td><div class="strong">${t.type}</div><div class="id">${t.id}</div></td><td>${t.c}</td><td>${badge(t.st)}</td><td>${t.h}</td><td class="num">${t.d}</td><td class="num">${t.sent}</td></tr>`).join('')
+   :`<tr><td colspan="6"><div class="empty">${ico('ticket','')}<div class="sub2">No tickets</div><div class="muted">No tickets match the filter. Change the filter or create a new ticket.</div><button class="btn primary" id="emptyNew">${ico('plus')}Create ticket</button></div></td></tr>`;
+  const en=$('#emptyNew');if(en)en.onclick=()=>go('create');
+  $$('#mineBody tr[data-id]').forEach(r=>{const open=()=>openMine(r.dataset.id);r.addEventListener('click',open);r.addEventListener('keydown',e=>{if(e.key==='Enter')open()})})}
+$$('#mineFilter button').forEach(b=>b.addEventListener('click',()=>{$$('#mineFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));mineF=b.dataset.f;renderMine()}));
+$('#mineQ').addEventListener('input',renderMine);
+
+/* ---------- Create ticket ---------- */
+const BAL=5,OT_M=38,OT_CAP=40,OT_Y=162,OT_YCAP=200;
+let blocked=false,draftTx='',jdTx='',jdShown=false;
+function setType(t){if(t==='rec'&&role!=='ql'){toast('Only department heads can create recruitment requests.','info');return}
+  curType=t;$$('#types .tp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$$('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==t);$('#dbCard').hidden=t!=='rec';update()}
+$$('#types .tp').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+function workdays(a,b){let n=0;for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w!==0&&w!==6)n++}return n}
+const nf=n=>String(n);
+function err(id,msg){const e=$(id);e.classList.toggle('on',!!msg);if(msg)e.querySelector('span').textContent=msg}
+function flow(steps){$('#flowPreview').innerHTML=steps.map((s,i)=>`<li class="${i===0?'done':i===1?'cur':''}"><span class="dot">${i===0?ico('check'):''}</span><div><div class="stn">${s[0]}</div><div class="who">${s[1]}</div></div></li>`).join('')}
+function ai(html){const b=$('#aiBox');b.hidden=!html;if(html)b.innerHTML=`<div class="aihd">${ico('ai')}AI suggestion</div>${html}`;bindAi()}
+const aiActs=(apply,label='Apply')=>`<div class="acts">${apply?`<button class="btn" type="button" id="${apply}">${label}</button>`:''}<button class="btn subtle" type="button" data-dismiss>Dismiss</button></div>`;
+function update(){blocked=false;const me=ROLES[role].n;
+ const mgr=role==='ql'?['Manager’s manager','Ngô Đức Hùng · the sender is a manager, so it goes one level up (BR-01)']:['Direct manager','Trần Thị Bình'];
+ if(curType==='leave'){const ty=$('#lvType').value;$('#vrWrap').hidden=ty!=='vr';
+  const one=$('#lvFrom').value===$('#lvTo').value;$('#lvPart').disabled=!one;if(!one)$('#lvPart').value='full';
+  const a=pd($('#lvFrom').value),b=pd($('#lvTo').value);let msg='',calc='',n=0;
+  if(b<a)msg='Select an end date after the start date.';
+  else{n=workdays(a,b);if(one&&$('#lvPart').value!=='full')n=.5;
+   calc=`${ico('cal')}${nf(n)} working days (excluding Saturday and Sunday)`;
+   if(n===0)msg='The selected range has no working days.';
+   if(ty==='pn'){calc+=` · ${nf(BAL-n)} days of leave left`;if(n>BAL)msg=`Over your annual leave balance. You have ${BAL} days left and are requesting ${nf(n)} days.`}
+   if(ty==='vr'){const mx=+$('#lvVr').value;if(n>mx)msg=`Paid leave for this case is limited to ${mx} days (Labor Code 2019, Article 115).`;else calc+=' · not deducted from annual leave'}
+   if(ty==='ts')calc+=' · an extra HR step is needed';
+   if(ty==='kl'&&n>14)calc+=' · over 14 days, so an extra HR step is needed'}
+  $('#lvCalc').innerHTML=msg&&b<a?'':calc;err('#lvErr',msg);$('#lvTo').setAttribute('aria-invalid',!!msg);blocked=!!msg;
+  const steps=[['Employee submits',me],mgr];if(ty==='ts'||(ty==='kl'&&n>14))steps.push(['HR','Human Resources']);flow(steps);
+  const r=$('#lvReason').value.toLowerCase();
+  if(/wedding|marriage|married|marry/.test(r)&&ty!=='vr')ai(`<div class="aitx">The reason mentions a wedding. If it is your own wedding, choose "Paid personal leave · Own marriage": you get 3 days off and they are not deducted from annual leave.</div>${aiActs('aiApply')}`);
+  else if(/medical|doctor|hospital|clinic|check-?up/.test(r)&&n>.5)ai(`<div class="aitx">A medical appointment usually takes only half a day. You can request half a day to keep your leave balance.\nAttaching the appointment slip helps your manager approve faster.</div>${aiActs('aiHalf','Change to half a day')}`);
+  else ai('')}
+ if(curType==='ot'){const f=$('#otFrom').value.split(':').map(Number),t=$('#otTo').value.split(':').map(Number);const h=(t[0]*60+t[1]-f[0]*60-f[1])/60;
+  const w=pd($('#otDate').value).getDay();const kind=(w===0||w===6)?'weekly rest day':'normal day';let msg='';
+  if(h<=0)msg='Select an end time after the start time.';
+  else if(OT_M+h>OT_CAP)msg=`Over the cap of 40 hours/month. In November you already have ${OT_M} hours, with only ${OT_CAP-OT_M} hours left. You cannot submit (BR-05).`;
+  else if(OT_Y+h>OT_YCAP)msg='Over the cap of 200 hours/year (BR-05).';
+  $('#otCalc').innerHTML=h>0?`${ico('time')}${nf(h)} hours · ${kind} · November after this request: ${nf(OT_M+h)}/${OT_CAP} hours`:'';
+  err('#otErr',msg);$('#otTo').setAttribute('aria-invalid',!!msg);blocked=!!msg;
+  flow([['Employee agrees',me],mgr]);
+  ai(!msg&&h>0?`<div class="aitx">Based on the trend of the last 3 weeks, you may reach the monthly overtime cap around 24/11/2026. Talk to your manager about the remaining workload.</div><div class="meta">Hours are calculated by the system. AI only forecasts the trend.</div>${aiActs()}`:'')}
+ if(curType==='exp'){flow([['Employee submits',me],mgr]);
+  const day=$('#exDay').value;draftTx=day==='05'?'On 05/11/2026 I worked until 17:35 but forgot to clock out because I was rushing to an online meeting with a customer. Please confirm my clock-out time as 17:35.':'On 12/11/2026 I arrived 20 minutes late because of a traffic jam on Nhật Tân Bridge. I told my manager by phone at 07:50.';
+  ai(`<div class="aitx">Draft explanation for ${day}/11/2026:\n“${draftTx}”</div><div class="meta">Correct it to match what happened before submitting.</div>${aiActs('aiExp')}`)}
+ if(curType==='rec'){const q=+$('#rcQty').value||0,left=1,over=q>left;$('#dbWarn').hidden=!over;$('#dbWarnTx').innerHTML=`Over the headcount plan by ${q-left}. The flow automatically adds the step <b>Finance</b> (BR-08).`;
+  const steps=[['Department lead creates',me],['HR checks','Human Resources']];if(over)steps.push(['Finance','Vũ Thị Lan']);steps.push(['Director','Đỗ Minh Quân']);flow(steps);
+  if(!jdShown)ai(`<div class="aitx">Accounting already has 1 open request for the position "General accountant" (TD-2610-011). Check to avoid duplicate hiring.</div>${aiActs()}`)}
+ $('#submitBtn').disabled=blocked}
+function bindAi(){$$('#aiBox [data-dismiss]').forEach(b=>b.onclick=()=>{$('#aiBox').hidden=true});
+ const a=$('#aiApply');if(a)a.onclick=()=>{$('#lvType').value='vr';$('#lvVr').selectedIndex=0;update();toast('Suggestion applied. Check it before submitting.','info')};
+ const h=$('#aiHalf');if(h)h.onclick=()=>{$('#lvTo').value=$('#lvFrom').value;$('#lvPart').disabled=false;$('#lvPart').value='pm';update();toast('Changed to the afternoon of 20/11/2026.','info')};
+ const e=$('#aiExp');if(e)e.onclick=()=>{$('#exReason').value=draftTx;err('#exErr','');toast('Draft inserted. Correct it to match what happened, then submit.','info')};
+ const j=$('#jdApply');if(j)j.onclick=()=>{$('#rcJd').value=jdTx;err('#rcErr','');toast('JD draft inserted. Check it before submitting.','info')}}
+['#lvType','#lvVr','#lvFrom','#lvTo','#lvPart','#otDate','#otFrom','#otTo','#exDay','#rcQty'].forEach(s=>$(s).addEventListener('input',update));
+$('#lvReason').addEventListener('change',()=>{err('#lvReasonErr','');update()});
+$('#otConsent').addEventListener('change',()=>err('#otConsentErr',''));
+$('#rcDraft').addEventListener('click',()=>{jdShown=true;
+ jdTx=`Position: ${$('#rcTitle').value}\nPurpose: Prepare and file the company’s taxes on time and in line with regulations.\nMain duties:\n- Prepare VAT, PIT and CIT returns by month, quarter and year\n- Reconcile accounting figures with filed figures\n- Work with the tax authority when required\nRequirements:\n- At least 3 years of tax accounting experience\n- Proficient in MISA software\n- University degree in Accounting or Finance`;
+ ai(`<div class="aitx">${jdTx.replace(/</g,'&lt;')}</div><div class="meta">Drafted with the company JD template. Salary not included.</div>${aiActs('jdApply')}`)});
+$('#saveDraft').addEventListener('click',()=>toast('Draft saved.','info'));
+$('#frm').addEventListener('submit',e=>{e.preventDefault();let ok=!blocked;
+ if(curType==='leave'&&!$('#lvReason').value.trim()){err('#lvReasonErr','Enter the reason for leave.');ok=false}
+ if(curType==='ot'&&!$('#otConsent').checked){err('#otConsentErr','Tick the overtime consent box to submit.');ok=false}
+ if(curType==='exp'&&!$('#exReason').value.trim()){err('#exErr','Enter the explanation, or apply the AI draft and edit it.');ok=false}
+ if(curType==='rec'&&!$('#rcJd').value.trim()){err('#rcErr','Add a JD before submitting.');ok=false}
+ if(!ok){toast('Not submitted. Fix the highlighted fields.','info');return}
+ const now='17/11/2026 '+new Date().toTimeString().slice(0,5);let t;
+ if(curType==='leave')t={type:$('#lvType').selectedOptions[0].text,c:`${fmt(pd($('#lvFrom').value))} – ${fmt(pd($('#lvTo').value))}`};
+ if(curType==='ot')t={type:'Request overtime',c:`${fmt(pd($('#otDate').value))} · ${$('#otFrom').value}–${$('#otTo').value}`};
+ if(curType==='exp')t={type:'Attendance explanation',c:$('#exDay').selectedOptions[0].text};
+ if(curType==='rec')t={type:'Recruitment request',c:`${$('#rcTitle').value} · ${$('#rcQty').value} people`};
+ const holder=curType==='rec'?'Human Resources':role==='ql'?'Ngô Đức Hùng':'Trần Thị Bình';
+ MINE[role].unshift({id:'NEW-'+(Math.floor(Math.random()*900)+100),...t,st:'cho',h:holder,d:'19/11/2026 17:00',sent:now});
+ toast(`Submitted for approval. ${holder} has been notified.`);renderMine();go('mine')});
+
+/* ---------- Approval inbox ---------- */
+let INBOX=[
+ {id:'OT-2611-045',who:'Lê Minh Châu',k:'ot',type:'Request overtime',c:'18/11/2026 · 18:00–21:00 · 3 hours',d:'18/11/2026 12:00',over:'',flag:'Overtime 6 days in a row (12/11 – 17/11).',info:[['Date','18/11/2026 · Wednesday · normal day'],['Hours','18:00 – 21:00 · 3 hours'],['Overtime in November','31 hours → 34/40 hours'],['Content','Fix release 3.8 defects on the UAT environment'],['Employee consent','Confirmed 17/11/2026 16:02']]},
+ {id:'OT-2611-046',who:'Phạm Quốc Dũng',k:'ot',type:'Request overtime',c:'19/11/2026 · 18:00–20:30 · 2.5 hours',d:'19/11/2026 09:00',over:'',flag:'After this request, 1 hour is left before the cap of 40 hours/month.',info:[['Date','19/11/2026 · Thursday · normal day'],['Hours','18:00 – 20:30 · 2.5 hours'],['Overtime in November','36.5 hours → 39/40 hours'],['Content','Prepare performance test data'],['Employee consent','Confirmed 17/11/2026 09:41']]},
+ {id:'NP-2611-019',who:'Hoàng Thu Hà',k:'leave',type:'Annual leave',c:'20/11/2026 · 1 day',d:'18/11/2026 17:00',over:'',flag:'On 20/11 the team has 3/6 people left: Nguyễn Văn An and Lê Minh Châu have already requested leave.',info:[['Type','Annual leave'],['Time','20/11/2026 · full day · 1 day'],['Balance after approval','7 → 6 days'],['Reason','Take my child for vaccination'],['Also off that day','Nguyễn Văn An (pending approval), Lê Minh Châu (approved)']]},
+ {id:'GT-2611-008',who:'Võ Thanh Giang',k:'exp',type:'Attendance explanation',c:'12/11/2026 · missed clock-out',d:'15/11/2026 10:20',over:'2 days overdue',flag:'',info:[['Date','12/11/2026'],['Time clock data','In 08:02 · no clock-out'],['Explanation','I worked until 17:40 and forgot to clock out because of a late meeting with a partner.'],['System activity','Logged out of the computer at 17:46']]},
+ {id:'OT-2611-051',who:'Đỗ Hải Yến',k:'ot',type:'Confirm actual overtime hours',c:'14/11/2026 · requested 2.5 hours · declared 3.5 hours',d:'18/11/2026 17:00',over:'',flag:'Actual hours differ from the request by 40%. The extra 1 hour needs approval again.',info:[['Approved overtime','14/11/2026 · 18:00 – 20:30 · 2.5 hours'],['Declared actual hours','18:00 – 21:30 · 3.5 hours'],['Time clock','Out at 21:34'],['Note','Helped fix a server incident']]},
+ {id:'NP-2611-024',who:'Trịnh Bảo Ngọc',k:'leave',type:'Paid personal leave',c:'01/12 – 03/12/2026 · own marriage · 3 days',d:'20/11/2026 09:00',over:'',flag:'',info:[['Type','Paid personal leave · own marriage'],['Time','01/12 – 03/12/2026 · 3 days'],['Effect on annual leave','Not deducted'],['Documents','To be added later · due 02/01/2027']]}];
+let inboxF='all';const selected=new Set();
+const inboxRows=()=>INBOX.filter(t=>inboxF==='all'||(inboxF==='flag'?t.flag:t.k===inboxF));
+function renderInbox(){const rows=inboxRows();$('#inboxCnt').textContent=INBOX.length;
+ $('#inboxBody').innerHTML=rows.length?rows.map(t=>`<tr data-id="${t.id}" class="${selected.has(t.id)?'sel':''}"><td class="chkc"><label class="sr" for="c-${t.id}">Select ${t.id}</label><input type="checkbox" id="c-${t.id}" ${selected.has(t.id)?'checked':''}></td>
+  <td><div class="strong">${t.who}</div><div class="id">${t.id}</div></td><td><div>${t.type}</div><div class="cap">${t.c}</div></td><td>${badge('cho')}</td>
+  <td class="num">${t.d}${t.over?`<div style="margin-top:4px"><span class="badge st-tuchoi">${ico('warn')}${t.over}</span></div>`:''}</td><td>${t.flag?`<span class="flag">${ico('ai')}<span>${t.flag}</span></span>`:'<span class="cap">No flags</span>'}</td></tr>`).join('')
+  :`<tr><td colspan="6"><div class="empty">${ico('inbox','')}<div class="sub2">Approval inbox is empty</div><div class="muted">No tickets are waiting for your approval.</div></div></td></tr>`;
+ $$('#inboxBody tr[data-id]').forEach(r=>{const id=r.dataset.id;const c=r.querySelector('input');c.addEventListener('click',e=>{e.stopPropagation();c.checked?selected.add(id):selected.delete(id);renderInbox()});r.addEventListener('click',()=>openInbox(id))});
+ $('#bulk').classList.toggle('on',selected.size>0);$('#bulkN').textContent=`${selected.size} tickets selected`;
+ $('#chkAll').checked=rows.length>0&&rows.every(t=>selected.has(t.id))}
+$$('#inboxFilter button').forEach(b=>b.addEventListener('click',()=>{$$('#inboxFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));inboxF=b.dataset.f;renderInbox()}));
+$('#chkAll').addEventListener('change',e=>{inboxRows().forEach(t=>e.target.checked?selected.add(t.id):selected.delete(t.id));renderInbox()});
+$('#bulkClear').addEventListener('click',()=>{selected.clear();renderInbox()});
+$('#bulkApprove').addEventListener('click',()=>{const n=selected.size,fl=INBOX.filter(t=>selected.has(t.id)&&t.flag).length;
+ openModal({title:`Approve ${n} ticket`,desc:fl?`${fl} of these tickets are flagged by AI. The note is saved in the history of each ticket.`:'The note is saved in the history of each ticket.',label:'Approval note',ok:'Approve',req:'Enter an approval note, for example: Checked the team schedule.',
+  done:()=>{INBOX=INBOX.filter(t=>!selected.has(t.id));selected.clear();renderInbox();toast(`Approved ${n} tickets. The senders are notified.`)}})});
+
+/* ---------- Drawer ---------- */
+const drawer=$('#drawer'),scrim=$('#scrim');let lastFocus;
+function openDrawer(o){lastFocus=document.activeElement;$('#dTitle').textContent=o.title;$('#dSub').textContent=o.sub;$('#dStatus').innerHTML=badge(o.st);$('#dHolder').textContent=o.holder;$('#dDue').textContent=o.due;$('#dBody').innerHTML=o.body;$('#dFoot').innerHTML=o.foot||'';$('#dFoot').hidden=!o.foot;
+ drawer.classList.add('on');drawer.setAttribute('aria-hidden','false');scrim.classList.add('on');$('#dClose').focus();o.bind&&o.bind();
+ $$('#dBody [data-dismiss]').forEach(b=>b.onclick=()=>b.closest('.ai').remove())}
+function closeDrawer(){drawer.classList.remove('on');drawer.setAttribute('aria-hidden','true');scrim.classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$('#dClose').addEventListener('click',closeDrawer);scrim.addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(drawer.classList.contains('on'))closeDrawer()}});
+const dl=p=>`<dl class="dl">${p.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
+const stepsHtml=s=>`<ol class="steps">${s.map(x=>`<li class="${x[2]||''}"><span class="dot">${x[2]==='done'?ico('check'):''}</span><div><div class="stn">${x[0]}</div><div class="who">${x[1]}</div></div></li>`).join('')}</ol>`;
+function openInbox(id){const t=INBOX.find(x=>x.id===id);if(!t)return;
+ const steps=t.k==='ot'?[['Employee agrees',t.who+' · confirmed','done'],['Direct manager','Trần Thị Bình · current step','cur']]:[['Employee submits',t.who,'done'],['Direct manager','Trần Thị Bình · current step','cur']];
+ const sum={ot:`${t.who}: ${t.c}. ${t.flag||'No anomalies found.'}`,leave:t.flag?`${t.flag} Consider the team’s duty schedule before approving.`:'The leave dates do not overlap with anyone else in the team. The leave balance is not affected.',exp:'The explanation matches the computer logout at 17:46. The ticket is 2 days overdue; the system has sent 1 reminder and will escalate it if it is not handled.'}[t.k];
+ openDrawer({title:t.type,sub:`${t.id} · Sender: ${t.who}`,st:'cho',holder:'Trần Thị Bình',due:t.d,
+  body:`<div class="ai"><div class="aihd">${ico('ai')}AI suggestion · summary</div><div class="aitx">${sum}</div><div class="meta">Figures are calculated by the system. You make the decision.</div><div class="acts"><button class="btn subtle" data-dismiss>Dismiss</button></div></div>
+   <section><h3 class="sub2" style="margin-bottom:8px">Details</h3>${dl(t.info)}</section>
+   <section><h3 class="sub2" style="margin-bottom:12px">Approval flow</h3>${stepsHtml(steps)}</section>
+   <section><h3 class="sub2" style="margin-bottom:12px">History</h3><ol class="tl"><li><div><b>System</b> notified Trần Thị Bình<div class="cap">17/11/2026 08:41</div></div></li><li><div><b>${t.who}</b> submitted the ticket<div class="cap">17/11/2026 08:40</div></div></li></ol></section>`,
+  foot:`<button class="btn subtle" id="dMore">Request more information</button><button class="btn danger" id="dReject">${ico('x')}Rejected</button><button class="btn primary" id="dApprove">${ico('check')}Approve</button>`,
+  bind(){const rm=()=>{INBOX=INBOX.filter(x=>x.id!==id);selected.delete(id);renderInbox();closeDrawer()};
+   $('#dApprove').onclick=()=>{rm();toast(`Approved ${id}. ${t.who} has been notified.`)};
+   $('#dReject').onclick=()=>openModal({title:'Reject ticket',desc:`${t.id} · ${t.type} from ${t.who}. The reason is sent to the sender.`,label:'Reason for rejection',ok:'Rejected',danger:true,req:'Enter a reason so the sender knows what to do.',done:()=>{rm();toast(`Rejected ${id}.`,'info')}});
+   $('#dMore').onclick=()=>openModal({title:'Request more information',desc:'The ticket goes back to the sender with its history kept.',label:'What needs to be added?',ok:'Send request',req:'State the information or documents that need to be added.',done:()=>{rm();toast(`Request for more information sent to ${t.who}.`,'info')}})}})}
+function openMine(id){const t=MINE[role].find(x=>x.id===id);if(!t)return;const me=ROLES[role].n;
+ const steps=t.st==='duyet'?[['Submit',me,'done'],['Direct manager','Trần Thị Bình · approved','done']]:t.st==='nhap'?[['Write and submit','Not submitted','cur'],['Direct manager','Trần Thị Bình']]:t.st==='tuchoi'?[['Submit',me,'done'],['Direct manager','Trần Thị Bình · rejected','cur']]:t.st==='vipham'?[['Submit',me,'done'],['Direct manager','Trần Thị Bình · not handled','done'],['Inspection','Hồ Văn Tâm · verifying','cur']]:[['Submit',me,'done'],['Currently at step',t.h,'cur']];
+ const extra=t.st==='vipham'?`<div class="mb err">${ico('warn','')}<div>The ticket is being reviewed by <b>Inspection</b> based on your report (UC-08). Your manager cannot see the content of the report.</div></div>`:t.st==='tuchoi'?`<div class="mb err">${ico('x','')}<div><b>Reason for rejection:</b> No deployment is planned for Sunday 25/10. Move the work to a normal day.</div></div>`:'';
+ openDrawer({title:t.type,sub:`${t.id} · Submitted at ${t.sent}`,st:t.st,holder:t.h,due:t.d,
+  body:`${extra}<section><h3 class="sub2" style="margin-bottom:8px">Content</h3>${dl([['Details',t.c]])}</section><section><h3 class="sub2" style="margin-bottom:12px">Approval flow</h3>${stepsHtml(steps)}</section>`,
+  foot:t.st==='cho'?`<button class="btn danger" id="dCancel">${ico('x')}Cancel ticket</button>`:t.st==='nhap'?`<button class="btn primary" id="dEdit">${ico('edit')}Continue editing</button>`:'',
+  bind(){const c=$('#dCancel');if(c)c.onclick=()=>openModal({title:'Cancel ticket',desc:`${t.id} will be cancelled and the approver will be notified.`,label:'Reason for cancelling',ok:'Cancel ticket',danger:true,req:'Enter a reason for cancelling.',done:()=>{MINE[role]=MINE[role].filter(x=>x.id!==id);renderMine();closeDrawer();toast(`Cancelled ${id}.`,'info')}});
+   const e=$('#dEdit');if(e)e.onclick=()=>{closeDrawer();setType('exp');go('create')}}})}
+
+/* ---------- Modal ---------- */
+let mDone,mLast;
+function openModal(o){mLast=document.activeElement;$('#mTitle').textContent=o.title;$('#mDesc').textContent=o.desc;$('#mLabel').innerHTML=`${o.label} <span class="req">*</span>`;$('#mInput').value='';$('#mInput').removeAttribute('aria-invalid');$('#mErr').classList.remove('on');$('#mErrTx').textContent=o.req;
+ $('#mOk').className='btn '+(o.danger?'danger':'primary');$('#mOk').textContent=o.ok;mDone=o.done;$('#modal').classList.add('on');$('#modal').setAttribute('aria-hidden','false');$('#mscrim').classList.add('on');setTimeout(()=>$('#mInput').focus(),50)}
+function closeModal(){$('#modal').classList.remove('on');$('#modal').setAttribute('aria-hidden','true');$('#mscrim').classList.remove('on');mLast&&mLast.focus&&mLast.focus()}
+$('#mCancel').addEventListener('click',closeModal);$('#mscrim').addEventListener('click',closeModal);
+$('#mOk').addEventListener('click',()=>{if(!$('#mInput').value.trim()){$('#mErr').classList.add('on');$('#mInput').setAttribute('aria-invalid','true');$('#mInput').focus();return}closeModal();mDone&&mDone()});
+
+/* ---------- Department work ---------- */
+const QUEUE=[
+ {id:'TH-2611-201',job:'Issue laptop',res:'Asset ID',p:'Onboarding · Nguyễn Hoàng Nam · Software engineer',m:'D0 01/12/2026',st:'moi',who:'—',d:'27/11/2026'},
+ {id:'TH-2611-202',job:'Create account, email, access groups',res:'Account name',p:'Onboarding · Nguyễn Hoàng Nam · Software engineer',m:'D0 01/12/2026',st:'danhan',who:'Phạm Minh Khoa',d:'28/11/2026'},
+ {id:'TH-2611-188',job:'Lock account and email, revoke licenses',res:'List of locked accounts',p:'Offboarding · Lý Văn Sơn · Data specialist',m:'LWD 20/11/2026',st:'danglam',who:'Phạm Minh Khoa',d:'20/11/2026 18:00'},
+ {id:'TH-2611-150',job:'Recover laptop',res:'Asset condition',p:'Offboarding · Lý Văn Sơn · Data specialist',m:'LWD 20/11/2026',st:'moi',who:'—',d:'20/11/2026'},
+ {id:'TH-2611-120',job:'Issue Figma license',res:'License ID',p:'Onboarding · Trương Gia Bảo · UI designer',m:'D0 17/11/2026',st:'hoanthanh',who:'Phạm Minh Khoa',d:'14/11/2026'}];
+function renderQueue(){$('#queueCnt').textContent=QUEUE.filter(q=>q.st!=='hoanthanh').length;
+ $('#queueBody').innerHTML=QUEUE.map(q=>{const act=q.st==='moi'?`<button class="btn" data-a="take" data-id="${q.id}">Accept</button>`:q.st==='danhan'?`<button class="btn" data-a="start" data-id="${q.id}">${ico('play')}Start</button>`:q.st==='danglam'?`<button class="btn" data-a="done" data-id="${q.id}">${ico('check')}Completed</button> <button class="btn subtle" data-a="back" data-id="${q.id}">Returned</button>`:'<span class="cap">—</span>';
+  return `<tr data-id="${q.id}"><td><div class="strong">${q.job}</div><div class="id">${q.id}</div></td><td>${q.p}</td><td class="num">${q.m}</td><td>${badge(q.st)}</td><td>${q.who}</td><td class="num">${q.d}</td><td style="white-space:nowrap">${act}</td></tr>`}).join('');
+ $$('#queueBody button[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const q=QUEUE.find(x=>x.id===b.dataset.id);
+  if(b.dataset.a==='take'){q.st='danhan';q.who='Phạm Minh Khoa';renderQueue();toast(`Accepted ${q.id}.`,'info')}
+  if(b.dataset.a==='start'){q.st='danglam';renderQueue()}
+  if(b.dataset.a==='done')openModal({title:'Complete work',desc:`${q.id} · ${q.job}. The result is recorded in the employee’s asset ledger (T-04).`,label:q.res,ok:'Completed',req:`Enter the ${q.res.toLowerCase()} to complete.`,done:()=>{q.st='hoanthanh';renderQueue();toast(`Completed ${q.id} and updated the asset ledger.`)}});
+  if(b.dataset.a==='back')openModal({title:'Return to HR',desc:`${q.id} goes back to HR with the reason so that HR can decide.`,label:'Reason it cannot be done',ok:'Returned',req:'Enter a reason for returning.',done:()=>{q.st='trave';renderQueue();toast(`Returned ${q.id}.`,'info')}})}));
+ $$('#queueBody tr[data-id]').forEach(r=>r.addEventListener('click',()=>{const q=QUEUE.find(x=>x.id===r.dataset.id);
+  openDrawer({title:q.job,sub:`${q.id} · Execution ticket`,st:q.st,holder:q.who,due:q.d,body:`${dl([['Case',q.p],['Milestone',q.m],['Required result',q.res],['Queue','IT · Infrastructure and accounts']])}<div class="mb info">${ico('info','')}<div>Execution tickets have no approval step. If the source case is cancelled, this ticket is closed with it (T-02).</div></div>`})}))}
+
+/* ---------- Close attendance period ---------- */
+const PEND=[{id:'GT-2611-008',c:'Võ Thanh Giang · missed clock-out explanation 12/11',h:'Trần Thị Bình · 2 days overdue'},{id:'OT-2611-051',c:'Đỗ Hải Yến · actual overtime confirmation 14/11',h:'Trần Thị Bình'},{id:'GT-2611-017',c:'Mai Quốc Toàn · late arrival explanation 13/11',h:'Ngô Đức Hùng'}];
+function renderClose(){const left=PEND.filter(p=>!p.done).length;$('#closeBtn').disabled=left>0;
+ $('#closeMb').className='mb '+(left?'err':'ok');$('#closeMbIc').setAttribute('href',left?'#i-warn':'#i-check');
+ $('#closeMbTx').innerHTML=left?`Still <b class="num">${left}</b> pending tickets in the period. Resolve them all before closing (BR-09).`:'All pending tickets are resolved. The attendance period can be closed.';
+ $('#pendList').innerHTML=PEND.map(p=>`<div class="pend"><div><div class="strong">${p.c}</div><div class="cap">${p.id} · held by: ${p.h}</div>${p.done?`<div class="cap" style="margin-top:4px">${p.done}</div>`:''}</div><div class="acts">${p.done?badge('hoanthanh'):`<button class="btn" data-esc="${p.id}">${ico('up')}Escalate</button><button class="btn subtle" data-note="${p.id}">Record reason</button>`}</div></div>`).join('');
+ $$('[data-esc]').forEach(b=>b.onclick=()=>{const p=PEND.find(x=>x.id===b.dataset.esc);p.done='Escalated at '+new Date().toTimeString().slice(0,5);renderClose();toast(`Escalated ${p.id} to the next level.`,'info')});
+ $$('[data-note]').forEach(b=>b.onclick=()=>{const p=PEND.find(x=>x.id===b.dataset.note);openModal({title:'Record reason',desc:`${p.id} moves to the next period. The reason is recorded in the period closing log.`,label:'Reason',ok:'Save reason',req:'Enter a reason.',done:()=>{p.done='Reason recorded, to be handled in period 12/2026';renderClose()}})})}
+$('#closeBtn').addEventListener('click',()=>openModal({title:'Close attendance period 11/2026',desc:'After closing, tickets in the period are view-only. Later adjustments must use an adjustment slip (BR-10).',label:'Closing note',ok:'Close attendance period',req:'Enter a closing note.',done:()=>{$('#closeBtn').disabled=true;$('#closeMbTx').textContent='Attendance period 11/2026 closed. The Payroll export file has been created.';toast('Attendance period 11/2026 closed.')}}));
+$$('#v-close [data-dismiss]').forEach(b=>b.onclick=()=>b.closest('.ai').remove());
+
+/* ---------- Startup ---------- */
+bindToasts();renderInbox();renderQueue();renderClose();applyRole('ql');
+</script>
+</body>
+</html>

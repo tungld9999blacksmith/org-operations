@@ -4,18 +4,18 @@
 
 Each requirement is small enough to implement and test independently. Cross-cutting authentication, authorization, validation, auditing, time-status calculation, privacy of debts and exit interviews, and error handling are acceptance constraints, not hidden features.
 
-US-OFB-01…13 lấy từ [01-requirements.md](../01-requirements.md#7-user-stories-invest); US-OFB-14…25 bổ sung từ prototype. Mỗi story trỏ tới đúng một `AC-UC-OFB-xx` ở [06-acceptance-criteria.md](06-acceptance-criteria.md).
+US-OFB-01…13 come from [01-requirements.md](../01-requirements.md#7-user-stories-invest); US-OFB-14…25 were added from the prototype. Each story points to exactly one `AC-UC-OFB-xx` in [06-acceptance-criteria.md](06-acceptance-criteria.md).
 
 ## INVEST checklist
 
 | Principle | Application in this backlog |
 |---|---|
-| Independent | Engine hồ sơ (US-OFB-14) dùng chung với Onboarding; các story khác chỉ phụ thuộc engine, Sổ cấp phát hoặc một story ghi rõ |
-| Negotiable | Thời hạn báo trước theo luật là cố định; ngưỡng nhắc, Sắp đến hạn, hạn clearance là cấu hình. Quyết định D-OFB-01…07 để ngoài backlog cho tới khi chốt |
-| Valuable | Mỗi story gắn GO1–GO5 hoặc một nghĩa vụ pháp lý |
-| Estimable | Story point Fibonacci; story 8 SP có cách tách |
-| Small | Không story nào > 8 SP |
-| Testable | AC quan sát được, kèm mã lỗi API và quy tắc ẩn thông tin |
+| Independent | The case engine (US-OFB-14) is shared with Onboarding; other stories depend only on the engine, the asset ledger, or one named story |
+| Negotiable | The legal notice period is fixed; the reminder threshold, Due soon, and clearance deadline are configurable. Decisions D-OFB-01…07 stay outside the backlog until confirmed |
+| Valuable | Each story is tied to GO1–GO5 or a legal obligation |
+| Estimable | Fibonacci story points; an 8 SP story has a way to split it |
+| Small | No story > 8 SP |
+| Testable | ACs are observable, with API error codes and rules for hiding information |
 
 ## Product backlog
 
@@ -23,44 +23,44 @@ Value = MoSCoW · story point.
 
 | ID | User story | Value | Dependencies | Acceptance criteria |
 |---|---|---|---|---|
-| US-OFB-01 | Là nhân viên, tôi muốn nộp đơn nghỉ việc và biết LWD sớm nhất, để chọn ngày đúng luật. | Must · 5 | None | AC-UC-OFB-01 |
-| US-OFB-02 | Là quản lý, tôi muốn thấy bối cảnh (việc, tài sản, phép, cam kết) khi duyệt đơn, để quyết định đúng. | Should · 5 | US-OFB-01 | AC-UC-OFB-01 |
-| US-OFB-03 | Là HR, tôi muốn hồ sơ tự lấy danh sách phải thu hồi từ Sổ cấp phát, để không sót. | Must · 5 | US-OFB-14 | AC-UC-OFB-02 |
-| US-OFB-04 | Là người nghỉ, tôi muốn một danh sách rõ ràng việc phải làm trước ngày cuối, để không bị thiếu. | Must · 3 | US-OFB-14 | AC-UC-OFB-13 |
-| US-OFB-05 | Là người nhận bàn giao, tôi muốn xác nhận, hỏi lại hoặc trả lại từng hạng mục, để chỉ nhận khi đủ. | Must · 5 | US-OFB-18 | AC-UC-OFB-03 |
-| US-OFB-06 | Là nhân viên IT, tôi muốn ticket khoá tài khoản có giờ thực hiện theo LWD và đổi theo LWD, để khoá đúng lúc. | Must · 3 | US-OFB-14 | AC-UC-OFB-05 |
-| US-OFB-07 | Là HR, tôi muốn được cảnh báo khi sau LWD còn tài khoản mở, để xử lý ngay. | Must · 3 | US-OFB-06 | AC-UC-OFB-05 |
-| US-OFB-08 | Là kế toán, tôi muốn xác nhận công nợ hoặc ghi khoản tồn kèm căn cứ, để không thất thoát. | Must · 5 | US-OFB-14 | AC-UC-OFB-06 |
-| US-OFB-09 | Là C&B, tôi muốn bảng đầu vào quyết toán gom sẵn, mỗi số có nguồn, để chuyển Payroll đúng hạn. | Must · 8 | US-OFB-08 | AC-UC-OFB-07 |
-| US-OFB-10 | Là HR, tôi muốn theo dõi hạn thanh toán LWD + 14 ngày làm việc, để không trễ hạn luật định. | Must · 3 | US-OFB-14 | AC-UC-OFB-14 |
-| US-OFB-11 | Là HR, tôi muốn giấy tờ nghỉ việc soạn sẵn, theo dõi ký và trả giấy tờ gốc, để phát hành nhanh. | Should · 5 | US-OFB-14 | AC-UC-OFB-07 |
-| US-OFB-12 | Là HR, tôi muốn ghi exit interview và xem xu hướng ẩn danh, để cải thiện giữ người. | Could · 5 | None | AC-UC-OFB-08 |
-| US-OFB-13 | Là nhân viên, tôi muốn rút đơn khi đổi ý và công ty đồng ý, để tiếp tục làm việc. | Should · 3 | US-OFB-01 | AC-UC-OFB-01 |
-| US-OFB-14 | Là HR, tôi muốn tạo hồ sơ cho một người hoặc một đợt cùng LWD, chặng sinh theo lý do nghỉ, để không lập tay. | Must · 5 | None | AC-UC-OFB-10 |
-| US-OFB-15 | Là HR, tôi muốn chỉ định phụ trách và tạo ticket theo mẫu (thu hồi, khoá, clearance) hoặc AI tổng hợp, để giao việc rõ. | Must · 8 | US-OFB-14 | AC-UC-OFB-11 |
-| US-OFB-16 | Là bên được giao, tôi muốn đánh done từng kết quả cần đạt, để HR thấy tiến độ thật. | Must · 5 | US-OFB-14 | AC-UC-OFB-12 |
-| US-OFB-17 | Là người nghỉ, tôi muốn hỏi trợ lý về thủ tục, để không phải hỏi HR từng việc. | Could · 5 | US-OFB-04, Q-27 | AC-UC-OFB-13 |
-| US-OFB-18 | Là người nghỉ, tôi muốn lập danh mục bàn giao và gửi người nhận, để bàn giao có xác nhận. | Must · 5 | US-OFB-14 | AC-UC-OFB-03 |
-| US-OFB-19 | Là người nhận, tôi muốn đặt buổi chuyển giao có kiểm tra lịch và báo nhận đủ cho quản lý, để tiếp nhận có kế hoạch. | Should · 5 | US-OFB-05 | AC-UC-OFB-03 |
-| US-OFB-20 | Là các bên, chúng tôi muốn cập nhật tiến độ và trao đổi trên màn chung, để không nhắn rời rạc. | Should · 5 | US-OFB-14 | AC-UC-OFB-13 |
-| US-OFB-21 | Là HR và bên phụ trách, tôi muốn mỗi chặng, việc, ticket hiện trạng thái thời gian, để biết việc nào trễ trước LWD. | Must · 5 | US-OFB-14, 16 | AC-UC-OFB-14 |
-| US-OFB-22 | Là HR, tôi muốn đổi LWD và mọi hạn, giờ khoá, hạn thanh toán tính lại, để không sửa tay. | Must · 3 | US-OFB-14 | AC-UC-OFB-15 |
-| US-OFB-23 | Là HR, tôi muốn đóng hồ sơ khi đủ điều kiện, hoặc đóng có tồn đọng kèm người theo dõi, để kết thúc đúng. | Must · 3 | US-OFB-09 | AC-UC-OFB-09 |
-| US-OFB-24 | Là HR, tôi muốn xem tài liệu đã export và ai tạo, để truy vết. | Should · 3 | US-OFB-15 | AC-UC-OFB-11 |
-| US-OFB-25 | Là IT / Hành chính, tôi muốn ghi tình trạng khi nhận lại tài sản và cập nhật Sổ cấp phát, để thu hồi đủ. | Must · 3 | US-OFB-03 | AC-UC-OFB-04 |
+| US-OFB-01 | As an employee, I want to submit a resignation request and know the earliest LWD, so that I choose a lawful date. | Must · 5 | None | AC-UC-OFB-01 |
+| US-OFB-02 | As a manager, I want to see the context (work, assets, leave, commitments) when I approve a request, so that I decide correctly. | Should · 5 | US-OFB-01 | AC-UC-OFB-01 |
+| US-OFB-03 | As HR, I want the case to load the recovery list from the asset ledger, so that nothing is missed. | Must · 5 | US-OFB-14 | AC-UC-OFB-02 |
+| US-OFB-04 | As a leaver, I want a clear list of what to do before the last day, so that nothing is missing. | Must · 3 | US-OFB-14 | AC-UC-OFB-13 |
+| US-OFB-05 | As a handover recipient, I want to confirm, question, or return each item, so that I accept only complete items. | Must · 5 | US-OFB-18 | AC-UC-OFB-03 |
+| US-OFB-06 | As IT staff, I want the account locking ticket to have an execution time that follows the LWD, so that I lock at the right moment. | Must · 3 | US-OFB-14 | AC-UC-OFB-05 |
+| US-OFB-07 | As HR, I want an alert when an account is still open after the LWD, so that I act immediately. | Must · 3 | US-OFB-06 | AC-UC-OFB-05 |
+| US-OFB-08 | As an accountant, I want to confirm debts or record outstanding items with their basis, so that nothing is lost. | Must · 5 | US-OFB-14 | AC-UC-OFB-06 |
+| US-OFB-09 | As C&B, I want a prepared settlement input sheet with a source for every figure, so that I send it to Payroll on time. | Must · 8 | US-OFB-08 | AC-UC-OFB-07 |
+| US-OFB-10 | As HR, I want to track the payment deadline LWD + 14 working days, so that the legal deadline is not missed. | Must · 3 | US-OFB-14 | AC-UC-OFB-14 |
+| US-OFB-11 | As HR, I want drafted leaving documents and tracking of signatures and returned originals, so that I issue them quickly. | Should · 5 | US-OFB-14 | AC-UC-OFB-07 |
+| US-OFB-12 | As HR, I want to record exit interviews and see anonymous trends, so that retention improves. | Could · 5 | None | AC-UC-OFB-08 |
+| US-OFB-13 | As an employee, I want to withdraw my request when I change my mind and the company agrees, so that I continue working. | Should · 3 | US-OFB-01 | AC-UC-OFB-01 |
+| US-OFB-14 | As HR, I want to create a case for one person or a batch with the same LWD, with steps generated by reason for leaving, so that I do not build it by hand. | Must · 5 | None | AC-UC-OFB-10 |
+| US-OFB-15 | As HR, I want to assign people in charge and create tickets from a template (recovery, locking, clearance) or compiled by AI, so that work is assigned clearly. | Must · 8 | US-OFB-14 | AC-UC-OFB-11 |
+| US-OFB-16 | As an assigned party, I want to mark each expected result as done, so that HR sees the real progress. | Must · 5 | US-OFB-14 | AC-UC-OFB-12 |
+| US-OFB-17 | As a leaver, I want to ask an assistant about procedures, so that I do not have to ask HR about each one. | Could · 5 | US-OFB-04, Q-27 | AC-UC-OFB-13 |
+| US-OFB-18 | As a leaver, I want to create the handover list and send it to the recipient, so that the handover is confirmed. | Must · 5 | US-OFB-14 | AC-UC-OFB-03 |
+| US-OFB-19 | As a recipient, I want to book a transfer session with a schedule check and report full receipt to the manager, so that the takeover is planned. | Should · 5 | US-OFB-05 | AC-UC-OFB-03 |
+| US-OFB-20 | As the parties, we want to update progress and exchange messages on the shared screen, so that messages are not scattered. | Should · 5 | US-OFB-14 | AC-UC-OFB-13 |
+| US-OFB-21 | As HR and the party in charge, I want each step, task, and ticket to show a time status, so that I know what is late before the LWD. | Must · 5 | US-OFB-14, 16 | AC-UC-OFB-14 |
+| US-OFB-22 | As HR, I want to change the LWD and have every due date, locking time, and payment deadline recalculated, so that I do not edit by hand. | Must · 3 | US-OFB-14 | AC-UC-OFB-15 |
+| US-OFB-23 | As HR, I want to close a case when the conditions are met, or close it with open items and a person who follows up, so that it ends correctly. | Must · 3 | US-OFB-09 | AC-UC-OFB-09 |
+| US-OFB-24 | As HR, I want to see exported documents and who created them, so that I can trace them. | Should · 3 | US-OFB-15 | AC-UC-OFB-11 |
+| US-OFB-25 | As IT / Administration, I want to record the condition when I receive an asset and update the asset ledger, so that recovery is complete. | Must · 3 | US-OFB-03 | AC-UC-OFB-04 |
 
-Tổng V1: Must 17 story / 77 SP · Should 6 / 26 · Could 2 / 10.
+V1 total: Must 17 stories / 77 SP · Should 6 / 26 · Could 2 / 10.
 
-### Stories chờ quyết định (ngoài backlog)
+### Stories waiting for a decision (outside the backlog)
 
-| ID | User story | Quyết định |
+| ID | User story | Decision |
 |---|---|---|
-| US-OFB-26 | Là quản lý, tôi muốn tạo đề xuất nghỉ cho nhân viên (không đạt thử việc, bỏ việc). | D-OFB-01 |
-| US-OFB-27 | Là HR, tôi muốn xuất giấy tờ để ký bản cứng và tải bản đã ký làm bằng chứng. | D-OFB-03 |
-| US-OFB-28 | Là người nhận, tôi muốn chỉ xác nhận mã hạng mục, nội dung ở hệ thống dự án. | D-OFB-04 |
-| US-OFB-29 | Là C&B, tôi muốn số ngày phép thanh toán theo form chính sách và gửi Payroll qua API. | D-OFB-05 |
-| US-OFB-30 | Là người nghỉ và bên nhận tài sản, chúng tôi muốn cùng xác nhận có bằng chứng khi trả tài sản. | D-OFB-06 |
-| US-OFB-31 | Là người nghỉ, tôi muốn trợ lý chỉ việc tiếp theo: giờ, nơi, gặp ai, làm gì. | D-OFB-07, Q-27 |
+| US-OFB-26 | As a manager, I want to create a leaving proposal for an employee (probation not passed, job abandonment). | D-OFB-01 |
+| US-OFB-27 | As HR, I want to export documents for paper signature and upload the signed copy as evidence. | D-OFB-03 |
+| US-OFB-28 | As a recipient, I want to confirm only the item code, with the content in the project system. | D-OFB-04 |
+| US-OFB-29 | As C&B, I want the paid-out leave days to follow a policy form and to be sent to Payroll through an API. | D-OFB-05 |
+| US-OFB-30 | As the leaver and the party receiving the asset, we want to confirm together with evidence when an asset is returned. | D-OFB-06 |
+| US-OFB-31 | As a leaver, I want an assistant that points out the next task: time, place, whom to meet, what to do. | D-OFB-07, Q-27 |
 
 ## Per-story INVEST review
 
@@ -68,39 +68,39 @@ Tổng V1: Must 17 story / 77 SP · Should 6 / 26 · Could 2 / 10.
 
 | Story | I | N | V | E | S | T | Notes |
 |---|---|---|---|---|---|---|---|
-| US-OFB-01 | PASS | PASS | PASS | PASS | PASS | PASS | Thời hạn báo trước BR-OFB-01; ngành đặc thù ngoài V1 |
-| US-OFB-02 | PASS | PASS | PASS | PASS | PASS | PASS | Tóm tắt AI có nhãn |
-| US-OFB-03 | PASS | PASS | PASS | PASS | PASS | PASS | Sổ cấp phát từ Onboarding; dữ liệu cũ kê khai bổ sung |
+| US-OFB-01 | PASS | PASS | PASS | PASS | PASS | PASS | Notice period BR-OFB-01; special industries are outside V1 |
+| US-OFB-02 | PASS | PASS | PASS | PASS | PASS | PASS | The AI summary is labelled |
+| US-OFB-03 | PASS | PASS | PASS | PASS | PASS | PASS | Asset ledger from Onboarding; old data is declared by hand |
 | US-OFB-04 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-05 | PASS | OPEN | PASS | PASS | PASS | PASS | Nội dung hạng mục phụ thuộc D-OFB-04 |
+| US-OFB-05 | PASS | OPEN | PASS | PASS | PASS | PASS | Item content depends on D-OFB-04 |
 | US-OFB-06 | PASS | PASS | PASS | PASS | PASS | PASS | |
 | US-OFB-07 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-08 | PASS | PASS | PASS | PASS | PASS | PASS | Không mặc định "không tồn" |
-| US-OFB-09 | PASS | OPEN | PASS | OPEN | OPEN | PASS | Tách: gom công/phép · khấu trừ · xuất file. Payroll API chờ D-OFB-05 |
+| US-OFB-08 | PASS | PASS | PASS | PASS | PASS | PASS | Never defaults to "none outstanding" |
+| US-OFB-09 | PASS | OPEN | PASS | OPEN | OPEN | PASS | Split: collect attendance/leave · deductions · file export. The Payroll API waits for D-OFB-05 |
 | US-OFB-10 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-11 | PASS | OPEN | PASS | PASS | PASS | PASS | Bản cứng chờ D-OFB-03 |
-| US-OFB-12 | PASS | PASS | PASS | PASS | PASS | PASS | Ngưỡng nhóm 5 người là cấu hình |
+| US-OFB-11 | PASS | OPEN | PASS | PASS | PASS | PASS | Paper copy waits for D-OFB-03 |
+| US-OFB-12 | PASS | PASS | PASS | PASS | PASS | PASS | The group threshold of 5 people is configurable |
 | US-OFB-13 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-14 | PASS | PASS | PASS | PASS | PASS | PASS | Đã có prototype |
-| US-OFB-15 | PASS | PASS | PASS | PASS | OPEN | PASS | Tách: mẫu ticket · AI tổng hợp · kèm email |
+| US-OFB-14 | PASS | PASS | PASS | PASS | PASS | PASS | Already in the prototype |
+| US-OFB-15 | PASS | PASS | PASS | PASS | OPEN | PASS | Split: ticket templates · compiled by AI · with email |
 | US-OFB-16 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-17 | PASS | OPEN | OPEN | PASS | PASS | PASS | Trái BR-COM-04 nếu giữ quyết định 15/11 |
+| US-OFB-17 | PASS | OPEN | OPEN | PASS | PASS | PASS | Conflicts with BR-COM-04 if the 15/11 decision stays |
 | US-OFB-18 | PASS | OPEN | PASS | PASS | PASS | PASS | D-OFB-04 |
-| US-OFB-19 | PASS | PASS | PASS | OPEN | PASS | PASS | Nguồn lịch rảnh (Q-28) |
-| US-OFB-20 | PASS | OPEN | PASS | PASS | PASS | PASS | Quyền ghi kênh chung của back-office chưa chốt |
-| US-OFB-21 | PASS | OPEN | PASS | PASS | PASS | PASS | Ngưỡng Sắp đến hạn, quá hạn có chặn đóng không (D-OFB-08) |
+| US-OFB-19 | PASS | PASS | PASS | OPEN | PASS | PASS | Source of the availability calendar (Q-28) |
+| US-OFB-20 | PASS | OPEN | PASS | PASS | PASS | PASS | Back-office write permission in the shared channel is not confirmed |
+| US-OFB-21 | PASS | OPEN | PASS | PASS | PASS | PASS | Due soon threshold, does overdue block closing (D-OFB-08) |
 | US-OFB-22 | PASS | PASS | PASS | PASS | PASS | PASS | |
 | US-OFB-23 | PASS | PASS | PASS | PASS | PASS | PASS | BR-OFB-15 |
 | US-OFB-24 | PASS | PASS | PASS | PASS | PASS | PASS | |
-| US-OFB-25 | PASS | OPEN | PASS | PASS | PASS | PASS | Bằng chứng hai bên D-OFB-06 |
+| US-OFB-25 | PASS | OPEN | PASS | PASS | PASS | PASS | Evidence from both parties D-OFB-06 |
 
 ## Cross-cutting acceptance constraints
 
-- Tập vai trò cố định: `OFB_HR`, `LEAVER`, `LINE_MANAGER`, `APPROVER`, `HANDOVER_RECEIVER`, `CB_STAFF`, `SUPPORT_STAFF`, `SUPPORT_LEAD`.
-- Phân quyền theo vai trò và phạm vi do backend cưỡng chế; công nợ, quyết toán, exit interview không trả cho vai trò không có quyền.
-- LWD sớm nhất, hạn, trạng thái thời gian, số ngày phép, số quyết toán do backend tính (AI-2).
-- Không ai duyệt đơn của chính mình (BR-OFB-03).
-- Lỗi theo Problem Details với `errorCode` chuẩn; vi phạm quy tắc trả `422` kèm mã BR.
-- Tệp bằng chứng, giấy tờ mã hoá khi lưu; mỗi lượt xem ghi log.
+- Fixed role set: `OFB_HR`, `LEAVER`, `LINE_MANAGER`, `APPROVER`, `HANDOVER_RECEIVER`, `CB_STAFF`, `SUPPORT_STAFF`, `SUPPORT_LEAD`.
+- Permissions by role and scope are enforced by the backend; debts, settlement, and exit interview are not returned to roles without permission.
+- The earliest LWD, due dates, time statuses, leave days, and settlement figures are calculated by the backend (AI-2).
+- Nobody approves their own request (BR-OFB-03).
+- Errors follow Problem Details with a standard `errorCode` ; a rule violation returns `422` with the BR code.
+- Evidence files and documents are encrypted at rest; every view is logged.
 
 **Related:** [Use cases](03-use-cases.md) · [Acceptance criteria](06-acceptance-criteria.md) · [API contract](api/openapi.yaml)

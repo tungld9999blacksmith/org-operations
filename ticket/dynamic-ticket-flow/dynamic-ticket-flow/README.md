@@ -1,10 +1,10 @@
 # Dynamic ticket flow · UI prototype
 
-Prototype HTML màn hình cấu hình một loại ticket động. Ví dụ: **Nghỉ phép năm**.
+HTML prototype of the screens that configure one dynamic ticket type. Example: **Annual leave**.
 
-Mở `00-ticket-types.html` bằng trình duyệt, bấm tên "Nghỉ phép năm" để đi qua 6 bước.
+Open `00-ticket-types.html` in a browser, click the name "Annual leave" to go through the 6 steps.
 
-| File | Màn hình |
+| File | Screen |
 |---|---|
 | `00-ticket-types.html` | List of ticket types, 3 ways to create a new one |
 | `01-general-trigger.html` | General information, Trigger (creation source, channel, eligibility conditions) |
@@ -16,8 +16,8 @@ Mở `00-ticket-types.html` bằng trình duyệt, bấm tên "Nghỉ phép năm
 | `assets/hrm-ticket-config.css` | Tokens and components following the HRM `CLAUDE.md` (Fluent 2, violet, sapphire) |
 | `assets/app.js` | Small interactions: light/dark switch, segmented buttons, simulation, field selection |
 
-## Ghi chú thiết kế
+## Design notes
 
-- Token lấy theo giá trị trong `CLAUDE.md` của HRM và Fluent 2 bản web. Khi đối chiếu xong, thay khối `:root` trong `hrm-ticket-config.css` bằng `@import` tới `fluent2-tokens.css` và `hrm-tokens.css`.
-- Icon là SVG nét đơn giản thay tạm cho Fluent System Icons.
-- Sidebar thêm mục "Cấu hình loại ticket" trong nhóm "Quản trị", ngoài 6 module chuẩn.
+- Tokens follow the values in `CLAUDE.md` of HRM and Fluent 2 for the web. Once they are compared, replace the block `:root` in `hrm-ticket-config.css` with `@import` with `fluent2-tokens.css` and `hrm-tokens.css`.
+- Icons are simple line SVGs that stand in for Fluent System Icons.
+- The sidebar adds the item "Ticket type configuration" in the group "Administration", outside the 6 standard modules.

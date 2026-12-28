@@ -1,149 +1,149 @@
-# Đặc tả cấu hình ticket động — Phiên bản 3.2
+# Dynamic ticket configuration specification — Version 3.2
 
-> Phiên bản tài liệu: 3.2 · 25/11/2026 · Trạng thái: Draft
-> Nguồn ý tưởng: note `20.11.note.md`. Kế thừa: `dynamic-ticket-graph-config.md` (v2).
-> Prototype đi kèm: `dynamic-ticket-flow-v3.1/` (chưa có phần mới của 3.2). Bản trước: `dynamic-ticket-config-v3.1-spec.md`.
+> Document version: 3.2 · 25/11/2026 · Status: Draft
+> Source of the ideas: note `20.11.note.md`. Builds on: `dynamic-ticket-graph-config.md` (v2).
+> Accompanying prototype: `dynamic-ticket-flow-v3.1/` (does not include the new parts of 3.2). Previous version: `dynamic-ticket-config-v3.1-spec.md`.
 
-## 0. Tóm tắt
+## 0. Summary
 
-Phiên bản 3 đổi trọng tâm từ "luồng duyệt" sang **"điều phối một bộ hồ sơ chung giữa nhiều bên"**:
+Version 3 moves the focus from "approval flow" to **"coordinating one shared case file between several parties"**:
 
-- Mọi bên cùng làm việc trên **một Form chung**. Form chung đã được các bên thống nhất chính là **kết quả (artifact)** của ticket.
-- Thông tin giữa các bước không truyền qua input/output của node. Mọi thứ được ghi vào **Context**, là một tài liệu JSON thay đổi theo thời gian.
-- Có **2 kiểu cấu hình luồng**: **Task Flow** (đồ thị công việc, DAG) và **Actor Graph** (đồ thị các bên xử lý).
-- Hệ thống **không quản lý dữ liệu của hệ thống khác**. Hệ thống chỉ ghi nhận, điều phối, và đọc/ghi sang bên ngoài qua **Input API**, **Action API** và **MCP**.
-- Mỗi loại ticket có **danh sách version**. Chỉ version **Nháp** mới được sửa.
+- All parties work on **one Shared form**. The shared form that the parties have agreed on is the **result (artifact)** of the ticket.
+- Information between steps does not travel through node input/output. Everything is written to the **Context**, a JSON document that changes over time.
+- There are **2 types of flow configuration**: **Task Flow** (a graph of work, a DAG) and **Actor Graph** (a graph of the handling parties).
+- The system **does not manage other systems’ data**. It only records, coordinates, and reads/writes externally through **Input API**, **Action API** and **MCP**.
+- Each ticket type has a **version list**. Only a **Draft** version can be edited.
 
-### Thay đổi trong 3.2 (25/11/2026)
+### Changes in 3.2 (25/11/2026)
 
-| # | Thay đổi | Mục |
+| # | Change | Section |
 |---|---|---|
-| 1 | **Context có lịch sử theo step-counter**: mỗi khoá lưu nhật ký `step → (actor, task, giá trị)`; actor chỉ thấy giá trị mới nhất | 4.1, 4.4 |
-| 2 | **Rule Actor có 2 loại**: Lambda Expression (cây biểu thức, cấu hình bằng giao diện) và Method (viết C#). Rule có **kiểu trả về**; kiểu này dùng để rẽ nhánh | 8.3, ADR-02 |
-| 3 | **Ánh xạ kết quả Rule** sang task (Task Flow) hoặc actor (Actor Graph) theo giá trị enum, khoảng số, tập giá trị; bắt buộc nhánh **Khác** | 6.6 |
-| 4 | **Actor Graph cho phép cạnh hai chiều và chu trình**, đổi lại bắt buộc **điều kiện tiếp tục** và **giới hạn step**. Task Flow vẫn là DAG | 2 (P5), 6.2, 6.4 |
-| 5 | **Cạnh** có tên, hướng, điều kiện; bấm vào cạnh để xem chi tiết | 6.5 |
-| 6 | **Trường tác vụ** cho User và Agent Actor, nút **Gửi**; rẽ nhánh theo trường tác vụ, form chung hoặc context | 8.4 |
-| 7 | **Action API trong task có 2 loại**: Hook khi gửi và Nút hành động. Agent được gắn Action API dạng Hook của chủ thể mà agent chạy thay | 10.5 (A5), 10.6 |
-| 8 | Ghi chú cho **màn Ticket running**; thêm kiểm tra C15–C19 | 16, 14 |
+| 1 | **Context has a history by step counter**: each key keeps a log `step → (actor, task, value)`; actors only see the latest value | 4.1, 4.4 |
+| 2 | **Rule Actors come in 2 kinds**: Lambda Expression (expression tree, configured in the UI) and Method (written in C#). Rules have a **return type**, which is used for branching | 8.3, ADR-02 |
+| 3 | **Map Rule results** to tasks (Task Flow) or actors (Actor Graph) by enum value, number range or value set; an **Other** branch is required | 6.6 |
+| 4 | **Actor Graph allows two-way edges and cycles**, in exchange for a required **continue condition** and **step limit**. Task Flow is still a DAG | 2 (P5), 6.2, 6.4 |
+| 5 | **Edges** have a name, direction and condition; click an edge to see its details | 6.5 |
+| 6 | **Task fields** for User and Agent Actors, with a **Submit** button; branch by task field, shared form or context | 8.4 |
+| 7 | **Action APIs in a task come in 2 kinds**: Hook on submit and Action button. An Agent can attach Hook Action APIs of the subject it runs on behalf of | 10.5 (A5), 10.6 |
+| 8 | Notes for the **Ticket running screen**; checks C15–C19 added | 16, 14 |
 
-### Thay đổi trong 3.1 (25/11/2026)
+### Changes in 3.1 (25/11/2026)
 
-| # | Thay đổi | Mục |
+| # | Change | Section |
 |---|---|---|
-| 1 | **Action API luôn có chủ sở hữu**: một role, một người cụ thể, hoặc System | 10.5 |
-| 2 | User Actor có thể là **một role** hoặc **một người cụ thể**; khi thêm actor, gắn được Action API mà role hoặc người đó sở hữu | 8.2 |
-| 3 | **System là role mặc định** (`system`), luôn có trong mọi cấu hình, không xoá được, có tập Action API riêng | 8.1, 8.2 |
-| 4 | Task và End chỉ gọi được Action API của actor sở hữu; lời gọi chạy bằng danh tính của chủ sở hữu | 12, 10.5 |
-| 5 | Màn Kết nối thêm cột chủ sở hữu và danh tính khi chạy; thêm kiểm tra C14 khi phát hành | 10.4, 14 |
+| 1 | **An Action API always has an owner**: a role, a specific person, or System | 10.5 |
+| 2 | A User Actor can be **a role** or **a specific person**; when adding an actor, you can attach the Action APIs owned by that role or person | 8.2 |
+| 3 | **System is a default role** (`system`), always present in every configuration, cannot be deleted, and has its own set of Action APIs | 8.1, 8.2 |
+| 4 | Task and End can only call Action APIs of the owning actor; calls run with the owner’s identity | 12, 10.5 |
+| 5 | The Connections screen gains owner and runtime identity columns; check C14 added at publishing | 10.4, 14 |
 
-### Thay đổi so với v2
+### Changes from v2
 
-| Chủ đề | v2 | v3 |
+| Topic | v2 | v3 |
 |---|---|---|
-| Truyền dữ liệu | Node có kết quả, cạnh có điều kiện | **Context** dùng chung, node ghi vào context |
-| Kiểu đồ thị | Một kiểu, có Gate và cạnh trả về | **Task Flow** hoặc **Actor Graph**. Không có node điều kiện; điều kiện nằm trên logic đi ra của node |
-| Vòng lặp | Cạnh backward, giới hạn số lần | Đồ thị cấu hình **bắt buộc là DAG**. "Trả về" là **hành động sửa lại** có giới hạn, không phải cạnh (mục 6.4) |
-| Bên tham gia | Vai trò trong từng node | **Actor** khai báo riêng ở bước 2: User, Agent, Rule, System |
-| Dữ liệu riêng | Quyền xem theo trường | Thêm **thông tin riêng của từng người**, mã hoá bằng khoá của người đó |
-| Tích hợp | Node System | **Input API**, **Action API**, **MCP tool/resource**, có màn quản lý riêng |
-| Ngôn ngữ mô tả | Biểu thức điều kiện tự do | Bộ khái niệm chuẩn: **Time, Stakeholder, Constraint, Expression, Decision** |
-| Màn hình | Danh sách loại ticket → 6 bước | Loại ticket → **Danh sách version** → 7 bước (bước 1: Nguồn tạo ticket) |
+| Passing data | Nodes have results, edges have conditions | Shared **Context**, nodes write to the context |
+| Graph type | One type, with Gates and return edges | **Task Flow** or **Actor Graph**. No condition nodes; conditions live in the node’s exit logic |
+| Loops | Backward edges with a limited count | The configuration graph **must be a DAG**. "Returned" is a limited **rework action**, not an edge (section 6.4) |
+| Participants | Roles inside each node | **Actors** declared separately in step 2: User, Agent, Rule, System |
+| Private data | View permission by field | Adds **private information per person**, encrypted with that person’s key |
+| Integration | System node | **Input API**, **Action API**, **MCP tool/resource**, with a separate management screen |
+| Description language | Free-form condition expressions | Standard concepts: **Time, Stakeholder, Constraint, Expression, Decision** |
+| Screens | Ticket type list → 6 steps | Ticket type → **Version list** → 7 steps (step 1: Ticket sources) |
 
 ---
 
-## 1. Thuật ngữ
+## 1. Terms
 
-| Thuật ngữ | Định nghĩa |
+| Term | Definition |
 |---|---|
-| **Ticket Type** | Loại ticket, ví dụ "Nghỉ phép năm". Có nhiều version |
-| **Config Version** | Một bản cấu hình của Ticket Type. Trạng thái: Nháp, Đang chạy, Cũ, Lưu trữ |
-| **Ticket** | Một lần xử lý thật, ghim theo một Config Version |
-| **Actor** | Bên xử lý trong mô hình, ánh xạ tới **role**, không tới một người cụ thể. Có 4 loại: User, Agent, Rule, System |
-| **Task** | Một công việc mà một Actor phải làm trong ticket |
-| **Form chung** | Bộ hồ sơ mà mọi bên cùng làm việc. Mỗi trường có quyền xem/sửa theo task |
-| **Thông tin riêng** | Dữ liệu một người nhập để phục vụ quyết định của chính mình. Người khác không xem được |
-| **Context** | Tài liệu JSON của ticket: form chung, dữ liệu từ hệ thống, kết quả từng task, thời gian. Có lịch sử theo thời gian |
-| **Artifact** | Form chung ở trạng thái cuối, đã được các bên thống nhất, kèm mã băm |
-| **Task Flow** | Kiểu cấu hình theo công việc: node là task, cạnh là quyết định chuyển sang task kế |
-| **Actor Graph** | Kiểu cấu hình theo bên xử lý: node là actor, cạnh vào quyết định task, logic ra quyết định chuyển tiếp |
-| **Constraint** | Mệnh đề ràng buộc dạng `X >= y` |
-| **Expression** | Tổ hợp của nhiều constraint bằng `and`, `or`, `not` và hàm |
-| **Decision** | Quy tắc "nếu điều kiện thì kết quả" (`when … then …`), hoặc `switch` |
-| **Input API** | API chỉ **đọc** dữ liệu từ hệ thống khác vào context |
-| **Action API** | API **ghi**, làm thay đổi trạng thái hệ thống khác. Bắt buộc idempotency và cơ chế chịu lỗi. **Luôn có một chủ sở hữu** |
-| **Chủ sở hữu Action API** | Role, người cụ thể, hoặc System sở hữu một Action API. Chỉ actor là chủ sở hữu mới gắn và gọi được; lời gọi chạy bằng danh tính của chủ sở hữu |
-| **MCP tool / MCP resource** | Công cụ (ghi hoặc tính toán) và tài nguyên (đọc) theo chuẩn MCP, dùng cho Agent và System |
-| **Tag, Subscription, Channel, Sensor, Hook** | Giữ như v2 |
-| **Step-counter** | Bộ đếm của ticket, tăng 1 mỗi lần chuyển tiếp giữa task hoặc giữa actor. Là đồng hồ logic để đánh dấu lịch sử context |
-| **Lambda Expression Rule** | Rule Actor cấu hình bằng cây biểu thức, không cần viết code |
-| **Method Rule** | Rule Actor viết bằng C#, chạy trong sandbox |
-| **Kiểu trả về** | Kiểu giá trị Rule Actor trả ra: `void`, `bool`, `enum`, `string`, `int`, `decimal`, `struct`. Dùng để rẽ nhánh |
-| **Trường tác vụ** | Dữ liệu người xử lý nhập cho riêng task của mình (khác form chung), gửi bằng nút Gửi |
-| **Cạnh** | Nối hai node, có tên, hướng, điều kiện. Actor Graph cho phép cạnh hai chiều |
-| **Hook khi gửi / Nút hành động** | Hai cách dùng Action API trong task: tự gọi khi bấm Gửi, hoặc người dùng bấm nút riêng có xác nhận |
+| **Ticket Type** | A type of ticket, for example "Annual leave". Has several versions |
+| **Config Version** | One configuration of a Ticket Type. Status: Draft, Running, Old, Archived |
+| **Ticket** | One real run, pinned to one Config Version |
+| **Actor** | A handling party in the model, mapped to a **role**, not to a specific person. 4 kinds: User, Agent, Rule, System |
+| **Task** | A piece of work that an Actor must do in the ticket |
+| **Shared form** | The file that all parties work on. Each field has view/edit permission by task |
+| **Private information** | Data a person enters to support their own decision. Others cannot see it |
+| **Context** | The JSON document of the ticket: shared form, system data, result of each task, times. Has a history over time |
+| **Artifact** | The shared form in its final state, agreed by the parties, with a hash |
+| **Task Flow** | Configuration by work: nodes are tasks, edges are decisions that move to the next task |
+| **Actor Graph** | Configuration by handling party: nodes are actors, the incoming edge decides the task, the exit logic decides the next move |
+| **Constraint** | A constraint clause of the form `X >= y` |
+| **Expression** | A combination of several constraints using `and`, `or`, `not` and functions |
+| **Decision** | A rule "if condition then result" (`when … then …`), or `switch` |
+| **Input API** | An API that only **reads** data from another system into the context |
+| **Action API** | An API that **writes** and changes the state of another system. Idempotency and fault tolerance are required. **Always has one owner** |
+| **Action API owner** | The role, specific person, or System that owns an Action API. Only the owning actor can attach and call it; calls run with the owner’s identity |
+| **MCP tool / MCP resource** | Tools (write or compute) and resources (read) following the MCP standard, used by Agent and System |
+| **Tag, Subscription, Channel, Sensor, Hook** | Same as v2 |
+| **Step counter** | The ticket’s counter, increased by 1 on every move between tasks or actors. A logical clock that marks the context history |
+| **Lambda Expression Rule** | A Rule Actor configured as an expression tree, no code needed |
+| **Method Rule** | A Rule Actor written in C#, running in a sandbox |
+| **Return type** | The type of the value a Rule Actor returns: `void`, `bool`, `enum`, `string`, `int`, `decimal`, `struct`. Used for branching |
+| **Task fields** | Data the handler enters for their own task only (different from the shared form), sent with the Submit button |
+| **Edge** | Connects two nodes, with a name, direction and condition. Actor Graph allows two-way edges |
+| **Hook on submit / Action button** | Two ways to use an Action API in a task: called automatically on Submit, or the user presses a separate button with a confirmation |
 
 ---
 
-## 2. Nguyên tắc thiết kế
+## 2. Design principles
 
-| # | Nguyên tắc |
+| # | Principle |
 |---|---|
-| P1 | **Hệ thống là nơi điều phối, không phải nơi sở hữu dữ liệu.** Dữ liệu của hệ thống khác chỉ được đọc vào context khi cần cho ticket. Nếu lưu thì phải mã hoá |
-| P2 | **Cấu hình mô tả mô hình, không mô tả người.** Config chỉ có actor theo role. Người cụ thể được xác định khi ticket chạy |
-| P3 | **Một nguồn sự thật cho mỗi ticket:** Context. Mọi task đọc và ghi qua context. **Không ghi đè**: mỗi lần ghi thêm một dòng lịch sử theo step-counter; actor đọc giá trị mới nhất |
-| P4 | **Kết quả là Form chung đã thống nhất.** Ticket kết thúc thì form chung được khoá thành artifact |
-| P5 | **Không có vòng lặp vô hạn.** Task Flow là DAG, làm lại có giới hạn số lần. Actor Graph được có vòng nhưng bắt buộc có điều kiện tiếp tục và giới hạn step |
-| P6 | **Ngôn ngữ mô tả đơn định.** Cùng một context thì cùng một quyết định. Expression và Rule (kể cả Method C#) không có tác dụng phụ |
-| P7 | **AI-Agent không tự quyết thay người** ở những task cần con người phê duyệt (giữ từ v1) |
-| P8 | **Thông tin riêng là của người nhập.** Không ai khác đọc được, kể cả quản trị viên |
-| P9 | **Mọi tác động ra hệ thống ngoài đều có chủ.** Action API luôn thuộc một role, một người, hoặc System; biết rõ ai chịu trách nhiệm cho mỗi lần ghi |
+| P1 | **The system coordinates; it does not own data.** Data from other systems is read into the context only when the ticket needs it. If it is stored, it must be encrypted |
+| P2 | **The configuration describes the model, not people.** The config only has actors by role. Specific people are determined when the ticket runs |
+| P3 | **One source of truth per ticket:** the Context. Every task reads and writes through the context. **Nothing is overwritten**: each write adds a history row by step counter; actors read the latest value |
+| P4 | **The result is the agreed Shared form.** When the ticket ends, the shared form is locked as an artifact |
+| P5 | **No infinite loops.** Task Flow is a DAG with limited rework. Actor Graph may have loops but requires a continue condition and a step limit |
+| P6 | **The description language is deterministic.** The same context gives the same decision. Expressions and Rules (including C# Methods) have no side effects |
+| P7 | **The AI Agent never decides for people** in tasks that need human approval (kept from v1) |
+| P8 | **Private information belongs to the person who entered it.** Nobody else can read it, including administrators |
+| P9 | **Every external effect has an owner.** An Action API always belongs to a role, a person, or System; it is clear who is responsible for each write |
 
 ---
 
-## 3. Phân cấp màn hình
+## 3. Screen hierarchy
 
 ```mermaid
 flowchart LR
-    A["L0 · Danh sách loại ticket"] --> B["L1 · Danh sách version<br/>của một loại ticket"]
-    B -->|"Version Nháp: Chỉnh sửa"| C["L2 · Cấu hình 7 bước"]
-    B -->|"Version khác: Xem"| D["L2 · Xem chỉ đọc"]
-    B -->|"Tạo nháp từ version này"| C
-    C --> S0["1 · Nguồn tạo ticket<br/>và ràng buộc tạo"]
+    A["L0 · Ticket type list"] --> B["L1 · Version list<br/>of one ticket type"]
+    B -->|"Draft version: Edit"| C["L2 · 7-step configuration"]
+    B -->|"Other versions: View"| D["L2 · Read-only view"]
+    B -->|"Create a draft from this version"| C
+    C --> S0["1 · Ticket sources<br/>and creation constraints"]
     S0 --> S1["2 · Actor"]
-    S1 --> S2["3 · Thông tin cơ bản,<br/>Read API và Form chung"]
-    S2 --> S3["4 · Thông báo, kênh,<br/>sensor, subscription"]
-    S3 --> S4["5 · Luồng xử lý"]
-    S4 --> S5["6 · Mô phỏng"]
-    S5 --> S6["7 · Tổng kết và phát hành"]
-    E["Quản lý kết nối<br/>Input API · Action API · MCP"] -.-> S0
+    S1 --> S2["3 · Basic information,<br/>Read API and Shared form"]
+    S2 --> S3["4 · Notifications, channels,<br/>sensor, subscription"]
+    S3 --> S4["5 · Processing flow"]
+    S4 --> S5["6 · Simulation"]
+    S5 --> S6["7 · Review and publish"]
+    E["Connection management<br/>Input API · Action API · MCP"] -.-> S0
     E -.-> S2
     E -.-> S4
 ```
 
-### 3.1 L1 — Danh sách version
+### 3.1 L1 — Version list
 
-| Trạng thái | Ý nghĩa | Thao tác |
+| Status | Meaning | Actions |
 |---|---|---|
-| **Nháp** | Đang soạn, chưa dùng cho ticket thật | Chỉnh sửa, Mô phỏng, Phát hành, Xoá |
-| **Đang chạy** | Ticket mới dùng version này | Xem, Tạo nháp từ version này, Ngừng |
-| **Cũ** | Đã thay bằng version mới; ticket đang chạy theo nó vẫn tiếp tục | Xem, Tạo nháp từ version này |
-| **Lưu trữ** | Không còn ticket nào chạy theo | Xem |
+| **Draft** | Being edited, not used for real tickets | Edit, Simulate, Publish, Delete |
+| **Running** | New tickets use this version | View, Create a draft from this version, Stop |
+| **Old** | Replaced by a newer version; tickets already running on it continue | View, Create a draft from this version |
+| **Archived** | No tickets run on it anymore | View |
 
-**Quy tắc:**
-- Mỗi loại ticket có tối đa **một version Nháp** và **một version Đang chạy** cho mỗi pháp nhân.
-- Version khác Nháp là **chỉ đọc**. Muốn sửa thì bấm "Tạo nháp từ version này".
-- Màn hình hiển thị: số version, trạng thái, ngày hiệu lực, người soạn, người phát hành, số ticket đang chạy, tóm tắt thay đổi.
+**Rules:**
+- Each ticket type has at most **one Draft version** and **one Running version** per legal entity.
+- Versions other than Draft are **read-only**. To edit, press "Create a draft from this version".
+- The screen shows: version number, status, effective date, editor, publisher, number of running tickets, change summary.
 
 ---
 
 ## 4. Context
 
-### 4.1 Cấu trúc
+### 4.1 Structure
 
-Context là bộ dữ liệu dùng chung của một ticket. Mọi actor đọc và ghi qua context. Context **không phải một dictionary thông thường**: khi một actor ghi một khoá, giá trị cũ **không bị ghi đè** mà được giữ lại trong lịch sử của khoá đó, đánh dấu theo **step-counter** (mục 4.4). Actor chỉ nhìn thấy **giá trị mới nhất** của mỗi khoá, như ví dụ dưới.
+The Context is the shared data set of one ticket. Every actor reads and writes through the context. The Context is **not an ordinary dictionary**: when an actor writes a key, the old value is **not overwritten** but kept in that key’s history, marked with the **step counter** (section 4.4). Actors only see the **latest value** of each key, as in the example below.
 
-**Góc nhìn của actor (giá trị mới nhất):**
+**Actor’s view (latest values):**
 
 ```json
 {
@@ -158,115 +158,115 @@ Context là bộ dữ liệu dùng chung của một ticket. Mọi actor đọc 
   "actors":  { "requester": { "id": "u_102", "name": "Nguyễn Văn An", "role": "employee" },
                "approver_l1": { "id": "u_045", "name": "Trần Thị Bình", "role": "line_manager" } },
   "form":    { "leave_type": "annual", "start": "2026-11-26", "end": "2026-11-28",
-               "days": 3, "reason": "Việc gia đình", "handover_to": "u_118" },
+               "days": 3, "reason": "Family matters", "handover_to": "u_118" },
   "system":  { "leave_balance": 9, "team_absent_same_day": 1 },
   "tasks":   { "t_manager_review": { "status": "done", "decision": "approve", "by": "u_045",
                                      "at": "2026-11-20T16:40:00+07:00", "note": "OK" } },
-  "agent":   { "a_risk_check": { "risk": "low", "reasons": ["Không trùng lịch dự án"] } },
-  "rules":   { "balance_rule": { "result": "HopLe" } },
+  "agent":   { "a_risk_check": { "risk": "low", "reasons": ["No conflict with the project schedule"] } },
+  "rules":   { "balance_rule": { "result": "Valid" } },
   "private": { "u_045": "enc:v1:…" }
 }
 ```
 
-| Nhánh | Ai ghi | Ai đọc |
+| Branch | Written by | Read by |
 |---|---|---|
-| `meta`, `time` | Hệ thống | Mọi actor của ticket |
-| `input` | Nguồn tạo (API, Webhook, tạo hộ), một lần khi tạo; không sửa về sau | Mọi actor; form chung đọc qua `{{context.input.x}}` |
-| `actors` | Hệ thống, khi giải quyết role thành người | Mọi actor |
-| `form` | Actor có quyền sửa trường ở task hiện tại | Theo quyền xem của từng trường |
-| `system` | Input API | Theo khai báo của Input API |
-| `tasks` | Engine, khi task kết thúc | Mọi actor (trường nhạy cảm bị che) |
-| `agent` | Agent Actor | Actor được chỉ định xem |
-| `rules` | Engine, ghi kết quả trả về của Rule Actor | Mọi actor; dùng để rẽ nhánh |
-| `private` | Chủ sở hữu | **Chỉ chủ sở hữu**, cùng Agent làm việc thay cho chính người đó |
+| `meta`, `time` | System | Every actor of the ticket |
+| `input` | Creation source (API, Webhook, on behalf), once at creation; not edited afterwards | Every actor; the shared form reads it through `{{context.input.x}}` |
+| `actors` | System, when roles are resolved to people | Every actor |
+| `form` | Actor with edit permission on the field in the current task | According to each field’s view permission |
+| `system` | Input API | As declared by the Input API |
+| `tasks` | Engine, when a task ends | Every actor (sensitive fields are masked) |
+| `agent` | Agent Actor | Actors designated to view it |
+| `rules` | Engine, writes the value returned by the Rule Actor | Every actor; used for branching |
+| `private` | Owner | **Only the owner**, plus an Agent working on behalf of that same person |
 
-### 4.2 Thông tin riêng
+### 4.2 Private information
 
-- **Mục đích:** người xử lý ghi chú, đính kèm, đánh giá để tự mình ra quyết định. Ví dụ quản lý ghi "đã trao đổi miệng với An về bàn giao".
-- **Mã hoá:**
-  - Mỗi ticket có một khoá dữ liệu (DEK).
-  - Phần riêng của mỗi người được mã hoá bằng một khoá con, khoá con này lại được bọc bằng khoá của người đó (KEK).
-  - Quản trị viên không giải mã được.
-- **Được dùng trong quyết định như thế nào:**
-  - Chỉ chính người đó dùng được.
-  - Agent chỉ đọc được khi chạy **thay cho chính người đó** và người đó bật quyền.
-  - Rule Actor **không** đọc thông tin riêng, vì quy tắc phải giải thích được với mọi bên.
-- **Lưu vết:** chỉ ghi "người X đã cập nhật thông tin riêng lúc T", không ghi nội dung.
-- **Câu hỏi mở:** người nghỉ việc thì phần riêng của họ xử lý thế nào: xoá, hay chuyển cho người kế nhiệm?
+- **Purpose:** the handler takes notes, attaches files and records assessments to make their own decision. For example, the manager notes "talked to An in person about the handover".
+- **Encryption:**
+  - Each ticket has one data key (DEK).
+  - Each person’s private part is encrypted with a subkey, which is wrapped with that person’s key (KEK).
+  - Administrators cannot decrypt it.
+- **How it is used in decisions:**
+  - Only that person can use it.
+  - An Agent can read it only when it runs **on behalf of that person** and that person has granted permission.
+  - A Rule Actor does **not** read private information, because rules must be explainable to every party.
+- **Audit trail:** only records "person X updated private information at T", never the content.
+- **Open question:** when someone leaves, what happens to their private part: delete it, or pass it to the successor?
 
 ### 4.3 Artifact
 
-Khi ticket tới End, `form` được khoá và xuất thành artifact gồm:
-- JSON đóng băng của form chung.
-- Bản PDF đọc được.
-- Mã băm SHA-256.
-- Danh sách xác nhận của từng bên: ai, quyết định gì, lúc nào.
+When the ticket reaches End, `form` is locked and exported as an artifact containing:
+- The frozen JSON of the shared form.
+- A readable PDF.
+- A SHA-256 hash.
+- The confirmations of each party: who, what decision, when.
 
-Artifact là thứ đem đi đối soát và kiểm tra. Context đầy đủ được giữ theo chính sách lưu trữ.
+The artifact is what gets reconciled and audited. The full context is kept under the retention policy.
 
-### 4.4 Lưu trữ nội bộ: lịch sử theo step-counter
+### 4.4 Internal storage: history by step counter
 
-**Step-counter** là bộ đếm của ticket, bắt đầu từ 0 khi tạo và **tăng 1 mỗi lần chuyển tiếp**: từ task này sang task khác (Task Flow), từ actor này sang actor khác (Actor Graph), hoặc khi mở lại task (Sửa lại). Hai nhánh song song cũng nhận hai step khác nhau, vì bộ đếm tăng theo thứ tự chuyển tiếp thực tế. Step-counter đóng vai trò đồng hồ logic của ticket. Giá trị hiện tại đọc được qua `ctx.step`.
+The **step counter** is the ticket’s counter. It starts at 0 on creation and **increases by 1 on every move**: from one task to another (Task Flow), from one actor to another (Actor Graph), or when a task is reopened (Rework). Two parallel branches also get two different steps, because the counter follows the actual order of moves. The step counter acts as the ticket’s logical clock. The current value can be read through `ctx.step`.
 
-Mỗi khoá trong context được lưu nội bộ là một **nhật ký cập nhật**:
+Each key in the context is stored internally as an **update log**:
 
-- **Khoá** của nhật ký: step-counter tại lúc ghi.
-- **Giá trị** của nhật ký: bộ `(actor_id, task_id, value)`. `task_id` chỉ có khi cấu hình là Task Flow; với Actor Graph là `null` hoặc id của cạnh vào.
+- **Key** of the log: the step counter at write time.
+- **Value** of the log: the tuple `(actor_id, task_id, value)`. `task_id` exists only when the configuration is a Task Flow; with an Actor Graph it is `null` or the id of the incoming edge.
 
 ```text
 "form.days": {
     1: ("requester",   "T1",  3),
-    4: ("approver_l1", "T2",  2),      # quản lý sửa số ngày
+    4: ("approver_l1", "T2",  2),      # manager changes the number of days
 },
 "rules.balance_rule.result": {
-    2: ("balance_rule", "R1", "HopLe"),
-    6: ("balance_rule", "R1", "HopLe")   # chạy lại sau khi requester gửi lại
+    2: ("balance_rule", "R1", "Valid"),
+    6: ("balance_rule", "R1", "Valid")   # runs again after the requester resubmits
 },
 "tasks.T2.decision": {
     4: ("approver_l1", "T2", "approve")
 }
 ```
 
-| Thao tác | Ý nghĩa |
+| Operation | Meaning |
 |---|---|
-| `get(key)` | Giá trị ở step lớn nhất. Đây là thao tác duy nhất actor, form, biểu thức dùng mặc định |
-| `history(key)` | Toàn bộ nhật ký của khoá, theo thứ tự step |
-| `at(key, step)` | Giá trị tại một step (giá trị ở step lớn nhất ≤ step đó) |
-| `put(key, value)` | Thêm một dòng vào nhật ký tại step hiện tại. Không có thao tác sửa hay xoá |
+| `get(key)` | The value at the highest step. The only operation actors, forms and expressions use by default |
+| `history(key)` | The whole log of the key, in step order |
+| `at(key, step)` | The value at a step (the value at the highest step ≤ that step) |
+| `put(key, value)` | Adds a row to the log at the current step. There is no edit or delete operation |
 
-**Quy tắc:**
-- Trong cùng một step, cùng actor ghi một khoá nhiều lần thì giữ lần ghi cuối của step đó.
-- Hai nhánh song song **không được ghi cùng một khoá** (kiểm tra C19 khi phát hành).
-- Nhánh `private` không nằm trong kho này; vẫn mã hoá riêng theo người (mục 4.2).
-- Form version (mục 9.7) là ảnh chụp các khoá `form.*` tại step mà người dùng bấm Lưu.
-- Method Rule đọc được `history` và `at` để tính toán theo lịch sử (ví dụ số lần quản lý đã yêu cầu bổ sung).
+**Rules:**
+- Within one step, if the same actor writes a key several times, the last write of that step is kept.
+- Two parallel branches **cannot write the same key** (check C19 at publishing).
+- The branch `private` is not in this store; it is still encrypted separately per person (section 4.2).
+- A form version (section 9.7) is a snapshot of the keys `form.*` at the step where the user pressed Save.
+- A Method Rule can read `history` and `at` to calculate from history (for example, how many times the manager has requested more information).
 
 ---
 
-## 5. Ngôn ngữ mô tả luồng
+## 5. Flow description language
 
-Mục tiêu: mô tả luồng công việc thật bằng một bộ khái niệm chung, **đơn định** như một ngôn ngữ truy vấn. HR thấy giao diện điền ô; engine lưu thành biểu thức.
+Goal: describe real workflows with one shared set of concepts, **deterministic** like a query language. HR sees a fill-in interface; the engine stores expressions.
 
-| Khái niệm | Mô tả | Ví dụ |
+| Concept | Description | Example |
 |---|---|---|
-| **Time** | Thời lượng và ràng buộc thời gian của sự kiện, task, ticket | `task.duration <= 24h (working)`, `form.start >= time.created + 3d` |
-| **Stakeholder** | Bên tham gia: User theo role, System, AI-Agent, Rule | `actor approver_l1: role line_manager of requester` |
-| **Constraint** | Mệnh đề đơn: `<toán hạng> <phép so sánh> <toán hạng>` | `system.leave_balance >= form.days` |
-| **Expression** | Tổ hợp constraint bằng `and`, `or`, `not`, ngoặc, hàm | `form.days > 5 and not actors.requester.is_manager` |
-| **Decision** | Ánh xạ điều kiện thành kết quả: `when … then …`, hoặc `switch` | xem dưới |
+| **Time** | Durations and time constraints of events, tasks and tickets | `task.duration <= 24h (working)`, `form.start >= time.created + 3d` |
+| **Stakeholder** | Participants: User by role, System, AI Agent, Rule | `actor approver_l1: role line_manager of requester` |
+| **Constraint** | A single clause: `<operand> <comparison> <operand>` | `system.leave_balance >= form.days` |
+| **Expression** | A combination of constraints using `and`, `or`, `not`, parentheses and functions | `form.days > 5 and not actors.requester.is_manager` |
+| **Decision** | Maps conditions to results: `when … then …`, or `switch` | see below |
 
-**Phép so sánh:** `= != > >= < <= in not_in contains exists between matches`
+**Comparisons:** `= != > >= < <= in not_in contains exists between matches`
 
-**Hàm** (thuần, không tác dụng phụ): `count`, `sum`, `min`, `max`, `len`, `now`, `working_days(a, b)`, `role_of(user)`, `manager_of(user)`, `has_tag`
+**Functions** (pure, no side effects): `count`, `sum`, `min`, `max`, `len`, `now`, `working_days(a, b)`, `role_of(user)`, `manager_of(user)`, `has_tag`
 
-**Biến:** `ctx.form.*`, `ctx.system.*`, `ctx.tasks.<id>.*`, `ctx.agent.<id>.*`, `ctx.time.*`, `{{role.Name}}` (tên người đang giữ role trong ticket này)
+**Variables:** `ctx.form.*`, `ctx.system.*`, `ctx.tasks.<id>.*`, `ctx.agent.<id>.*`, `ctx.time.*`, `{{role.Name}}` (name of the person holding the role in this ticket)
 
 ```text
 decision route_after_manager:
   when tasks.t_manager_review.decision = "reject"                  then end_rejected
   when tasks.t_manager_review.decision = "approve" and form.days > 5 then t_head_review
   when tasks.t_manager_review.decision = "approve"                 then s_apply_leave
-  else                                                                  t_manager_review   # không xảy ra, báo lỗi cấu hình
+  else                                                                  t_manager_review   # cannot happen, report a configuration error
 
 switch form.leave_type:
   case "maternity"  -> t_hr_review
@@ -274,380 +274,380 @@ switch form.leave_type:
   default           -> s_apply_leave
 ```
 
-**Quy tắc ngôn ngữ:**
-- Mỗi Decision phải có nhánh `else` hoặc `default`.
-- Kiểu dữ liệu được kiểm tra khi lưu cấu hình. Ví dụ không cho so sánh ngày với số.
-- Biểu thức không được đọc `ctx.private`.
+**Language rules:**
+- Every Decision must have a branch `else` or `default`.
+- Data types are checked when the configuration is saved. For example, a date cannot be compared with a number.
+- Expressions cannot read `ctx.private`.
 
 ---
 
-## 6. Hai kiểu cấu hình luồng
+## 6. Two types of flow configuration
 
 ### 6.1 Task Flow
 
-| Thành phần | Mô tả |
+| Component | Description |
 |---|---|
-| **Task Node** | Một công việc. Gồm: actor thực hiện; các trường form được sửa và bắt buộc; các khoá context mà task ghi ra; các quyết định cho phép; SLA; hook |
-| **Task Edge** | Cạnh có hướng, gắn với một **quyết định** của task nguồn, có thể kèm điều kiện. Đi tới task kế |
-| **Task Graph** | DAG. Có Start, End, và nhánh song song (một task có nhiều cạnh đi ra cùng lúc, hội tụ ở một task chờ đủ) |
-| **Chọn task kế** | Theo nguồn quyết định của task: kết quả Rule, trường tác vụ, người dùng chọn, hoặc form chung/context (mục 6.6). Không khớp thì đi nhánh **Khác** |
+| **Task Node** | One piece of work. Contains: the actor; form fields that are editable and required; context keys the task writes; allowed decisions; SLA; hooks |
+| **Task Edge** | A directed edge tied to a **decision** of the source task, with an optional condition. Leads to the next task |
+| **Task Graph** | A DAG. Has Start, End, and parallel branches (one task has several edges leaving at the same time, converging at a task that waits for all) |
+| **Choosing the next task** | By the task’s decision source: Rule result, task field, user’s choice, or shared form/context (section 6.6). If nothing matches, the **Other** branch is taken |
 
-**Hiển thị khi xử lý ticket thật:**
-- Màn xử lý là một **stepper** theo **thứ tự topo** của DAG. Mỗi bước là một task kèm người xử lý.
-- Phía trên có một **hàng điều hướng thu gọn của DAG**, để người dùng nhảy xem từng task, kể cả task ở nhánh song song.
-- Mọi người tham gia xem được các bước và kết quả, theo quyền xem từng trường.
-- Bước ở nhánh **không được chọn** hiển thị mờ, ghi "Bỏ qua".
+**Display when handling a real ticket:**
+- The handling screen is a **stepper** in the **topological order** of the DAG. Each step is a task with its handler.
+- Above it is a **compact navigation row of the DAG**, so users can jump to any task, including those in parallel branches.
+- Every participant can see the steps and results, subject to the view permission of each field.
+- Steps in a branch that was **not chosen** are dimmed and marked "Skipped".
 
 ```mermaid
 flowchart LR
-    S(("Start<br/>Nhân viên")) --> T1["T1 · Nhân viên điền đơn"]
-    T1 --> R1["R1 · Rule balance_rule<br/>trả về enum"]
-    R1 -->|"HopLe"| T2["T2 · Quản lý duyệt"]
-    R1 -->|"Khác"| E0(("End · Từ chối tự động"))
-    T2 -->|"Duyệt, days > 5"| T3["T3 · Trưởng BP duyệt"]
-    T2 -->|"Duyệt"| SY["SY · System: trừ phép"]
-    T2 -->|"Từ chối"| E1(("End · Từ chối"))
-    T3 -->|"Duyệt"| SY
-    T3 -->|"Từ chối"| E1
-    SY --> E2(("End · Hoàn thành"))
+    S(("Start<br/>Employee")) --> T1["T1 · Employee fills in the request"]
+    T1 --> R1["R1 · Rule balance_rule<br/>returns an enum"]
+    R1 -->|"Valid"| T2["T2 · Manager approves"]
+    R1 -->|"Other"| E0(("End · Auto rejected"))
+    T2 -->|"Approve, days > 5"| T3["T3 · Department lead approves"]
+    T2 -->|"Approve"| SY["SY · System: deduct leave"]
+    T2 -->|"Reject"| E1(("End · Rejected"))
+    T3 -->|"Approve"| SY
+    T3 -->|"Reject"| E1
+    SY --> E2(("End · Completed"))
 ```
 
 ### 6.2 Actor Graph
 
-| Thành phần | Mô tả |
+| Component | Description |
 |---|---|
-| **Node** | Một **actor**: User (theo role hoặc người cụ thể), Agent, Rule, System. Không có node điều kiện |
-| **Cạnh vào** | Mỗi cạnh vào một actor xác định **task mà actor đó làm** khi được chuyển tới bằng cạnh này. Một actor có thể có nhiều cạnh vào, tức là nhiều task khác nhau |
-| **Cạnh hai chiều** | Được phép trong Actor Graph, ví dụ Quản lý ⇄ Nhân viên (yêu cầu bổ sung, gửi lại). Mỗi chiều có tên và điều kiện riêng |
-| **Logic đi ra** | Mỗi actor có một **bộ định tuyến** dựa trên kết quả Rule, trường tác vụ, form chung hoặc context (mục 6.6) |
-| **Điều kiện tiếp tục** | Biểu thức trên context, kiểm tra **trước mỗi lần chuyển tiếp**. Sai thì đi tới node dừng (End) đã chỉ định |
-| **Giới hạn step** | Số step tối đa của ticket. Chạm giới hạn thì đi tới End "Vượt giới hạn" |
+| **Node** | An **actor**: User (by role or a specific person), Agent, Rule, System. No condition nodes |
+| **Incoming edge** | Each edge into an actor defines the **task that actor does** when reached through that edge. An actor can have several incoming edges, meaning several different tasks |
+| **Two-way edge** | Allowed in Actor Graph, for example Manager ⇄ Employee (request more information, resubmit). Each direction has its own name and condition |
+| **Exit logic** | Each actor has a **router** based on a Rule result, task field, shared form or context (section 6.6) |
+| **Continue condition** | An expression on the context, checked **before every move**. If false, the flow goes to the designated stop node (End) |
+| **Step limit** | The maximum number of steps of a ticket. When reached, the flow goes to End "Limit exceeded" |
 
 ```mermaid
 flowchart LR
-    S(("Start")) -->|"e1 · tạo đơn"| EMP["Nhân viên<br/>User · employee"]
-    EMP -->|"e2 · nộp đơn"| RULE["balance_rule<br/>Rule · enum"]
-    RULE -->|"e3 · HopLe"| MGR["Quản lý<br/>User · line_manager"]
-    RULE -->|"Khác"| END0(("End · Từ chối tự động"))
-    MGR <-->|"e4 · yêu cầu bổ sung / gửi lại"| EMP
-    MGR -->|"e5 · days > 5"| HEAD["Trưởng BP<br/>User · head_of_unit"]
-    MGR -->|"e6 · duyệt"| SYS["system<br/>System"]
-    MGR -->|"e7 · từ chối"| END1(("End · Từ chối"))
-    HEAD -->|"e8 · duyệt"| SYS
-    HEAD -->|"e9 · từ chối"| END1
-    SYS --> END2(("End · Hoàn thành"))
+    S(("Start")) -->|"e1 · create request"| EMP["Employee<br/>User · employee"]
+    EMP -->|"e2 · submit request"| RULE["balance_rule<br/>Rule · enum"]
+    RULE -->|"e3 · Valid"| MGR["Manager<br/>User · line_manager"]
+    RULE -->|"Other"| END0(("End · Auto rejected"))
+    MGR <-->|"e4 · request more information / resubmit"| EMP
+    MGR -->|"e5 · days > 5"| HEAD["Department lead<br/>User · head_of_unit"]
+    MGR -->|"e6 · approve"| SYS["system<br/>System"]
+    MGR -->|"e7 · reject"| END1(("End · Rejected"))
+    HEAD -->|"e8 · approve"| SYS
+    HEAD -->|"e9 · reject"| END1
+    SYS --> END2(("End · Completed"))
 ```
 
-Điều kiện tiếp tục của ví dụ: `count(history("tasks.MGR.decision"), "need_info") < 3 and ctx.step < 30`. Sai thì đi tới End "Đóng, quá số lần bổ sung".
+Continue condition of the example: `count(history("tasks.MGR.decision"), "need_info") < 3 and ctx.step < 30`. If false, go to End "Closed, too many requests for information".
 
-**Hiển thị khi chạy:** Actor Graph có thể có vòng, nên màn ticket running hiển thị **dòng thời gian theo step-counter** (mỗi step là một lượt xử lý), không dùng thứ tự topo.
+**Runtime display:** an Actor Graph can have loops, so the ticket running screen shows a **timeline by step counter** (each step is one handling turn) instead of topological order.
 
-### 6.3 Khi nào dùng kiểu nào
+### 6.3 When to use which type
 
-| Tiêu chí | Task Flow | Actor Graph |
+| Criterion | Task Flow | Actor Graph |
 |---|---|---|
-| Người cấu hình nghĩ theo | **Công việc**: làm gì trước, gì sau | **Bên tham gia**: ai chuyển cho ai |
-| Hợp với | Quy trình nhiều bước, cùng một người làm nhiều task (onboarding, hợp đồng) | Quy trình duyệt nhiều cấp, ít task cho mỗi người (nghỉ phép, OT) |
-| Điều kiện rẽ nhánh nằm ở | Cạnh (quyết định + điều kiện) | Bộ định tuyến của actor (`when`/`switch`) |
-| Vòng lặp | Không (DAG), làm lại bằng Sửa lại | Có, bắt buộc điều kiện tiếp tục và giới hạn step |
-| Hiển thị khi chạy | Stepper theo thứ tự topo | Dòng thời gian theo step-counter |
+| The configurator thinks in terms of | **Work**: what comes first, what comes next | **Participants**: who passes to whom |
+| Good for | Multi-step processes where one person does several tasks (onboarding, contracts) | Multi-level approvals with few tasks per person (leave, overtime) |
+| Branching conditions live in | Edges (decision + condition) | The actor’s router (`when`/`switch`) |
+| Loops | No (DAG); redo work with Rework | Yes, continue condition and step limit required |
+| Runtime display | Stepper in topological order | Timeline by step counter |
 
-**Đề xuất (cập nhật 3.2):** engine chạy **một mô hình máy trạng thái có step-counter**. Task Flow là trường hợp đặc biệt không có chu trình, chạy được ngay. Actor Graph chạy trực tiếp trên máy trạng thái, có thêm điều kiện tiếp tục và giới hạn step. Hai kiểu dùng chung context, bộ kiểm tra, màn mô phỏng.
+**Proposal (updated 3.2):** the engine runs **one state machine model with a step counter**. Task Flow is the special case without cycles and runs as is. Actor Graph runs directly on the state machine, with a continue condition and a step limit. Both types share the context, the checker and the simulation screen.
 
-### 6.4 Vòng lặp: DAG ở Task Flow, vòng có giới hạn ở Actor Graph
+### 6.4 Loops: DAG in Task Flow, limited loops in Actor Graph
 
-| Kiểu | Quy tắc vòng lặp |
+| Type | Loop rule |
 |---|---|
-| **Task Flow** | Bắt buộc DAG. Trả về làm lại bằng **hành động Sửa lại**: mở lại một task đã xong, tối đa N lần, tạo revision mới. Kiểm tra chu trình bằng sắp xếp topo khi lưu |
-| **Actor Graph** | Cho phép cạnh hai chiều và chu trình. Bắt buộc có **điều kiện tiếp tục** và **giới hạn step**. Mỗi chu trình phải có ít nhất một cạnh ra khỏi vòng tới End. Không có hai điều kiện này thì không lưu được |
+| **Task Flow** | Must be a DAG. Returning for rework uses the **Rework action**: reopen a finished task, at most N times, creating a new revision. Cycles are checked with a topological sort when saving |
+| **Actor Graph** | Two-way edges and cycles are allowed. A **continue condition** and a **step limit** are required. Every cycle must have at least one edge leaving the loop towards End. Without these two conditions it cannot be saved |
 
-Cả hai cách đều thoả nguyên tắc P5: không có vòng lặp vô hạn.
+Both approaches satisfy principle P5: no infinite loops.
 
-### 6.5 Cạnh
+### 6.5 Edges
 
-| Thuộc tính | Mô tả |
+| Property | Description |
 |---|---|
-| Id | Tự sinh (`e4`) |
-| **Tên** | Người cấu hình nhập ngay khi nối hai node, ví dụ "yêu cầu bổ sung". Tên hiện trên canvas, trong nhật ký và trên màn ticket running |
-| Từ, Đến | Node nguồn và node đích |
-| **Hướng** | Một chiều. Riêng Actor Graph cho phép **hai chiều**: lưu thành hai cạnh liên kết, mỗi chiều có tên và điều kiện riêng |
-| Điều kiện | Giá trị ánh xạ từ kết quả Rule, giá trị trường tác vụ, hoặc biểu thức trên context (mục 6.6) |
-| Ưu tiên | Thứ tự xét khi nhiều cạnh cùng khớp |
-| Hook | Thông báo khi đi qua cạnh |
+| Id | Generated (`e4`) |
+| **Name** | Entered by the configurator when connecting two nodes, for example "request more information". The name appears on the canvas, in the log and on the ticket running screen |
+| From, To | Source node and target node |
+| **Direction** | One-way. Actor Graph also allows **two-way**: stored as two linked edges, each direction with its own name and condition |
+| Condition | A value mapped from a Rule result, a task field value, or an expression on the context (section 6.6) |
+| Priority | Evaluation order when several edges match |
+| Hook | Notification when the edge is taken |
 
-**Thao tác trên canvas:**
-- Kéo từ cổng ra của node sang node đích, hoặc bật chế độ "Nối cạnh" rồi bấm lần lượt hai node. Hộp nhỏ hiện ra để nhập tên, chọn hướng, chọn điều kiện.
-- **Bấm vào một cạnh** để mở chi tiết ở cột thuộc tính: từ node nào đến node nào, tên, hướng, điều kiện rẽ nhánh, ưu tiên, hook.
-- Dưới canvas có **bảng danh sách cạnh** (tên, từ, đến, điều kiện), bấm một dòng thì chọn cạnh trên canvas.
+**Canvas actions:**
+- Drag from a node’s output port to the target node, or turn on "Connect edge" mode and click the two nodes in turn. A small box appears to enter the name, direction and condition.
+- **Click an edge** to open its details in the properties column: from which node to which node, name, direction, branching condition, priority, hooks.
+- Below the canvas is an **edge list** (name, from, to, condition); click a row to select the edge on the canvas.
 
-### 6.6 Rẽ nhánh
+### 6.6 Branching
 
-Mỗi node có một **nguồn quyết định** và một **bảng ánh xạ** từ giá trị sang node kế.
+Each node has a **decision source** and a **mapping table** from values to the next node.
 
-| Nguồn quyết định | Dùng khi | Ví dụ |
+| Decision source | Use when | Example |
 |---|---|---|
-| **Kết quả Rule Actor** | Node là Rule | `balance_rule` trả `HopLe` → Quản lý |
-| **Trường tác vụ** | User hoặc Agent nhập lựa chọn ở task | Nút "Duyệt / Từ chối / Yêu cầu bổ sung" |
-| **Người dùng chọn actor kế** | Trường tác vụ kiểu "Chọn actor kế" | "Chuyển cho: Trưởng BP hoặc HR Lead" |
-| **Form chung hoặc context** | Không cần người dùng chọn gì thêm | `form.days > 5` → Trưởng BP |
+| **Rule Actor result** | The node is a Rule | `balance_rule` returns `Valid` → Manager |
+| **Task field** | A User or Agent enters a choice in the task | Buttons "Approve / Reject / Request more information" |
+| **User picks the next actor** | Task field of type "Choose next actor" | "Forward to: Department lead or HR Lead" |
+| **Shared form or context** | The user does not have to choose anything else | `form.days > 5` → Department lead |
 
-**Bảng ánh xạ theo kiểu giá trị:**
+**Mapping table by value type:**
 
-| Kiểu | Cách ánh xạ | Ví dụ |
+| Type | How to map | Example |
 |---|---|---|
-| `bool` | Đúng → node A; Sai → node B | `true` → Quản lý |
-| `enum` | Mỗi giá trị (hoặc nhóm giá trị) → một node | `HopLe` → Quản lý; `CanHRXacNhan` → HR Lead |
-| `int`, `decimal` | **Khoảng** `[a, b)` hoặc **tập giá trị** `{1, 2, 3}` → node. Khoảng không được chồng lấn | `[0, 0.3)` → Quản lý; `[0.3, 0.7)` → Trưởng BP; `[0.7, 1]` → HR Lead |
-| `string` | Bằng, thuộc tập, khớp mẫu → node | `in {"annual", "sick"}` → Quản lý |
-| `struct` | Chọn một trường của struct, rồi ánh xạ theo kiểu của trường đó | `result.risk` |
-| `void` | Một cạnh ra duy nhất | — |
-| **Khác** | Bắt buộc. Mọi giá trị không khớp dòng nào → một node, mặc định End | Khác → End "Từ chối tự động" |
+| `bool` | True → node A; False → node B | `true` → Manager |
+| `enum` | Each value (or group of values) → one node | `Valid` → Manager; `NeedsHrConfirm` → HR Lead |
+| `int`, `decimal` | **Range** `[a, b)` or **value set** `{1, 2, 3}` → node. Ranges cannot overlap | `[0, 0.3)` → Manager; `[0.3, 0.7)` → Department lead; `[0.7, 1]` → HR Lead |
+| `string` | Equals, in set, matches pattern → node | `in {"annual", "sick"}` → Manager |
+| `struct` | Choose one field of the struct, then map by that field’s type | `result.risk` |
+| `void` | A single outgoing edge | — |
+| **Other** | Required. Every value that matches no row → one node, End by default | Other → End "Auto rejected" |
 
-**Task Flow:** ánh xạ tới **task node** hoặc **End**.
-**Actor Graph:** ánh xạ tới **actor** hoặc **End**. Trước khi đi theo ánh xạ, engine kiểm tra **điều kiện tiếp tục** của đồ thị (mục 6.2); có thể đặt thêm điều kiện riêng cho từng actor. Kết quả của Rule được ghi vào `rules.<id>.result` **theo step-counter**, nên một Rule chạy nhiều lần trong vòng vẫn giữ được kết quả của từng lần.
+**Task Flow:** maps to a **task node** or **End**.
+**Actor Graph:** maps to an **actor** or **End**. Before following the mapping, the engine checks the graph’s **continue condition** (section 6.2); each actor can also have its own condition. The Rule result is written to `rules.<id>.result` **by step counter**, so a Rule that runs several times in a loop keeps the result of each run.
 
 ---
 
-## 7. Nguồn tạo (Start) và End
+## 7. Creation sources (Start) and End
 
-### 7.1 Bước 1 — Nguồn tạo ticket
+### 7.1 Step 1 — Ticket sources
 
-Bước đầu tiên của cấu hình. Trả lời: **ai hoặc hệ thống nào được tạo ticket**, **ai đứng tên**, **dữ liệu vào là gì**, và **điều kiện để được tạo**. Start node ở bước Luồng xử lý chỉ hiển thị lại các nguồn ở đây, không cấu hình lại.
+The first configuration step. It answers: **which person or system can create the ticket**, **in whose name**, **what the input data is**, and **under which conditions**. The Start node in the Processing flow step only displays the sources defined here and is not configured again.
 
-#### 7.1.1 Các loại nguồn
+#### 7.1.1 Source types
 
-| Nguồn | Giai đoạn | Khi dùng | Cấu hình chính |
+| Source | Phase | When used | Main configuration |
 |---|---|---|---|
-| **Nhân viên tự tạo** | Bản đầu | Tạo qua Web, Mobile, Teams | Role được tạo, phạm vi, kênh. Teams: AI tách tin nhắn thành form nháp, người dùng xác nhận |
-| **Nhân viên tạo hộ** | Bản đầu | HR Ops hoặc quản lý tạo thay | Role được tạo hộ và phạm vi (`hr_ops`: toàn công ty; `line_manager`: nhân viên mình quản lý); lý do bắt buộc; requester xác nhận trước khi chuyển duyệt (hết 2 ngày làm việc thì huỷ) |
-| **API** | Bản đầu | Hệ thống ngoài chủ động tạo và nhận kết quả ngay | Ứng dụng gọi, endpoint, token và phạm vi, IP được phép, rate limit, `Idempotency-Key`; chế độ tạo ngay hoặc tạo nháp chờ requester xác nhận; trả 201 hoặc 422 |
-| **Webhook** | Bản đầu | Hệ thống ngoài báo sự kiện | URL nhận, loại sự kiện, điều kiện lọc; chữ ký HMAC SHA-256, chống replay (lệch tối đa 5 phút), chống trùng theo `eventId`; trả 202 rồi tạo bất đồng bộ |
-| Lịch | Giai đoạn sau | Tạo định kỳ, hàng loạt | Lịch chạy, tập đối tượng |
-| Sự kiện nội bộ | Giai đoạn sau | Khi có tag, ví dụ `employee.onboarded` | Tag, điều kiện lọc |
-| Ticket cha | Giai đoạn sau | Task của ticket khác tạo ra | Loại ticket cha, dữ liệu truyền xuống |
+| **Employee creates their own** | First release | Created on Web, Mobile, Teams | Roles allowed to create, scope, channels. Teams: AI splits the message into a draft form, the user confirms |
+| **Employee creates on behalf** | First release | HR Ops or a manager creates it for someone else | Roles allowed to create on behalf and their scope (`hr_ops`: whole company; `line_manager`: employees they manage); reason required; the requester confirms before it goes to approval (cancelled after 2 working days) |
+| **API** | First release | An external system creates the ticket and gets the result immediately | Calling application, endpoint, token and scope, allowed IPs, rate limit, `Idempotency-Key`; create immediately or create a draft awaiting requester confirmation; returns 201 or 422 |
+| **Webhook** | First release | An external system reports an event | Receiving URL, event type, filter condition; HMAC SHA-256 signature, replay protection (at most 5 minutes of skew), deduplication by `eventId`; returns 202, then creates asynchronously |
+| Schedule | Later phase | Periodic, bulk creation | Schedule, target set |
+| Internal event | Later phase | When a tag appears, for example `employee.onboarded` | Tag, filter condition |
+| Parent ticket | Later phase | Created by a task of another ticket | Parent ticket type, data passed down |
 
-#### 7.1.2 Ba câu mỗi nguồn phải trả lời
+#### 7.1.2 Three questions every source must answer
 
-| Câu hỏi | Cách cấu hình |
+| Question | How to configure |
 |---|---|
-| Ai đứng tên (requester)? | Nhân viên tự tạo: người tạo. Tạo hộ: người được chọn. API, Webhook: biểu thức tra cứu từ dữ liệu vào, ví dụ `lookup_employee($.employeeId)`. Không tìm được: API trả 422, Webhook bỏ sự kiện và báo HR Ops |
-| Dữ liệu vào là gì? | Khai báo cấu trúc dữ liệu vào (trường, kiểu, bắt buộc) và đích ghi trong `ctx.input`. Form chung điền sẵn qua `{{context.input.x}}`, nên nguồn không phụ thuộc vào form |
-| Ghi nguồn gốc ở đâu? | `ctx.meta.start`: nguồn, người hoặc hệ thống khởi tạo (`initiator`), requester, thời điểm, kết quả kiểm tra, tag |
+| In whose name (requester)? | Employee creates their own: the creator. On behalf: the selected person. API, Webhook: a lookup expression on the input data, for example `lookup_employee($.employeeId)`. If not found: the API returns 422, the Webhook drops the event and notifies HR Ops |
+| What is the input data? | Declare the input structure (field, type, required) and the target in `ctx.input`. The shared form is pre-filled through `{{context.input.x}}`, so sources do not depend on the form |
+| Where is the origin recorded? | `ctx.meta.start`: source, initiating person or system (`initiator`), requester, time, check results, tags |
 
-Drawer cấu hình nguồn có 4 tab: **Chung**, **Xác thực**, **Dữ liệu vào**, **Ràng buộc riêng**.
+The source configuration drawer has 4 tabs: **General**, **Authentication**, **Input data**, **Source constraints**.
 
-#### 7.1.3 Ràng buộc tạo ticket
+#### 7.1.3 Ticket creation constraints
 
-Hai tầng: **ràng buộc chung** áp cho mọi nguồn, **ràng buộc riêng** áp cho một nguồn.
+Two levels: **shared constraints** apply to every source, **source constraints** apply to one source.
 
-| Nhóm | Ví dụ |
+| Group | Example |
 |---|---|
-| Kỹ thuật (API, Webhook) | Rate limit, IP được phép, chữ ký hợp lệ |
+| Technical (API, Webhook) | Rate limit, allowed IPs, valid signature |
 | Ai | `requester.employment_status in ["official", "probation"]` |
-| Khi nào | `input.period.start > period_lock_date(time.now)` (kỳ công chưa chốt) |
-| Giới hạn | `count_open(requester, "LEAVE_ANNUAL") < 3 and not overlaps(input.period, requester.open_leaves)` |
-| Dữ liệu | `source.leave_balance.remaining >= 1 or input.leave_type = "unpaid"` |
-| Riêng của nguồn | Tạo hộ: `initiator.id != requester.id`; API: mã tham chiếu chưa có ticket |
+| When | `input.period.start > period_lock_date(time.now)` (attendance period not closed) |
+| Limits | `count_open(requester, "LEAVE_ANNUAL") < 3 and not overlaps(input.period, requester.open_leaves)` |
+| Data | `source.leave_balance.remaining >= 1 or input.leave_type = "unpaid"` |
+| Source-specific | On behalf: `initiator.id != requester.id`; API: the reference ID has no ticket yet |
 
-Mỗi ràng buộc gồm **biểu thức**, **thông báo khi vi phạm** và **hành động**:
+Each constraint consists of an **expression**, a **violation message** and an **action**:
 
-| Hành động | Ý nghĩa |
+| Action | Meaning |
 |---|---|
-| **Chặn** | Không tạo. Người dùng thấy thông báo; API trả 422 với mã `START_CONSTRAINT`; Webhook ghi nhật ký |
-| **Cảnh báo, vẫn tạo** | Tạo ticket, hiện cảnh báo cho người tạo và người duyệt |
-| **Tạo, duyệt ngoại lệ** | Tạo ticket, gắn tag `start.exception`. Rule ở Luồng xử lý đọc tag để chuyển nhánh duyệt khác (ví dụ nhân viên thử việc chuyển trưởng bộ phận) |
+| **Block** | Not created. The user sees the message; the API returns 422 with code `START_CONSTRAINT`; the Webhook writes a log entry |
+| **Warn, still create** | Creates the ticket and shows a warning to the creator and the approver |
+| **Create, exception approval** | Creates the ticket and adds the tag `start.exception`. A Rule in the Processing flow reads the tag to route to another approval branch (for example, employees on probation go to the department lead) |
 
-Thứ tự kiểm tra: Kỹ thuật → Ai → Khi nào → Giới hạn → Dữ liệu → Ràng buộc riêng. Dừng ở ràng buộc **Chặn** đầu tiên. Kết quả lưu ở `ctx.meta.start.checks`.
+Check order: Technical → Who → When → Limits → Data → Source constraints. Stops at the first **Block** constraint. Results are saved in `ctx.meta.start.checks`.
 
-#### 7.1.4 Thử tạo
+#### 7.1.4 Test creation
 
-Ô "Thử tạo" trên màn: chọn nguồn, requester mẫu và dữ liệu mẫu; xem từng ràng buộc qua hay vi phạm, kết quả cuối, và `ctx.meta.start`, `ctx.input` sẽ được ghi. Mô phỏng (bước 6) cũng cho chọn nguồn tạo.
+The "Test creation" box on the screen: choose a source, a sample requester and sample data; see which constraints pass or fail, the final result, and `ctx.meta.start`, `ctx.input` that will be written. Simulation (step 6) also lets you choose the creation source.
 
 ### 7.2 End
 
-Mỗi End là một **trạng thái kết thúc** có tên và kết quả:
+Each End is an **end state** with a name and a result:
 
-| End | Kết quả | Tác động mặc định |
+| End | Result | Default effect |
 |---|---|---|
-| Hoàn thành / Đã duyệt | `completed` | Khoá form thành artifact, publish tag |
-| Từ chối | `rejected` | Hoàn tài nguyên đã giữ |
-| Huỷ | `cancelled` | Gọi Action API đảo ngược nếu có |
-| Hết hạn | `expired` | Như Huỷ |
-| Lỗi | `failed` | Báo HR Ops, giữ context để xử lý tay |
+| Completed / Approved | `completed` | Lock the form as an artifact, publish tags |
+| Rejected | `rejected` | Release held resources |
+| Cancelled | `cancelled` | Call the reversing Action API if there is one |
+| Expired | `expired` | Same as Cancelled |
+| Error | `failed` | Notify HR Ops, keep the context for manual handling |
 
-Một đồ thị có thể có nhiều End cùng kết quả, để vẽ cho gọn.
+A graph can have several Ends with the same result, to keep the drawing tidy.
 
 ---
 
-## 8. Actor (Bước 2)
+## 8. Actors (Step 2)
 
-### 8.1 Bốn loại actor
+### 8.1 Four kinds of actor
 
-| Loại | Là gì | Ví dụ |
+| Kind | What it is | Example |
 |---|---|---|
-| **User Actor** | Một vị trí xử lý gắn với **một role** hoặc **một người cụ thể**. Có thể có nhiều actor cùng role, khác tên và id. Gắn được Action API mà role hoặc người đó sở hữu | `approver_l1` (role line_manager), `hr_lead` (người cụ thể: Phạm Thu Hà) |
-| **Agent Actor** | AI-Agent với instruction và tool riêng | `risk_checker` |
-| **Rule Actor** | Hàm đơn định, không cần người: **Lambda Expression** (cây biểu thức) hoặc **Method** (C#). Có kiểu trả về để rẽ nhánh (mục 8.3) | `balance_rule` |
-| **System Actor** | **Role mặc định `system`**, luôn có trong mọi cấu hình, không xoá được. Sở hữu tập Action API của hệ thống, chạy bằng tài khoản dịch vụ hệ thống | `system` |
+| **User Actor** | A handling position tied to **a role** or **a specific person**. There can be several actors with the same role but different names and ids. Can attach Action APIs owned by that role or person | `approver_l1` (role line_manager), `hr_lead` (specific person: Phạm Thu Hà) |
+| **Agent Actor** | An AI Agent with its own instructions and tools | `risk_checker` |
+| **Rule Actor** | A deterministic function, no person needed: **Lambda Expression** (expression tree) or **Method** (C#). Has a return type for branching (section 8.3) | `balance_rule` |
+| **System Actor** | **Default role `system`**, always present in every configuration, cannot be deleted. Owns the system’s set of Action APIs and runs with the system service account | `system` |
 
-### 8.2 Drawer cấu hình chi tiết
+### 8.2 Detailed configuration drawer
 
 **User Actor**
 
-| Nhóm | Trường |
+| Group | Fields |
 |---|---|
-| Trường tác vụ, rẽ nhánh | Cấu hình theo task ở bước Luồng xử lý (mục 8.4) |
-| Định danh | Tên hiển thị, id (`approver_l1`), mô tả |
-| Actor là | **Một role** (người được xác định khi ticket chạy) hoặc **một người cụ thể** (ví dụ HR Lead Phạm Thu Hà) |
-| Giải quyết người | Role; quan hệ với người khác trong ticket (quản lý của `requester`); phạm vi (pháp nhân, đơn vị); khi không tìm được thì dùng ai. Với người cụ thể: chọn người, người dự phòng |
-| **Action API** | Danh sách Action API mà role (và người, nếu actor là người cụ thể) sở hữu; chọn cái dùng trong loại ticket này. Đổi role thì danh sách đổi theo (A7). Thời điểm gọi chọn ở bước Luồng xử lý |
-| Uỷ quyền | Cho phép uỷ quyền không; thời hạn tối đa |
-| Kênh làm việc | Web, Teams, email; có cho duyệt nhanh trên Teams không |
-| Nguồn dữ liệu vào | Upload file (loại, dung lượng tối đa); Input API gắn với role; **API token cho hệ thống ngoài** gửi dữ liệu vào ticket thay mặt actor này |
-| Thông tin riêng | Có bật không; loại dữ liệu cho phép (ghi chú, file) |
-| Biến hiển thị | Các thuộc tính được lộ ra form: `{{approver_l1.Name}}`, `{{approver_l1.Title}}` |
+| Task fields, branching | Configured per task in the Processing flow step (section 8.4) |
+| Identity | Display name, id (`approver_l1`), description |
+| The actor is | **A role** (the person is determined when the ticket runs) or **a specific person** (for example HR Lead Phạm Thu Hà) |
+| Resolving the person | Role; relation to another person in the ticket (manager of `requester`); scope (legal entity, unit); who to use when nobody is found. For a specific person: choose the person and a backup |
+| **Action API** | The list of Action APIs owned by the role (and by the person, if the actor is a specific person); choose which ones this ticket type uses. Changing the role changes the list (A7). When they are called is chosen in the Processing flow step |
+| Delegation | Whether delegation is allowed; maximum duration |
+| Work channels | Web, Teams, email; whether quick approval in Teams is allowed |
+| Input data sources | File upload (types, maximum size); Input APIs tied to the role; **API token for external systems** to send data into the ticket on behalf of this actor |
+| Private information | Whether it is enabled; allowed data types (notes, files) |
+| Display variables | Attributes exposed to the form: `{{approver_l1.Name}}`, `{{approver_l1.Title}}` |
 
 **Agent Actor**
 
-| Nhóm | Trường |
+| Group | Fields |
 |---|---|
-| Vai trò | Tên, mô tả, model, version prompt |
-| Instruction | Prompt hệ thống; ví dụ đầu vào và đầu ra |
-| Công cụ | MCP tool, MCP resource, Input API được dùng; danh sách cấm |
-| Dữ liệu | Các nhánh context được đọc; có được đọc `private` của người mà agent chạy thay không |
-| Kết quả | Schema JSON ghi vào `ctx.agent.<id>` |
-| Quyền | `ADVISORY` (chỉ gợi ý) hoặc `ROUTE` (được chọn cạnh, nhưng không ở task phê duyệt) |
-| Vận hành | Timeout, số lần thử lại, khi lỗi thì làm gì; giới hạn chi phí cho mỗi lần chạy |
-| Trường tác vụ | Trường được điền từ kết quả agent (mục 8.4) |
-| Action API | Chỉ dạng Hook, của chủ thể agent chạy thay (mục 10.6) |
-| Chạy thay | System hoặc một User Actor; quyết định danh tính khi gọi Action API |
+| Role | Name, description, model, prompt version |
+| Instruction | System prompt; input and output examples |
+| Tools | MCP tools, MCP resources and Input APIs it can use; deny list |
+| Data | Context branches it can read; whether it can read `private` of the person the agent runs on behalf of |
+| Result | JSON schema written to `ctx.agent.<id>` |
+| Permission | `ADVISORY` (suggestions only) or `ROUTE` (can choose an edge, but not in approval tasks) |
+| Operation | Timeout, retries, what to do on error; cost limit per run |
+| Task fields | Fields filled from the agent’s result (section 8.4) |
+| Action API | Hook type only, from the subject the agent runs on behalf of (section 10.6) |
+| Runs on behalf of | System or a User Actor; decides the identity used to call Action APIs |
 
-**Rule Actor**: xem mục 8.3.
+**Rule Actor**: see section 8.3.
 
-**System Actor (role mặc định)**
+**System Actor (default role)**
 
-| Nhóm | Trường |
+| Group | Fields |
 |---|---|
-| Định danh | Id `system`, role `system`; chỉ đọc, không xoá |
-| Action API | Danh sách Action API do System sở hữu (ví dụ `create_leave`, `cancel_leave`, `post_timesheet`); chọn những cái dùng trong loại ticket này; ánh xạ context sang tham số |
-| Danh tính | Tài khoản dịch vụ hệ thống |
-| Đảo ngược | Action API của System dùng khi ticket bị huỷ |
-| Input API | Nguồn đọc của hệ thống |
+| Identity | Id `system`, role `system`; read-only, cannot be deleted |
+| Action API | The list of Action APIs owned by System (for example `create_leave`, `cancel_leave`, `post_timesheet`); choose which ones this ticket type uses; map context to parameters |
+| Runtime identity | System service account |
+| Reversal | System Action API used when the ticket is cancelled |
+| Input API | The system’s read sources |
 
 ### 8.3 Rule Actor
 
-Rule Actor là một **hàm**: đọc context (giá trị mới nhất, có thể đọc lịch sử), **không có input riêng**, **không có tác dụng phụ**, và **trả về một giá trị**. Engine ghi giá trị trả về vào `rules.<id>.result` tại step hiện tại. Kiểu trả về quyết định cách rẽ nhánh ở bước Luồng xử lý (mục 6.6).
+A Rule Actor is a **function**: it reads the context (latest values, and history if needed), has **no input of its own**, has **no side effects**, and **returns one value**. The engine writes the returned value to `rules.<id>.result` at the current step. The return type decides how branching works in the Processing flow step (section 6.6).
 
-#### 8.3.1 Hai loại Rule Actor
+#### 8.3.1 Two kinds of Rule Actor
 
-| Loại | Dùng khi | Cấu hình bằng |
+| Kind | Use when | Configured with |
 |---|---|---|
-| **Lambda Expression** | Logic là một biểu thức: so sánh, kết hợp điều kiện, tính toán đơn giản, chọn giá trị theo trường hợp | Giao diện **cây biểu thức**, không cần viết code |
-| **Method** | Cần duyệt dữ liệu, tạo biến trung gian, vòng lặp, gọi hàm phức tạp, đọc lịch sử context | Viết **C#** trong editor, chạy trong sandbox (ADR-02) |
+| **Lambda Expression** | The logic is one expression: comparison, combined conditions, simple calculation, choosing a value by case | An **expression tree** UI, no code needed |
+| **Method** | You need to iterate over data, create intermediate variables, loop, call complex functions or read context history | **C#** written in the editor, running in a sandbox (ADR-02) |
 
-#### 8.3.2 Kiểu trả về
+#### 8.3.2 Return type
 
-Chọn **trước** khi soạn logic. Giao diện soạn đổi theo kiểu trả về.
+Chosen **before** writing the logic. The editor changes with the return type.
 
-| Kiểu | Khai báo thêm | Dùng để rẽ nhánh |
+| Type | Extra declaration | Used for branching |
 |---|---|---|
-| `void` | — | Không rẽ nhánh; chỉ có một cạnh ra. Dùng khi Rule chỉ để kiểm tra và báo lỗi |
-| `bool` | — | Đúng / Sai |
-| `enum` | Tên enum và danh sách giá trị, ví dụ `KetQuaSoDu { HopLe, ThieuSoDu, CanHRXacNhan }` | Mỗi giá trị → một node |
-| `string` | Độ dài tối đa (tuỳ chọn) | Bằng, thuộc tập, khớp mẫu |
-| `int` | Khoảng hợp lệ (tuỳ chọn) | Khoảng, tập giá trị |
-| `decimal` | Số chữ số thập phân | Khoảng |
-| `struct` | Danh sách trường, mỗi trường một kiểu ở trên, ví dụ `{ risk: decimal, level: enum, reason: string }` | Chọn một trường để rẽ nhánh; các trường khác lưu vào context để task sau dùng |
+| `void` | — | No branching; only one outgoing edge. Used when the Rule only checks and reports errors |
+| `bool` | — | True / False |
+| `enum` | Enum name and value list, for example `BalanceResult { Valid, InsufficientBalance, NeedsHrConfirm }` | Each value → one node |
+| `string` | Maximum length (optional) | Equals, in set, matches pattern |
+| `int` | Valid range (optional) | Range, value set |
+| `decimal` | Number of decimal places | Range |
+| `struct` | List of fields, each with one of the types above, for example `{ risk: decimal, level: enum, reason: string }` | Choose one field to branch on; the other fields are saved to the context for later tasks |
 
-#### 8.3.3 Lambda Expression: giao diện cây biểu thức
+#### 8.3.3 Lambda Expression: expression tree UI
 
-Bố cục drawer (rộng hơn drawer thường, khoảng 720 px):
+Drawer layout (wider than a normal drawer, about 720 px):
 
 ```text
 ┌ Rule Actor: balance_rule ─────────────────────────────────────────────┐
-│ Loại:  [Lambda Expression] [Method C#]                                │
-│ Kiểu trả về: [enum ▾]  KetQuaSoDu { HopLe, ThieuSoDu, CanHRXacNhan } │
+│ Kind:  [Lambda Expression] [Method C#]                                │
+│ Return type: [enum ▾]  BalanceResult { Valid, InsufficientBalance, NeedsHrConfirm } │
 ├───────────────────────────────────────────────────────────────────────┤
-│ Trường hợp (xét từ trên xuống, khớp dòng đầu tiên)                    │
-│ 1 ┌ TẤT CẢ đúng ─────────────────────────────────────┐ → [HopLe ▾]    │
+│ Cases (checked from top to bottom, first match wins)                  │
+│ 1 ┌ ALL true ────────────────────────────────────────┐ → [Valid ▾]    │
 │   │ [ctx.system.leave_balance] [≥] [ctx.form.days]   │                │
 │   │ [ctx.form.days]            [≤] [10]              │                │
-│   │ + Điều kiện   + Nhóm                             │                │
+│   │ + Condition   + Group                            │                │
 │   └──────────────────────────────────────────────────┘                │
-│ 2 ┌ MỘT TRONG đúng ──────────────────────────────────┐ → [CanHRXacNhan]│
+│ 2 ┌ ANY true ────────────────────────────────────────┐ → [NeedsHrConfirm]│
 │   │ [ctx.form.days] [>] [10]                         │                │
 │   │ [ctx.form.leave_type] [=] ["unpaid"]             │                │
 │   └──────────────────────────────────────────────────┘                │
-│ Mặc định                                             → [ThieuSoDu ▾]  │
+│ Default                                              → [InsufficientBalance ▾]  │
 ├───────────────────────────────────────────────────────────────────────┤
-│ Xem dạng text:                                                        │
-│ ctx => (bal >= days && days <= 10) ? HopLe                            │
-│      : (days > 10 || type == "unpaid") ? CanHRXacNhan : ThieuSoDu     │
+│ View as text:                                                         │
+│ ctx => (bal >= days && days <= 10) ? Valid                            │
+│      : (days > 10 || type == "unpaid") ? NeedsHrConfirm : InsufficientBalance     │
 ├───────────────────────────────────────────────────────────────────────┤
-│ Chạy thử: context mẫu [Ca 1 ▾]  → Kết quả: HopLe ✓ (mong đợi HopLe)   │
+│ Test run: sample context [Case 1 ▾]  → Result: Valid ✓ (expected Valid) │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-**Editor theo kiểu trả về:**
+**Editor by return type:**
 
-| Kiểu trả về | Giao diện soạn |
+| Return type | Editor |
 |---|---|
-| `bool` | **Một cây điều kiện**. Gốc là Nhóm (Tất cả đúng / Một trong đúng / Không đúng), bên trong là các điều kiện so sánh hoặc nhóm con |
-| `enum` | **Danh sách trường hợp** có thứ tự. Mỗi trường hợp là một cây điều kiện → một giá trị enum. Dòng cuối **Mặc định** bắt buộc |
-| `int`, `decimal` | **Cây tính toán**: toán hạng (trường context, hằng số, hàm) nối bằng phép toán. Có thể thêm danh sách trường hợp để trả giá trị khác nhau theo điều kiện |
-| `string` | Mẫu chuỗi có chèn biến, hoặc danh sách trường hợp → chuỗi |
-| `struct` | Mỗi trường của struct có một editor riêng theo kiểu của trường |
-| `void` | Một cây điều kiện "phải đúng"; sai thì Rule báo lỗi kèm thông báo đã cấu hình |
+| `bool` | **One condition tree**. The root is a Group (All true / Any true / Not), containing comparisons or subgroups |
+| `enum` | An ordered **list of cases**. Each case is a condition tree → one enum value. The last row, **Default**, is required |
+| `int`, `decimal` | **Calculation tree**: operands (context fields, constants, functions) joined by operators. A list of cases can be added to return different values by condition |
+| `string` | A string template with variables, or a list of cases → string |
+| `struct` | Each field of the struct has its own editor by field type |
+| `void` | One condition tree "must be true"; if false, the Rule reports an error with the configured message |
 
-**Các loại node trong cây:**
+**Node types in the tree:**
 
-| Node | Ý nghĩa | Giao diện |
+| Node | Meaning | UI |
 |---|---|---|
-| **Nhóm logic** | `AndAlso`, `OrElse`, `Not` | Khung có tiêu đề "Tất cả đúng / Một trong đúng / Không đúng", chứa node con; đổi loại bằng menu |
-| **So sánh** (BinaryExpression) | Vế trái, phép so sánh, vế phải | 3 ô: chọn trường, chọn phép (`= ≠ > ≥ < ≤ thuộc ∉ trong khoảng chứa khớp mẫu`), nhập vế phải |
-| **Số học** | `+ − × ÷ %`, `min`, `max`, `round` | Khối lồng nhau, có ngoặc hiển thị rõ |
-| **Hàm** | `working_days`, `count`, `sum`, `len`, `now`, `has_tag`, `history_count` | Chọn hàm, điền tham số |
-| **Toán hạng** | Trường context, hằng số, `ctx.step` | Ô chọn trường dạng cây (`form`, `system`, `tasks`, `rules`…), hoặc ô nhập hằng số |
-| **Điều kiện** | `if … then … else` | Dùng trong cây tính toán |
+| **Logic group** | `AndAlso`, `OrElse`, `Not` | A frame with the title "All true / Any true / Not", containing child nodes; change the type from a menu |
+| **Comparison** (BinaryExpression) | Left side, operator, right side | 3 boxes: choose a field, choose an operator (`= ≠ > ≥ < ≤ in ∉ within range contains matches pattern`), enter the right side |
+| **Arithmetic** | `+ − × ÷ %`, `min`, `max`, `round` | Nested blocks with visible parentheses |
+| **Function** | `working_days`, `count`, `sum`, `len`, `now`, `has_tag`, `history_count` | Choose a function, fill in the parameters |
+| **Operand** | Context field, constant, `ctx.step` | A tree-style field picker (`form`, `system`, `tasks`, `rules`…), or a box to enter a constant |
+| **Condition** | `if … then … else` | Used in calculation trees |
 
-**Vế phải của so sánh** được chọn 1 trong 3: **giá trị cố định**, **trường khác**, hoặc **biểu thức**. Ô nhập giá trị cố định đổi theo kiểu của vế trái:
+**The right side of a comparison** can be 1 of 3: a **fixed value**, **another field**, or an **expression**. The fixed value input changes with the type of the left side:
 
-| Kiểu vế trái | Ô nhập giá trị |
+| Left side type | Value input |
 |---|---|
-| `bool` | Công tắc Đúng / Sai |
-| Số | Ô số, có đơn vị nếu trường có đơn vị |
-| Ngày | Chọn ngày dd/mm/yyyy, hoặc mốc tương đối (`hôm nay + 3 ngày`) |
-| Enum hoặc trường lựa chọn | Dropdown các giá trị hợp lệ |
-| Chuỗi | Ô văn bản; với "thuộc" là danh sách nhiều giá trị |
+| `bool` | True / False switch |
+| Number | Number box, with a unit if the field has one |
+| Date | Pick a date dd/mm/yyyy, or a relative point (`today + 3 days`) |
+| Enum or choice field | Dropdown of valid values |
+| String | Text box; with "in" it is a list of values |
 
-**Hỗ trợ khi soạn:** kéo thả để đổi thứ tự trường hợp và node; kiểm tra kiểu ngay khi chọn (ví dụ không cho so sánh ngày với số); xem dạng text lambda chỉ đọc; **bảng ca kiểm thử** (context mẫu → kết quả mong đợi) chạy được ngay trong drawer.
+**Editing support:** drag and drop to reorder cases and nodes; type checks as you choose (for example, a date cannot be compared with a number); read-only lambda text view; a **test case table** (sample context → expected result) that runs in the drawer.
 
-**Lưu dạng JSON (cây biểu thức):**
+**Stored as JSON (expression tree):**
 
 ```json
 {
   "kind": "lambda",
-  "returns": { "type": "enum", "name": "KetQuaSoDu", "values": ["HopLe", "ThieuSoDu", "CanHRXacNhan"] },
+  "returns": { "type": "enum", "name": "BalanceResult", "values": ["Valid", "InsufficientBalance", "NeedsHrConfirm"] },
   "cases": [
     { "when": { "op": "and", "args": [
         { "op": ">=", "left": { "field": "system.leave_balance" }, "right": { "field": "form.days" } },
         { "op": "<=", "left": { "field": "form.days" }, "right": { "const": 10 } } ] },
-      "then": "HopLe" },
+      "then": "Valid" },
     { "when": { "op": "or", "args": [
         { "op": ">", "left": { "field": "form.days" }, "right": { "const": 10 } },
         { "op": "=", "left": { "field": "form.leave_type" }, "right": { "const": "unpaid" } } ] },
-      "then": "CanHRXacNhan" }
+      "then": "NeedsHrConfirm" }
   ],
-  "default": "ThieuSoDu"
+  "default": "InsufficientBalance"
 }
 ```
 
 #### 8.3.4 Method Rule Actor (C#)
 
-Editor code có tô màu, gợi ý, báo lỗi biên dịch ngay. Chữ ký hàm được sinh từ kiểu trả về đã chọn; người cấu hình chỉ viết thân hàm.
+The code editor has highlighting, completion and immediate compile errors. The function signature is generated from the chosen return type; the configurator only writes the function body.
 
 ```csharp
-// Sinh tự động từ kiểu trả về: struct RiskResult { decimal Risk; RiskLevel Level; string Reason; }
+// Generated from the return type: struct RiskResult { decimal Risk; RiskLevel Level; string Reason; }
 public sealed class RiskScoreRule : IRule<RiskResult>
 {
     public RiskResult Run(IRuleContext ctx)
@@ -666,156 +666,156 @@ public sealed class RiskScoreRule : IRule<RiskResult>
         risk = Math.Min(risk, 1m);
 
         var level = risk >= 0.7m ? RiskLevel.High : risk >= 0.3m ? RiskLevel.Medium : RiskLevel.Low;
-        return new RiskResult(risk, level, $"{absences.Count} người vắng trùng; {needInfo} lần bổ sung");
+        return new RiskResult(risk, level, $"{absences.Count} people absent at the same time; {needInfo} requests for more information");
     }
 }
 ```
 
-| Hạng mục | Quy định |
+| Item | Rule |
 |---|---|
-| API được dùng | `ctx.Get<T>(key)`, `ctx.History<T>(key)`, `ctx.At<T>(key, step)`, `ctx.Step`, `ctx.Now`, `ctx.Calendar`; LINQ; `System.Math`; kiểu dữ liệu cơ bản; các hàm DSL (`WorkingDays`…) |
-| Bị cấm | Đọc/ghi file, mạng, reflection, luồng, `DateTime.Now`, `Random`, biến static, gọi Action API, đọc `ctx.private` |
-| Giới hạn chạy | Thời gian 200 ms, bộ nhớ 32 MB, số câu lệnh tối đa; vượt thì Rule lỗi |
-| Khi Rule lỗi | Đi theo nhánh "Khi lỗi" đã cấu hình (mặc định End "Lỗi hệ thống") và ghi log |
-| Kiểm thử | Bảng ca kiểm thử bắt buộc, tối thiểu 3 ca, chạy khi lưu và khi phát hành |
-| Version | Code lưu cùng version cấu hình; xem khác biệt giữa hai version |
+| APIs allowed | `ctx.Get<T>(key)`, `ctx.History<T>(key)`, `ctx.At<T>(key, step)`, `ctx.Step`, `ctx.Now`, `ctx.Calendar`; LINQ; `System.Math`; basic data types; DSL functions (`WorkingDays`…) |
+| Not allowed | Reading/writing files, network, reflection, threads, `DateTime.Now`, `Random`, static variables, calling Action APIs, reading `ctx.private` |
+| Runtime limits | Time 200 ms, memory 32 MB, maximum number of statements; beyond that the Rule fails |
+| When the Rule fails | Follow the "On error" branch as configured (default End "System error") and write a log entry |
+| Testing | A test case table is required, at least 3 cases, run on save and on publish |
+| Version | Code is stored with the configuration version; view differences between two versions |
 
-#### 8.3.5 Cấu hình Rule Actor trong drawer
+#### 8.3.5 Configuring a Rule Actor in the drawer
 
-| Nhóm | Trường |
+| Group | Fields |
 |---|---|
-| Định danh | Tên, id, mô tả |
-| Loại | Lambda Expression hoặc Method (C#) |
-| Kiểu trả về | Kiểu, khai báo enum hoặc struct |
-| Logic | Cây biểu thức hoặc code C# |
-| Kết quả | Ghi vào `rules.<id>.result` theo step (cố định, không đổi được) |
-| Khi lỗi | Node đi tới khi Rule lỗi hoặc quá giờ |
-| Kiểm thử | Bảng ca: context mẫu → kết quả mong đợi; nút Chạy thử |
+| Identity | Name, id, description |
+| Kind | Lambda Expression or Method (C#) |
+| Return type | Type, enum or struct declaration |
+| Logic | Expression tree or C# code |
+| Result | Written to `rules.<id>.result` by step (fixed, cannot be changed) |
+| On error | The node to go to when the Rule fails or times out |
+| Testing | Case table: sample context → expected result; Test run button |
 
-### 8.4 Trường tác vụ và rẽ nhánh của User Actor và Agent Actor
+### 8.4 Task fields and branching for User Actors and Agent Actors
 
-**Trường tác vụ** là dữ liệu người xử lý nhập **cho riêng task của mình** (khác với form chung dùng cho mọi bên). Người cấu hình chọn trường nào xuất hiện ở task nào.
+**Task fields** are data the handler enters **for their own task only** (unlike the shared form used by every party). The configurator chooses which fields appear in which task.
 
-| Loại trường | Ví dụ |
+| Field type | Example |
 |---|---|
-| Văn bản, đoạn văn | Ghi chú của người duyệt |
-| Số, ngày | Số ngày được duyệt |
-| Radio, dropdown, multi-select | Mức độ ưu tiên |
-| **Checkbox xác nhận** | "Tôi xác nhận đã bàn giao xong" |
-| **Nhóm nút** | "Duyệt / Từ chối / Yêu cầu bổ sung". Bấm một nút là chọn giá trị và gửi luôn |
-| **Chọn actor kế** | "Chuyển cho: Trưởng BP / HR Lead". Danh sách lấy từ các cạnh ra của node |
-| File | Biên bản bàn giao |
+| Text, paragraph | Approver’s note |
+| Number, date | Number of approved days |
+| Radio, dropdown, multi-select | Priority |
+| **Confirmation checkbox** | "I confirm that the handover is complete" |
+| **Button group** | "Approve / Reject / Request more information". Pressing a button selects the value and submits |
+| **Choose next actor** | "Forward to: Department lead / HR Lead". The list comes from the node’s outgoing edges |
+| File | Handover minutes |
 
-**Nút Gửi trên màn ticket running.** Khi bấm Gửi, theo thứ tự:
-1. Kiểm tra trường bắt buộc và ràng buộc.
-2. Chạy các **Action API dạng Hook** của task (mục 10.6). Hook lỗi thì chặn gửi hoặc vẫn gửi, theo cấu hình.
-3. Ghi trường tác vụ vào `tasks.<task_id>.<field>` và các trường form chung đã sửa vào `form.*`, tại step hiện tại.
-4. Đánh giá rẽ nhánh (mục 6.6), kiểm tra điều kiện tiếp tục (Actor Graph).
-5. Tăng step-counter, chuyển tới node kế.
+**The Submit button on the ticket running screen.** On Submit, in this order:
+1. Check required fields and constraints.
+2. Run the task’s **Hook Action APIs** (section 10.6). If a hook fails, block or continue the submission as configured.
+3. Write the task fields to `tasks.<task_id>.<field>` and the edited shared form fields to `form.*`, at the current step.
+4. Evaluate branching (section 6.6), check the continue condition (Actor Graph).
+5. Increase the step counter and move to the next node.
 
-**Agent Actor** dùng cùng cơ chế: trường tác vụ của agent được điền từ kết quả agent (schema đầu ra); agent "gửi" tự động khi chạy xong. Agent ADVISORY không được là nguồn quyết định của task phê duyệt (P7).
+**Agent Actors** use the same mechanism: the agent’s task fields are filled from its result (output schema); the agent "submits" automatically when it finishes. An ADVISORY agent cannot be the decision source of an approval task (P7).
 
-**Ví dụ cấu hình rẽ nhánh theo nghiệp vụ:**
+**Branching examples by business case:**
 
-| Tình huống | Trường tác vụ | Ánh xạ |
+| Situation | Task field | Mapping |
 |---|---|---|
-| Quản lý duyệt | Nhóm nút `decision`: Duyệt, Từ chối, Yêu cầu bổ sung | `approve` → (theo `form.days`) Trưởng BP hoặc System; `reject` → End Từ chối; `need_info` → Nhân viên |
-| Quản lý tự chọn người duyệt tiếp | Chọn actor kế `next`: Trưởng BP, HR Lead | Đi tới actor được chọn |
-| Người nhận bàn giao xác nhận | Checkbox `confirmed` | Đã tick → đi tiếp; không tick → End "Đóng" |
-| Không cần nhập gì | — | Rẽ nhánh theo form chung: `form.days > 5` → Trưởng BP, Khác → System |
+| Manager approves | Button group `decision`: Approve, Reject, Request more information | `approve` → (by `form.days`) Department lead or System; `reject` → End Rejected; `need_info` → Employee |
+| Manager picks the next approver | Choose next actor `next`: Department lead, HR Lead | Goes to the chosen actor |
+| Handover recipient confirms | Checkbox `confirmed` | Ticked → continue; not ticked → End "Closed" |
+| Nothing to enter | — | Branch on the shared form: `form.days > 5` → Department lead, Other → System |
 
-### 8.5 ADR-02 · Method Rule chạy C# trong sandbox
+### 8.5 ADR-02 · Method Rules run C# in a sandbox
 
 | | |
 |---|---|
-| Bối cảnh | Một số rule cần vòng lặp, biến trung gian, đọc lịch sử context; cây biểu thức không đủ. Code do quản trị viết có thể chậm, không đơn định, hoặc truy cập tài nguyên trái phép |
-| Quyết định | Viết bằng C#; biên dịch phía máy chủ khi lưu (Roslyn); chạy trong sandbox riêng với danh sách API cho phép (8.3.4), giới hạn thời gian, bộ nhớ, số câu lệnh; chỉ đọc context qua `IRuleContext`; không có tác dụng phụ; bắt buộc ca kiểm thử |
-| Hệ quả | Đủ mạnh cho rule phức tạp, vẫn giữ P6 (đơn định); cần hạ tầng sandbox và cơ chế review code khi phát hành |
-| Phương án bị loại | Cho phép script tự do (rủi ro bảo mật); chỉ dùng cây biểu thức (không đủ cho nghiệp vụ phức tạp) |
+| Context | Some rules need loops, intermediate variables and context history; an expression tree is not enough. Code written by administrators may be slow, non-deterministic, or access resources without permission |
+| Decision | Written in C#; compiled on the server when saved (Roslyn); runs in a separate sandbox with a list of allowed APIs (8.3.4) and limits on time, memory and statements; reads the context only through `IRuleContext`; no side effects; test cases required |
+| Consequences | Powerful enough for complex rules while keeping P6 (deterministic); needs sandbox infrastructure and code review at publishing |
+| Rejected options | Free scripting (security risk); expression trees only (not enough for complex business rules) |
 
 ---
 
-## 9. Form chung (Bước 3)
+## 9. Shared form (Step 3)
 
-> Cập nhật 20/11/2026: thứ tự bước là Nguồn tạo → Actor → Form chung, để form phân quyền trường theo actor và điền sẵn từ `ctx.input` của nguồn tạo.
+> Updated 20/11/2026: the step order is Sources → Actors → Shared form, so that the form can set field permissions by actor and pre-fill from `ctx.input` of the creation source.
 
-### 9.1 Bố cục màn hình
+### 9.1 Screen layout
 
-| Vùng | Nội dung |
+| Area | Content |
 |---|---|
-| Thông tin cơ bản | Tên, mã, mẫu số ticket |
-| Nguồn dữ liệu đọc (Read API) | Danh sách nguồn đổ dữ liệu về form, đặt **trước** form |
-| Bảng loại trường | Kéo thả vào box, hoặc bấm để thêm vào box đang chọn |
-| Canvas form chung | Các box, mỗi box là lưới 6 cột; trường rộng 1/1, 1/2 hoặc 1/3. Kéo để đổi thứ tự trường và box. "Xem như" một task để kiểm tra quyền. Hoàn tác (Ctrl+Z) |
-| JSON | Cấu hình form dạng JSON, cập nhật theo thao tác |
-| Drawer cấu hình | Mở khi bấm trường, "Cấu hình box" hoặc "Style form" |
+| Basic information | Name, code, ticket number pattern |
+| Read data sources (Read API) | The list of sources that feed the form, placed **before** the form |
+| Field type palette | Drag into a box, or click to add to the selected box |
+| Shared form canvas | Boxes, each a 6-column grid; fields are 1/1, 1/2 or 1/3 wide. Drag to reorder fields and boxes. "View as" a task to check permissions. Undo (Ctrl+Z) |
+| JSON | The form configuration as JSON, updated with each action |
+| Configuration drawer | Opens when you click a field, "Configure box" or "Style form" |
 
-### 9.2 Nguồn dữ liệu đọc (Read API)
+### 9.2 Read data sources (Read API)
 
-| Thuộc tính | Mô tả |
+| Property | Description |
 |---|---|
-| Mã nguồn | Ví dụ `leave_balance`. Kết quả lưu ở `ctx.source.<mã>` |
-| Input API | Chọn từ màn Kết nối API và MCP |
-| Tham số | Lấy từ context, ví dụ `employeeId={{context.actors.requester.id}}` |
-| Thời điểm gọi | **Một lần khi tạo ticket** (chụp, cố định) · **Mỗi lần mở form** (luôn mới, có cache ngắn) · **Mỗi lần lưu form** |
+| Source code | For example `leave_balance`. The result is saved in `ctx.source.<code>` |
+| Input API | Chosen from the API and MCP Connections screen |
+| Parameters | Taken from the context, for example `employeeId={{context.actors.requester.id}}` |
+| When called | **Once when the ticket is created** (snapshot, fixed) · **Each time the form opens** (always fresh, short cache) · **Each time the form is saved** |
 
-Trường có thể ghi đè thời điểm gọi của nguồn (mục 9.4, tab Dữ liệu).
+A field can override the call timing of its source (section 9.4, Data tab).
 
-### 9.3 Loại trường
+### 9.3 Field types
 
-| Nhóm | Loại | Ghi chú |
+| Group | Type | Notes |
 |---|---|---|
-| Bố cục | Box | Nhóm trường; có thể thu gọn; có thể **lặp** (nhiều dòng) |
-| Hiển thị và dữ liệu | Text tĩnh, Ảnh tĩnh | Hướng dẫn, ảnh minh hoạ |
-| | Biến `{{role.Name}}` | Thuộc tính actor, điền khi ticket chạy |
-| | Biến `{{context.x}}` | Đọc một giá trị trong context, ví dụ `{{context.form.days}}`, `{{context.agent.risk_checker.risk}}`. Không đọc được `ctx.private` |
-| | Dữ liệu Read API | Lấy theo đường dẫn trong phản hồi, ví dụ `$.remaining` |
-| | Trường tính toán | Biểu thức trên `form`, `source`, `system`, `tasks` |
-| Nhập liệu | Input text, đoạn văn, số, ngày, khoảng ngày | |
-| Lựa chọn | Radio, checkbox, dropdown, multi-select, chọn nhân viên | |
-| Media | Ảnh, audio, video, PDF/DOCX, chữ ký | Luôn quét virus, kiểm tra định dạng thật |
+| Layout | Box | Groups fields; collapsible; can **repeat** (several rows) |
+| Display and data | Static text, Static image | Instructions, illustrations |
+| | Variable `{{role.Name}}` | Actor attributes, filled when the ticket runs |
+| | Variable `{{context.x}}` | Reads one value in the context, for example `{{context.form.days}}`, `{{context.agent.risk_checker.risk}}`. Cannot read `ctx.private` |
+| | Read API data | Taken by path from the response, for example `$.remaining` |
+| | Calculated field | An expression on `form`, `source`, `system`, `tasks` |
+| Input | Text input, paragraph, number, date, date range | |
+| Choice | Radio, checkbox, dropdown, multi-select, employee picker | |
+| Media | Image, audio, video, PDF/DOCX, signature | Always scanned for viruses, real format checked |
 
-Trường hiển thị và dữ liệu chỉ có quyền **Ẩn** hoặc **Xem**.
+Display and data fields only have the **Hidden** or **View** permission.
 
-### 9.4 Drawer cấu hình trường
+### 9.4 Field configuration drawer
 
-Năm tab. Nội dung tab Ràng buộc đổi theo loại trường.
+Five tabs. The Constraints tab changes with the field type.
 
-**Chung** (mọi loại): tên trường, khoá trong context (`ctx.form.<key>`), icon trước tên trường, gợi ý dưới trường, placeholder, độ rộng (1/1, 1/2, 1/3). Ảnh mặc định cho Ảnh tĩnh và Upload ảnh.
+**General** (every type): field name, context key (`ctx.form.<key>`), icon before the field name, hint below the field, placeholder, width (1/1, 1/2, 1/3). Default image for Static image and Image upload.
 
-**Ràng buộc**
+**Constraints**
 
-| Loại | Cấu hình |
+| Type | Configuration |
 |---|---|
-| Input text | Độ dài tối thiểu, tối đa; regex pattern và thông báo khi sai; chuẩn hoá (trim, in hoa) |
-| Đoạn văn | Độ dài tối thiểu, tối đa; số dòng hiển thị |
-| Số | Nhỏ nhất, lớn nhất, bước, đơn vị |
-| Ngày, khoảng ngày | Sớm nhất sau ngày tạo N ngày; khoảng tối đa; chặn ngày nghỉ theo lịch làm việc |
-| Radio, dropdown | Danh sách lựa chọn (nhãn, giá trị lưu, mặc định); nguồn lựa chọn tĩnh hoặc Read API; cho phép "Khác" |
-| Checkbox, multi-select | Như trên, thêm số lựa chọn tối thiểu và tối đa |
-| Chọn nhân viên | Phạm vi (cùng đơn vị, toàn công ty); loại trừ requester |
-| Ảnh | Dung lượng tối đa, định dạng, số tệp, chiều rộng tối thiểu |
-| Audio | Dung lượng, định dạng, thời lượng tối đa, cho phép ghi âm trực tiếp |
-| Video | Dung lượng, định dạng, thời lượng tối đa |
-| PDF, DOCX | Dung lượng, định dạng, số tệp |
-| Chữ ký | Đóng dấu thời gian và tên người ký |
+| Text input | Minimum and maximum length; regex pattern and error message; normalization (trim, uppercase) |
+| Paragraph | Minimum and maximum length; number of visible lines |
+| Number | Minimum, maximum, step, unit |
+| Date, date range | Earliest N days after the creation date; maximum range; block days off by work calendar |
+| Radio, dropdown | Option list (label, stored value, default); static or Read API option source; allow "Other" |
+| Checkbox, multi-select | Same as above, plus minimum and maximum number of options |
+| Employee picker | Scope (same unit, whole company); exclude the requester |
+| Image | Maximum size, formats, number of files, minimum width |
+| Audio | Size, formats, maximum duration, allow direct recording |
+| Video | Size, formats, maximum duration |
+| PDF, DOCX | Size, formats, number of files |
+| Signature | Stamps the time and the signer’s name |
 
-**Dữ liệu**
+**Data**
 
-| Loại trường | Cấu hình |
+| Field type | Configuration |
 |---|---|
-| Trường nhập | Giá trị ban đầu: để trống, từ context, hoặc từ Read API (kèm thời điểm lấy). Giá trị lưu vào `ctx.form.<key>` |
-| Dữ liệu Read API | Nguồn, đường dẫn, thời điểm lấy: theo nguồn, **một lần khi tạo ticket**, hoặc **mỗi lần mở form** |
-| Trường tính toán | Biểu thức; thời điểm tính mặc định: **khi xem**, **khi tạo ticket** hoặc **mỗi lần lưu form**; có thể đặt riêng theo task (người xem) |
-| Biến context, biến role | Biểu thức, định dạng, giá trị khi chưa có |
+| Input field | Initial value: empty, from context, or from a Read API (with timing). The value is saved to `ctx.form.<key>` |
+| Read API data | Source, path, timing: same as the source, **once when the ticket is created**, or **each time the form opens** |
+| Calculated field | Expression; default calculation time: **on view**, **on ticket creation** or **each time the form is saved**; can be set separately by task (viewer) |
+| Context variable, role variable | Expression, format, value when not available |
 
-**Quyền**: ma trận task × actor với Ẩn, Xem, Sửa, Bắt buộc. Thêm hai dòng: người theo dõi và artifact sau khi kết thúc.
+**Permissions**: a task × actor matrix with Hidden, View, Edit, Required. Two extra rows: followers, and the artifact after the end.
 
-**Style**: CSS cho trường. Áp dụng tương tự cho box và toàn form (mục 9.6).
+**Style**: CSS for the field. Works the same way for boxes and the whole form (section 9.6).
 
-### 9.5 Cấu hình form dạng JSON
+### 9.5 Form configuration as JSON
 
-Form lưu thành một JSON đi cùng version cấu hình ticket.
+The form is saved as one JSON together with the ticket configuration version.
 
 ```json
 {
@@ -828,126 +828,126 @@ Form lưu thành một JSON đi cùng version cấu hình ticket.
       "params": "employeeId={{context.actors.requester.id}}", "fetch": "on_create" }
   ],
   "boxes": [
-    { "id": "b_leave", "title": "Nội dung nghỉ", "icon": "cal", "style": "",
+    { "id": "b_leave", "title": "Leave details", "icon": "cal", "style": "",
       "collapsible": false, "repeat": false,
       "fields": [
-        { "id": "f_period", "type": "daterange", "label": "Khoảng ngày nghỉ", "key": "period",
-          "icon": "cal", "width": "half", "help": "Đăng ký trước ít nhất 3 ngày",
+        { "id": "f_period", "type": "daterange", "label": "Leave dates", "key": "period",
+          "icon": "cal", "width": "half", "help": "Request at least 3 days in advance",
           "constraints": { "minFromCreatedDays": 3, "maxSpanDays": 30, "excludeWeekends": true },
           "source": { "kind": "input", "prefill": "none" },
-          "perm": { "T1": "Bắt buộc", "T2": "Sửa", "T3": "Xem", "WATCH": "Xem", "END": "Xem" } },
-        { "id": "f_after", "type": "computed", "label": "Phép còn lại sau khi nghỉ", "key": "remaining_after",
+          "perm": { "T1": "Required", "T2": "Edit", "T3": "View", "WATCH": "View", "END": "View" } },
+        { "id": "f_after", "type": "computed", "label": "Leave remaining after this request", "key": "remaining_after",
           "source": { "kind": "computed", "expr": "source.leave_balance.remaining - form.days",
                       "computeAt": "on_view", "byTask": { "T3": "on_create" } },
-          "perm": { "T1": "Xem", "T2": "Xem", "T3": "Xem", "WATCH": "Ẩn", "END": "Xem" } }
+          "perm": { "T1": "View", "T2": "View", "T3": "View", "WATCH": "Hidden", "END": "View" } }
       ] }
   ]
 }
 ```
 
-Ảnh mặc định lưu ở kho tệp; JSON chỉ giữ mã tệp.
+Default images are kept in the file store; the JSON only holds the file ID.
 
-### 9.6 Style cho form, box, trường
+### 9.6 Styles for forms, boxes and fields
 
-- Chỉ cho phép thuộc tính: `color`, `background`, `background-color`, `border*`, `border-radius`, `padding`, `margin`, `gap`, `font-size`, `font-weight`, `font-style`, `text-align`, `line-height`.
-- Giá trị nên dùng token (`var(--bg2)`). Cấm `url()`, `expression`, `javascript:`, `@import`, ký tự `< > { } \`.
-- Thuộc tính bị loại được báo ngay trong drawer ("Sẽ bị loại khi phát hành").
+- Only these properties are allowed: `color`, `background`, `background-color`, `border*`, `border-radius`, `padding`, `margin`, `gap`, `font-size`, `font-weight`, `font-style`, `text-align`, `line-height`.
+- Values should use tokens (`var(--bg2)`). Not allowed: `url()`, `expression`, `javascript:`, `@import`, the characters `< > { } \`.
+- Removed properties are reported in the drawer immediately ("Will be removed at publishing").
 
-### 9.7 Form version khi ticket chạy (ghi chú cho màn Ticket management)
+### 9.7 Form versions while a ticket runs (note for the Ticket management screen)
 
-- Mỗi lần **bất kỳ ai trong luồng bấm Lưu form**, hệ thống tạo một snapshot: v1, v2, …
-- Snapshot gồm: số version, người lưu, task, thời điểm, giá trị các trường, giá trị trường tính toán tại lúc lưu, giá trị Read API đã dùng.
-- Nút **"Lịch sử form"** mở danh sách snapshot; xem lại một bản hoặc so sánh hai bản (trường thay đổi được đánh dấu).
-- Snapshot chỉ hiện trường mà người xem có quyền ở task hiện tại. Thông tin riêng không vào snapshot.
-- Snapshot không sửa, không xoá. Khi ticket kết thúc, snapshot cuối là artifact.
+- Each time **anyone in the flow presses Save form**, the system creates a snapshot: v1, v2, …
+- A snapshot contains: version number, who saved it, task, time, field values, calculated field values at save time, Read API values used.
+- The button **"Form history"** opens the snapshot list; view one version or compare two (changed fields are highlighted).
+- A snapshot only shows fields the viewer has permission to see in the current task. Private information is not included in snapshots.
+- Snapshots cannot be edited or deleted. When the ticket ends, the last snapshot is the artifact.
 
-### 9.8 ADR-01 · Sinh HTML form phía máy chủ khi lưu và phát hành
+### 9.8 ADR-01 · Generate form HTML on the server when saving and publishing
 
 | | |
 |---|---|
-| Bối cảnh | Form do quản trị tự cấu hình: tên, gợi ý, text tĩnh, CSS, ảnh. JSON có thể bị sửa ngoài giao diện. Dựng form trực tiếp từ JSON ở trình duyệt có nguy cơ XSS và chèn CSS |
-| Quyết định | Khi lưu nháp và khi phát hành, máy chủ: (1) kiểm tra JSON theo schema `hrm.form/1`; (2) sanitize mọi chuỗi (escape HTML), CSS theo allowlist, biểu thức theo ngữ pháp DSL; (3) kiểm tra tệp đính kèm (định dạng thật, virus); (4) sinh **HTML tĩnh** của form và lưu kèm version. Client chỉ hiển thị HTML đã sinh và gắn hành vi bằng script chung của hệ thống |
-| Hệ quả | An toàn khi chưa biết form có bị sửa hay không; form hiển thị nhanh; mọi thay đổi form phải qua lưu hoặc phát hành; cần bộ test cho trình sinh HTML |
-| Phương án bị loại | Dựng form từ JSON ở client (rủi ro XSS); cho phép CSS tự do (rủi ro chèn nội dung, phá giao diện) |
+| Context | Forms are configured by administrators: names, hints, static text, CSS, images. The JSON may be edited outside the UI. Building the form directly from JSON in the browser risks XSS and CSS injection |
+| Decision | When saving a draft and when publishing, the server: (1) validates the JSON against the schema `hrm.form/1`; (2) sanitizes every string (HTML escape), CSS by allowlist, expressions by the DSL grammar; (3) checks attached files (real format, viruses); (4) generates **static HTML** of the form and stores it with the version. The client only displays the generated HTML and attaches behavior with the system’s shared script |
+| Consequences | Safe even when it is unknown whether the form was tampered with; the form displays quickly; every form change must go through saving or publishing; the HTML generator needs a test suite |
+| Rejected options | Building the form from JSON on the client (XSS risk); allowing free CSS (content injection, broken layout) |
 
 ---
 
-## 10. Tích hợp: Input API, Action API, MCP
+## 10. Integration: Input API, Action API, MCP
 
-### 10.1 Input API (đọc)
+### 10.1 Input API (read)
 
-| Phần cấu hình | Nội dung |
+| Configuration part | Content |
 |---|---|
-| Endpoint | Method `GET`/`POST`, URL có biến `{{ctx.actors.requester.id}}` |
-| Xác thực | Không, API key, OAuth2 client credentials, mTLS; khoá lưu trong kho bí mật |
-| Tham số | Query, header, body template, lấy giá trị từ context |
-| Phản hồi | Ánh xạ JSONPath sang `ctx.system.*`; schema kiểm tra |
-| Cache | Thời gian sống; có làm mới khi task bắt đầu không |
-| Lỗi | Hết thời gian chờ thì dùng giá trị cũ hay chặn task |
+| Endpoint | Method `GET`/`POST`, URL with variables `{{ctx.actors.requester.id}}` |
+| Authentication | None, API key, OAuth2 client credentials, mTLS; keys kept in the secret store |
+| Parameters | Query, header, body template, with values from the context |
+| Response | JSONPath mapping to `ctx.system.*`; validation schema |
+| Cache | Time to live; whether to refresh when the task starts |
+| Errors | On timeout, use the old value or block the task |
 
-### 10.2 Action API (ghi)
+### 10.2 Action API (write)
 
-| Yêu cầu | Cấu hình |
+| Requirement | Configuration |
 |---|---|
-| **Idempotency key** | Mặc định `{ticketId}:{taskId}:{attempt_group}`, gửi qua header `Idempotency-Key` |
-| **Thử lại** | Exponential backoff có jitter: 1 giây, 2 giây, 4 giây… tối đa N lần |
-| **Rate limit** | Số lời gọi mỗi giây cho mỗi kết nối |
-| **Circuit breaker** | Mở mạch khi tỷ lệ lỗi vượt X% trong cửa sổ Y giây; nửa mở sau Z giây |
-| **Timeout** | Kết nối và đọc |
-| **Trạng thái theo HTTP** | Xem bảng dưới |
-| **Ghi log** | Mỗi lời gọi: thời điểm, URL, mã trạng thái, thời gian, idempotency key, request/response đã che dữ liệu nhạy cảm |
-| **Đảo ngược** | Action API tương ứng để hoàn tác khi ticket bị huỷ |
+| **Idempotency key** | Default `{ticketId}:{taskId}:{attempt_group}`, sent in the header `Idempotency-Key` |
+| **Retry** | Exponential backoff with jitter: 1 second, 2 seconds, 4 seconds… at most N times |
+| **Rate limit** | Calls per second per connection |
+| **Circuit breaker** | Opens when the error rate exceeds X% within a window of Y seconds; half-opens after Z seconds |
+| **Timeout** | Connect and read |
+| **Status by HTTP code** | See the table below |
+| **Logging** | Each call: time, URL, status code, duration, idempotency key, request/response with sensitive data masked |
+| **Reversal** | The matching Action API that undoes the change when the ticket is cancelled |
 
-| Mã HTTP | Trạng thái action | Xử lý |
+| HTTP code | Action status | Handling |
 |---|---|---|
-| 2xx | Thành công | Ghi phản hồi vào context, đi tiếp |
-| 202 | Đang xử lý | Chờ callback hoặc hỏi lại theo chu kỳ |
-| 400, 422 | Lỗi nghiệp vụ | Không thử lại; chuyển task xử lý lỗi |
-| 401, 403 | Lỗi xác thực | Không thử lại; báo quản trị kết nối |
-| 404 | Không tìm thấy | Không thử lại; lỗi cấu hình hoặc dữ liệu |
-| 409 | Xung đột, đã làm rồi | Coi là thành công nếu khớp idempotency key |
-| 408, 429 | Quá tải, quá giờ | Thử lại theo `Retry-After` hoặc backoff |
-| 5xx | Lỗi hệ thống ngoài | Thử lại; hết lượt thì End Lỗi hoặc task dự phòng |
+| 2xx | Success | Write the response to the context, continue |
+| 202 | In progress | Wait for a callback or poll periodically |
+| 400, 422 | Business error | No retry; go to the error handling task |
+| 401, 403 | Authentication error | No retry; notify the connection administrator |
+| 404 | Not found | No retry; configuration or data error |
+| 409 | Conflict, already done | Treated as success if the idempotency key matches |
+| 408, 429 | Overloaded, timed out | Retry following `Retry-After` or backoff |
+| 5xx | External system error | Retry; when attempts run out, go to End Error or a fallback task |
 
-### 10.3 MCP tool và MCP resource
+### 10.3 MCP tools and MCP resources
 
-- Đăng ký **MCP server** (URL, cách xác thực). Hệ thống tự liệt kê tool và resource.
-- Chọn những tool và resource được phép dùng, và actor nào được dùng.
-- Tool có tác dụng phụ được coi như Action API: phải có idempotency và ghi log.
+- Register an **MCP server** (URL, authentication method). The system lists its tools and resources automatically.
+- Choose which tools and resources are allowed, and which actors can use them.
+- A tool with side effects is treated as an Action API: idempotency and logging are required.
 
-### 10.4 Màn Quản lý kết nối
+### 10.4 Connection management screen
 
-Một màn dùng chung cho mọi loại ticket, gồm 4 tab: **Input API · Action API · MCP · Token gọi vào**. Mỗi kết nối có: trạng thái sức khoẻ, lần gọi gần nhất, tỷ lệ lỗi, trạng thái circuit breaker, các loại ticket đang dùng.
+One screen shared by every ticket type, with 4 tabs: **Input API · Action API · MCP · Inbound tokens**. Each connection has: health status, last call, error rate, circuit breaker status, ticket types using it.
 
-Tab Action API có thêm cột **Chủ sở hữu** (System, Role, Người) và **Chạy với danh tính**, có bộ lọc theo loại chủ sở hữu. Khi đăng ký Action API mới, bắt buộc chọn chủ sở hữu.
+The Action API tab also has the columns **Owner** (System, Role, Person) and **Runs as**, with a filter by owner type. An owner is required when registering a new Action API.
 
-### 10.5 Quyền sở hữu Action API
+### 10.5 Action API ownership
 
-**Quy tắc**
+**Rules**
 
-| # | Quy tắc |
+| # | Rule |
 |---|---|
-| A1 | Mỗi Action API có **đúng một chủ sở hữu**: một **role**, một **người cụ thể**, hoặc **System** (role mặc định) |
-| A2 | Chỉ actor là chủ sở hữu mới **gắn** được Action API: actor theo role gắn Action API của role đó; actor là người cụ thể gắn Action API của role và của chính người đó; System gắn Action API của System |
-| A3 | Action API chỉ được **gọi** ở task của actor sở hữu (Hook khi gửi hoặc Nút hành động, mục 10.6) hoặc ở End (khi ticket kết thúc, dùng danh tính của actor đã tham gia ticket) |
-| A4 | Lời gọi chạy bằng **danh tính của chủ sở hữu** (bảng dưới). Log ghi: Action API, chủ sở hữu, người thực hiện, ticket, task |
-| A5 | **Rule không dùng** Action API (P6). **Agent không sở hữu**, nhưng được gắn Action API dạng Hook của chủ thể agent chạy thay (cập nhật 3.2, mục 10.6) |
-| A6 | **System** luôn có trong mọi cấu hình, không xoá được. Node System chỉ gọi Action API của System |
-| A7 | Đổi role của actor thì Action API không còn thuộc role mới sẽ bị gỡ, kèm cảnh báo |
-| A8 | Người cụ thể nghỉ việc hoặc thu hồi uỷ quyền: Action API của người đó ngừng hoạt động; C14 chặn phát hành version mới cho tới khi thay |
+| A1 | Each Action API has **exactly one owner**: a **role**, a **specific person**, or **System** (default role) |
+| A2 | Only the owning actor can **attach** an Action API: an actor by role attaches that role’s Action APIs; an actor that is a specific person attaches the Action APIs of the role and of that person; System attaches System’s Action APIs |
+| A3 | An Action API can only be **called** in a task of the owning actor (Hook on submit or Action button, section 10.6) or at End (when the ticket ends, with the identity of an actor who took part in the ticket) |
+| A4 | Calls run with the **owner’s identity** (table below). The log records: Action API, owner, person who acted, ticket, task |
+| A5 | **Rules do not use** Action APIs (P6). **Agents do not own** them, but can attach Hook Action APIs of the subject the agent runs on behalf of (updated 3.2, section 10.6) |
+| A6 | **System** is always present in every configuration and cannot be deleted. A System node only calls System’s Action APIs |
+| A7 | When an actor’s role changes, Action APIs that do not belong to the new role are removed, with a warning |
+| A8 | When a specific person leaves or revokes the delegation: that person’s Action APIs stop working; C14 blocks publishing a new version until they are replaced |
 
-**Danh tính khi chạy**
+**Runtime identity**
 
-| Chủ sở hữu | Danh tính | Ví dụ |
+| Owner | Identity | Example |
 |---|---|---|
-| System | Tài khoản dịch vụ hệ thống | `create_leave`, `cancel_leave`, `post_timesheet` |
-| Role, dữ liệu dùng chung | Tài khoản dịch vụ của role, giới hạn quyền theo role | `hris.adjust_balance` (hr_ops), `budget.reserve_cover` (head_of_unit) |
-| Role, dữ liệu cá nhân | OAuth uỷ quyền của **người đang giữ actor** khi ticket chạy | `outlook.set_auto_reply` (employee), `pm.reassign_tasks` (line_manager) |
-| Người cụ thể | OAuth uỷ quyền của chính người đó | `payroll.approve_exception` (Phạm Thu Hà) |
+| System | System service account | `create_leave`, `cancel_leave`, `post_timesheet` |
+| Role, shared data | The role’s service account, with permissions limited by role | `hris.adjust_balance` (hr_ops), `budget.reserve_cover` (head_of_unit) |
+| Role, personal data | Delegated OAuth of the **person holding the actor** when the ticket runs | `outlook.set_auto_reply` (employee), `pm.reassign_tasks` (line_manager) |
+| Specific person | That person’s own delegated OAuth | `payroll.approve_exception` (Phạm Thu Hà) |
 
-**Khi người giữ actor chưa kết nối OAuth** (cấu hình cho từng Action API): yêu cầu kết nối trước khi bấm quyết định; hoặc bỏ qua và ghi chú vào ticket. Không chuyển sang danh tính khác.
+**When the person holding the actor has not connected OAuth** (configured per Action API): require the connection before pressing a decision; or skip it and add a note to the ticket. Never switch to another identity.
 
-**Cấu hình mẫu**
+**Sample configuration**
 
 ```json
 {
@@ -973,138 +973,138 @@ ends:
   - { id: completed, on_end: [ { action: outlook.set_auto_reply, as: requester } ] }
 ```
 
-### 10.6 Dùng Action API trong task: Hook và Nút hành động
+### 10.6 Using Action APIs in a task: Hooks and Action buttons
 
-Áp dụng cho User Actor và Agent Actor. Action API có thể là API hoặc MCP tool có tác dụng phụ. Quy tắc chủ sở hữu (10.5) giữ nguyên.
+Applies to User Actors and Agent Actors. An Action API can be an API or an MCP tool with side effects. The ownership rules (10.5) still apply.
 
-| | **Loại 1 · Hook khi gửi** | **Loại 2 · Nút hành động** |
+| | **Kind 1 · Hook on submit** | **Kind 2 · Action button** |
 |---|---|---|
-| Khi nào chạy | Tự động khi người dùng bấm **Gửi**, trước khi chuyển tiếp | Khi người dùng **bấm một nút riêng** trong màn công việc |
-| Người dùng biết gì | Dòng thông báo cạnh nút Gửi: "Khi gửi, hệ thống sẽ gọi …" | Nút ghi rõ tác động; bấm thì hiện **hộp xác nhận** nêu hệ thống ngoài sẽ bị thay đổi |
-| Kết quả | Có thể lưu phản hồi vào context (ánh xạ JSONPath → khoá) | Hiển thị ngay trong **khu Hành động** của màn công việc: thành công / thất bại, hoặc văn bản lấy từ phản hồi; có thể lưu vào context |
-| Khi lỗi | Cấu hình: chặn gửi, hoặc vẫn gửi và ghi cảnh báo | Hiện lỗi cạnh nút; cho bấm lại (cùng idempotency key) |
-| Dùng cho Agent | Có | Không (agent không có giao diện) |
-| Ví dụ | Duyệt xong thì gọi `pm.reassign_tasks` để phân công lại việc | Nút "Đăng thông báo vắng mặt lên kênh team" (`teams.post_absence`), hiện "Đã đăng lúc 10:05" |
+| When it runs | Automatically when the user presses **Submit**, before moving on | When the user **presses a separate button** on the work screen |
+| What the user sees | A notice next to the Submit button: "On submit, the system will call …" | The button states its effect; pressing it shows a **confirmation box** naming the external system that will change |
+| Result | The response can be saved to the context (JSONPath mapping → key) | Shown immediately in the **Actions area** of the work screen: success / failure, or text from the response; can be saved to the context |
+| On error | Configurable: block the submission, or submit anyway and record a warning | Shows the error next to the button; it can be pressed again (same idempotency key) |
+| Used by Agents | Yes | No (agents have no UI) |
+| Example | After approval, call `pm.reassign_tasks` to reassign the work | Button "Post the absence notice to the team channel" (`teams.post_absence`), showing "Posted at 10:05" |
 
-**Cấu hình Nút hành động:**
+**Action button configuration:**
 
-| Trường | Ví dụ |
+| Field | Example |
 |---|---|
 | Action API | `teams.post_absence` (role line_manager) |
-| Nhãn nút | "Đăng thông báo vắng mặt" |
-| Mô tả tác động | "Đăng tin lên kênh Teams của team. Mọi thành viên sẽ thấy." |
-| Hộp xác nhận | Bắt buộc với mọi nút hành động |
-| Hiển thị kết quả | Thành công/thất bại; văn bản từ `$.message` |
-| Lưu vào context | `tasks.MGR.absence_post` (tuỳ chọn) |
-| Bắt buộc trước khi Gửi | Có / Không |
-| Số lần bấm tối đa | 1 |
+| Button label | "Post absence notice" |
+| Effect description | "Posts a message to the team’s Teams channel. All members will see it." |
+| Confirmation box | Required for every action button |
+| Result display | Success/failure; text from `$.message` |
+| Save to context | `tasks.MGR.absence_post` (optional) |
+| Required before Submit | Yes / No |
+| Maximum presses | 1 |
 
-**Agent và Action API (sửa A5 của 3.1):** Agent không sở hữu Action API, nhưng được gắn Action API dạng **Hook** của chủ thể mà agent **chạy thay** (System hoặc một User Actor). Lời gọi dùng danh tính của chủ thể đó. Agent không được gọi Action API trên đường phê duyệt nếu chưa có người duyệt (P7).
+**Agents and Action APIs (amends A5 of 3.1):** an Agent does not own Action APIs, but can attach **Hook** Action APIs of the subject the agent **runs on behalf of** (System or a User Actor). Calls use that subject’s identity. An Agent cannot call an Action API on an approval path before a person has approved (P7).
 
 ---
 
-## 11. Thông báo, kênh, sensor, subscription (Bước 4)
+## 11. Notifications, channels, sensors, subscriptions (Step 4)
 
-Giữ mô hình v2 (tag, subscription ACT/INFORM, sensor, hook), bổ sung:
+Keeps the v2 model (tag, ACT/INFORM subscription, sensor, hook) and adds:
 
-| Bổ sung | Mô tả |
+| Addition | Description |
 |---|---|
-| **Kênh** | Khai báo một lần: Teams (channel hoặc chat), email, in-app, webhook. Có mẫu tin cho từng kênh |
-| **Hook theo task** | Khi task hoàn thành; khi chuyển tiếp sang actor hoặc task kế; định kỳ khi task còn mở |
-| **Biến trong mẫu tin** | `{{ticket.id}}`, `{{task.name}}`, `{{approver_l1.Name}}`, `{{form.start}}` |
-| **Tôn trọng quyền** | Nội dung tin chỉ chứa trường mà người nhận có quyền xem |
+| **Channel** | Declared once: Teams (channel or chat), email, in-app, webhook. Each channel has message templates |
+| **Task hook** | When a task completes; when moving to the next actor or task; periodically while the task is open |
+| **Variables in message templates** | `{{ticket.id}}`, `{{task.name}}`, `{{approver_l1.Name}}`, `{{form.start}}` |
+| **Respect permissions** | The message only contains fields the recipient can view |
 
 ---
 
-## 12. Bước 5 — Cấu hình luồng xử lý
+## 12. Step 5 — Processing flow configuration
 
-1. **Chọn kiểu đồ thị:** Task Flow hoặc Actor Graph. Đổi kiểu sau khi đã vẽ thì hệ thống chuyển đổi, cảnh báo phần không chuyển được.
+1. **Choose the graph type:** Task Flow or Actor Graph. If you change the type after drawing, the system converts it and warns about parts that cannot be converted.
 2. **Canvas:**
-   - **Kéo thả** actor từ danh sách bước 2 (Actor) (hoặc loại task từ bảng công cụ) vào canvas để tạo node.
-   - Kéo từ **cổng ra** của node sang node khác, hoặc dùng chế độ "Nối cạnh", để tạo cạnh; **nhập tên cạnh** ngay lúc nối; Actor Graph chọn được hai chiều (mục 6.5).
-   - **Bấm vào cạnh** để xem chi tiết; bảng danh sách cạnh dưới canvas.
-   - Thả cạnh vào khoảng trống thì mở menu tạo node mới nối luôn.
-   - Chọn nhiều node để căn chỉnh, gom nhóm; **tự sắp xếp** theo lớp topo.
-   - Thu phóng, bản đồ thu nhỏ, hoàn tác/làm lại.
-   - Kiểm tra trực tiếp: Task Flow từ chối cạnh tạo chu trình; Actor Graph cho phép nhưng yêu cầu điều kiện tiếp tục.
-3. **Cột thuộc tính** khi chọn node hoặc cạnh:
-   - **Task / User / Agent:** actor thực hiện; trường form và quyền; **trường tác vụ**; **nguồn quyết định và bảng ánh xạ** (mục 6.6); **Action API dạng Hook và Nút hành động** (mục 10.6, chỉ của actor); SLA; hook.
-   - **Rule:** xem kiểu trả về; bảng ánh xạ giá trị → node, nhánh Khác, nhánh Khi lỗi.
-   - **Cạnh:** tên, từ, đến, hướng, điều kiện, ưu tiên, hook.
-   - **Đồ thị (Actor Graph):** điều kiện tiếp tục, giới hạn step, End khi dừng.
-   - **End:** Action API khi ticket kết thúc, chọn actor đã tham gia và Action API của actor đó.
-   - **System:** chỉ Action API của role `system`.
-   - **Định tuyến:** `when/then` hoặc `switch`, có thể soạn bằng hàng điều kiện hoặc chế độ biểu thức.
-   - **Song song:** chọn nhiều cạnh ra cùng lúc; chế độ hội tụ: tất cả, bất kỳ, N trên M.
-4. **Hook thông báo:** chọn kênh đã khai ở bước 4.
+   - **Drag and drop** actors from the step 2 list (Actors) (or task types from the toolbox) onto the canvas to create nodes.
+   - Drag from a node’s **output port** to another node, or use "Connect edge"mode, to create an edge; **enter the edge name** while connecting; Actor Graph allows two-way edges (section 6.5).
+   - **Click an edge** to see its details; an edge list is below the canvas.
+   - Dropping an edge on empty space opens a menu to create a connected node.
+   - Select several nodes to align or group them; **auto-arrange** by topological layer.
+   - Zoom, minimap, undo/redo.
+   - Live checks: Task Flow refuses edges that create a cycle; Actor Graph allows them but requires a continue condition.
+3. **Properties column** when a node or edge is selected:
+   - **Task / User / Agent:** actor; form fields and permissions; **task fields**; **decision source and mapping table** (section 6.6); **Hook Action APIs and Action buttons** (section 10.6, the actor’s only); SLA; hooks.
+   - **Rule:** view the return type; value → node mapping table, Other branch, On error branch.
+   - **Edge:** name, from, to, direction, condition, priority, hooks.
+   - **Graph (Actor Graph):** continue condition, step limit, stop End.
+   - **End:** Action API when the ticket ends; choose a participating actor and one of that actor’s Action APIs.
+   - **System:** only Action APIs of the role `system`.
+   - **Routing:** `when/then` or `switch`, written with condition rows or in expression mode.
+   - **Parallel:** choose several outgoing edges at once; convergence mode: all, any, N of M.
+4. **Notification hooks:** choose a channel declared in step 4.
 
-## 13. Bước 6 — Mô phỏng
+## 13. Step 6 — Simulation
 
-| Vùng | Nội dung |
+| Area | Content |
 |---|---|
-| Đồ thị | Đúng kiểu đã chọn; node đang xử lý được tô sáng; node đã qua có dấu kiểm |
-| Stepper | Task Flow: thứ tự topo. Actor Graph: dòng thời gian theo step-counter |
-| Trường tác vụ | Nhập như người dùng thật, bấm Gửi; bấm thử nút hành động và xem kết quả |
-| Form chung | Theo quyền của actor đang được "đóng vai" |
-| Context | Hai chế độ: **giá trị mới nhất** (góc nhìn actor) và **lịch sử theo step** (nhật ký nội bộ của từng khoá) |
-| Điều khiển | Chọn "đóng vai" actor; chọn quyết định; giả lập phản hồi API (2xx, 4xx, 5xx, hết giờ); tua thời gian để kích hoạt sensor |
-| Nhật ký | Sự kiện, tag, thông báo đã gửi, lời gọi API giả lập |
+| Graph | The chosen type; the node being handled is highlighted; passed nodes have a check mark |
+| Stepper | Task Flow: topological order. Actor Graph: timeline by step counter |
+| Task fields | Enter data as a real user, press Submit; try action buttons and see the result |
+| Shared form | With the permissions of the actor being "played" |
+| Context | Two modes: **latest values** (actor’s view) and **history by step** (internal log of each key) |
+| Controls | Choose to "played" an actor; choose a decision; simulate API responses (2xx, 4xx, 5xx, timeout); fast-forward time to trigger sensors |
+| Log | Events, tags, notifications sent, simulated API calls |
 
-## 14. Bước 7 — Tổng kết và phát hành
+## 14. Step 7 — Review and publish
 
-- Hiển thị toàn bộ cấu hình theo từng bước, có liên kết quay lại sửa.
-- Chạy **kiểm tra bắt buộc**:
+- Shows the whole configuration step by step, with links back to edit.
+- Runs the **mandatory checks**:
 
-| # | Quy tắc |
+| # | Rule |
 |---|---|
-| C1 | Task Flow là DAG (sắp xếp topo thành công). Actor Graph có vòng thì phải có điều kiện tiếp tục, giới hạn step, và mỗi vòng có cạnh ra tới End |
-| C2 | Mọi node đi tới được ít nhất một End; có đúng một hoặc nhiều Start hợp lệ |
-| C3 | Mọi Decision có `else`/`default`; mọi quyết định của task gắn với cạnh |
-| C4 | Mọi task có actor; mọi User Actor giải quyết được người trong ca mô phỏng |
-| C5 | Trường bắt buộc ở task nào thì actor của task đó có quyền Sửa |
-| C6 | Không có đường tới End "Hoàn thành" của task phê duyệt mà chỉ qua Agent |
-| C7 | Mọi Action API có idempotency key và chính sách thử lại; kết nối đang khoẻ |
-| C8 | Không biểu thức nào đọc `ctx.private` |
-| C9 | Hành động "Sửa lại" có giới hạn N |
-| C10 | Đã mô phỏng ít nhất 3 ca chạy đến End |
-| C11 | Có ít nhất một nguồn tạo; nguồn API và Webhook có cách lấy requester |
-| C12 | Webhook có xác thực chữ ký và chống trùng sự kiện |
-| C13 | Mọi ràng buộc tạo có thông báo và hành động khi vi phạm |
-| C14 | Mọi Action API được gắn và gọi bởi đúng actor chủ sở hữu; danh tính chạy (tài khoản dịch vụ, OAuth uỷ quyền) còn hiệu lực |
-| C15 | Mọi node rẽ nhánh có nhánh **Khác**; Rule có nhánh **Khi lỗi** |
-| C16 | Bảng ánh xạ khớp kiểu trả về: mọi giá trị enum được ánh xạ hoặc rơi vào Khác; khoảng số không chồng lấn |
-| C17 | Method Rule biên dịch được, không dùng API bị cấm, qua đủ ca kiểm thử (tối thiểu 3) |
-| C18 | Mọi cạnh có tên; mọi Nút hành động có hộp xác nhận |
-| C19 | Hai nhánh song song không ghi cùng một khoá context |
+| C1 | A Task Flow is a DAG (topological sort succeeds). An Actor Graph with loops must have a continue condition, a step limit, and an edge from each loop to End |
+| C2 | Every node can reach at least one End; there are one or more valid Starts |
+| C3 | Every Decision has `else`/`default`; every task decision is tied to an edge |
+| C4 | Every task has an actor; every User Actor resolves to a person in the simulation case |
+| C5 | If a field is required in a task, that task’s actor has Edit permission |
+| C6 | No path reaches End "Completed" of an approval task through Agents only |
+| C7 | Every Action API has an idempotency key and a retry policy; the connection is healthy |
+| C8 | No expression reads `ctx.private` |
+| C9 | The action "Rework" has a limit N |
+| C10 | At least 3 cases have been simulated to an End |
+| C11 | There is at least one creation source; API and Webhook sources have a way to find the requester |
+| C12 | Webhooks verify signatures and deduplicate events |
+| C13 | Every creation constraint has a message and an action on violation |
+| C14 | Every Action API is attached and called by its owning actor; the runtime identity (service account, delegated OAuth) is still valid |
+| C15 | Every branching node has an **Other** branch; Rules have an **On error** branch |
+| C16 | The mapping table matches the return type: every enum value is mapped or falls into Other; number ranges do not overlap |
+| C17 | Method Rules compile, use no forbidden APIs and pass enough test cases (at least 3) |
+| C18 | Every edge has a name; every Action button has a confirmation box |
+| C19 | Two parallel branches do not write the same context key |
 
-- Chọn ngày hiệu lực và chính sách cho ticket đang chạy (giữ version cũ hoặc chuyển sang).
-- Nút **Phát hành**. Thay đổi cấu hình cũng phải được duyệt (người soạn khác người phát hành).
+- Choose the effective date and the policy for running tickets (keep the old version or move to the new one).
+- The **Publish** button. Configuration changes must be approved too (the editor is not the publisher).
 
 ---
 
-## 15. Câu hỏi mở
+## 15. Open questions
 
-- [ ] Engine dùng chung máy trạng thái có step-counter cho cả hai kiểu đồ thị (mục 6.3) được chấp nhận chưa?
-- [ ] Giới hạn step mặc định của Actor Graph là bao nhiêu (đề xuất 30)?
-- [ ] Hạ tầng sandbox C# (Roslyn trong tiến trình riêng hay dịch vụ riêng)? Ai review code Method Rule trước khi phát hành?
-- [ ] Lịch sử context giữ bao lâu sau khi ticket kết thúc?
-- [ ] "Sửa lại" có phải là cách duy nhất để quay lại, hay vẫn cần cạnh quay ngược trong một số trường hợp đặc biệt?
-- [ ] Thông tin riêng của người nghỉ việc: xoá hay chuyển cho người kế nhiệm?
-- [ ] Context của ticket chứa dữ liệu từ hệ thống ngoài được lưu bao lâu? Có lưu bản sao không, hay chỉ lưu tham chiếu?
-- [ ] Ai được đăng ký kết nối API và MCP: chỉ quản trị IT, hay cả HR?
-- [ ] Một loại ticket có cho nhiều version Đang chạy song song cho các pháp nhân khác nhau không?
+- [ ] Is it accepted that the engine uses one state machine with a step counter for both graph types (section 6.3)?
+- [ ] What is the default step limit of an Actor Graph (proposed 30)?
+- [ ] C# sandbox infrastructure (Roslyn in a separate process or a separate service)? Who reviews Method Rule code before publishing?
+- [ ] How long is context history kept after the ticket ends?
+- [ ] "Rework" the only way to go back, or are backward edges still needed in some special cases?
+- [ ] Private information of people who leave: delete it or pass it to the successor?
+- [ ] How long is ticket context containing external data kept? Is a copy stored, or only a reference?
+- [ ] Who can register API and MCP connections: only IT administrators, or HR too?
+- [ ] Can a ticket type have several Running versions in parallel for different legal entities?
 
 ---
 
-## 16. Ghi chú cho màn Ticket running (chưa làm, dùng khi thiết kế màn xử lý ticket)
+## 16. Notes for the Ticket running screen (not built yet; use when designing the ticket handling screen)
 
-| Vùng | Nội dung |
+| Area | Content |
 |---|---|
-| Thanh tiến trình | Task Flow: stepper theo thứ tự topo. Actor Graph: **dòng thời gian theo step-counter**, mỗi step ghi actor, tên cạnh đã đi |
-| Form chung | Theo quyền của người đang xem; nút Lưu tạo form version (9.7); nút "Lịch sử form" |
-| **Trường tác vụ** | Các trường của task hiện tại; nhóm nút quyết định; chọn actor kế |
-| **Khu Hành động** | Các nút hành động (10.6), mỗi nút có trạng thái: chưa bấm, đang chạy, thành công kèm văn bản, thất bại kèm lỗi và nút thử lại |
-| **Nút Gửi** | Dòng thông báo các Hook sẽ chạy khi gửi; bấm Gửi thì chạy quy trình 5 bước ở 8.4 |
-| Lịch sử context | Cho quản trị và người có quyền: xem nhật ký của từng khoá theo step (ai, task nào, giá trị gì) |
-| Nhật ký | Lời gọi Action API (người thực hiện, chủ sở hữu, kết quả), chuyển tiếp, thông báo |
+| Progress bar | Task Flow: stepper in topological order. Actor Graph: **timeline by step counter**, each step showing the actor and the edge taken |
+| Shared form | With the viewer’s permissions; the Save button creates a form version (9.7); button "Form history" |
+| **Task fields** | Fields of the current task; decision button group; choose next actor |
+| **Actions area** | Action buttons (10.6), each with a status: not pressed, running, success with text, failed with an error and a retry button |
+| **Submit button** | A notice listing the Hooks that will run; pressing Submit runs the 5-step process in 8.4 |
+| Context history | For administrators and authorized people: view the log of each key by step (who, which task, what value) |
+| Log | Action API calls (person who acted, owner, result), moves, notifications |
 

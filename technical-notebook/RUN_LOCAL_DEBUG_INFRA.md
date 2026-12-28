@@ -1,30 +1,30 @@
-# Chạy hạ tầng local (PostgreSQL, Redis, RedisInsight, Qdrant)
+# Run the local infrastructure (PostgreSQL, Redis, RedisInsight, Qdrant)
 
-Hướng dẫn dựng hạ tầng cho backend khi debug. Hạ tầng chạy bằng Docker từ file `hrm/src/docker-compose.infra.yml`; backend chạy riêng (xem [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md)).
+How to set up the infrastructure for the backend while debugging. The infrastructure runs in Docker from the file `hrm/src/docker-compose.infra.yml`; the backend runs separately (see [RUN_LOCAL_DEBUG_BACKEND_VS2026.md](RUN_LOCAL_DEBUG_BACKEND_VS2026.md)).
 
 ## 1. Components
 
-| Service | Image | Cổng trên máy | Dữ liệu |
+| Service | Image | Port on the machine | Data |
 |---|---|---|---|
 | `postgres` | `postgres:18.7` | 127.0.0.1:5432 | volume `hrm_postgres-data` |
 | `redis` | `redis:8.10.3` (AOF enabled) | 127.0.0.1:6379 | volume `hrm_redis-data` |
 | `redisinsight` | `redis/redisinsight:3.8.0` | 127.0.0.1:5540 | volume `hrm_redisinsight-data` |
 | `qdrant` | `qdrant/qdrant:v1.19.0` | 127.0.0.1:6333, 6334 | volume `hrm_qdrant-data` |
 
-File tạo network `hrm-net`. Các compose khác join vào network này để gọi service theo tên (`postgres`, `redis`, `qdrant`).
+The file creates the network `hrm-net`. Other compose files join this network to call services by name (`postgres`, `redis`, `qdrant`).
 
-Volume có tên cố định (`name:`), nên dữ liệu cũ từ lúc chỉ có một project `hrm` vẫn còn.
+Volumes have fixed names (`name:`), so old data from when there was only one project `hrm` is still there.
 
 ## 2. Preparation
 
-- Docker Desktop đang chạy: `docker info` không báo lỗi.
-- Mọi lệnh chạy trong `hrm\src`.
+- Docker Desktop is running: `docker info` reports no error.
+- Every command runs in `hrm\src`.
 
 ```powershell
 cd C:\Users\Administrator\Documents\projects\human-resource\hrm\src
 ```
 
-## 3. Bật hạ tầng
+## 3. Start the infrastructure
 
 ```powershell
 docker compose -f docker-compose.infra.yml up -d
@@ -41,20 +41,20 @@ curl http://localhost:6333/readyz
 
 Correct when: `postgres` and `redis` show `healthy`, `pg_isready` reports `accepting connections`, `redis-cli` returns `PONG`, Qdrant returns `200`.
 
-Tên container có dạng `hrm-infra-<service>-1`. Nếu máy đặt tên khác, chạy `docker compose -f docker-compose.infra.yml ps` để xem.
+Container names have the form `hrm-infra-<service>-1`. If your machine uses other names, run `docker compose -f docker-compose.infra.yml ps` to see them.
 
-## 4. Kết nối từ máy
+## 4. Connect from the machine
 
-| Dùng cho | Chuỗi |
+| Used for | String |
 |---|---|
-| Backend trong VS 2026 (`http-infra`) | `Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password` |
-| Công cụ SQL (DBeaver, pgAdmin, VS SQL) | Host `localhost`, port `5432`, database `hrm`, user `hrm`, mật khẩu `hrm_dev_password` |
+| Backend in VS 2026 (`http-infra`) | `Host=localhost;Port=5432;Database=hrm;Username=hrm;Password=hrm_dev_password` |
+| SQL tools (DBeaver, pgAdmin, VS SQL) | Host `localhost`, port `5432`, database `hrm`, user `hrm`, password `hrm_dev_password` |
 | Redis | `localhost:6379` |
-| RedisInsight | Mở http://localhost:5540, thêm connection host `redis`, port `6379` (tên service trong network của RedisInsight) |
+| RedisInsight | Open http://localhost:5540, add a connection with host `redis`, port `6379` (the service name in the RedisInsight network) |
 
-Trong RedisInsight, dùng host `redis` vì RedisInsight chạy trong `hrm-net`. Nếu dùng RedisInsight cài trên Windows thì dùng `localhost`.
+In RedisInsight, use host `redis` because RedisInsight runs in `hrm-net`. If you use RedisInsight installed on Windows, use `localhost`.
 
-## 5. Đổi mật khẩu
+## 5. Change passwords
 
 Set the variable before running compose; compose reads it when creating the containers:
 
@@ -68,11 +68,11 @@ Changing the PostgreSQL password after the volume has data has no effect: Postgr
 ## 6. Stop
 
 ```powershell
-docker compose -f docker-compose.infra.yml stop      # giữ container và dữ liệu
-docker compose -f docker-compose.infra.yml down      # xoá container, giữ volume
+docker compose -f docker-compose.infra.yml stop      # keep containers and data
+docker compose -f docker-compose.infra.yml down      # remove containers, keep volumes
 ```
 
-Xoá cả dữ liệu (mất toàn bộ database, Redis, Qdrant):
+Delete the data too (loses the whole database, Redis, Qdrant):
 
 ```powershell
 docker compose -f docker-compose.infra.yml down -v
@@ -84,6 +84,6 @@ docker compose -f docker-compose.infra.yml down -v
 |---|---|---|
 | `port is already allocated` on 5432 | PostgreSQL installed on Windows is running | Stop the `postgresql-x64-*` service in `services.msc`, or change the published port |
 | `pg_isready` reports `no response` right after creation | PostgreSQL is still initialising | Wait 10–20 seconds and check again. See `docker logs hrm-infra-postgres-1` |
-| Backend báo `password authentication failed` | Mật khẩu trong chuỗi kết nối khác `POSTGRES_PASSWORD` | Đồng bộ mật khẩu, xem mục 5 |
-| Backend báo `network hrm-net not found` | Chưa chạy file này | Chạy mục 3 trước |
+| The backend reports `password authentication failed` | The password in the connection string differs from `POSTGRES_PASSWORD` | Align the passwords, see section 5 |
+| The backend reports `network hrm-net not found` | This file is not running | Run section 3 first |
 | `docker compose` reports `The "xyz" variable is not set` | The password contains a `$` character | Wrap the value in single quotes when setting it in `.env` |

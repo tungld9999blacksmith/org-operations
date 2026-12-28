@@ -12,13 +12,13 @@ import { fmtDate, fmtDayMonth } from "@/lib/dates"
 
 type Tab = "tasks" | "docs" | "mail" | "hist"
 
-/** P-ONB-04 Hồ sơ một người mới: checklist theo bên, giấy tờ, thư, lịch sử; thẻ sẵn sàng D-1. */
+/** P-ONB-04 Case of one new hire: checklist by party, documents, letters, history; D-1 readiness card. */
 export function CaseDetailPage() {
   const { caseId } = useParams()
   const toast = useToast()
   const [tab, setTab] = React.useState<Tab>("tasks")
   const c = CASES.find((x) => x.id === caseId)
-  if (!c) return <EmptyState icon={FileText} title="Không tìm thấy hồ sơ" />
+  if (!c) return <EmptyState icon={FileText} title="Case not found" />
   const s = caseStats(c)
   const st = CASE_STATE[c.state]
 
@@ -40,43 +40,43 @@ export function CaseDetailPage() {
           <>
             {c.processId && (
               <Link className={buttonVariants({ variant: "outline" })} to={`/onboarding/processes/${c.processId}`}>
-                Mở process
+                Open process
               </Link>
             )}
             <Link className={buttonVariants({ variant: "outline" })} to={`/onboarding/track/${c.id}`}>
-              Theo dõi chung
+              Shared tracking
             </Link>
-            <Button disabled={!s.ready || c.state === "huy"} onClick={() => toast("Prototype: đóng hồ sơ kiểm tra BR-ONB-14 trước khi đóng.", "info")}>
-              Đóng hồ sơ
+            <Button disabled={!s.ready || c.state === "huy"} onClick={() => toast("Prototype: closing a case checks BR-ONB-14 first.", "info")}>
+              Close case
             </Button>
           </>
         }
       />
-      {c.cancel && <MessageBar intent="warning">Hồ sơ đã huỷ: {c.cancel}. Ticket thu hồi cho thứ đã cấp được tạo tự động (BR-ONB-12).</MessageBar>}
+      {c.cancel && <MessageBar intent="warning">Case cancelled: {c.cancel}. Recovery tickets for items already issued are created automatically (BR-ONB-12).</MessageBar>}
       <Panel>
         <KeyValue
           className="md:grid-cols-[auto_1fr_auto_1fr]"
           items={[
-            ["Trạng thái", <StatusBadge key="s" tone={st.tone} icon={st.icon}>{st.label}</StatusBadge>],
-            ["Ngày đi làm", fmtDate(c.d0)],
-            ["Quản lý", c.manager],
-            ["Buddy", c.buddy || "Chưa chỉ định"],
-            ["Hợp đồng", c.contract],
-            ["Mẫu", c.template],
+            ["Status", <StatusBadge key="s" tone={st.tone} icon={st.icon}>{st.label}</StatusBadge>],
+            ["Start date", fmtDate(c.d0)],
+            ["Manager", c.manager],
+            ["Buddy", c.buddy || "Not assigned"],
+            ["Contract", c.contract],
+            ["Template", c.template],
           ]}
         />
       </Panel>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-3">
           <TabBar
-            label="Nội dung hồ sơ"
+            label="Case content"
             value={tab}
             onChange={setTab}
             tabs={[
               { value: "tasks", label: "Checklist" },
-              { value: "docs", label: "Giấy tờ" },
-              { value: "mail", label: "Thư, thông báo" },
-              { value: "hist", label: "Lịch sử" },
+              { value: "docs", label: "Documents" },
+              { value: "mail", label: "Letters, notifications" },
+              { value: "hist", label: "History" },
             ]}
           />
           {tab === "tasks" &&
@@ -93,10 +93,10 @@ export function CaseDetailPage() {
                           <div className="min-w-0">
                             <div className={t.state === "xong" ? "text-fg3 line-through" : ""}>{t.name}</div>
                             <div className="hrm-caption">
-                              {t.owner} · hạn {fmtDayMonth(t.due)}
-                              {!t.required && " · tuỳ chọn"}
-                              {t.ticket && " · có ticket"}
-                              {t.late && <span className="font-semibold text-err-fg"> · trễ hạn</span>}
+                              {t.owner} · due {fmtDayMonth(t.due)}
+                              {!t.required && " · optional"}
+                              {t.ticket && " · has tickets"}
+                              {t.late && <span className="font-semibold text-err-fg"> · late</span>}
                             </div>
                           </div>
                           <StatusBadge tone={ts2.tone} icon={ts2.icon}>
@@ -119,7 +119,7 @@ export function CaseDetailPage() {
                       <FileText className="size-4 text-fg3" aria-hidden />
                       <span className="flex-1">
                         {name}
-                        {c.deferredDue?.[code] && <span className="hrm-caption"> · hạn bổ sung {c.deferredDue[code]}</span>}
+                        {c.deferredDue?.[code] && <span className="hrm-caption"> · resubmission due {c.deferredDue[code]}</span>}
                       </span>
                       <StatusBadge tone={d.tone} icon={d.icon}>
                         {d.label}
@@ -131,9 +131,9 @@ export function CaseDetailPage() {
               {(c.flags ?? 0) > 0 && (
                 <div className="border-t border-stroke2 p-4">
                   <MessageBar intent="warning">
-                    {c.flags} cờ cần HR Admin xử lý.{" "}
+                    {c.flags} flags need HR Admin attention.{" "}
                     <Link to="/onboarding/review" className="text-sapphire-fg underline">
-                      Mở kiểm tra giấy tờ
+                      Open document review
                     </Link>
                   </MessageBar>
                 </div>
@@ -145,8 +145,8 @@ export function CaseDetailPage() {
               <ul className="divide-y divide-stroke2">
                 {(
                   [
-                    ["welcome", "Thư chào mừng, thông tin onboarding"],
-                    ["firstday", "Thư nhắc ngày đầu: gửi xe, trang phục, lịch"],
+                    ["welcome", "Welcome email, onboarding information"],
+                    ["firstday", "First-day reminder email: parking, dress code, schedule"],
                   ] as const
                 ).map(([k, name]) => (
                   <li key={k} className="flex items-center gap-3 px-4 py-2">
@@ -154,11 +154,11 @@ export function CaseDetailPage() {
                     <span className="flex-1">{name}</span>
                     {c.mail[k] ? (
                       <StatusBadge tone="done" icon={Check}>
-                        Đã gửi {c.mail[k]}
+                        Sent {c.mail[k]}
                       </StatusBadge>
                     ) : (
-                      <Button variant="outline" size="sm" onClick={() => toast("Đã mở nháp thư. Dữ liệu điền từ hồ sơ; bạn bấm gửi (BR-ONB-10).", "info")}>
-                        Soạn thư
+                      <Button variant="outline" size="sm" onClick={() => toast("Draft email opened. The data is filled in from the case; you press send (BR-ONB-10).", "info")}>
+                        Compose email
                       </Button>
                     )}
                   </li>
@@ -170,10 +170,10 @@ export function CaseDetailPage() {
             <Panel>
               <ol className="flex flex-col gap-2">
                 {[
-                  ["17/11/2026 08:00", "Hệ thống", "IT-01 trễ hạn 1 ngày. Đã nhắc IT · Phạm Minh Khoa."],
-                  ["16/11/2026 15:10", "Mai Phương", "Cập nhật Thông tin chính (phiên bản 2): giờ có mặt 08:30."],
-                  ["13/11/2026 21:20", c.name, "Nộp bản mềm hồ sơ cá nhân."],
-                  ["06/11/2026 09:12", "Mai Phương", "Tạo hồ sơ từ process, phát 12 ticket."],
+                  ["17/11/2026 08:00", "System", "IT-01 is 1 day overdue. Reminder sent to IT · Phạm Minh Khoa."],
+                  ["16/11/2026 15:10", "Mai Phương", "Updated Key information (version 2): arrival time 08:30."],
+                  ["13/11/2026 21:20", c.name, "Submitted soft copies of the personal documents."],
+                  ["06/11/2026 09:12", "Mai Phương", "Created the case from the process and issued 12 tickets."],
                 ].map(([at, who, what]) => (
                   <li key={at} className="grid grid-cols-[140px_1fr] gap-3">
                     <span className="hrm-caption tabular-nums">{at}</span>
@@ -187,15 +187,15 @@ export function CaseDetailPage() {
           )}
         </div>
         <aside className="flex flex-col gap-3">
-          <Panel title="Sẵn sàng ngày đầu">
+          <Panel title="Ready for day one">
             <div className="flex flex-col gap-2">
-              <ProgressBar value={s.pct} label={`Tiến độ ${s.pct}%`} />
+              <ProgressBar value={s.pct} label={`Progress ${s.pct}%`} />
               <div className="hrm-caption">
-                {s.done}/{s.total} việc bắt buộc · {s.late} việc trễ
+                {s.done}/{s.total} required tasks · {s.late} tasks late
               </div>
               {s.ready ? (
                 <StatusBadge tone="done" icon={Check}>
-                  Đủ điều kiện D-1
+                  D-1 conditions met
                 </StatusBadge>
               ) : (
                 <ul className="flex flex-col gap-1">
@@ -205,7 +205,7 @@ export function CaseDetailPage() {
                       <span>
                         {t.name}
                         <span className="hrm-caption block">
-                          {t.owner} · hạn {fmtDayMonth(t.due)}
+                          {t.owner} · due {fmtDayMonth(t.due)}
                         </span>
                       </span>
                     </li>
@@ -215,11 +215,11 @@ export function CaseDetailPage() {
             </div>
           </Panel>
           {s.late > 0 && (
-            <AiSuggestion meta="AI tóm tắt rủi ro; hạn và việc trễ do hệ thống tính." applyLabel="Nhắc người giữ việc" onApply={() => toast("Đã gửi nhắc tới người giữ việc trễ.")}>
-              {`${s.late} việc trễ: ${s.tasks
+            <AiSuggestion meta="AI summarizes the risks; due dates and late tasks are calculated by the system." applyLabel="Remind the task owner" onApply={() => toast("Reminder sent to the owners of late tasks.")}>
+              {`${s.late} late tasks: ${s.tasks
                 .filter((t) => t.late)
                 .map((t) => `${t.code} (${t.owner})`)
-                .join(", ")}. Nếu laptop chưa có trước 14:00 hôm nay, đề nghị IT cấp máy dự phòng để kịp ngày đầu.`}
+                .join(", ")}. If the laptop is not available before 14:00 today, ask IT for a spare machine in time for the first day.`}
             </AiSuggestion>
           )}
         </aside>

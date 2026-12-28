@@ -1,37 +1,37 @@
-# Triển khai HRM
+# Deploy HRM
 
-Tài liệu này thay thế các bài triển khai Railway và Vercel của EV Care. HRM chưa có môi trường triển khai thật. Repo có Dockerfile, compose dựng giống staging và cấu hình theo môi trường. Đây là nền để triển khai; chưa có hạ tầng đám mây, chưa có pipeline CI/CD (repo chưa có thư mục `.github`).
+This document replaces the EV Care articles about Railway and Vercel. HRM has no real deployment environment yet. The repo has Dockerfiles, a compose setup close to staging, and configuration per environment. This is a base for deployment; there is no cloud infrastructure and no CI/CD pipeline (the repo has no folder `.github`).
 
-> Trạng thái: mục tiêu triển khai là **một gói cho một người vận hành** (ADR-015): một tiến trình API, một PostgreSQL, một Redis, một Qdrant, hai container cho SPA và API. Không có worker riêng.
+> Status: the deployment goal is **one package for one operator** (ADR-015): one API process, one PostgreSQL, one Redis, one Qdrant, and two containers for the SPA and API. There is no separate worker.
 
 ## 1. Components
 
-| Thành phần | Image hoặc nguồn | Ghi chú |
+| Component | Image or source | Notes |
 |---|---|---|
-| API | `hrm.api` từ `hrm/src/Host/HRM.Api/Dockerfile` | Build ba stage (build, publish, final). Image chỉ có API; không có SPA |
-| SPA | `hrm-web` từ `hrm/src/hrm-web/Dockerfile` | Node build, nginx-unprivileged 1.27-alpine, proxy `/api` sang `hrm.api` |
-| PostgreSQL | `postgres:18.7` | Schema `hrm`; migration áp khi API khởi động (xem mục 4) |
-| Redis | `redis:8.10.3` | AOF bật; khoá phân tán và cache |
-| Qdrant | `qdrant/qdrant:v1.19.0` | Chỉ khi bật AI (`Ai:VectorStore:Provider = Qdrant`) |
-| Observability | `hrm/src/observability/docker-compose.yml` | Tuỳ chọn; collector nối vào `hrm-net` |
+| API | `hrm.api` from `hrm/src/Host/HRM.Api/Dockerfile` | Three-stage build (build, publish, final). The image contains only the API; no SPA |
+| SPA | `hrm-web` from `hrm/src/hrm-web/Dockerfile` | Node build, nginx-unprivileged 1.27-alpine, proxy `/api` to `hrm.api` |
+| PostgreSQL | `postgres:18.7` | Schema `hrm`; migrations are applied when the API starts (see section 4) |
+| Redis | `redis:8.10.3` | AOF on; distributed locks and cache |
+| Qdrant | `qdrant/qdrant:v1.19.0` | Only when AI is on (`Ai:VectorStore:Provider = Qdrant`) |
+| Observability | `hrm/src/observability/docker-compose.yml` | Optional; the collector joins `hrm-net` |
 
-Các file compose:
+Compose files:
 
-| File | Project | Vai trò |
+| File | Project | Role |
 |---|---|---|
 | `hrm/src/docker-compose.infra.yml` | `hrm-infra` | Infrastructure; creates the `hrm-net` network |
 | `hrm/src/docker-compose.yml` | `hrm-backend` | `hrm.api` |
 | `hrm/src/docker-compose.override.yml` | (merged into the backend) | Development variables; use only during development |
-| `hrm/src/observability/docker-compose.yml` | `hrm-observability` | LGTM và collector |
+| `hrm/src/observability/docker-compose.yml` | `hrm-observability` | LGTM and collector |
 | `hrm/src/hrm-web/docker-compose.yml` | `hrm-web` | SPA |
 
-Thứ tự khởi động: hạ tầng → backend → observability và SPA. Compose không có `depends_on` giữa các project; API tự khởi động lại (`restart: on-failure`) nếu PostgreSQL chưa sẵn sàng.
+Startup order: infrastructure → backend → observability and SPA. Compose has no `depends_on` between projects; the API restarts by itself (`restart: on-failure`) if PostgreSQL is not ready.
 
-## 2. Biến môi trường
+## 2. Environment variables
 
 Put it in a `.env` file next to compose (not committed) or in the platform's secret store.
 
-| Biến | Môi trường | Ghi chú |
+| Variable | Environment | Notes |
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | Staging, Production | Do not set `Development` here. Development enables the simulated headers |
 | `ConnectionStrings__hrm` | all | PostgreSQL connection string. Required |
@@ -39,16 +39,16 @@ Put it in a `.env` file next to compose (not committed) or in the platform's sec
 | `Database__MigrateOnStartup` | | `true` in Staging; **`false` in Production** (see section 4) |
 | `Authentication__Authority`, `Authentication__Audience` | Staging, Production | OIDC (ADR-016). If missing, every token is rejected |
 | `Ai__Enabled`, `Ai__ApiKey`, `Ai__Endpoint` | when AI is enabled | API keys go only in the secret store |
-| `Ai__VectorStore__Qdrant__ApiKey` | Staging, Production | Khoá Qdrant |
+| `Ai__VectorStore__Qdrant__ApiKey` | Staging, Production | Qdrant key |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | when a collector exists | `hrm-api` is the service name |
 | `Observability:CollectorEndpoint` | AppHost only | Not used in deployment |
 
-Ghi đè trong compose: `${VAR:-mặc định}`. Không để mặc định của máy dev (`hrm_dev_password`, `hrm_dev_qdrant_key`) trong môi trường thật.
+Override in compose: `${VAR:-default}`. Do not keep the dev machine defaults (`hrm_dev_password`, `hrm_dev_qdrant_key`) in a real environment.
 
-Ràng buộc đã có trong code:
+Constraints already in the code:
 
-- `Authentication:DevHeader:Enabled = true` bị từ chối khi khởi động nếu không phải Development (`HrmAuthenticationExtensions`).
-- Chưa kiểm chứng hành vi khi thiếu chuỗi kết nối trong môi trường thật. Đặt đủ `ConnectionStrings__hrm` và `ConnectionStrings__redis` trước khi triển khai.
+- `Authentication:DevHeader:Enabled = true` is rejected at startup outside Development (`HrmAuthenticationExtensions`).
+- The behavior with a missing connection string in a real environment is not verified. Set all of `ConnectionStrings__hrm` and `ConnectionStrings__redis` before deploying.
 
 ## 3. Build image
 
@@ -56,7 +56,7 @@ From `hrm/src`:
 
 ```powershell
 docker compose -f docker-compose.infra.yml up -d
-docker compose up -d --build                 # API (dùng override Development khi chạy local)
+docker compose up -d --build                 # API (uses the Development override when running locally)
 cd hrm-web
 docker compose up -d --build                 # SPA
 ```
@@ -64,66 +64,66 @@ docker compose up -d --build                 # SPA
 To build the image without the Development override (as in a real deployment), use the direct command:
 
 ```powershell
-docker build -f Host/HRM.Api/Dockerfile -t hrm.api:<phiên-bản> .
-docker build -t hrm-web:<phiên-bản> hrm-web
+docker build -f Host/HRM.Api/Dockerfile -t hrm.api:<version> .
+docker build -t hrm-web:<version> hrm-web
 ```
 
-Gắn tag phiên bản rõ ràng, không dùng `latest` khi triển khai. Lưu lại tag để rollback (xem [runbook-backup-rollback.md](runbook-backup-rollback.md)).
+Use clear version tags, never `latest` , when deploying. Keep the tag for rollback (see [runbook-backup-rollback.md](runbook-backup-rollback.md)).
 
-Dockerfile API: build context là `hrm/src`; `.dockerignore` loại `Tests/`, `observability/`, `hrm-web/`, `AppHost`, tài liệu `.md`.
+API Dockerfile: the build context is `hrm/src`; `.dockerignore` excludes `Tests/`, `observability/`, `hrm-web/`, `AppHost`, documents `.md`.
 
 ## 4. Migration
 
-| Chế độ | Khi nào | Cách làm |
+| Mode | When | How |
 |---|---|---|
 | Automatic at startup | Staging, internal test environment | `Database__MigrateOnStartup=true`. Several API instances starting together can race to migrate; deploy only one instance |
-| Thủ công | Production | `MigrateOnStartup=false`; chạy migration bằng bước riêng trước khi thay bản API |
+| Manual | Production | `MigrateOnStartup=false`; run migrations as a separate step before replacing the API |
 
-Chạy migration thủ công từ máy có mã nguồn và chuỗi kết nối đúng:
+Run migrations by hand from a machine with the source code and the right connection string:
 
 ```powershell
 cd hrm\src
 dotnet ef database update --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api
 ```
 
-Hoặc tạo file SQL để DBA xem trước:
+Or create a SQL file for the DBA to review first:
 
 ```powershell
 dotnet ef migrations script --idempotent --project Platform\HRM.Platform.Persistence --startup-project Host\HRM.Api -o migrate.sql
 ```
 
-Quy tắc: không chạy migration mới trước khi có bản sao lưu (xem runbook).
+Rule: do not run a new migration without a backup (see the runbook).
 
-## 5. Kiểm tra sau triển khai
+## 5. Check after deployment
 
-| Kiểm tra | Lệnh hoặc địa chỉ | Mong đợi |
+| Check | Command or address | Expected |
 |---|---|---|
-| Liveness | `/alive` | Chỉ map ở Development (xem mục 6) |
-| Readiness | `/health` | Chỉ map ở Development |
-| Một API có dữ liệu | `GET /api/v1/onboarding/processes` có xác thực | `200` hoặc `401` không có token |
-| SPA | `GET /` | `200`, trả `index.html` |
-| SPA proxy | `GET /api/v1/...` qua cổng SPA | Cùng kết quả với gọi trực tiếp API |
-| Migration | `__ef_migrations_history` | Có bản ghi cho migration mới nhất |
+| Liveness | `/alive` | Mapped only in Development (see section 6) |
+| Readiness | `/health` | Mapped only in Development |
+| One API with data | `GET /api/v1/onboarding/processes` with authentication | `200` or `401` without a token |
+| SPA | `GET /` | `200`, returns `index.html` |
+| SPA proxy | `GET /api/v1/...` through the SPA port | The same result as calling the API directly |
+| Migration | `__ef_migrations_history` | Has a record for the latest migration |
 
-## 6. Hạn chế của health check
+## 6. Health check limits
 
-`MapDefaultEndpoints()` chỉ map `/health` và `/alive` khi `IsDevelopment()` (xem `HRM.ServiceDefaults/Extensions.cs`). Lý do: `/health` lộ trạng thái phụ thuộc. Hệ quả:
+`MapDefaultEndpoints()` maps `/health` and `/alive` when `IsDevelopment()` (see `HRM.ServiceDefaults/Extensions.cs`). Reason: `/health` exposes the status of dependencies. Consequences:
 
-- Staging và production không có endpoint HTTP để load balancer hoặc Docker `HEALTHCHECK` kiểm tra.
-- Cách xử lý đề xuất: map `/alive` (không phụ thuộc hạ tầng) ở mọi môi trường, và giữ `/health` ở Development. Chưa làm; cần quyết định về bảo mật trước.
+- Staging and production have no HTTP endpoint for the load balancer or Docker `HEALTHCHECK` to check.
+- Proposed fix: map `/alive` (independent of the infrastructure) in every environment, and keep `/health` in Development. Not done; a security decision is needed first.
 
-## 7. Bảo mật khi triển khai
+## 7. Security when deploying
 
-- Cổng publish: compose local chỉ mở `127.0.0.1`. Trên máy chủ, đặt reverse proxy (có TLS) đứng trước API và SPA; không publish trực tiếp PostgreSQL, Redis, Qdrant.
-- TLS: `UseHttpsRedirection` đã bật; cần chứng chỉ ở proxy.
-- Dữ liệu cá nhân: xem [security-pii.md](../backend/guide/security-pii.md). Không copy dữ liệu thật về máy dev.
-- Quyền database: user `hrm` không dùng quyền superuser cho ứng dụng; quyền tạo extension (nếu có) chỉ cấp cho bước migration.
+- Published ports: local compose opens only `127.0.0.1`. On a server, put a reverse proxy (with TLS) in front of the API and SPA; do not publish PostgreSQL, Redis, or Qdrant directly.
+- TLS: `UseHttpsRedirection` is on; the proxy needs a certificate.
+- Personal data: see [security-pii.md](../backend/guide/security-pii.md). Do not copy real data to a dev machine.
+- Database permissions: the user `hrm` must not use superuser rights for the application; the right to create extensions (if any) is granted only for the migration step.
 
-## 8. Chưa có
+## 8. Not available yet
 
-- Pipeline CI/CD (build, test, quét, đẩy image).
-- Đăng ký image ở registry.
-- Cấu hình TLS và domain.
-- Sao lưu tự động (xem runbook).
-- Triển khai SPA lên CDN; hiện SPA là container nginx.
-- Kiểm tra `openapi.yaml` và runtime trong CI.
+- CI/CD pipeline (build, test, scan, push images).
+- Image publishing to a registry.
+- TLS and domain configuration.
+- Automatic backups (see the runbook).
+- SPA deployment to a CDN; the SPA is currently an nginx container.
+- A comparison of `openapi.yaml` and the runtime in CI.

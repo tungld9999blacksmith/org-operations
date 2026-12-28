@@ -35,9 +35,9 @@ internal sealed class DeclineTicketHandler(
 
         var ticket = loaded.Value.Ticket;
         var declined = ticket.Decline(reason, user.UserId, clock.UtcNow);
-        if (declined.IsSuccess)
+        if (declined.IsSuccess && workflow.CallbackOf(ticket) is { } callback)
         {
-            notifier.ToRole("ONB_HR", "TICKET_DECLINED", $"{ticket.Code} was declined: {ticket.Title}", $"/onboarding/processes/{ticket.ProcessId}");
+            notifier.ToRole(callback.HrRole, "TICKET_DECLINED", $"{ticket.Code} was declined: {ticket.Title}", callback.ProcessLink(ticket.ProcessId));
         }
 
         return await workflow.FinishAsync(ticket, declined, TicketChangeKind.Declined, reason, cancellationToken);

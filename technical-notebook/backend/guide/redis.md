@@ -1,33 +1,33 @@
-# Redis trong HRM
+# Redis in HRM
 
-Tài liệu này thay thế bộ tiện ích Redis của EV Care (cache strategies, write-back, bloom filter, geo). HRM chỉ dùng một phần rất nhỏ và chủ đích: **cache phản hồi, khoá phân tán, pub/sub sau commit**. Redis không bao giờ là nguồn sự thật (ADR-030).
+This document replaces the EV Care Redis utilities (cache strategies, write-back, bloom filter, geo). HRM uses only a small, deliberate part: **response cache, distributed locks, pub/sub after commit**. Redis is never the source of truth (ADR-030).
 
-> Trạng thái: đã đăng ký kết nối (`AddRedisDistributedCache("redis")`) và có `RedisDistributedLock`. Chưa có caller nào dùng khoá hoặc cache.
+> Status: the connection is registered (`AddRedisDistributedCache("redis")`) and there is `RedisDistributedLock`. No caller uses the lock or cache yet.
 
-## 1. Vai trò
+## 1. Role
 
 | Task | How | Decision |
 |---|---|---|
-| Cache phản hồi model AI, embedding | `IDistributedCache` (qua `UseDistributedCache` của M.E.AI) | ADR-019, ADR-021 |
-| Khoá job nền để chỉ một bản API chạy | `IDistributedLock` | ADR-015, ADR-021 |
+| Cache for AI model responses and embeddings | `IDistributedCache` (through `UseDistributedCache` of M.E.AI) | ADR-019, ADR-021 |
+| Lock for background jobs so that only one API instance runs them | `IDistributedLock` | ADR-015, ADR-021 |
 | Push realtime events to clients | Pub/sub, published **only after** the outbox has committed | ADR-030 |
-| Cache đọc ngắn hạn | `IDistributedCache` | ADR-021 |
+| Short-lived read cache | `IDistributedCache` | ADR-021 |
 
-Không dùng Redis để: lưu trạng thái nghiệp vụ, làm hàng đợi công việc không mất, lưu session người dùng, hay chống phát hành trùng (dùng khoá lạc quan trong PostgreSQL).
+Do not use Redis to store business state, as a durable work queue, to store user sessions, or to prevent double publishing (use optimistic locking in PostgreSQL).
 
 ## 2. Configuration
 
-| Nơi | Giá trị |
+| Where | Value |
 |---|---|
 | `Program.cs` | `builder.AddRedisDistributedCache("redis")` (Aspire component; key `ConnectionStrings:redis`) |
-| Docker compose infra | `redis:8.10.3`, AOF bật, cổng `127.0.0.1:6379` |
-| Chạy API bằng dotnet | `ConnectionStrings__redis=localhost:6379` (profile `http-infra`) |
+| Docker compose infra | `redis:8.10.3`, AOF on, port `127.0.0.1:6379` |
+| Run the API with dotnet | `ConnectionStrings__redis=localhost:6379` (profile `http-infra`) |
 | AppHost (Aspire) | `builder.AddRedis("redis").WithImageTag("8.10.3").WithRedisInsight()` |
-| Giao diện | RedisInsight: http://localhost:5540, thêm connection host `redis`, port `6379` (trong compose) |
+| UI | RedisInsight: http://localhost:5540, add a connection with host `redis`, port `6379` (in compose) |
 
-Tên `redis` là khoá chung giữa AppHost, compose và code. Đổi tên ở một nơi thì phải đổi ở mọi nơi.
+Name `redis` is the key shared by AppHost, compose, and code. If you rename it in one place, rename it everywhere.
 
-## 3. Khoá phân tán
+## 3. Distributed lock
 
 `IDistributedLock` (`Shared/HRM.Platform.Abstractions/Locking/`):
 
@@ -35,50 +35,50 @@ Tên `redis` là khoá chung giữa AppHost, compose và code. Đổi tên ở m
 await using var lease = await locks.TryAcquireAsync("onb:status-transition", TimeSpan.FromMinutes(4), ct);
 if (lease is null)
 {
-    return;                  // đang có instance khác giữ khoá
+    return;                  // another instance holds the lock
 }
-// ... việc cần độc quyền
+// ... work that needs exclusivity
 ```
 
-Cài đặt `RedisDistributedLock` (`Platform/HRM.Platform.Infrastructure/Locking/RedisDistributedLock.cs`):
+The implementation `RedisDistributedLock` (`Platform/HRM.Platform.Infrastructure/Locking/RedisDistributedLock.cs`):
 
-- Khoá là `hrm:lock:<key>`, giá trị là GUID ngẫu nhiên.
-- `LockTakeAsync(key, token, expiry)` đặt TTL, nên khoá tự hết hạn nếu tiến trình chết.
-- Giải phóng bằng `LockReleaseAsync` chỉ khi giá trị còn khớp token, nên một bản không xoá khoá của bản khác.
+- The key is `hrm:lock:<key>`, the value is a random GUID.
+- `LockTakeAsync(key, token, expiry)` sets a TTL, so the lock expires by itself if the process dies.
+- It is released with `LockReleaseAsync` only when the value still matches the token, so one instance never deletes another instance’s lock.
 
 Rules:
 
-- Thời hạn khoá dài hơn thời gian chạy tối đa của công việc. Nếu công việc chạy lâu hơn, khoá hết hạn và bản khác có thể chạy song song.
-- Khoá là cơ chế điều phối, không phải ràng buộc dữ liệu. Ràng buộc dữ liệu nằm trong PostgreSQL (unique, khoá lạc quan).
+- The lock duration is longer than the maximum run time of the work. If the work runs longer, the lock expires and another instance can run in parallel.
+- A lock is a coordination mechanism, not a data constraint. Data constraints live in PostgreSQL (unique, optimistic locking).
 
 ## 4. Cache
 
-Chưa có cache nghiệp vụ. Khi cần, dùng `IDistributedCache` với:
+There is no business cache yet. When needed, use `IDistributedCache` with:
 
-- khoá có tiền tố module và định danh: `onb:process:{id}`;
-- TTL rõ ràng, không để vô hạn;
-- xoá khoá trong cùng luồng ghi dữ liệu, hoặc để TTL ngắn; không cache trạng thái thời gian (phải tính từ đồng hồ máy chủ, ADR-006);
-- không cache dữ liệu cá nhân nếu không cần thiết; khi cache, ghi nhận trong [security-pii.md](security-pii.md).
+- keys with a module prefix and an identifier: `onb:process:{id}`;
+- a clear TTL, never unlimited;
+- delete the key in the same flow that writes the data, or use a short TTL; do not cache time status (it must be calculated from the server clock, ADR-006);
+- do not cache personal data unless necessary; if you do, record it in [security-pii.md](security-pii.md).
 
 ## 5. Pub/sub
 
-Chưa triển khai. Quy tắc khi thêm:
+Not implemented. Rules when adding it:
 
-- Phát sự kiện realtime **sau** khi outbox đã commit (ADR-030). Không phát trước khi dữ liệu được lưu, vì người nhận có thể đọc một trạng thái chưa tồn tại.
-- Payload chỉ có id và dữ liệu tối thiểu, như outbox ([outbox.md](outbox.md)).
-- Redis mất tin nhắn khi không có người nghe. Đừng dựa vào pub/sub để giao việc không được mất; đó là việc của outbox.
+- Publish the realtime event **after** the outbox has committed (ADR-030). Do not publish before the data is saved, because the receiver could read a state that does not exist yet.
+- The payload has only ids and minimal data, like the outbox ([outbox.md](outbox.md)).
+- Redis loses messages when nobody is listening. Do not rely on pub/sub for work that must not be lost; that is the job of the outbox.
 
-## 6. Kiểm tra
+## 6. Check
 
 ```powershell
 docker exec hrm-infra-redis-1 redis-cli ping                 # PONG
 docker exec hrm-infra-redis-1 redis-cli --scan --pattern "hrm:lock:*"
 ```
 
-Không có khoá nào khi không có job đang chạy. Khoá còn sót lại sau khi tiến trình dừng sẽ hết hạn theo TTL.
+There are no locks when no job is running. A lock left after the process stops expires by its TTL.
 
-## 7. Liên quan
+## 7. Related
 
-- [database.md](database.md): nguồn sự thật.
-- [background-jobs.md](background-jobs.md): cách dùng khoá trong job.
-- [../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md): khởi động Redis cục bộ.
+- [database.md](database.md): the source of truth.
+- [background-jobs.md](background-jobs.md): how to use locks in jobs.
+- [../RUN_LOCAL_DEBUG_INFRA.md](../../RUN_LOCAL_DEBUG_INFRA.md): start Redis locally.

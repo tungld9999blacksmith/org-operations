@@ -8,6 +8,23 @@ public interface IStepTicketCallback
 {
     bool Handles(string sourceModule);
 
+    /// <summary>Role told when a ticket is completed or declined.</summary>
+    string HrRole { get; }
+
+    /// <summary>Page of the process in the web app, used in notifications.</summary>
+    string ProcessLink(long processId);
+
+    /// <summary>False when the source is not a step, so the ticket is shown without a step ID.</summary>
+    bool RefersToStep(string sourceModule) => true;
+
+    /// <summary>False when the module does not issue assets: asset codes on its tickets are refused.</summary>
+    bool IssuesAssets => true;
+
+    /// <summary>What still has to be recorded before the ticket can be closed, for example assets that were not returned. Empty: nothing.</summary>
+    Task<IReadOnlyList<Error>> GetBlockersAsync(
+        string sourceModule, long sourceRef, long? assigneeId, long? departmentId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Error>>([]);
+
     Task<IReadOnlyDictionary<long, IReadOnlyList<OutcomeResponse>>> GetOutcomesAsync(
         IReadOnlyCollection<long> sourceRefs, CancellationToken cancellationToken);
 

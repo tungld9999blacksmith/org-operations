@@ -8,8 +8,10 @@ internal static class TicketRoles
     public const string SupportLead = "SUPPORT_LEAD";
     public const string LineManager = "LINE_MANAGER";
 
-    public static readonly string[] Handlers = [SupportStaff, SupportLead, LineManager];
-    public static readonly string[] Support = [SupportStaff, SupportLead];
+    public const string CbStaff = "CB_STAFF";
+
+    public static readonly string[] Handlers = [SupportStaff, SupportLead, LineManager, CbStaff];
+    public static readonly string[] Support = [SupportStaff, SupportLead, CbStaff];
     public static readonly string[] Lead = [SupportLead];
 
     public static Error Denied(string message) => new(ErrorCodes.AccessDenied, message);

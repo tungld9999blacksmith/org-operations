@@ -11,8 +11,8 @@ import { fmtDate } from "@/lib/dates"
 import { DEMO_TODAY } from "@/app/demo-clock"
 
 /**
- * App shell HRM: header 48px, sidebar theo module và vai trò (mở 248px / thu gọn 64px), nội dung.
- * Dropdown "Xem với vai trò" chỉ có ở prototype để xem màn theo từng vai trò.
+ * HRM app shell: 48px header, sidebar by module and role (248px open / 64px collapsed), content.
+ * Dropdown "View as role" exists only in the prototype, to view screens as each role.
  */
 export function AppShell() {
   const loc = useLocation()
@@ -28,7 +28,7 @@ export function AppShell() {
     <div className="grid h-screen grid-rows-[48px_minmax(0,1fr)] bg-bg2 text-fg1">
       <header className="flex items-center gap-4 border-b border-stroke2 bg-bg1 px-4">
         <span className="text-[16px] font-semibold">HRM</span>
-        <nav className="flex h-full gap-1" aria-label="Phân hệ">
+        <nav className="flex h-full gap-1" aria-label="Module">
           {(
             [
               ["onboarding", "Onboarding"],
@@ -47,9 +47,9 @@ export function AppShell() {
           ))}
         </nav>
         <span className="flex-1" />
-        <span className="hrm-caption hidden md:inline">Hôm nay: {fmtDate(DEMO_TODAY)}</span>
+        <span className="hrm-caption hidden md:inline">Today: {fmtDate(DEMO_TODAY)}</span>
         <label htmlFor="role" className="hrm-caption">
-          Xem với vai trò
+          View as role
         </label>
         <NativeSelect
           id="role"
@@ -72,23 +72,23 @@ export function AppShell() {
             </optgroup>
           ))}
         </NativeSelect>
-        <Button variant="ghost" size="icon" aria-label="Đổi chế độ sáng hoặc tối" onClick={() => document.documentElement.classList.toggle("dark")}>
+        <Button variant="ghost" size="icon" aria-label="Switch light or dark mode" onClick={() => document.documentElement.classList.toggle("dark")}>
           <Moon />
         </Button>
         <Avatar name={role.person} />
       </header>
 
       <div className="grid min-h-0" style={{ gridTemplateColumns: `${collapsed ? 64 : 248}px minmax(0,1fr)` }}>
-        <nav aria-label="Điều hướng" className="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-stroke2 bg-bg2 p-2">
+        <nav aria-label="Navigation" className="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-stroke2 bg-bg2 p-2">
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-expanded={!collapsed}
-            title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+            title={collapsed ? "Expand menu" : "Collapse menu"}
             className="flex h-10 items-center gap-3 rounded-lg px-3 text-fg2 hover:bg-bg3"
           >
             {collapsed ? <ChevronRight className="size-5 shrink-0" /> : <ChevronLeft className="size-5 shrink-0" />}
-            {!collapsed && <span>Thu gọn menu</span>}
+            {!collapsed && <span>Collapse menu</span>}
           </button>
           {!collapsed && <div className="hrm-caption mt-2 px-3 pb-1 font-semibold">{module === "onboarding" ? "Onboarding" : "Offboarding"}</div>}
           {role.nav.map((n) => (
@@ -117,20 +117,20 @@ export function AppShell() {
                 {role.label} · {role.person}
               </span>
               <span>
-                <b className="text-fg2">Thấy và làm:</b> {role.see}
+                <b className="text-fg2">Can see and do:</b> {role.see}
               </span>
               <span>
-                <b className="text-fg2">Không:</b> {role.not}
+                <b className="text-fg2">Cannot:</b> {role.not}
               </span>
             </div>
           )}
           {allowed ? (
             <Outlet />
           ) : (
-            <EmptyState icon={ShieldAlert} title="Không có quyền">
-              Vai trò {role.label} không truy cập màn này.{" "}
+            <EmptyState icon={ShieldAlert} title="No permission">
+              Role {role.label} cannot access this screen.{" "}
               <button type="button" className="text-sapphire-fg underline" onClick={() => nav(role.nav[0].to)}>
-                Về {role.nav[0].label}
+                Go to {role.nav[0].label}
               </button>
             </EmptyState>
           )}

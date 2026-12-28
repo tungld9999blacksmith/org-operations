@@ -4,34 +4,34 @@
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get('embed')==='1')document.documentElement.classList.add('is-embed');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HRM · Tiến độ offboarding chung (prototype)</title>
+<title>HRM · Shared offboarding progress (prototype)</title>
 <style>
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutrals (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* primary text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* labels, captions */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* dividers, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -40,7 +40,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -49,24 +49,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog and drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -76,33 +76,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* buttons, inputs, badges */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Borders ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasized items */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadows (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* interactive card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Sizes ---------- */
+  --hrm-control-h:36px;   /* buttons, inputs (Fluent default 32px) */
+  --hrm-control-h-lg:40px;/* full-width buttons on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -112,11 +112,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
@@ -137,10 +137,10 @@
 
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -148,7 +148,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -165,7 +165,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -251,7 +251,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -280,7 +280,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -317,7 +317,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -343,7 +343,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -373,7 +373,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
@@ -406,17 +406,17 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   .hrm-drawer__meta{grid-template-columns:1fr 1fr}
 }
 
-/* chế độ nhúng trong module */
+/* embedded mode in the module */
 .is-embed .hrm-header{display:none!important}
 .is-embed .hrm-app{grid-template-rows:1fr!important;height:100vh}
 
-/* ---- Riêng cho màn theo dõi ---- */
+/* ---- Tracking screen only ---- */
 .row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .stack{display:flex;flex-direction:column;gap:var(--hrm-space-4)}
 .stack-sm{display:flex;flex-direction:column;gap:var(--hrm-space-2)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:var(--hrm-space-6);align-items:start}
-/* Stepper ngang */
+/* Horizontal stepper */
 .pstep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));overflow-x:auto}
 .pstep li{position:relative}
 .pstep li::after{content:"";position:absolute;top:19px;left:calc(50% + 22px);right:calc(-50% + 22px);height:2px;background:var(--stroke1)}
@@ -433,7 +433,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .is-cur .pname{color:var(--brand-fg)}
 .pmeta{font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
 .pwarn{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px var(--hrm-font);color:var(--err-fg)}
-/* Việc */
+/* Tasks */
 .task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--hrm-space-2) var(--hrm-space-3);padding:var(--hrm-space-3) 0;border-bottom:var(--hrm-border) solid var(--stroke2);align-items:center}
 .task:last-child{border-bottom:0}
 .task.is-hl{background:var(--hrm-sapphire-tint);border-radius:var(--hrm-radius-sm);padding-left:8px;padding-right:8px;margin:0 -8px}
@@ -441,11 +441,11 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .task .acts{display:flex;gap:var(--hrm-space-1);align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mine{border:2px solid var(--brand-stroke2);background:var(--bg1)}
 .grp{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);margin-top:var(--hrm-space-2)}
-/* Thông tin chính */
+/* Key information */
 .pin{border-left:4px solid var(--brand)}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0}
 .kv dt{color:var(--fg3)}.kv dd{margin:0}
-/* Trao đổi */
+/* Messages */
 .thread{display:flex;flex-direction:column}
 .msgs{overflow:auto;display:flex;flex-direction:column;gap:var(--hrm-space-3);padding:var(--hrm-space-3) 0;min-height:160px;max-height:440px}
 .msg{display:grid;grid-template-columns:32px 1fr;gap:var(--hrm-space-2)}
@@ -465,7 +465,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .privacy{display:flex;gap:6px;align-items:flex-start;font:var(--hrm-caption) var(--hrm-font);color:var(--fg3)}
 @media (max-width:1180px){.layout{grid-template-columns:1fr}}
 
-/* ---- Riêng cho offboarding ---- */
+/* ---- Offboarding only ---- */
 .task .pg{display:flex;align-items:center;gap:6px;margin-top:4px}
 .task .pg .hrm-progress{width:120px}
 .task .res{font:var(--hrm-caption) var(--hrm-font);color:var(--fg2);margin-top:2px}
@@ -477,9 +477,9 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 </head>
 <body class="hrm">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
-       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
-       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, painted with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular line style of Fluent System Icons; replace this file when the official icon set is used. -->
   <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -514,20 +514,20 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 
 <div class="hrm-app" style="grid-template-rows:var(--hrm-header-h) 1fr">
   <header class="hrm-header">
-    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Tiến độ offboarding · prototype</span>
+    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Offboarding progress · prototype</span>
     <span class="hrm-header__spacer"></span>
-    <label class="hrm-caption" for="roleSel">Xem với vai trò</label>
+    <label class="hrm-caption" for="roleSel">View as role</label>
     <select class="hrm-input" id="roleSel" style="width:auto">
       <option value="hr">HR · Mai Phương</option>
-      <option value="nv">Người nghỉ · Lê Văn Đức</option>
-      <option value="nb">Người nhận bàn giao · Lê Minh Châu</option>
-      <option value="ql">Quản lý · Trần Thị Bình</option>
+      <option value="nv">Leaver · Lê Văn Đức</option>
+      <option value="nb">Handover recipient · Lê Minh Châu</option>
+      <option value="ql">Manager · Trần Thị Bình</option>
       <option value="it">IT · Vũ Thị Hằng</option>
-      <option value="hc">Hành chính · Nguyễn Thị Hoa</option>
-      <option value="kt">Kế toán · Đỗ Thị Thanh</option>
+      <option value="hc">Administration · Nguyễn Thị Hoa</option>
+      <option value="kt">Accounting · Đỗ Thị Thanh</option>
       <option value="cb">C&amp;B · Hoàng Mỹ Linh</option>
     </select>
-    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Switch light or dark mode" title="Switch light or dark mode"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
     <span class="hrm-avatar" id="avatar">MP</span>
   </header>
   <main class="hrm-main" id="main" style="padding-top:var(--hrm-space-6)">
@@ -541,10 +541,10 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
         <div class="row" id="headBadges"></div>
       </div>
 
-      <section class="hrm-card" aria-label="Mốc chính"><div class="cd" id="countdown"></div></section>
+      <section class="hrm-card" aria-label="Key milestones"><div class="cd" id="countdown"></div></section>
 
       <section class="hrm-card" aria-labelledby="stepTitle">
-        <div class="row" style="margin-bottom:12px"><h2 class="hrm-subtitle2 grow" id="stepTitle">Các giai đoạn</h2><span class="hrm-caption">Bấm một giai đoạn để xem việc và trao đổi liên quan</span></div>
+        <div class="row" style="margin-bottom:12px"><h2 class="hrm-subtitle2 grow" id="stepTitle">Phases</h2><span class="hrm-caption">Press a phase to see its tasks and messages</span></div>
         <ol class="pstep" id="stepper"></ol>
       </section>
 
@@ -552,20 +552,20 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
         <section class="stack" aria-labelledby="phTitle">
           <div class="hrm-card stack" id="phaseCard"></div>
         </section>
-        <aside class="stack" aria-label="Thông tin chính và trao đổi">
+        <aside class="stack" aria-label="Key information and messages">
           <section class="hrm-card pin stack-sm" id="pinCard" aria-labelledby="pinTitle"></section>
           <section class="hrm-card thread" aria-labelledby="thTitle">
-            <div class="row"><h2 class="hrm-subtitle2 grow" id="thTitle">Trao đổi</h2>
-              <label class="hrm-switch"><input type="checkbox" role="switch" id="onlyPhase"><span class="hrm-caption">Chỉ giai đoạn đang chọn</span></label></div>
+            <div class="row"><h2 class="hrm-subtitle2 grow" id="thTitle">Messages</h2>
+              <label class="hrm-switch"><input type="checkbox" role="switch" id="onlyPhase"><span class="hrm-caption">Selected phase only</span></label></div>
             <div class="hrm-tabs" role="tablist" id="chTabs" style="margin-top:8px"></div>
             <p class="privacy" id="chNote"></p>
             <div id="aiBox"></div>
             <div class="msgs" id="msgs" aria-live="polite"></div>
             <form class="composer" id="composer" novalidate>
-              <div class="hrm-field"><label class="hrm-field__label" for="msgIn">Tin nhắn</label><textarea class="hrm-input" id="msgIn" style="min-height:72px"></textarea></div>
-              <div class="row"><label class="hrm-sr" for="msgTask">Gắn với việc</label><select class="hrm-input" id="msgTask" style="flex:1;min-width:0"></select>
-                <button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Gửi</button></div>
-              <span class="hrm-field__error" id="msgErr" hidden><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Nhập nội dung tin nhắn.</span>
+              <div class="hrm-field"><label class="hrm-field__label" for="msgIn">Message</label><textarea class="hrm-input" id="msgIn" style="min-height:72px"></textarea></div>
+              <div class="row"><label class="hrm-sr" for="msgTask">Linked to task</label><select class="hrm-input" id="msgTask" style="flex:1;min-width:0"></select>
+                <button type="submit" class="hrm-btn hrm-btn--primary"><svg class="hrm-icon hrm-icon--sm"><use href="#i-up"/></svg>Send</button></div>
+              <span class="hrm-field__error" id="msgErr" hidden><svg class="hrm-icon hrm-icon--sm"><use href="#i-warn"/></svg>Enter the message.</span>
             </form>
           </section>
         </aside>
@@ -579,7 +579,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   <h2 class="hrm-subtitle1" id="mTitle"></h2>
   <p class="hrm-muted" id="mDesc" style="margin:0"></p>
   <div id="mBody" class="stack-sm"></div>
-  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
+  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
 </div>
 <div class="hrm-toasts" id="toasts" aria-live="polite"></div>
 
@@ -591,173 +591,173 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function toast(msg,kind='ok'){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);t.innerHTML=ic(kind==='ok'?'check':'info',false)+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
 let clock=10*60+5;const now=()=>{clock+=2;return `18/11/2026 ${String(Math.floor(clock/60)).padStart(2,'0')}:${String(clock%60).padStart(2,'0')}`};
 
-/* ---------- Người tham gia, quyền xem ---------- */
-const P={hr:{name:'Mai Phương',role:'HRBP',ini:'MP'},nv:{name:'Lê Văn Đức',role:'Người nghỉ',ini:'LĐ'},nb:{name:'Lê Minh Châu',role:'Người nhận bàn giao',ini:'LC'},ql:{name:'Trần Thị Bình',role:'Quản lý trực tiếp',ini:'TB'},
- it:{name:'Vũ Thị Hằng',role:'IT',ini:'VH'},hc:{name:'Nguyễn Thị Hoa',role:'Hành chính',ini:'NH'},kt:{name:'Đỗ Thị Thanh',role:'Kế toán',ini:'ĐT'},cb:{name:'Hoàng Mỹ Linh',role:'C&B',ini:'HL'},ld:{name:'Trần Quốc Việt',role:'L&D',ini:'TV'},sys:{name:'Hệ thống',role:'',ini:''}};
-// ch: kênh xem được · priv: xem được việc, tin nhạy cảm (công nợ, quyết toán, exit interview)
+/* ---------- Participants, visibility ---------- */
+const P={hr:{name:'Mai Phương',role:'HRBP',ini:'MP'},nv:{name:'Lê Văn Đức',role:'Leaver',ini:'LĐ'},nb:{name:'Lê Minh Châu',role:'Handover recipient',ini:'LC'},ql:{name:'Trần Thị Bình',role:'Direct manager',ini:'TB'},
+ it:{name:'Vũ Thị Hằng',role:'IT',ini:'VH'},hc:{name:'Nguyễn Thị Hoa',role:'Administration',ini:'NH'},kt:{name:'Đỗ Thị Thanh',role:'Accounting',ini:'ĐT'},cb:{name:'Hoàng Mỹ Linh',role:'C&B',ini:'HL'},ld:{name:'Trần Quốc Việt',role:'L&D',ini:'TV'},sys:{name:'System',role:'',ini:''}};
+// ch: visible channels · priv: can see sensitive tasks and messages (debts, settlement, exit interview)
 const ROLE={hr:{ch:['chung','noibo'],priv:true},nv:{ch:['chung'],priv:true},nb:{ch:['chung'],priv:false},ql:{ch:['chung','noibo'],priv:false},it:{ch:['noibo','chung'],priv:false},hc:{ch:['noibo','chung'],priv:false},kt:{ch:['noibo','chung'],priv:true},cb:{ch:['noibo','chung'],priv:true}};
 let role='hr';
 
-/* ---------- Giai đoạn và việc ---------- */
-const PH=[{k:0,name:'Khởi tạo',date:'30/10 – 05/11'},{k:1,name:'Bàn giao công việc',date:'06/11 – 14/12'},{k:2,name:'Clearance, exit interview',date:'đến 11/12'},{k:3,name:'Ngày làm việc cuối',date:'Thứ Ba 15/12'},{k:4,name:'Quyết toán, giấy tờ',date:'16/12 – 04/01/2027'},{k:5,name:'Đóng hồ sơ',date:'04/01/2027'}];
-// code, giai đoạn, tên, bên, hạn, trạng thái, % tiến độ, nhãn cho người nghỉ (null = ẩn), riêng tư (chỉ vai trò priv và bên phụ trách)
+/* ---------- Phases and tasks ---------- */
+const PH=[{k:0,name:'Initiation',date:'30/10 – 05/11'},{k:1,name:'Work handover',date:'06/11 – 14/12'},{k:2,name:'Clearance, exit interview',date:'until 11/12'},{k:3,name:'Last working day',date:'Tuesday 15/12'},{k:4,name:'Settlement, documents',date:'16/12 – 04/01/2027'},{k:5,name:'Close the case',date:'04/01/2027'}];
+// code, phase, name, party, due date, status, % progress, label for the leaver (null = hidden), private (only priv roles and the party in charge)
 let TK=[
- ['NV-01',0,'Gửi đơn nghỉ việc','nv','30/10','xong',0,'Gửi đơn nghỉ việc'],['QL-01',0,'Duyệt đơn, trao đổi giữ người','ql','04/11','xong',0,'Quản lý duyệt đơn'],['HR-01',0,'Chốt LWD 15/12, tạo hồ sơ offboarding','hr','05/11','xong',0,'Phòng Nhân sự chốt ngày làm việc cuối'],['HR-02',0,'Phát hành kế hoạch, gửi ticket','hr','05/11','xong',0,null],
- ['IT-00',1,'Rà quyền ngoài Sổ cấp phát (payment-api, ci-bot)','it','17/11','danglam',60,null],['QL-02',1,'Chỉ định người nhận bàn giao','ql','03/12','xong',0,'Quản lý chỉ định người nhận'],['NV-02',1,'Lập và gửi danh mục bàn giao','nv','03/12','danglam',40,'Lập và gửi danh mục bàn giao'],
- ['HR-03',1,'Thông báo nghỉ việc tới team và các bên','hr','01/12','chua',0,'Thông báo tới team'],['NB-02',1,'Buổi walkthrough Payment v2 (24/11 14:00)','nb','24/11','chua',0,'Buổi chuyển giao Payment v2'],['NB-01',1,'Nhận và xác nhận từng hạng mục','nb','11/12','danglam',17,'Người nhận xác nhận hạng mục'],
- ['IT-01',1,'Chuyển quyền GitLab, Vault cho người nhận','it','15/12','chua',0,null],['QL-03',1,'Xác nhận bàn giao hoàn tất','ql','14/12','chua',0,'Quản lý xác nhận bàn giao'],
- ['KT-01',2,'Xác nhận tạm ứng, công nợ','kt','10/12','cho',0,'Kế toán xác nhận công nợ',1],['NV-03',2,'Hoàn ứng hoặc nộp chứng từ tạm ứng','nv','10/12','chua',0,'Hoàn ứng, nộp chứng từ',1],['LD-01',2,'Xác nhận cam kết đào tạo','ld','10/12','xong',0,'L&D xác nhận cam kết đào tạo'],['HR-04',2,'Exit interview (11/12 14:00, không bắt buộc)','hr','11/12','chua',0,'Exit interview (không bắt buộc)',1],
- ['NV-04',3,'Chuyển tài liệu cá nhân, đăng xuất trước 17:00','nv','15/12','chua',0,'Chuyển tài liệu cá nhân trước 17:00'],['IT-02',3,'Nhận lại laptop, màn hình, ghi tình trạng (10:00)','it','15/12','chua',0,'Trả laptop, màn hình 10:00'],['HC-01',3,'Thu thẻ, vé xe, đồng phục, tủ (11:00)','hc','15/12','chua',0,'Trả thẻ, vé xe, đồng phục 11:00'],
- ['CB-01',3,'Ký biên bản, phát hành quyết định chấm dứt (15:00)','cb','15/12','chua',0,'Ký biên bản, nhận quyết định 15:00'],['IT-03',3,'Khoá email, tài khoản 17:30; bật chuyển tiếp 30 ngày','it','15/12','chua',0,'Tài khoản bị khoá lúc 17:30'],
- ['CB-02',4,'Gom đầu vào quyết toán, chốt BHXH','cb','22/12','chua',0,'C&B gom đầu vào quyết toán',1],['NV-05',4,'Xem bảng quyết toán, phản hồi nếu sai','nv','22/12','chua',0,'Xem bảng quyết toán',1],['CB-03',4,'Thanh toán, trả sổ BHXH và giấy tờ','cb','04/01/2027','chua',0,'Nhận thanh toán, sổ BHXH',1],
- ['HR-05',5,'Đóng hồ sơ (BR-OFB-15)','hr','04/01/2027','chua',0,'Hoàn tất offboarding']].map(t=>({code:t[0],ph:t[1],name:t[2],own:t[3],due:t[4],st:t[5],pct:t[6],nv:t[7],priv:!!t[8],res:null}));
+ ['NV-01',0,'Submit the resignation request','nv','30/10','xong',0,'Submit the resignation request'],['QL-01',0,'Approve the request, retention talk','ql','04/11','xong',0,'The manager approves the request'],['HR-01',0,'Set LWD 15/12, create the offboarding case','hr','05/11','xong',0,'Human Resources sets the last working day'],['HR-02',0,'Publish the plan, send tickets','hr','05/11','xong',0,null],
+ ['IT-00',1,'Review access outside the Asset ledger (payment-api, ci-bot)','it','17/11','danglam',60,null],['QL-02',1,'Assign the handover recipient','ql','03/12','xong',0,'The manager assigns the recipient'],['NV-02',1,'Prepare and send the handover list','nv','03/12','danglam',40,'Prepare and send the handover list'],
+ ['HR-03',1,'Leaving announcement to the team and stakeholders','hr','01/12','chua',0,'Announce to the team'],['NB-02',1,'Payment v2 walkthrough (24/11 14:00)','nb','24/11','chua',0,'Payment v2 transfer session'],['NB-01',1,'Receive and confirm each item','nb','11/12','danglam',17,'The recipient confirms the items'],
+ ['IT-01',1,'Transfer GitLab and Vault access to the recipient','it','15/12','chua',0,null],['QL-03',1,'Confirm the handover is complete','ql','14/12','chua',0,'The manager confirms the handover'],
+ ['KT-01',2,'Confirm advances and debts','kt','10/12','cho',0,'Accounting confirms debts',1],['NV-03',2,'Repay the advance or submit receipts','nv','10/12','chua',0,'Repay, submit receipts',1],['LD-01',2,'Confirm training commitments','ld','10/12','xong',0,'L&D confirms training commitments'],['HR-04',2,'Exit interview (11/12 14:00, optional)','hr','11/12','chua',0,'Exit interview (optional)',1],
+ ['NV-04',3,'Move personal documents, sign out before 17:00','nv','15/12','chua',0,'Move personal documents before 17:00'],['IT-02',3,'Receive the laptop and monitor, record the condition (10:00)','it','15/12','chua',0,'Return laptop, monitor 10:00'],['HC-01',3,'Recover badge, parking pass, uniform, locker (11:00)','hc','15/12','chua',0,'Return badge, parking pass, uniform 11:00'],
+ ['CB-01',3,'Sign the minutes, issue the termination decision (15:00)','cb','15/12','chua',0,'Sign the minutes, receive the decision 15:00'],['IT-03',3,'Lock email and accounts 17:30; turn on forwarding for 30 days','it','15/12','chua',0,'Accounts locked at 17:30'],
+ ['CB-02',4,'Collect settlement inputs, finalize social insurance','cb','22/12','chua',0,'C&B collects settlement inputs',1],['NV-05',4,'View the settlement table, report errors','nv','22/12','chua',0,'View the settlement table',1],['CB-03',4,'Pay, return the social insurance book and documents','cb','04/01/2027','chua',0,'Receive payment, social insurance book',1],
+ ['HR-05',5,'Close the case (BR-OFB-15)','hr','04/01/2027','chua',0,'Offboarding completed']].map(t=>({code:t[0],ph:t[1],name:t[2],own:t[3],due:t[4],st:t[5],pct:t[6],nv:t[7],priv:!!t[8],res:null}));
 const LATE=['IT-00'];
-const TS={chua:['draft','dot','Chưa bắt đầu'],danglam:['in-progress','sync','Đang làm'],cho:['pending','clock','Chờ xác nhận'],xong:['done','check','Hoàn thành'],ton:['returned','warn','Ghi khoản tồn'],na:['new','x','Không áp dụng']};
+const TS={chua:['draft','dot','Not started'],danglam:['in-progress','sync','In progress'],cho:['pending','clock','Waiting for confirmation'],xong:['done','check','Completed'],ton:['returned','warn','Outstanding item recorded'],na:['new','x','Not applicable']};
 const canSee=t=>role==='nv'?!!t.nv:(!t.priv||ROLE[role].priv||t.own===role);
 const visTasks=()=>TK.filter(canSee);
 const isDone=t=>['xong','na','ton'].includes(t.st);
-/* Hạn và trễ hạn do code tính từ hạn của việc (17:30 ngày hạn), không gán tay. Đồng hồ demo 18/11/2026 10:00 */
+/* Due dates and lateness are calculated by code from the task due date (17:30 on the due day), never set by hand. Demo clock 18/11/2026 10:00 */
 const TNOW=new Date(2026,10,18,10,0);
 const dueOf=t=>{const p=t.due.split('/');return new Date(p[2]?+p[2]:2026,p[1]-1,+p[0],17,30)};
 const isLate=t=>!isDone(t)&&dueOf(t)<TNOW;
 const isSoon=t=>!isDone(t)&&!isLate(t)&&dueOf(t)-TNOW<=30*36e5;
 let curPh=1,hlTask=null,mineOnly=false;
 
-/* ---------- Thông tin chính ---------- */
-let PIN={lwd:'Thứ Ba 15/12/2026',dev:'10:00 · Phòng IT, tầng 5',hc:'11:00 · Hành chính, tầng 1',sign:'15:00 · Phòng Nhân sự, tầng 4',lock:'17:30 · email chuyển tiếp 30 ngày về quản lý',contact:'Mai Phương (HRBP) · 0912 345 678',ver:1,upd:'17/11/2026 16:40',ack:null};
+/* ---------- Key information ---------- */
+let PIN={lwd:'Tuesday 15/12/2026',dev:'10:00 · IT, 5th floor',hc:'11:00 · Administration, 1st floor',sign:'15:00 · Human Resources, 4th floor',lock:'17:30 · email forwarded to the manager for 30 days',contact:'Mai Phương (HRBP) · 0912 345 678',ver:1,upd:'17/11/2026 16:40',ack:null};
 
-/* ---------- Tin nhắn ---------- */
+/* ---------- Messages ---------- */
 let MS=[
- {ch:'chung',who:'nv',t:'16/11/2026 10:20',ph:3,task:'IT-03',q:true,txt:'Em xin giữ email chuyển tiếp một thời gian để nhận thư từ đối tác VNPay được không ạ?'},
- {ch:'chung',who:'ql',t:'16/11/2026 11:05',ph:3,task:'IT-03',txt:'Chị đã đề nghị chuyển tiếp 30 ngày về hộp thư của chị. IT bật lúc khoá tài khoản 17:30 ngày 15/12.'},
- {ch:'noibo',who:'kt',t:'16/11/2026 11:10',ph:2,task:'KT-01',priv:true,txt:'Đức còn tạm ứng công tác 3.000.000 đ (TU-1123). Đã ghi khoản tồn, chờ chứng từ.'},
- {ch:'chung',who:'sys',t:'17/11/2026 16:20',ph:1,task:'NB-01',txt:'Lê Minh Châu đã nhận hạng mục "Đồng bộ dữ liệu khách hàng (CRM sync)".'},
- {ch:'chung',who:'sys',t:'17/11/2026 16:45',ph:1,task:'NV-02',txt:'Nguyễn Tuấn Anh trả lại hạng mục "Báo cáo nội bộ Q4": chưa có quyền kho dữ liệu doanh thu.'},
- {ch:'noibo',who:'it',t:'17/11/2026 17:30',ph:1,task:'IT-00',txt:'Phát hiện quyền maintainer kho payment-api và tài khoản ci-bot chưa có trong Sổ cấp phát. Đã thêm vào danh sách thu hồi, đang rà tiếp.'},
- {ch:'chung',who:'nb',t:'17/11/2026 17:40',ph:1,task:'NB-02',txt:'Anh Đức ơi, buổi walkthrough chiều 24/11 anh cho em xin thêm sơ đồ luồng hoàn tiền nhé.'},
- {ch:'noibo',who:'sys',t:'18/11/2026 08:00',ph:1,task:'IT-00',txt:'IT-00 trễ hạn 1 ngày. Đã nhắc IT · Vũ Thị Hằng.'}];
+ {ch:'chung',who:'nv',t:'16/11/2026 10:20',ph:3,task:'IT-03',q:true,txt:'Could I keep email forwarding for a while to receive mail from the partner VNPay?'},
+ {ch:'chung',who:'ql',t:'16/11/2026 11:05',ph:3,task:'IT-03',txt:'I requested 30 days of forwarding to my mailbox. IT turns it on when the accounts are locked at 17:30 on 15/12.'},
+ {ch:'noibo',who:'kt',t:'16/11/2026 11:10',ph:2,task:'KT-01',priv:true,txt:'Đức still has a travel advance of 3,000,000 VND (TU-1123). Recorded as an outstanding item, waiting for receipts.'},
+ {ch:'chung',who:'sys',t:'17/11/2026 16:20',ph:1,task:'NB-01',txt:'Lê Minh Châu accepted the item "Customer data sync (CRM sync)".'},
+ {ch:'chung',who:'sys',t:'17/11/2026 16:45',ph:1,task:'NV-02',txt:'Nguyễn Tuấn Anh returned the item "Internal report Q4": no access to the revenue data warehouse.'},
+ {ch:'noibo',who:'it',t:'17/11/2026 17:30',ph:1,task:'IT-00',txt:'Found the maintainer role on the payment-api repository and the ci-bot account, which are not in the Asset ledger. Added to the recovery list; the review continues.'},
+ {ch:'chung',who:'nb',t:'17/11/2026 17:40',ph:1,task:'NB-02',txt:'Hi Đức, please bring the refund flow diagram to the walkthrough on the afternoon of 24/11.'},
+ {ch:'noibo',who:'sys',t:'18/11/2026 08:00',ph:1,task:'IT-00',txt:'IT-00 is 1 day overdue. IT · Vũ Thị Hằng was reminded.'}];
 let ch='chung';const seen={chung:5,noibo:2};
 
-/* ---------- Vẽ ---------- */
+/* ---------- Rendering ---------- */
 function render(){const R=ROLE[role];if(!R.ch.includes(ch))ch=R.ch[0];
  $('#avatar').textContent=P[role].ini;
- $('#pageTitle').textContent=role==='nv'?'Tiến độ nghỉ việc của bạn':'Tiến độ offboarding · Lê Văn Đức';
- $('#pageDesc').textContent=role==='nv'?'Theo dõi việc của bạn và những gì các bộ phận đang làm cho bạn. Có câu hỏi, gửi ở mục Trao đổi.':'OFB-2612-001 · Nhân viên xin nghỉ · Kỹ sư phần mềm · Phòng Phát triển phần mềm · Quản lý Trần Thị Bình · Người nhận Lê Minh Châu';
+ $('#pageTitle').textContent=role==='nv'?'Your leaving progress':'Offboarding progress · Lê Văn Đức';
+ $('#pageDesc').textContent=role==='nv'?'Track your tasks and what the departments are doing for you. If you have a question, send it under Messages.':'OFB-2612-001 · Employee resigns · Software engineer · Software Development · Manager Trần Thị Bình · Recipient Lê Minh Châu';
  const lateN=visTasks().filter(isLate).length;
- $('#headBadges').innerHTML=`${badge('processing','sync','Đang chạy')}<span class="hrm-tag">LWD ${PIN.lwd}</span>${role!=='nv'&&lateN?badge('overdue','warn',lateN+' việc trễ hạn'):''}`;
+ $('#headBadges').innerHTML=`${badge('processing','sync','Running')}<span class="hrm-tag">LWD ${PIN.lwd}</span>${role!=='nv'&&lateN?badge('overdue','warn',lateN+' overdue tasks'):''}`;
  const vt=visTasks();const mine=vt.filter(t=>t.own===role&&!isDone(t));const done=vt.filter(isDone).length;
- $('#countdown').innerHTML=`<div><span class="hrm-caption">Đến ngày làm việc cuối</span><b>19 ngày làm việc</b><span class="hrm-caption">Khoá tài khoản 17:30 ngày 15/12</span></div><div><span class="hrm-caption">${role==='nv'?'Việc của bạn còn mở':'Việc của tôi còn mở'}</span><b>${mine.length}</b><span class="hrm-caption">${mine.length?'Gần nhất: '+esc((role==='nv'?mine[0].nv:mine[0].name))+' · hạn '+mine[0].due:'Không có việc đang chờ bạn'}</span></div><div><span class="hrm-caption">Tiến độ toàn hồ sơ</span><b>${done}/${vt.length}</b><span class="hrm-caption">Hạn thanh toán 04/01/2027 (LWD + 14 ngày làm việc)</span></div>`;
+ $('#countdown').innerHTML=`<div><span class="hrm-caption">Until the last working day</span><b>19 working days</b><span class="hrm-caption">Accounts locked at 17:30 on 15/12</span></div><div><span class="hrm-caption">${role==='nv'?'Your open tasks':'My open tasks'}</span><b>${mine.length}</b><span class="hrm-caption">${mine.length?'Next: '+esc((role==='nv'?mine[0].nv:mine[0].name))+' · due '+mine[0].due:'Nothing is waiting for you'}</span></div><div><span class="hrm-caption">Progress of the whole case</span><b>${done}/${vt.length}</b><span class="hrm-caption">Payment deadline 04/01/2027 (LWD + 14 working days)</span></div>`;
  renderStepper();renderPhase();renderPin();renderThread()}
 
 function phaseStat(k){const ts=visTasks().filter(t=>t.ph===k);const done=ts.filter(isDone).length;return {ts,done,total:ts.length,late:role==='nv'?0:ts.filter(isLate).length,complete:ts.length>0&&done===ts.length}}
 function curIdx(){for(const p of PH){if(!phaseStat(p.k).complete)return p.k}return 5}
 function renderStepper(){const ci=curIdx();
  $('#stepper').innerHTML=PH.map(p=>{const s=phaseStat(p.k);const cls=s.complete?'is-done':p.k===ci?'is-cur':'';
-  return `<li class="${cls}"><button data-ph="${p.k}" ${p.k===curPh?'aria-current="step"':''} aria-label="Giai đoạn ${p.k+1}: ${p.name}, ${s.done} trên ${s.total} việc xong${s.late?', '+s.late+' việc trễ':''}">
+  return `<li class="${cls}"><button data-ph="${p.k}" ${p.k===curPh?'aria-current="step"':''} aria-label="Phase ${p.k+1}: ${p.name}, ${s.done} of ${s.total} tasks done${s.late?', '+s.late+' tasks late':''}">
    <span class="pdot">${s.complete?ic('check',false):p.k+1}</span><span class="pname">${p.name}</span><span class="pmeta">${p.date}</span>
-   <span class="pmeta">${s.complete?'Hoàn thành':p.k===ci?`Đang diễn ra · ${s.done}/${s.total}`:`${s.done}/${s.total} việc`}</span>${s.late?`<span class="pwarn">${ic('warn')}${s.late} việc trễ</span>`:''}</button></li>`}).join('');
+   <span class="pmeta">${s.complete?'Completed':p.k===ci?`Current · ${s.done}/${s.total}`:`${s.done}/${s.total} tasks`}</span>${s.late?`<span class="pwarn">${ic('warn')}${s.late} tasks late</span>`:''}</button></li>`}).join('');
  $$('#stepper [data-ph]').forEach(b=>b.onclick=()=>{curPh=+b.dataset.ph;hlTask=null;render()})}
 
 function taskRow(t){const st=TS[t.st];const mineT=t.own===role&&!isDone(t);
- const label=role==='nv'?t.nv:t.name;const who=role==='nv'?(t.own==='nv'?'Việc của bạn':`${P[t.own].role} thực hiện`):`${P[t.own].role} · ${P[t.own].name}`;
+ const label=role==='nv'?t.nv:t.name;const who=role==='nv'?(t.own==='nv'?'Your task':`${P[t.own].role} performs`):`${P[t.own].role} · ${P[t.own].name}`;
  let acts='';
- if(mineT){acts=`<button class="hrm-btn" data-upd="${t.code}">${ic('sync')}Cập nhật tiến độ</button><button class="hrm-btn" data-done="${t.code}">${ic('check')}${t.code==='KT-01'?'Xác nhận':'Hoàn thành'}</button>`;
-  if(['NV-04'].includes(t.code)||(t.ph===3&&t.own==='nv'))acts=`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Đánh dấu xong</button>`}
- else if(role==='hr'&&!isDone(t)&&t.own!=='hr')acts=`<button class="hrm-btn hrm-btn--subtle" data-remind="${t.code}">${ic('bell')}Nhắc</button>`;
- return `<div class="task ${hlTask===t.code?'is-hl':''}" id="t-${t.code}"><div><div class="hrm-table__sub">${role==='nv'?'':t.code+' · '}hạn ${t.due}${t.due.length===5?'/2026':''}</div><div>${esc(label)}</div><div class="who">${who}</div>
+ if(mineT){acts=`<button class="hrm-btn" data-upd="${t.code}">${ic('sync')}Update progress</button><button class="hrm-btn" data-done="${t.code}">${ic('check')}${t.code==='KT-01'?'Confirm':'Completed'}</button>`;
+  if(['NV-04'].includes(t.code)||(t.ph===3&&t.own==='nv'))acts=`<button class="hrm-btn" data-done="${t.code}">${ic('check')}Mark as done</button>`}
+ else if(role==='hr'&&!isDone(t)&&t.own!=='hr')acts=`<button class="hrm-btn hrm-btn--subtle" data-remind="${t.code}">${ic('bell')}Remind</button>`;
+ return `<div class="task ${hlTask===t.code?'is-hl':''}" id="t-${t.code}"><div><div class="hrm-table__sub">${role==='nv'?'':t.code+' · '}due ${t.due}${t.due.length===5?'/2026':''}</div><div>${esc(label)}</div><div class="who">${who}</div>
   ${t.st==='danglam'&&t.pct?`<div class="pg"><div class="hrm-progress" role="img" aria-label="${t.pct}%"><i style="width:${t.pct}%"></i></div><span class="hrm-caption hrm-num">${t.pct}%</span></div>`:''}
   ${t.res&&(role!=='nv'||t.own==='nv'||!t.resPriv)?`<div class="res">${ic('check')} ${esc(t.res)}</div>`:''}</div>
-  <div class="acts">${badge(st[0],st[1],role==='nv'&&t.own!=='nv'&&t.st==='danglam'?'Đang làm':st[2])}${isLate(t)?(role==='nv'&&t.own!=='nv'?badge('pending','clock','Đang chậm'):badge('overdue','warn','Quá hạn')):isSoon(t)?badge('pending','clock','Sắp đến hạn'):''}${acts}</div></div>`}
-const GRP=t=>['it','hc'].includes(t.own)?'IT, Hành chính':['hr','cb'].includes(t.own)?'Phòng Nhân sự, C&B':t.own==='nv'?'Người nghỉ':t.own==='nb'?'Người nhận bàn giao':t.own==='kt'?'Kế toán':t.own==='ld'?'L&D':'Quản lý';
+  <div class="acts">${badge(st[0],st[1],role==='nv'&&t.own!=='nv'&&t.st==='danglam'?'In progress':st[2])}${isLate(t)?(role==='nv'&&t.own!=='nv'?badge('pending','clock','Behind schedule'):badge('overdue','warn','Overdue')):isSoon(t)?badge('pending','clock','Due soon'):''}${acts}</div></div>`}
+const GRP=t=>['it','hc'].includes(t.own)?'IT, Administration':['hr','cb'].includes(t.own)?'Human Resources, C&B':t.own==='nv'?'Leaver':t.own==='nb'?'Handover recipient':t.own==='kt'?'Accounting':t.own==='ld'?'L&D':'Manager';
 function renderPhase(){const p=PH[curPh];const s=phaseStat(curPh);
  const ts=s.ts;const mine=ts.filter(t=>t.own===role);const others=ts.filter(t=>t.own!==role);const pct=s.total?Math.round(s.done/s.total*100):0;
  let body='';
- if(role==='nv'){body=`${mine.length?`<div class="grp">Việc của bạn</div><div class="hrm-card mine" style="padding:4px 16px">${mine.map(taskRow).join('')}</div>`:''}${others.length?`<div class="grp">Các bộ phận đang làm</div><div>${others.map(taskRow).join('')}</div>`:''}`}
+ if(role==='nv'){body=`${mine.length?`<div class="grp">Your task</div><div class="hrm-card mine" style="padding:4px 16px">${mine.map(taskRow).join('')}</div>`:''}${others.length?`<div class="grp">In progress at the departments</div><div>${others.map(taskRow).join('')}</div>`:''}`}
  else{const show=mineOnly?mine:ts;const groups={};show.forEach(t=>{(groups[GRP(t)]=groups[GRP(t)]||[]).push(t)});
-  body=`${mine.length&&!mineOnly?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div class="grow">Bạn có <b>${mine.filter(t=>!isDone(t)).length}</b> việc chưa xong ở giai đoạn này. Cập nhật tiến độ để mọi bên cùng thấy.</div></div>`:''}
-  ${Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="grp">${g}</div><div>${l.map(taskRow).join('')}</div>`).join(''):`<div class="hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">Không có việc của bạn</div><div class="hrm-muted">Giai đoạn này không có việc giao cho bạn.</div></div>`}
-  ${!ROLE[role].priv&&TK.some(t=>t.ph===curPh&&t.priv&&t.own!==role)?`<p class="privacy">${ic('lock')}<span>Một số việc về công nợ, quyết toán, exit interview chỉ HR, C&amp;B, Kế toán và người nghỉ xem được.</span></p>`:''}`}
- $('#phaseCard').innerHTML=`<div class="row"><div class="grow"><div class="hrm-caption">Giai đoạn ${curPh+1}/6 · ${p.date}</div><h2 class="hrm-subtitle1" id="phTitle">${p.name}</h2></div>
-   ${role!=='nv'?`<label class="hrm-switch"><input type="checkbox" role="switch" id="mineSw" ${mineOnly?'checked':''}><span class="hrm-caption">Chỉ việc của tôi</span></label>`:''}</div>
-  <div class="row"><div class="hrm-progress grow" role="img" aria-label="${s.done} trên ${s.total} việc xong"><i style="width:${pct}%"></i></div><span class="hrm-caption hrm-num">${s.done}/${s.total} việc · ${pct}%</span></div>${body}`;
+  body=`${mine.length&&!mineOnly?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div class="grow">You have <b>${mine.filter(t=>!isDone(t)).length}</b> unfinished tasks in this phase. Update the progress so that everyone can see it.</div></div>`:''}
+  ${Object.keys(groups).length?Object.entries(groups).map(([g,l])=>`<div class="grp">${g}</div><div>${l.map(taskRow).join('')}</div>`).join(''):`<div class="hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">No tasks for you</div><div class="hrm-muted">This phase has no tasks assigned to you.</div></div>`}
+  ${!ROLE[role].priv&&TK.some(t=>t.ph===curPh&&t.priv&&t.own!==role)?`<p class="privacy">${ic('lock')}<span>Some tasks about debts, settlement, and the exit interview are visible only to HR, C&amp;B, Accounting, and the leaver.</span></p>`:''}`}
+ $('#phaseCard').innerHTML=`<div class="row"><div class="grow"><div class="hrm-caption">Phase ${curPh+1}/6 · ${p.date}</div><h2 class="hrm-subtitle1" id="phTitle">${p.name}</h2></div>
+   ${role!=='nv'?`<label class="hrm-switch"><input type="checkbox" role="switch" id="mineSw" ${mineOnly?'checked':''}><span class="hrm-caption">My tasks only</span></label>`:''}</div>
+  <div class="row"><div class="hrm-progress grow" role="img" aria-label="${s.done} of ${s.total} tasks done"><i style="width:${pct}%"></i></div><span class="hrm-caption hrm-num">${s.done}/${s.total} tasks · ${pct}%</span></div>${body}`;
  const sw=$('#mineSw');if(sw)sw.onchange=()=>{mineOnly=sw.checked;renderPhase()};
  $$('[data-done]').forEach(b=>b.onclick=()=>doneTask(b.dataset.done));
  $$('[data-upd]').forEach(b=>b.onclick=()=>updTask(b.dataset.upd));
- $$('[data-remind]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.remind);post('noibo','sys',`Mai Phương nhắc ${P[t.own].role} · ${P[t.own].name} về ${t.code}.`,t.code,t.ph,false,t.priv);toast(`Đã nhắc ${P[t.own].name}.`,'info');render()});
+ $$('[data-remind]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.remind);post('noibo','sys',`Mai Phương reminded ${P[t.own].role} · ${P[t.own].name} about ${t.code}.`,t.code,t.ph,false,t.priv);toast(`Reminded ${P[t.own].name}.`,'info');render()});
  if(hlTask){const el=$('#t-'+hlTask);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}}
 
 function renderPin(){const canEdit=role==='hr';
- $('#pinCard').innerHTML=`<div class="row"><span style="color:var(--brand-fg)">${ic('info',false)}</span><h2 class="hrm-subtitle2 grow" id="pinTitle">Thông tin chính · ngày làm việc cuối</h2>${canEdit?`<button class="hrm-btn hrm-btn--subtle" id="pinEdit">${ic('edit')}Sửa</button>`:''}</div>
-  <dl class="kv"><dt>Ngày cuối</dt><dd class="hrm-body-strong">${esc(PIN.lwd)}</dd><dt>Trả thiết bị</dt><dd>${esc(PIN.dev)}</dd><dt>Trả thẻ, đồ</dt><dd>${esc(PIN.hc)}</dd><dt>Ký giấy tờ</dt><dd>${esc(PIN.sign)}</dd><dt>Khoá tài khoản</dt><dd>${esc(PIN.lock)}</dd><dt>Liên hệ</dt><dd>${esc(PIN.contact)}</dd></dl>
-  <div class="hrm-caption">Phiên bản ${PIN.ver} · Phòng Nhân sự cập nhật ${PIN.upd}. Đổi LWD thì lịch thu hồi và giờ khoá tài khoản đổi theo.</div>
-  ${role==='nv'?(PIN.ack?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Bạn đã xác nhận đã đọc lúc ${PIN.ack}.</div></div>`:`<button class="hrm-btn" id="pinAck">${ic('check')}Tôi đã đọc thông tin này</button>`)
-   :`<div class="hrm-caption">${PIN.ack?`${ic('check')} Lê Văn Đức đã xác nhận đã đọc lúc ${PIN.ack}`:'Lê Văn Đức chưa xác nhận đã đọc phiên bản này.'}</div>`}`;
+ $('#pinCard').innerHTML=`<div class="row"><span style="color:var(--brand-fg)">${ic('info',false)}</span><h2 class="hrm-subtitle2 grow" id="pinTitle">Key information · last working day</h2>${canEdit?`<button class="hrm-btn hrm-btn--subtle" id="pinEdit">${ic('edit')}Edit</button>`:''}</div>
+  <dl class="kv"><dt>Last day</dt><dd class="hrm-body-strong">${esc(PIN.lwd)}</dd><dt>Return devices</dt><dd>${esc(PIN.dev)}</dd><dt>Return badge, items</dt><dd>${esc(PIN.hc)}</dd><dt>Sign documents</dt><dd>${esc(PIN.sign)}</dd><dt>Account locking</dt><dd>${esc(PIN.lock)}</dd><dt>Contact</dt><dd>${esc(PIN.contact)}</dd></dl>
+  <div class="hrm-caption">Version ${PIN.ver} · updated by Human Resources ${PIN.upd}. When the LWD changes, the recovery schedule and the account locking time change with it.</div>
+  ${role==='nv'?(PIN.ack?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>You confirmed that you read it at ${PIN.ack}.</div></div>`:`<button class="hrm-btn" id="pinAck">${ic('check')}I have read this information</button>`)
+   :`<div class="hrm-caption">${PIN.ack?`${ic('check')} Lê Văn Đức confirmed reading it at ${PIN.ack}`:'Lê Văn Đức has not confirmed reading this version.'}</div>`}`;
  const e=$('#pinEdit');if(e)e.onclick=editPin;
- const a=$('#pinAck');if(a)a.onclick=()=>{PIN.ack=now();post('chung','sys',`Lê Văn Đức đã xác nhận đọc Thông tin chính (phiên bản ${PIN.ver}).`,null,3);render();toast('Đã ghi nhận.')}}
+ const a=$('#pinAck');if(a)a.onclick=()=>{PIN.ack=now();post('chung','sys',`Lê Văn Đức confirmed reading the Key information (version ${PIN.ver}).`,null,3);render();toast('Recorded.')}}
 
 const visMsg=m=>ROLE[role].ch.includes(m.ch)&&(!m.priv||ROLE[role].priv||m.who===role);
 function unanswered(){const c=MS.filter(m=>m.ch==='chung');const qs=c.filter(m=>m.q);return qs.filter(q=>!c.some(m=>m.who!=='nv'&&m.who!=='sys'&&m.t>q.t))}
 function aiTip(){const qs=unanswered().filter(visMsg);
- if(role==='hr')return {t:`2 việc có thể làm chậm bàn giao: IT-00 trễ 1 ngày (rà quyền ngoài Sổ cấp phát); hạng mục "Báo cáo nội bộ Q4" bị trả lại vì thiếu quyền kho dữ liệu. Kế toán đã ghi 1 khoản tồn, hạn chứng từ 10/12.${qs.length?' Có câu hỏi của Đức chưa được trả lời.':''}`,draft:'@Vũ Thị Hằng IT-00 đang trễ 1 ngày. Chị cập nhật giúp em danh sách quyền ngoài Sổ cấp phát trước 17:00 hôm nay để em chốt lịch thu hồi 15/12 nhé.',task:'IT-00',ch:'noibo',lab:'Chèn nháp nhắc IT'};
- if(role==='ql')return {t:'Bàn giao: 1/8 hạng mục đã được nhận, 1 bị trả lại do thiếu quyền kho dữ liệu doanh thu cho Nguyễn Tuấn Anh. Bạn là người đề nghị IT cấp quyền.',draft:'@Vũ Thị Hằng chị đề nghị cấp quyền đọc kho dữ liệu doanh thu cho Nguyễn Tuấn Anh trước 10/12 để nhận bàn giao "Báo cáo nội bộ Q4" từ Đức.',task:'NV-02',ch:'noibo',lab:'Chèn nháp đề nghị cấp quyền'};
- if(role==='nv')return {t:'Việc gần nhất của bạn: gửi nốt hạng mục bàn giao trước 03/12 và nộp chứng từ tạm ứng trước 10/12. Ngày 15/12 bạn chuyển tài liệu cá nhân trước 17:00.',link:'offboarding-employee.html',lab:'Mở cổng nghỉ việc'};
- if(role==='nb')return {t:'Bạn còn 5 hạng mục chờ xác nhận, hạn 11/12. Buổi walkthrough Payment v2 lúc 14:00 ngày 24/11.',link:'offboarding-handover.html',lab:'Mở màn nhận bàn giao'};
- if(role==='it')return {t:'IT-00 đang trễ 1 ngày. Ngày 15/12: nhận lại thiết bị 10:00, khoá tài khoản 17:30 và bật chuyển tiếp email 30 ngày (quản lý đã đề nghị, có log).',draft:'Đã rà xong quyền ngoài Sổ cấp phát: maintainer payment-api, crm-sync; ci-bot. Đã đưa vào ticket IT-01 và IT-03.',task:'IT-00',ch:'noibo',lab:'Chèn nháp cập nhật'};
- if(role==='kt')return {t:'Khoản tồn: tạm ứng 3.000.000 đ (TU-1123), chờ Đức nộp chứng từ trước 10/12. Quá hạn không phản hồi sẽ bị leo thang, không tự coi là "không tồn".'};
- if(role==='cb')return {t:'Ngày 15/12 15:00 bạn ký biên bản với Đức (thay Lê Thanh Mai đang nghỉ phép). Hạn thanh toán 04/01/2027.'};
+ if(role==='hr')return {t:`2 tasks may slow the handover: IT-00 is 1 day late (review of access outside the Asset ledger); the item "Internal report Q4" was returned because of missing data warehouse access. Accounting recorded 1 outstanding item, receipts due 10/12.${qs.length?' A question from Đức has no answer yet.':''}`,draft:'@Vũ Thị Hằng IT-00 is 1 day late. Please update the list of access outside the Asset ledger before 17:00 today so that I can finalize the 15/12 recovery schedule.',task:'IT-00',ch:'noibo',lab:'Insert draft reminder to IT'};
+ if(role==='ql')return {t:'Handover: 1/8 items accepted, 1 returned because Nguyễn Tuấn Anh has no access to the revenue data warehouse. You are the one who asks IT to grant access.',draft:'@Vũ Thị Hằng please grant Nguyễn Tuấn Anh read access to the revenue data warehouse before 10/12 so that the handover of "Internal report Q4" from Đức can be accepted.',task:'NV-02',ch:'noibo',lab:'Insert draft access request'};
+ if(role==='nv')return {t:'Your next tasks: send the remaining handover items before 03/12 and submit the advance receipts before 10/12. On 15/12, move your personal documents before 17:00.',link:'offboarding-employee.html',lab:'Open leaver portal'};
+ if(role==='nb')return {t:'You have 5 items waiting for confirmation, due 11/12. The Payment v2 walkthrough is at 14:00 on 24/11.',link:'offboarding-handover.html',lab:'Open receive handover'};
+ if(role==='it')return {t:'IT-00 is 1 day late. On 15/12: receive the devices 10:00, lock accounts 17:30, and turn on email forwarding for 30 days (requested by the manager, logged).',draft:'Finished reviewing access outside the Asset ledger: maintainer of payment-api, crm-sync; ci-bot. Added to tickets IT-01 and IT-03.',task:'IT-00',ch:'noibo',lab:'Insert draft update'};
+ if(role==='kt')return {t:'Outstanding item: advance of 3,000,000 VND (TU-1123), waiting for Đức to submit receipts before 10/12. No response by the deadline is escalated and never treated as "none outstanding".'};
+ if(role==='cb')return {t:'On 15/12 at 15:00 you sign the minutes with Đức (in place of Lê Thanh Mai, who is on leave). Payment deadline 04/01/2027.'};
  return null}
 function renderThread(){const R=ROLE[role];
- $('#chTabs').innerHTML=R.ch.map(k=>{const n=Math.max(0,MS.filter(m=>m.ch===k&&visMsg(m)).length-(seen[k]||0));return `<button role="tab" aria-selected="${k===ch}" data-ch="${k}">${k==='chung'?'Chung':'Nội bộ'}${n&&k!==ch?`<span class="cnt-dot">${n}</span>`:''}</button>`}).join('');
+ $('#chTabs').innerHTML=R.ch.map(k=>{const n=Math.max(0,MS.filter(m=>m.ch===k&&visMsg(m)).length-(seen[k]||0));return `<button role="tab" aria-selected="${k===ch}" data-ch="${k}">${k==='chung'?'Chung':'Internal'}${n&&k!==ch?`<span class="cnt-dot">${n}</span>`:''}</button>`}).join('');
  $$('#chTabs [data-ch]').forEach(b=>b.onclick=()=>{ch=b.dataset.ch;renderThread()});
  seen[ch]=MS.filter(m=>m.ch===ch&&visMsg(m)).length;
- $('#chNote').innerHTML=ch==='chung'?`${ic('people')}<span>Kênh chung: người nghỉ, người nhận bàn giao, HR, quản lý và các bộ phận cùng thấy.</span>`:`${ic('lock')}<span>Kênh nội bộ: HR, quản lý và các bộ phận. Người nghỉ, người nhận không thấy. Tin về công nợ chỉ HR, C&amp;B, Kế toán thấy.</span>`;
+ $('#chNote').innerHTML=ch==='chung'?`${ic('people')}<span>Shared channel: visible to the leaver, the handover recipient, HR, the manager, and the departments.</span>`:`${ic('lock')}<span>Internal channel: HR, the manager, and the departments. The leaver and the recipient cannot see it. Messages about debts are visible only to HR, C&amp;B, and Accounting.</span>`;
  const only=$('#onlyPhase').checked;const list=MS.filter(m=>m.ch===ch&&visMsg(m)&&(!only||m.ph===curPh));const qs=unanswered();
  $('#msgs').innerHTML=list.length?list.map(m=>{const p=P[m.who];const me=m.who===role;const t=m.task?TK.find(x=>x.code===m.task):null;const open=m.q&&qs.includes(m);
   if(m.who==='sys')return `<div class="msg sys"><div class="bub">${ic('info')}<span>${esc(m.txt)} · ${m.t.slice(0,16)}</span></div></div>`;
-  return `<div class="msg ${me?'me':''}"><span class="hrm-avatar">${p.ini}</span><div><div class="bub"><div class="hd"><b>${me?'Bạn':p.name}</b><span>${p.role} · ${m.t}</span>${open?`<span class="q">${ic('clock')}Chưa trả lời</span>`:''}</div><div>${esc(m.txt).replace(/@([\p{L} ]+?)(?= IT| chị| đề|,|\.|$)/gu,'<b>@$1</b>')}</div>
+  return `<div class="msg ${me?'me':''}"><span class="hrm-avatar">${p.ini}</span><div><div class="bub"><div class="hd"><b>${me?'You':p.name}</b><span>${p.role} · ${m.t}</span>${open?`<span class="q">${ic('clock')}Not answered</span>`:''}</div><div>${esc(m.txt).replace(/@([\p{L} ]+?)(?= IT| please|,|\.|$)/gu,'<b>@$1</b>')}</div>
    ${t&&canSee(t)?`<button class="chip" data-goto="${t.code}">${ic('ticket')}${role==='nv'?esc(t.nv):t.code+' · '+esc(t.name)}</button>`:''}</div></div></div>`}).join('')
-  :`<div class="hrm-empty" style="padding:24px">${ic('inbox',false)}<div class="hrm-muted">Chưa có trao đổi ${only?'ở giai đoạn này':'trong kênh này'}.</div></div>`;
+  :`<div class="hrm-empty" style="padding:24px">${ic('inbox',false)}<div class="hrm-muted">No messages ${only?'in this phase':'in this channel'}.</div></div>`;
  $('#msgs').scrollTop=$('#msgs').scrollHeight;
  $$('#msgs [data-goto]').forEach(b=>b.onclick=()=>{const t=TK.find(x=>x.code===b.dataset.goto);curPh=t.ph;hlTask=t.code;render()});
  const a=aiTip();
- $('#aiBox').innerHTML=a?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI</div><div class="hrm-ai__body">${esc(a.t)}</div><div class="hrm-ai__meta">AI chỉ tóm tắt và soạn nháp. Bạn kiểm tra rồi bấm Gửi.</div>${a.draft||a.link?`<div class="hrm-ai__actions">${a.draft?`<button class="hrm-btn" id="aiDraft">${a.lab}</button>`:`<a class="hrm-btn" href="${a.link}" style="text-decoration:none">${a.lab}</a>`}<button class="hrm-btn hrm-btn--subtle" id="aiSkip">Bỏ qua</button></div>`:''}</div>`:'';
+ $('#aiBox').innerHTML=a?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion</div><div class="hrm-ai__body">${esc(a.t)}</div><div class="hrm-ai__meta">AI only summarizes and drafts. Check it, then press Send.</div>${a.draft||a.link?`<div class="hrm-ai__actions">${a.draft?`<button class="hrm-btn" id="aiDraft">${a.lab}</button>`:`<a class="hrm-btn" href="${a.link}" style="text-decoration:none">${a.lab}</a>`}<button class="hrm-btn hrm-btn--subtle" id="aiSkip">Skip</button></div>`:''}</div>`:'';
  const d=$('#aiDraft');if(d)d.onclick=()=>{if(ROLE[role].ch.includes(a.ch)&&ch!==a.ch){ch=a.ch;renderThread()}$('#msgIn').value=a.draft;$('#msgTask').value=a.task;$('#msgIn').focus()};
  const sk=$('#aiSkip');if(sk)sk.onclick=()=>{$('#aiBox').innerHTML=''};
  const vt=visTasks();
- $('#msgTask').innerHTML=`<option value="">Không gắn với việc nào</option>`+PH.map(p=>`<optgroup label="${p.k+1}. ${p.name}">${vt.filter(t=>t.ph===p.k).map(t=>`<option value="${t.code}">${role==='nv'?esc(t.nv):t.code+' · '+esc(t.name)}</option>`).join('')}</optgroup>`).join('');
- $('#msgIn').placeholder=ch==='chung'?'Nhập nội dung. Mọi bên, kể cả người nghỉ, sẽ thấy tin này.':'Nhập nội dung. Gõ @tên để nhắc một người. Người nghỉ không thấy kênh này.'}
+ $('#msgTask').innerHTML=`<option value="">Not linked to a task</option>`+PH.map(p=>`<optgroup label="${p.k+1}. ${p.name}">${vt.filter(t=>t.ph===p.k).map(t=>`<option value="${t.code}">${role==='nv'?esc(t.nv):t.code+' · '+esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+ $('#msgIn').placeholder=ch==='chung'?'Enter a message. Everyone, including the leaver, will see it.':'Enter a message. Type @name to mention someone. The leaver cannot see this channel.'}
 
-/* ---------- Thao tác ---------- */
+/* ---------- Actions ---------- */
 function post(c,who,txt,task,ph,q,priv){MS.push({ch:c,who,t:now(),txt,task:task||null,ph:ph??curPh,q:!!q,priv:!!priv});if(c===ch)seen[c]=MS.filter(m=>m.ch===c&&visMsg(m)).length}
 $('#composer').onsubmit=e=>{e.preventDefault();const v=$('#msgIn').value.trim();if(!v){$('#msgErr').hidden=false;$('#msgIn').setAttribute('aria-invalid','true');$('#msgIn').focus();return}
  const task=$('#msgTask').value;const t=task?TK.find(x=>x.code===task):null;
  post(ch,role,v,task,t?t.ph:curPh,role==='nv'&&/\?/.test(v),t&&t.priv&&ch==='noibo');$('#msgIn').value='';$('#msgErr').hidden=true;$('#msgIn').removeAttribute('aria-invalid');renderThread();
- toast(ch==='chung'?'Đã gửi vào kênh chung.':'Đã gửi vào kênh nội bộ.','info')};
+ toast(ch==='chung'?'Sent to the shared channel.':'Sent to the internal channel.','info')};
 $('#msgIn').oninput=()=>{$('#msgErr').hidden=true;$('#msgIn').removeAttribute('aria-invalid')};
 $('#onlyPhase').onchange=renderThread;
 
-const RES={'IT-02':['sel','Tình trạng khi nhận lại',['Tốt, đủ phụ kiện','Hỏng, chuyển Kế toán','Thiếu, chuyển Kế toán']],'HC-01':['txt','Đã thu hồi','Thẻ NV-2019-0331, vé xe 29B1-123.45, 2 áo, tủ 14'],'IT-03':['txt','Thời điểm khoá, chuyển tiếp','Khoá 17:30 15/12; chuyển tiếp đến 14/01/2027'],'CB-01':['txt','Số quyết định','QĐ-NS-2026-1215'],'IT-01':['txt','Đã chuyển','maintainer payment-api, crm-sync; Vault ci-bot'],'CB-03':['txt','Ngày thanh toán','']};
+const RES={'IT-02':['sel','Condition on return',['Good, all accessories included','Damaged, sent to Accounting','Missing, sent to Accounting']],'HC-01':['txt','Recovered','Badge NV-2019-0331, parking pass 29B1-123.45, 2 shirts, locker 14'],'IT-03':['txt','Locking and forwarding time','Locked 17:30 15/12; forwarding until 14/01/2027'],'CB-01':['txt','Decision number','QĐ-NS-2026-1215'],'IT-01':['txt','Transferred','maintainer payment-api, crm-sync; Vault ci-bot'],'CB-03':['txt','Payment date','']};
 function doneTask(code){const t=TK.find(x=>x.code===code);
  const finish=(res,st,priv)=>{t.st=st||'xong';t.pct=0;t.res=res||null;t.resPriv=!!priv;const who=P[role];
-  post(t.priv?'noibo':'noibo','sys',`${who.role} · ${who.name} ${st==='ton'?'ghi khoản tồn ở':'hoàn thành'} ${t.code}${res&&!priv?': '+res:''}.`,t.code,t.ph,false,t.priv);
-  if(t.nv&&t.own!=='nv'&&!t.priv)post('chung','sys',`${t.nv}: đã xong.`,t.code,t.ph);
-  if(t.own==='nv')post('chung','sys',`Lê Văn Đức hoàn thành: ${t.nv}.`,t.code,t.ph,false,t.priv);
-  render();toast(`Đã cập nhật ${role==='nv'?t.nv:t.code}.`)};
- if(code==='KT-01'){openModal({title:'Xác nhận công nợ (clearance)',desc:'Ghi "không còn khoản tồn" hoặc ghi khoản tồn kèm căn cứ. Người nghỉ xem được khoản và căn cứ. Quá hạn không trả lời sẽ bị leo thang, không tự coi là không tồn.',
-  body:`<label class="hrm-check"><input type="radio" name="kt" value="ok"><span>Không còn khoản tồn</span></label><label class="hrm-check"><input type="radio" name="kt" value="ton" checked><span>Còn khoản tồn</span></label><div class="hrm-field"><label class="hrm-field__label" for="mIn">Khoản và căn cứ</label><input class="hrm-input" id="mIn" value="Tạm ứng 3.000.000 đ · TU-1123"></div>`,ok:'Lưu xác nhận',
-  validate:()=>document.querySelector('input[name=kt]:checked').value==='ok'||req('#mIn','Nhập khoản và căn cứ.'),done:()=>{const ok=document.querySelector('input[name=kt]:checked').value==='ok';finish(ok?'Không còn khoản tồn':$('#mIn').value.trim(),ok?'xong':'ton',true)}});return}
+  post(t.priv?'noibo':'noibo','sys',`${who.role} · ${who.name} ${st==='ton'?'recorded an outstanding item in':'completed'} ${t.code}${res&&!priv?': '+res:''}.`,t.code,t.ph,false,t.priv);
+  if(t.nv&&t.own!=='nv'&&!t.priv)post('chung','sys',`${t.nv}: done.`,t.code,t.ph);
+  if(t.own==='nv')post('chung','sys',`Lê Văn Đức completed: ${t.nv}.`,t.code,t.ph,false,t.priv);
+  render();toast(`Updated ${role==='nv'?t.nv:t.code}.`)};
+ if(code==='KT-01'){openModal({title:'Confirm debts (clearance)',desc:'Record "nothing outstanding" or record an outstanding item with evidence. The leaver can see the item and the evidence. No answer by the deadline is escalated and never treated as none outstanding.',
+  body:`<label class="hrm-check"><input type="radio" name="kt" value="ok"><span>Nothing outstanding</span></label><label class="hrm-check"><input type="radio" name="kt" value="ton" checked><span>Item outstanding</span></label><div class="hrm-field"><label class="hrm-field__label" for="mIn">Item and evidence</label><input class="hrm-input" id="mIn" value="Advance 3,000,000 VND · TU-1123"></div>`,ok:'Save confirmation',
+  validate:()=>document.querySelector('input[name=kt]:checked').value==='ok'||req('#mIn','Enter the item and evidence.'),done:()=>{const ok=document.querySelector('input[name=kt]:checked').value==='ok';finish(ok?'Nothing outstanding':$('#mIn').value.trim(),ok?'xong':'ton',true)}});return}
  const r=RES[code];
- if(r)openModal({title:'Hoàn thành việc',desc:`${t.code} · ${t.name}. Kết quả ghi vào hồ sơ và Sổ cấp phát, báo cho HR.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">${r[1]} <span class="hrm-field__req">*</span></label>${r[0]==='sel'?`<select class="hrm-input" id="mIn">${r[2].map(o=>`<option>${o}</option>`).join('')}</select>`:`<input class="hrm-input" id="mIn" value="${esc(r[2])}">`}</div>`,ok:'Hoàn thành',validate:()=>req('#mIn',`Nhập ${r[1].toLowerCase()}.`),done:()=>finish($('#mIn').value.trim(),null,t.priv)});
+ if(r)openModal({title:'Complete task',desc:`${t.code} · ${t.name}. The result is recorded in the case and the Asset ledger, and HR is notified.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">${r[1]} <span class="hrm-field__req">*</span></label>${r[0]==='sel'?`<select class="hrm-input" id="mIn">${r[2].map(o=>`<option>${o}</option>`).join('')}</select>`:`<input class="hrm-input" id="mIn" value="${esc(r[2])}">`}</div>`,ok:'Completed',validate:()=>req('#mIn',`Enter ${r[1].toLowerCase()}.`),done:()=>finish($('#mIn').value.trim(),null,t.priv)});
  else finish()}
 function updTask(code){const t=TK.find(x=>x.code===code);
- openModal({title:'Cập nhật tiến độ',desc:`${t.code} · ${t.name}. Cập nhật hiện cho mọi bên xem được việc này${t.priv?' (việc riêng tư: chỉ HR, C&B, Kế toán, người nghỉ)':''}.`,
-  body:`<div class="hrm-field"><label class="hrm-field__label" for="mPct">Tiến độ</label><select class="hrm-input" id="mPct">${[0,20,40,60,80].map(v=>`<option value="${v}" ${v===Math.round(t.pct/20)*20?'selected':''}>${v}%</option>`).join('')}</select></div><div class="hrm-field"><label class="hrm-field__label" for="mIn">Nội dung cập nhật <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" style="min-height:80px">${code==='IT-00'?'Đã rà xong GitLab và Vault; còn Jira, Confluence. Dự kiến xong 16:00 hôm nay.':code==='NV-02'?'Đã gửi 3/8 hạng mục; đang soạn mô tả kho mã crm-sync.':''}</textarea></div>`,ok:'Đăng cập nhật',validate:()=>req('#mIn','Nhập nội dung cập nhật.'),
-  done:()=>{t.pct=+$('#mPct').value;t.st='danglam';const c=['nv','nb'].includes(role)?'chung':'noibo';post(c,role,`[${t.pct}%] ${$('#mIn').value.trim()}`,t.code,t.ph,false,t.priv&&c==='noibo');ch=c;render();toast('Đã đăng cập nhật tiến độ.','info')}})}
-function editPin(){openModal({title:'Sửa Thông tin chính',desc:'Mọi bên thấy phiên bản mới. Người nghỉ cần xác nhận đọc lại; kênh chung nhận thông báo.',
- body:[['lwd','Ngày cuối'],['dev','Trả thiết bị'],['hc','Trả thẻ, đồ'],['sign','Ký giấy tờ'],['lock','Khoá tài khoản'],['contact','Liên hệ']].map(([k,l])=>`<div class="hrm-field"><label class="hrm-field__label" for="p-${k}">${l}</label><input class="hrm-input" id="p-${k}" value="${esc(PIN[k])}"></div>`).join(''),ok:'Lưu phiên bản mới',
- validate:()=>{for(const k of ['lwd','dev','sign'])if(!req('#p-'+k,'Không được để trống.'))return false;return true},
- done:()=>{let n=0;for(const k of ['lwd','dev','hc','sign','lock','contact']){const v=$('#p-'+k).value.trim();if(v!==PIN[k]){n++;PIN[k]=v}}if(!n){toast('Không có thay đổi.','info');return}PIN.ver++;PIN.upd=now();PIN.ack=null;
-  post('chung','sys',`Phòng Nhân sự cập nhật Thông tin chính (phiên bản ${PIN.ver}). Người nghỉ cần xác nhận đọc lại.`,null,3);render();toast('Đã lưu phiên bản mới.')}})}
+ openModal({title:'Update progress',desc:`${t.code} · ${t.name}. The update is visible to everyone who can see this task${t.priv?' (private task: HR, C&B, Accounting, and the leaver only)':''}.`,
+  body:`<div class="hrm-field"><label class="hrm-field__label" for="mPct">Progress</label><select class="hrm-input" id="mPct">${[0,20,40,60,80].map(v=>`<option value="${v}" ${v===Math.round(t.pct/20)*20?'selected':''}>${v}%</option>`).join('')}</select></div><div class="hrm-field"><label class="hrm-field__label" for="mIn">Update content <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" style="min-height:80px">${code==='IT-00'?'GitLab and Vault are reviewed; Jira and Confluence remain. Expected to finish at 16:00 today.':code==='NV-02'?'3/8 items sent; writing the description of the crm-sync repository.':''}</textarea></div>`,ok:'Post update',validate:()=>req('#mIn','Enter the update content.'),
+  done:()=>{t.pct=+$('#mPct').value;t.st='danglam';const c=['nv','nb'].includes(role)?'chung':'noibo';post(c,role,`[${t.pct}%] ${$('#mIn').value.trim()}`,t.code,t.ph,false,t.priv&&c==='noibo');ch=c;render();toast('Progress update posted.','info')}})}
+function editPin(){openModal({title:'Edit Key information',desc:'Everyone sees the new version. The leaver must confirm reading it again; the shared channel is notified.',
+ body:[['lwd','Last day'],['dev','Return devices'],['hc','Return badge, items'],['sign','Sign documents'],['lock','Account locking'],['contact','Contact']].map(([k,l])=>`<div class="hrm-field"><label class="hrm-field__label" for="p-${k}">${l}</label><input class="hrm-input" id="p-${k}" value="${esc(PIN[k])}"></div>`).join(''),ok:'Save new version',
+ validate:()=>{for(const k of ['lwd','dev','sign'])if(!req('#p-'+k,'This field cannot be empty.'))return false;return true},
+ done:()=>{let n=0;for(const k of ['lwd','dev','hc','sign','lock','contact']){const v=$('#p-'+k).value.trim();if(v!==PIN[k]){n++;PIN[k]=v}}if(!n){toast('No changes.','info');return}PIN.ver++;PIN.upd=now();PIN.ack=null;
+  post('chung','sys',`Human Resources updated the Key information (version ${PIN.ver}). The leaver must confirm reading it again.`,null,3);render();toast('New version saved.')}})}
 
 /* ---------- Modal ---------- */
 let mCfg,mLast;
@@ -769,7 +769,7 @@ $('#mCancel').onclick=closeModal;$('#mscrim').onclick=closeModal;
 $('#mOk').onclick=()=>{if(mCfg.validate&&!mCfg.validate())return;closeModal();mCfg.done()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('is-open'))closeModal()});
 
-/* ---------- Khởi động ---------- */
+/* ---------- Startup ---------- */
 $('#roleSel').onchange=e=>{role=e.target.value;mineOnly=false;hlTask=null;const m=TK.find(t=>t.own===role&&!isDone(t));if(m)curPh=m.ph;render()};
 $('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'};
 {const r=new URLSearchParams(location.search).get('role');if(r&&ROLE[r]){role=r;$('#roleSel').value=r;const m=TK.find(t=>t.own===role&&!isDone(t));if(m)curPh=m.ph}}

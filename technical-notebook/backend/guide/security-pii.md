@@ -1,76 +1,76 @@
-# Bảo vệ dữ liệu cá nhân (PII) trong log, telemetry và AI
+# Protect personal data (PII) in logs, telemetry, and AI
 
-Tài liệu này thay thế bài "PII redaction" của EV Care. HRM xử lý dữ liệu nhân sự: họ tên, email, số điện thoại, CCCD, số tài khoản ngân hàng, hồ sơ sức khoẻ. Theo Luật 91/2025/QH15 và Nghị định 356/2025 (đã nêu trong [business-rules.md](../../../onboarding/docs/requirements/business-rules.md)), mọi chỗ ghi dữ liệu ra ngoài tiến trình phải được kiểm soát.
+This document replaces the article "PII redaction" of EV Care. HRM processes HR data: full names, emails, phone numbers, Citizen IDs, bank account numbers, health records. Under Luật 91/2025/QH15 (Personal Data Protection Law) and Nghị định 356/2025 (its Decree), cited in [business-rules.md](../../../onboarding/docs/requirements/business-rules.md), every place that writes data outside the process must be controlled.
 
-Tài liệu này là quy tắc cho developer. Pháp lý chi tiết do Pháp chế xác nhận (Q-14).
+This document contains rules for developers. Legal confirms the legal details (Q-14).
 
-## 1. Dữ liệu nào là nhạy cảm
+## 1. Which data is sensitive
 
-| Loại | Ví dụ | Ghi chú |
+| Type | Example | Notes |
 |---|---|---|
 | Identity | full name, national ID (CCCD), passport number | National ID has 12 digits |
-| Liên lạc | email, số điện thoại | |
-| Tài chính | số tài khoản ngân hàng, mã số thuế | |
-| Sức khoẻ | kết luận khám sức khoẻ | Chỉ lưu kết luận đủ/không đủ (BR-DOC-09); không gửi bệnh lý cho AI |
+| Contact | email, phone number | |
+| Financial | bank account number, tax code | |
+| Health | health check conclusion | Only the fit/unfit conclusion is stored (BR-DOC-09); no medical details are sent to AI |
 | Documents | national ID images, diplomas, CVs | Do not put their content into logs or telemetry |
 
-## 2. Các chỗ dữ liệu có thể rò rỉ
+## 2. Where data can leak
 
-| Chỗ | Biện pháp hiện có | Việc còn lại |
+| Place | Existing measures | Remaining work |
 |---|---|---|
-| Log `ILogger` | Log không ghi thân request | Rà soát từng log khi thêm; không log `command` hay `body` |
-| Problem Details | Không trả stack trace; 500 chỉ nói "Lỗi hệ thống" | — |
-| OpenTelemetry (trace, log, metric) | `EnableSensitiveData = false` cho AI; không đặt email vào span | Chưa có bộ lọc tự động ở collector |
-| Mô hình AI | `MaskingChatClient` + `IDataMasker` (regex) | Chưa có từ điển tên, chưa chặn từ khoá sức khoẻ (Sprint 4) |
-| Redis | Chỉ lưu cache tạm | Không cache dữ liệu cá nhân nếu không cần |
-| Outbox payload | Quy tắc: chỉ id | Chưa triển khai, cần kiểm lại khi viết |
-| Audit log | Ghi giá trị đã che (`***1234`) | Chưa triển khai (ENT-ONB-001 mục 13) |
-| Cơ sở dữ liệu local | Dữ liệu thử đặt tên hư cấu | Không copy dữ liệu thật vào máy dev |
+| Log `ILogger` | Logs do not record request bodies | Review every new log; do not log `command` or `body` |
+| Problem Details | No stack traces; a 500 only says "System error" | — |
+| OpenTelemetry (trace, log, metric) | `EnableSensitiveData = false` for AI; no emails in spans | No automatic filter in the collector yet |
+| AI model | `MaskingChatClient` + `IDataMasker` (regex) | No name dictionary yet, health keywords are not blocked yet (Sprint 4) |
+| Redis | Only a temporary cache | Do not cache personal data unless necessary |
+| Outbox payload | Rule: ids only | Not implemented, check again when it is written |
+| Audit log | Records masked values (`***1234`) | Not implemented (ENT-ONB-001 section 13) |
+| Local database | Test data uses fictional names | Do not copy real data to a dev machine |
 
-## 3. Bộ che dữ liệu
+## 3. Data masker
 
 `RegexDataMasker` (`Platform/HRM.Platform.AI/Masking/RegexDataMasker.cs`):
 
-| Mẫu | Kết quả |
+| Pattern | Result |
 |---|---|
 | `nam.nguyen@example.vn` | `[EMAIL]` |
-| `079202771941` (sequence of 9+ digits) | `[SỐ]` |
-| `+84 966 826 205`, `0966826205` | `[ĐIỆN_THOẠI]` |
+| `079202771941` (sequence of 9+ digits) | `[NUMBER]` |
+| `+84 966 826 205`, `0966826205` | `[PHONE]` |
 
-Hạn chế đã biết:
+Known limits:
 
-- Regex không nhận ra họ tên. Một tên người xuất hiện trong văn bản sẽ không bị che.
-- Mẫu dài 9 chữ số có thể che nhầm mã khác. Đây là chủ ý: thà che nhầm còn hơn lọt.
-- Chưa có bộ kiểm thử mẫu cho masker.
+- Regex cannot recognize full names. A person’s name in the text is not masked.
+- The 9-digit pattern can mask other codes by mistake. This is deliberate: masking too much is better than leaking.
+- There is no sample test suite for the masker yet.
 
-Trước khi tăng phạm vi AI, phải có bộ kiểm thử mẫu (AI-ONB-002 trong comment của lớp) và từ điển tên người.
+Before widening the AI scope, a sample test suite (AI-ONB-002 in the class comment) and a person name dictionary are required.
 
-Nguyên tắc: **che trước khi gửi, không gửi nếu không che được.** Interface `IDataMasker` trả `null` khi không che được; caller không được gửi chuỗi đó đi (`Shared/HRM.Platform.Abstractions/AI/IDataMasker.cs`).
+Principle: **mask before sending, and do not send if masking fails.** The interface `IDataMasker` returns `null` when masking fails; the caller must not send that string (`Shared/HRM.Platform.Abstractions/AI/IDataMasker.cs`).
 
-## 4. Quy tắc cho developer
+## 4. Rules for developers
 
-- **Không log dữ liệu cá nhân.** Log mã định danh nội bộ (`ProcessId`, `PersonId`) và mã lỗi. Không log email, họ tên, CCCD.
-- **Không đưa dữ liệu cá nhân vào tên span, tên metric hay nhãn metric.** Nhãn metric có số lượng giá trị lớn sẽ làm nổ tổ hợp và lộ thông tin.
-- **Không trả stack trace cho client.** `HrmExceptionHandler` đã làm; không thêm `Results.Problem(detail: ex.ToString())`.
-- **Không đặt dữ liệu cá nhân trong URL.** Path và query đi vào access log và trace.
-- **Không commit dữ liệu thật** vào test, seed hay tài liệu. Dùng dữ liệu hư cấu (xem mục 5).
-- **Xoá theo thời hạn lưu.** Hồ sơ ứng viên không nhận việc được ẩn danh hoặc xoá theo thời hạn (BR-DOC-12, Q-07). Thời hạn chưa chốt; không tự chọn.
+- **Do not log personal data.** Log internal identifiers (`ProcessId`, `PersonId`) and error codes. Do not log emails, full names, or Citizen IDs.
+- **Do not put personal data in span names, metric names, or metric labels.** Metric labels with many values explode the number of combinations and expose information.
+- **Do not return stack traces to the client.** `HrmExceptionHandler` already handles this; do not add `Results.Problem(detail: ex.ToString())`.
+- **Do not put personal data in URLs.** Paths and queries go into access logs and traces.
+- **Do not commit real data** to tests, seeds, or documents. Use fictional data (see section 5).
+- **Delete by retention period.** Documents of candidates who do not take the job are anonymized or deleted after the retention period (BR-DOC-12, Q-07). The period is not settled; do not choose one yourself.
 
-## 5. Dữ liệu thử
+## 5. Test data
 
-- Tên, email, CCCD trong test và seed phải là **hư cấu**. Ví dụ: `nam.nguyen@example.vn`, CCCD chuỗi giả tuân thủ định dạng.
-- Dữ liệu mẫu nghiệp vụ phải đúng quy trình (nghỉ phép, onboarding…) nhưng không lấy từ hồ sơ thật.
-- Nếu cần dữ liệu lớn để thử, sinh bằng công cụ có seed cố định (xem `tools/api_sync`, mục 12.2 của [CLAUDE.md](../../../CLAUDE.md)).
+- Names, emails, and Citizen IDs in tests and seeds must be **fictional**. Example: `nam.nguyen@example.vn`, a fake Citizen ID string in the right format.
+- Business sample data must follow real workflows (leave, onboarding…) but must not come from real records.
+- When you need large test data, generate it with a tool that has a fixed seed (see `tools/api_sync`, section 12.2 of [CLAUDE.md](../../../CLAUDE.md)).
 
-## 6. Bí mật
+## 6. Secrets
 
-- Khoá API (`Ai:ApiKey`), mật khẩu, khoá Qdrant không đặt trong `appsettings` đã commit.
-- Dùng biến môi trường hoặc user-secrets cho máy dev; biến môi trường hoặc secret store cho staging.
-- Giá trị trong `docker-compose.infra.yml` và `launchSettings.json` là giá trị mặc định cho máy phát triển, không phải bí mật. Không dùng cho môi trường nào khác.
-- Header giả lập `X-Dev-User-Id` chỉ hoạt động khi `ASPNETCORE_ENVIRONMENT=Development`. Ứng dụng từ chối khởi động nếu cấu hình này bật ở môi trường khác (`HrmAuthenticationExtensions`).
+- API keys (`Ai:ApiKey`), passwords, and Qdrant keys are never placed in a committed `appsettings` file.
+- Use environment variables or user-secrets on dev machines; environment variables or a secret store for staging.
+- The values in `docker-compose.infra.yml` and `launchSettings.json` are defaults for development machines, not secrets. Do not use them in any other environment.
+- The simulated headers `X-Dev-User-Id` work only when `ASPNETCORE_ENVIRONMENT=Development`. The application refuses to start if this setting is on in another environment (`HrmAuthenticationExtensions`).
 
-## 7. Kiểm tra trước khi merge
+## 7. Check before merging
 
-- Tìm email, số dài trong log mới: `git diff | grep -E "@|[0-9]{9,}"`.
-- Với endpoint mới: kiểm tra response lỗi không chứa giá trị đầu vào nhạy cảm.
-- Với tích hợp AI mới: kiểm tra input đi qua `IDataMasker`.
+- Look for emails and long numbers in new logs: `git diff | grep -E "@|[0-9]{9,}"`.
+- For a new endpoint: check that error responses do not contain sensitive input values.
+- For a new AI integration: check that input goes through `IDataMasker`.

@@ -4,34 +4,34 @@
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get('embed')==='1')document.documentElement.classList.add('is-embed');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HRM · Hộp ticket onboarding (prototype)</title>
+<title>HRM · Onboarding ticket inbox (prototype)</title>
 <style>
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutral (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* main text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* label, caption */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* divider, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -40,7 +40,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -49,24 +49,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog, drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -76,33 +76,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* button, input, badge */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Border ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasis */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadow (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* clickable card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Size ---------- */
+  --hrm-control-h:36px;   /* button, input (Fluent original 32px) */
+  --hrm-control-h-lg:40px;/* full-width button on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -112,11 +112,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
@@ -137,10 +137,10 @@
 
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -148,7 +148,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -165,7 +165,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -251,7 +251,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -280,7 +280,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -317,7 +317,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -343,7 +343,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -373,7 +373,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
@@ -406,7 +406,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   .hrm-drawer__meta{grid-template-columns:1fr 1fr}
 }
 
-/* chế độ nhúng trong module */
+/* embedded mode in the module */
 .is-embed .hrm-header{display:none!important}
 .is-embed .hrm-app{grid-template-rows:1fr!important;height:100vh}
 
@@ -441,9 +441,9 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 </head>
 <body class="hrm">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
-       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
-       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, colored with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular stroke style of Fluent System Icons; replace this file when the official icon set is used. -->
   <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -478,19 +478,19 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 
 <div class="hrm-app">
   <header class="hrm-header">
-    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Hộp ticket onboarding · prototype</span>
+    <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Onboarding ticket inbox · prototype</span>
     <span class="hrm-header__spacer"></span>
-    <label class="hrm-caption" for="roleSel">Xem với vai trò</label>
-    <select class="hrm-input" id="roleSel" style="width:auto"><option value="it">IT · Phạm Minh Khoa</option><option value="hc">Hành chính · Nguyễn Thị Hoa</option><option value="cb">C&amp;B · Lê Thanh Mai</option><option value="ld">L&amp;D · Trần Quốc Việt</option></select>
+    <label class="hrm-caption" for="roleSel">View as</label>
+    <select class="hrm-input" id="roleSel" style="width:auto"><option value="it">IT · Phạm Minh Khoa</option><option value="hc">Administration · Nguyễn Thị Hoa</option><option value="cb">C&amp;B · Lê Thanh Mai</option><option value="ld">L&amp;D · Trần Quốc Việt</option></select>
     <span class="hrm-avatar" id="avatar"></span>
   </header>
   <main class="hrm-main" style="padding-top:var(--hrm-space-6)">
     <div class="hrm-page" style="max-width:1320px">
       <div class="hrm-page-head"><div class="hrm-page-head__text"><nav class="hrm-breadcrumb"><span>Ticket</span><span>›</span><span>Onboarding</span></nav><h1 class="hrm-title2" id="pTitle"></h1><p class="hrm-page-head__desc" id="pDesc"></p></div></div>
       <div id="topAi"></div>
-      <div class="row"><div class="hrm-tabs" role="tablist" id="boxTabs"></div><span class="grow"></span><div class="hrm-seg" role="group" aria-label="Lọc theo trạng thái" id="fSeg"></div></div>
+      <div class="row"><div class="hrm-tabs" role="tablist" id="boxTabs"></div><span class="grow"></span><div class="hrm-seg" role="group" aria-label="Filter by status" id="fSeg"></div></div>
       <div class="bo">
-        <section aria-label="Danh sách ticket"><div class="tlist" id="tlist"></div></section>
+        <section aria-label="Ticket list"><div class="tlist" id="tlist"></div></section>
         <section class="hrm-card stack detail" id="detail" aria-live="polite"></section>
       </div>
     </div>
@@ -500,7 +500,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 <div class="hrm-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true" style="width:520px">
   <h2 class="hrm-subtitle1" id="mTitle"></h2><p class="hrm-muted" id="mDesc" style="margin:0"></p>
   <div id="mBody" class="stack-sm"></div>
-  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
+  <div class="hrm-modal__foot"><button class="hrm-btn hrm-btn--subtle" id="mCancel">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk"></button></div>
 </div>
 <div class="hrm-toasts" id="toasts" aria-live="polite"></div>
 <script>
@@ -509,113 +509,113 @@ const ic=(id,sm=true)=>`<svg class="hrm-icon${sm?' hrm-icon--sm':''}"><use href=
 const badge=(cls,icon,txt)=>`<span class="hrm-badge hrm-badge--${cls}">${ic(icon)}${txt}</span>`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(msg,kind='ok'){const t=document.createElement('div');t.className='hrm-toast'+(kind==='ok'?'':' hrm-toast--'+kind);t.innerHTML=ic(kind==='ok'?'check':'info',false)+`<div>${msg}</div>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4000)}
-/* Đồng hồ demo: 17/11/2026 16:40. Hạn và trạng thái thời gian do code tính. */
+/* Demo clock: 17/11/2026 16:40. Code calculates due dates and time statuses. */
 const CLOCK=new Date(2026,10,17,16,40);let mm=16*60+40;const now=()=>{mm+=1;return `17/11/2026 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`};
 const DT=(d,m,h,mi)=>new Date(2026,m-1,d,h,mi);
 const p2=n=>String(n).padStart(2,'0');const fmtDT=d=>`${p2(d.getHours())}:${p2(d.getMinutes())} ${p2(d.getDate())}/${p2(d.getMonth()+1)}`;
-const durTxt=ms=>{const h=Math.abs(ms)/36e5;return h<1?Math.max(1,Math.round(h*60))+' phút':h<20?Math.round(h)+' giờ':Math.max(1,Math.round(h/24))+' ngày'};
+const durTxt=ms=>{const h=Math.abs(ms)/36e5;return h<1?Math.max(1,Math.round(h*60))+' minutes':h<20?Math.round(h)+' hours':Math.max(1,Math.round(h/24))+' days'};
 
-/* ---------- Vai trò ---------- */
-const ROLES={it:{name:'Phạm Minh Khoa',ini:'PK',title:'Trưởng nhóm hỗ trợ IT',dept:'IT',lead:true,members:['Phạm Minh Khoa','Đinh Công Sơn','Vũ Thị Hằng']},
- hc:{name:'Nguyễn Thị Hoa',ini:'NH',title:'Hành chính · phụ trách nhóm',dept:'Hành chính',lead:true,members:['Nguyễn Thị Hoa','Lương Văn Tú']},
+/* ---------- Roles ---------- */
+const ROLES={it:{name:'Phạm Minh Khoa',ini:'PK',title:'IT support team lead',dept:'IT',lead:true,members:['Phạm Minh Khoa','Đinh Công Sơn','Vũ Thị Hằng']},
+ hc:{name:'Nguyễn Thị Hoa',ini:'NH',title:'Administration · team lead',dept:'Administration',lead:true,members:['Nguyễn Thị Hoa','Lương Văn Tú']},
  cb:{name:'Lê Thanh Mai',ini:'LM',title:'C&B',dept:'C&B',lead:false,members:['Lê Thanh Mai']},
- ld:{name:'Trần Quốc Việt',ini:'TV',title:'Chuyên viên đào tạo · L&D',dept:'L&D',lead:false,members:['Trần Quốc Việt']}};
+ ld:{name:'Trần Quốc Việt',ini:'TV',title:'Training specialist · L&D',dept:'L&D',lead:false,members:['Trần Quốc Việt']}};
 let role='it';const ME=()=>ROLES[role];
-const NH='Người mới';
+const NH='New hire';
 const O=(txt,who,done,extra)=>({txt,who,done:done||null,...(extra||{})});
 const PP=(name,title,dept,val)=>({name,title,dept,val});
-const DOT='Đợt 01/12/2026 · Khối Công nghệ';
+const DOT='Batch 01/12/2026 · Technology Division';
 let TK=[
- {id:'TK-4102',dept:'IT',proc:DOT,step:'Nhận thiết bị, đổi mật khẩu lần đầu',to:{mode:'dept'},st:'sent',when:'11:00–11:30 · Thứ Ba 01/12/2026',place:'Phòng IT, tầng 5 Toà A',from:'Mai Phương (HR)',created:'17/11/2026 10:05',acceptDue:DT(18,11,17,0),due:DT(1,12,11,30),
-  varLabel:'Thiết bị theo người',people:[PP('Nguyễn Hoàng Nam','Kỹ sư phần mềm','Phát triển phần mềm','Laptop kỹ sư 32GB, màn hình 27"'),PP('Hồ Ngọc Ánh','Kỹ sư kiểm thử','Kiểm thử','Laptop 16GB, điện thoại Android thử nghiệm'),PP('Bùi Đức Mạnh','Kỹ sư DevOps','Hạ tầng','Laptop kỹ sư 32GB, YubiKey')],
-  oc:[O('Bàn giao máy tính, ký biên bản bàn giao','IT',null,{asset:true}),O('Nhận máy, đăng nhập được',NH),O('Bật xác thực hai lớp',NH)],
-  desc:'Onboarding đợt 01/12/2026 · 3 người mới\nChặng: Nhận thiết bị, đổi mật khẩu lần đầu\nThời gian: 11:00–11:30 ngày 01/12/2026\nĐịa điểm: Phòng IT, tầng 5 Toà A\n\nĐề nghị bàn giao thiết bị theo cấu hình từng người (bảng bên dưới), hướng dẫn đổi mật khẩu lần đầu và bật xác thực hai lớp.\n\nVui lòng chấp nhận hoặc phân công trước 17:00 18/11/2026.',log:[['Mai Phương','tạo ticket gửi phòng IT','17/11/2026 10:05']]},
- {id:'TK-3988',dept:'IT',proc:'Onboarding Phạm Thu Trang',step:'Chuẩn bị laptop theo cấu hình vị trí',to:{mode:'person'},assignee:'Phạm Minh Khoa',st:'accepted',when:'Hạn 17:00 · Thứ Hai 16/11/2026',place:'Phòng IT, tầng 5 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(16,11,17,0),
-  varLabel:'Thiết bị theo người',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','Laptop văn phòng 16GB')],
-  oc:[O('Chuẩn bị máy theo cấu hình vị trí','IT',null,{asset:true}),O('Cài phần mềm khối văn phòng','IT',{by:'Phạm Minh Khoa',t:'15/11/2026 14:20'})],
-  desc:'Chuẩn bị laptop văn phòng 16GB cho Phạm Thu Trang, ngày đi làm 18/11/2026. Bàn giao 11:00 ngày 18/11 tại Phòng IT.',log:[['Mai Phương','tạo ticket gửi Phạm Minh Khoa','06/11/2026 09:12'],['Phạm Minh Khoa','chấp nhận','06/11/2026 10:30'],['Phạm Minh Khoa','cập nhật: laptop đang chờ nhập kho, dự kiến 14:00 17/11','16/11/2026 16:40']]},
- {id:'TK-3989',dept:'IT',proc:'Onboarding Phạm Thu Trang',step:'Tạo tài khoản, email, nhóm quyền',to:{mode:'person'},assignee:'Phạm Minh Khoa',st:'accepted',when:'Hạn 17:00 · Thứ Ba 17/11/2026',place:'Hệ thống IT',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(17,11,17,0),
-  varLabel:'Nhóm quyền theo vị trí',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','Email, HRM (tuyển dụng), Office 365')],
-  oc:[O('Tạo email công ty','IT',{by:'Phạm Minh Khoa',t:'16/11/2026 10:05'}),O('Tạo tài khoản HRM, VPN','IT'),O('Gán nhóm quyền theo vị trí','IT')],
-  desc:'Tạo email, tài khoản HRM, VPN và nhóm quyền theo vị trí "Chuyên viên tuyển dụng". Quyền ngoài nhóm cần quản lý đề nghị.',log:[['Phạm Minh Khoa','chấp nhận','06/11/2026 10:31']]},
- {id:'TK-3990',dept:'IT',proc:'Onboarding Phạm Thu Trang',step:'Bàn giao thiết bị, hướng dẫn bảo mật',to:{mode:'dept'},assignee:'Đinh Công Sơn',st:'deptAssigned',when:'11:00–11:30 · Thứ Tư 18/11/2026',place:'Phòng IT, tầng 5 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,30),
-  varLabel:'Thiết bị theo người',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','Laptop văn phòng 16GB')],
-  oc:[O('Bàn giao máy, ký biên bản','IT',null,{asset:true}),O('Nhận máy, đổi mật khẩu lần đầu',NH)],desc:'Bàn giao laptop ngày đầu, hướng dẫn chính sách bảo mật.',log:[['Phạm Minh Khoa','phân công Đinh Công Sơn','06/11/2026 11:00']]},
- {id:'TK-3995',dept:'Hành chính',proc:'Onboarding Phạm Thu Trang',step:'Cấp đồng phục',to:{mode:'person'},assignee:'Nguyễn Thị Hoa',st:'accepted',when:'Hạn 11:00 · Thứ Tư 18/11/2026',place:'Hành chính, tầng 1 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,0),
-  varLabel:'Size đồng phục',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','Áo size M · 2 chiếc')],oc:[O('Chuẩn bị đồng phục đúng size','Hành chính'),O('Nhận đồng phục',NH)],desc:'Cấp 2 áo đồng phục size M ngày đầu.',log:[['Nguyễn Thị Hoa','chấp nhận','06/11/2026 14:00']]},
- {id:'TK-3996',dept:'Hành chính',proc:'Onboarding Phạm Thu Trang',step:'Làm thẻ nhân viên, thẻ ra vào',to:{mode:'person'},assignee:'Nguyễn Thị Hoa',st:'done',when:'Hạn 17:00 · Thứ Ba 17/11/2026',place:'Hành chính, tầng 1 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(17,11,17,0),
-  varLabel:'',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','')],oc:[O('In thẻ nhân viên, kích hoạt thẻ ra vào','Hành chính',{by:'Nguyễn Thị Hoa',t:'16/11/2026 10:12'})],desc:'Làm thẻ nhân viên, thẻ ra vào toà A.',log:[['Nguyễn Thị Hoa','hoàn thành · mã thẻ NV-2026-1118','16/11/2026 10:12']]},
- {id:'TK-3971',dept:'Hành chính',proc:'Onboarding Đặng Quốc Huy',step:'Chuẩn bị hậu cần: thẻ, vé xe, đồng phục, chỗ ngồi',to:{mode:'dept'},assignee:'Lương Văn Tú',st:'deptAssigned',when:'Hạn 17:00 · Thứ Hai 16/11/2026',place:'Hành chính, tầng 1 Toà A',from:'Mai Phương (HR)',created:'05/11/2026 15:00',acceptDue:DT(6,11,17,0),due:DT(16,11,17,0),
-  varLabel:'Hậu cần theo người',people:[PP('Đặng Quốc Huy','Kế toán thuế','Kế toán','Ô tô 30H-555.12 · áo size L · bàn số 12 tầng 4')],oc:[O('In thẻ nhân viên','Hành chính'),O('Đăng ký vé xe tháng','Hành chính',{by:'Lương Văn Tú',t:'13/11/2026 09:00'}),O('Chuẩn bị đồng phục đúng size','Hành chính',{by:'Lương Văn Tú',t:'13/11/2026 09:10'}),O('Xếp chỗ ngồi','Hành chính',{by:'Lương Văn Tú',t:'12/11/2026 16:00'})],desc:'Chuẩn bị hậu cần cho Đặng Quốc Huy, ngày đi làm 18/11/2026.',log:[['Nguyễn Thị Hoa','phân công Lương Văn Tú','05/11/2026 16:00']]},
- {id:'TK-4097',dept:'C&B',proc:DOT,step:'Ký hợp đồng thử việc, cam kết bảo mật',to:{mode:'person'},assignee:'Lê Thanh Mai',st:'declined',reason:'Nghỉ phép ngày 01/12/2026',when:'13:30–14:00 · Thứ Ba 01/12/2026',place:'Phòng Nhân sự, tầng 4 Toà A',from:'Mai Phương (HR)',created:'16/11/2026 09:30',acceptDue:DT(17,11,17,0),due:DT(1,12,14,0),
-  varLabel:'',people:[PP('Nguyễn Hoàng Nam','Kỹ sư phần mềm','Phát triển phần mềm',''),PP('Hồ Ngọc Ánh','Kỹ sư kiểm thử','Kiểm thử',''),PP('Bùi Đức Mạnh','Kỹ sư DevOps','Hạ tầng','')],oc:[O('Ký hợp đồng thử việc','C&B'),O('Ký cam kết bảo mật',NH)],desc:'Ký hợp đồng thử việc, cam kết bảo mật cho 3 người mới đợt 01/12.',log:[['Lê Thanh Mai','từ chối: nghỉ phép ngày 01/12/2026','16/11/2026 11:00']]},
- {id:'TK-4111',dept:'C&B',proc:'Onboarding Đặng Quốc Huy',step:'Ký hợp đồng thử việc',to:{mode:'person'},st:'pending',when:'13:30–14:00 · Thứ Tư 18/11/2026',place:'Phòng Nhân sự, tầng 4 Toà A',from:'Mai Phương (HR)',created:'17/11/2026 09:40',acceptDue:DT(17,11,17,0),due:DT(18,11,14,0),
-  varLabel:'',people:[PP('Đặng Quốc Huy','Kế toán thuế','Kế toán','')],oc:[O('Ký hợp đồng thử việc','C&B'),O('Đưa vào kỳ công, kỳ lương','C&B')],desc:'Hoàng Mỹ Linh bận đột xuất. Nhờ chị ký hợp đồng thử việc với Đặng Quốc Huy lúc 13:30 ngày 18/11.',log:[['Mai Phương','tạo ticket gửi Lê Thanh Mai','17/11/2026 09:40']]},
- {id:'TK-3992',dept:'C&B',proc:'Onboarding Phạm Thu Trang',step:'Ký hợp đồng thử việc, cam kết bảo mật',to:{mode:'person'},assignee:'Lê Thanh Mai',st:'accepted',when:'13:30–14:00 · Thứ Tư 18/11/2026',place:'Phòng Nhân sự, tầng 4 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,14,0),
-  varLabel:'',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự','')],oc:[O('Soạn hợp đồng thử việc','C&B',{by:'Lê Thanh Mai',t:'14/11/2026 15:00'}),O('Ký hợp đồng với người mới','C&B'),O('Ký cam kết bảo mật',NH)],desc:'Ký hợp đồng thử việc và cam kết bảo mật ngày đầu.',log:[['Lê Thanh Mai','chấp nhận','06/11/2026 13:00']]},
- {id:'TK-4093',dept:'L&D',proc:DOT,step:'Định hướng hội nhập',to:{mode:'person'},st:'pending',when:'09:00–11:00 · Thứ Ba 01/12/2026',place:'Phòng Sen, tầng 3 Toà A',from:'Mai Phương (HR)',created:'16/11/2026 10:05',acceptDue:DT(18,11,17,0),due:DT(1,12,11,0),
-  varLabel:'',people:[PP('Nguyễn Hoàng Nam','Kỹ sư phần mềm','Phát triển phần mềm',''),PP('Hồ Ngọc Ánh','Kỹ sư kiểm thử','Kiểm thử',''),PP('Bùi Đức Mạnh','Kỹ sư DevOps','Hạ tầng','')],oc:[O('Tổ chức buổi định hướng','L&D'),O('Tham gia đủ buổi định hướng',NH)],
-  desc:'Onboarding đợt 01/12/2026 · 3 người mới\nChặng: Định hướng hội nhập\nThời gian: 09:00–11:00 ngày 01/12/2026\nĐịa điểm: Phòng Sen, tầng 3 Toà A\n\nĐề nghị phụ trách "Định hướng hội nhập"; chuẩn bị nội dung và phòng trước giờ bắt đầu. Slide 2025 còn sơ đồ tổ chức cũ, cần cập nhật.\n\nVui lòng chấp nhận hoặc từ chối trước 17:00 18/11/2026.',log:[['Mai Phương','tạo ticket gửi Trần Quốc Việt','16/11/2026 10:05']]},
- {id:'TK-3984',dept:'L&D',proc:'Onboarding Phạm Thu Trang',step:'Buổi định hướng hội nhập',to:{mode:'person'},assignee:'Trần Quốc Việt',st:'accepted',when:'09:00–11:00 · Thứ Tư 18/11/2026',place:'Phòng Sen, tầng 3 Toà A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,0),
-  varLabel:'',people:[PP('Phạm Thu Trang','Chuyên viên tuyển dụng','Nhân sự',''),PP('Đặng Quốc Huy','Kế toán thuế','Kế toán','')],oc:[O('Tổ chức buổi định hướng','L&D'),O('Điểm danh, gán bài thu hoạch','L&D'),O('Tham gia đủ buổi',NH)],desc:'Buổi định hướng ngày 18/11 cho 2 người mới.',log:[['Trần Quốc Việt','chấp nhận','06/11/2026 15:20']]}];
-const ST={sent:['pending','clock','Chờ phân công'],pending:['pending','clock','Chờ bạn chấp nhận'],accepted:['in-progress','sync','Đã nhận'],deptAssigned:['in-progress','sync','Đã phân công'],declined:['rejected','x','Đã từ chối'],done:['done','check','Hoàn thành']};
+ {id:'TK-4102',dept:'IT',proc:DOT,step:'Receive devices, change the first password',to:{mode:'dept'},st:'sent',when:'11:00–11:30 · Tuesday 01/12/2026',place:'IT department, floor 5, Building A',from:'Mai Phương (HR)',created:'17/11/2026 10:05',acceptDue:DT(18,11,17,0),due:DT(1,12,11,30),
+  varLabel:'Devices per person',people:[PP('Nguyễn Hoàng Nam','Software engineer','Software Development','Engineering laptop 32GB, monitor 27"'),PP('Hồ Ngọc Ánh','Test engineer','Quality Assurance','Laptop 16GB, Android test phone'),PP('Bùi Đức Mạnh','DevOps engineer','Infrastructure','Engineering laptop 32GB, YubiKey')],
+  oc:[O('Hand over the computer, sign the handover minutes','IT',null,{asset:true}),O('Receive the computer and sign in',NH),O('Turn on two-factor authentication',NH)],
+  desc:'Onboarding batch 01/12/2026 · 3 new hires\nStep: Receive devices, change the first password\nTime: 11:00–11:30 on 01/12/2026\nLocation: IT department, floor 5, Building A\n\nPlease hand over devices according to each person’s configuration (table below), and guide them through the first password change and two-factor authentication.\n\nPlease accept or assign before 17:00 18/11/2026.',log:[['Mai Phương','created the ticket for the IT department','17/11/2026 10:05']]},
+ {id:'TK-3988',dept:'IT',proc:'Onboarding of Phạm Thu Trang',step:'Prepare the laptop for the position',to:{mode:'person'},assignee:'Phạm Minh Khoa',st:'accepted',when:'Due 17:00 · Monday 16/11/2026',place:'IT department, floor 5, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(16,11,17,0),
+  varLabel:'Devices per person',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','Office laptop 16GB')],
+  oc:[O('Prepare the computer for the position','IT',null,{asset:true}),O('Install the Office Division software','IT',{by:'Phạm Minh Khoa',t:'15/11/2026 14:20'})],
+  desc:'Prepare a 16GB office laptop for Phạm Thu Trang, start date 18/11/2026. Handover at 11:00 on 18/11 in the IT department.',log:[['Mai Phương','created the ticket for Phạm Minh Khoa','06/11/2026 09:12'],['Phạm Minh Khoa','accepted','06/11/2026 10:30'],['Phạm Minh Khoa','update: the laptop is waiting for stock, expected 14:00 17/11','16/11/2026 16:40']]},
+ {id:'TK-3989',dept:'IT',proc:'Onboarding of Phạm Thu Trang',step:'Create accounts, email, permission groups',to:{mode:'person'},assignee:'Phạm Minh Khoa',st:'accepted',when:'Due 17:00 · Tuesday 17/11/2026',place:'IT systems',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(17,11,17,0),
+  varLabel:'Permission group by position',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','Email, HRM (recruitment), Office 365')],
+  oc:[O('Create the company email','IT',{by:'Phạm Minh Khoa',t:'16/11/2026 10:05'}),O('Create HRM and VPN accounts','IT'),O('Assign the permission group by position','IT')],
+  desc:'Create the email, HRM and VPN accounts, and permission group for the position "Recruitment specialist". Permissions outside the group must be requested by the manager.',log:[['Phạm Minh Khoa','accepted','06/11/2026 10:31']]},
+ {id:'TK-3990',dept:'IT',proc:'Onboarding of Phạm Thu Trang',step:'Hand over devices, explain security rules',to:{mode:'dept'},assignee:'Đinh Công Sơn',st:'deptAssigned',when:'11:00–11:30 · Wednesday 18/11/2026',place:'IT department, floor 5, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,30),
+  varLabel:'Devices per person',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','Office laptop 16GB')],
+  oc:[O('Hand over the computer, sign the minutes','IT',null,{asset:true}),O('Receive your laptop, change the first password',NH)],desc:'Hand over the laptop on the first day, explain the security policy.',log:[['Phạm Minh Khoa','assigned Đinh Công Sơn','06/11/2026 11:00']]},
+ {id:'TK-3995',dept:'Administration',proc:'Onboarding of Phạm Thu Trang',step:'Issue the uniform',to:{mode:'person'},assignee:'Nguyễn Thị Hoa',st:'accepted',when:'Due 11:00 · Wednesday 18/11/2026',place:'Administration, floor 1, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,0),
+  varLabel:'Uniform size',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','Shirt size M · 2 pieces')],oc:[O('Prepare the uniform in the right size','Administration'),O('Receive your uniform',NH)],desc:'Issue 2 uniform shirts, size M, on the first day.',log:[['Nguyễn Thị Hoa','accepted','06/11/2026 14:00']]},
+ {id:'TK-3996',dept:'Administration',proc:'Onboarding of Phạm Thu Trang',step:'Make the employee and access card',to:{mode:'person'},assignee:'Nguyễn Thị Hoa',st:'done',when:'Due 17:00 · Tuesday 17/11/2026',place:'Administration, floor 1, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(17,11,17,0),
+  varLabel:'',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','')],oc:[O('Print the employee card, activate the access card','Administration',{by:'Nguyễn Thị Hoa',t:'16/11/2026 10:12'})],desc:'Make the employee card and access card for Building A.',log:[['Nguyễn Thị Hoa','completed · card code NV-2026-1118','16/11/2026 10:12']]},
+ {id:'TK-3971',dept:'Administration',proc:'Onboarding of Đặng Quốc Huy',step:'Prepare logistics: card, parking ticket, uniform, seat',to:{mode:'dept'},assignee:'Lương Văn Tú',st:'deptAssigned',when:'Due 17:00 · Monday 16/11/2026',place:'Administration, floor 1, Building A',from:'Mai Phương (HR)',created:'05/11/2026 15:00',acceptDue:DT(6,11,17,0),due:DT(16,11,17,0),
+  varLabel:'Logistics per person',people:[PP('Đặng Quốc Huy','Tax accountant','Accounting','Car 30H-555.12 · shirt size L · desk 12, floor 4')],oc:[O('Print the employee card','Administration'),O('Register the monthly parking ticket','Administration',{by:'Lương Văn Tú',t:'13/11/2026 09:00'}),O('Prepare the uniform in the right size','Administration',{by:'Lương Văn Tú',t:'13/11/2026 09:10'}),O('Arrange the seat','Administration',{by:'Lương Văn Tú',t:'12/11/2026 16:00'})],desc:'Prepare logistics for Đặng Quốc Huy, start date 18/11/2026.',log:[['Nguyễn Thị Hoa','assigned Lương Văn Tú','05/11/2026 16:00']]},
+ {id:'TK-4097',dept:'C&B',proc:DOT,step:'Sign the probation contract and confidentiality commitment',to:{mode:'person'},assignee:'Lê Thanh Mai',st:'declined',reason:'On leave on 01/12/2026',when:'13:30–14:00 · Tuesday 01/12/2026',place:'Human Resources, floor 4, Building A',from:'Mai Phương (HR)',created:'16/11/2026 09:30',acceptDue:DT(17,11,17,0),due:DT(1,12,14,0),
+  varLabel:'',people:[PP('Nguyễn Hoàng Nam','Software engineer','Software Development',''),PP('Hồ Ngọc Ánh','Test engineer','Quality Assurance',''),PP('Bùi Đức Mạnh','DevOps engineer','Infrastructure','')],oc:[O('Sign the probation contract','C&B'),O('Sign the confidentiality commitment',NH)],desc:'Sign the probation contract and confidentiality commitment for 3 new hires in the 01/12 batch.',log:[['Lê Thanh Mai','declined: on leave on 01/12/2026','16/11/2026 11:00']]},
+ {id:'TK-4111',dept:'C&B',proc:'Onboarding of Đặng Quốc Huy',step:'Sign the probation contract',to:{mode:'person'},st:'pending',when:'13:30–14:00 · Wednesday 18/11/2026',place:'Human Resources, floor 4, Building A',from:'Mai Phương (HR)',created:'17/11/2026 09:40',acceptDue:DT(17,11,17,0),due:DT(18,11,14,0),
+  varLabel:'',people:[PP('Đặng Quốc Huy','Tax accountant','Accounting','')],oc:[O('Sign the probation contract','C&B'),O('Add to the attendance and payroll periods','C&B')],desc:'Hoàng Mỹ Linh is unexpectedly busy. Please sign the probation contract with Đặng Quốc Huy at 13:30 on 18/11.',log:[['Mai Phương','created the ticket for Lê Thanh Mai','17/11/2026 09:40']]},
+ {id:'TK-3992',dept:'C&B',proc:'Onboarding of Phạm Thu Trang',step:'Sign the probation contract and confidentiality commitment',to:{mode:'person'},assignee:'Lê Thanh Mai',st:'accepted',when:'13:30–14:00 · Wednesday 18/11/2026',place:'Human Resources, floor 4, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,14,0),
+  varLabel:'',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources','')],oc:[O('Draft the probation contract','C&B',{by:'Lê Thanh Mai',t:'14/11/2026 15:00'}),O('Sign the contract with the new hire','C&B'),O('Sign the confidentiality commitment',NH)],desc:'Sign the probation contract and confidentiality commitment on the first day.',log:[['Lê Thanh Mai','accepted','06/11/2026 13:00']]},
+ {id:'TK-4093',dept:'L&D',proc:DOT,step:'Orientation session',to:{mode:'person'},st:'pending',when:'09:00–11:00 · Tuesday 01/12/2026',place:'Sen Room, floor 3, Building A',from:'Mai Phương (HR)',created:'16/11/2026 10:05',acceptDue:DT(18,11,17,0),due:DT(1,12,11,0),
+  varLabel:'',people:[PP('Nguyễn Hoàng Nam','Software engineer','Software Development',''),PP('Hồ Ngọc Ánh','Test engineer','Quality Assurance',''),PP('Bùi Đức Mạnh','DevOps engineer','Infrastructure','')],oc:[O('Run the orientation session','L&D'),O('Attend the full orientation session',NH)],
+  desc:'Onboarding batch 01/12/2026 · 3 new hires\nStep: Orientation session\nTime: 09:00–11:00 on 01/12/2026\nLocation: Sen Room, floor 3, Building A\n\nPlease take charge of "Orientation session"; prepare the content and the room before it starts. The 2025 slides still have the old organization chart and need an update.\n\nPlease accept or decline before 17:00 18/11/2026.',log:[['Mai Phương','created the ticket for Trần Quốc Việt','16/11/2026 10:05']]},
+ {id:'TK-3984',dept:'L&D',proc:'Onboarding of Phạm Thu Trang',step:'Orientation session',to:{mode:'person'},assignee:'Trần Quốc Việt',st:'accepted',when:'09:00–11:00 · Wednesday 18/11/2026',place:'Sen Room, floor 3, Building A',from:'Mai Phương (HR)',created:'06/11/2026 09:12',acceptDue:DT(7,11,17,0),due:DT(18,11,11,0),
+  varLabel:'',people:[PP('Phạm Thu Trang','Recruitment specialist','Human Resources',''),PP('Đặng Quốc Huy','Tax accountant','Accounting','')],oc:[O('Run the orientation session','L&D'),O('Take attendance, assign the quiz','L&D'),O('Attend the full session',NH)],desc:'Orientation session on 18/11 for 2 new hires.',log:[['Trần Quốc Việt','accepted','06/11/2026 15:20']]}];
+const ST={sent:['pending','clock','Waiting for assignment'],pending:['pending','clock','Waiting for your acceptance'],accepted:['in-progress','sync','Accepted'],deptAssigned:['in-progress','sync','Assigned'],declined:['rejected','x','Declined'],done:['done','check','Completed']};
 const myOc=(t,o)=>o.who===ME().dept||o.who===ME().name;
 function tStat(t){if(t.st==='declined')return {k:'closed',txt:''};if(t.st==='done')return {k:'done'};
- const waiting=['sent','pending'].includes(t.st);const due=waiting?t.acceptDue:t.due;const ms=due-CLOCK;const lab=waiting?'chấp nhận':'';
- if(ms<0)return {k:'late',txt:`Quá hạn ${lab} · trễ ${durTxt(ms)}`.replace('  ',' '),due};
- const timed=!/^Hạn/.test(t.when)&&!waiting;const soon=timed?ms<=2*36e5:ms<=30*36e5;
- return {k:soon?'soon':'ok',txt:`${soon?'Sắp đến hạn':'Đúng hạn'}${lab?' '+lab:''} · còn ${durTxt(ms)}`,due}}
+ const waiting=['sent','pending'].includes(t.st);const due=waiting?t.acceptDue:t.due;const ms=due-CLOCK;const lab=waiting?'accepted':'';
+ if(ms<0)return {k:'late',txt:`Overdue ${lab} · late by ${durTxt(ms)}`.replace('  ',' '),due};
+ const timed=!/^Due/.test(t.when)&&!waiting;const soon=timed?ms<=2*36e5:ms<=30*36e5;
+ return {k:soon?'soon':'ok',txt:`${soon?'Due soon':'On time'}${lab?' '+lab:''} · left: ${durTxt(ms)}`,due}}
 const tBadge=s=>s.k==='late'?badge('overdue','warn',s.txt):s.k==='soon'?badge('pending','clock',s.txt):s.k==='ok'?badge('draft','cal',s.txt):'';
 const bucket=t=>['sent','pending'].includes(t.st)?'need':['accepted','deptAssigned'].includes(t.st)?'doing':'done';
 let box='mine',filt='need',sel=null;
 const inBox=t=>t.dept===ME().dept&&(box==='dept'?true:(t.assignee===ME().name||(t.st==='pending')||(t.st==='sent'&&ME().lead)));
 
-function render(){const R=ME();$('#avatar').textContent=R.ini;$('#pTitle').textContent='Hộp ticket onboarding';
- $('#pDesc').textContent=`${R.name} · ${R.title}. Ticket thực hiện từ các process onboarding: nhận hoặc từ chối, phân công trong phòng, đánh done kết quả cần đạt. Hạn và trạng thái do hệ thống tính.`;
- $('#boxTabs').innerHTML=[['mine','Của tôi'],...(R.lead?[['dept','Của phòng '+R.dept]]:[])].map(([k,l])=>`<button role="tab" aria-selected="${k===box}" data-box="${k}">${l}</button>`).join('');
+function render(){const R=ME();$('#avatar').textContent=R.ini;$('#pTitle').textContent='Onboarding ticket inbox';
+ $('#pDesc').textContent=`${R.name} · ${R.title}. Execution tickets from onboarding processes: accept or decline, assign within the department, mark expected results as done. The system calculates due dates and statuses.`;
+ $('#boxTabs').innerHTML=[['mine','Mine'],...(R.lead?[['dept','Department '+R.dept]]:[])].map(([k,l])=>`<button role="tab" aria-selected="${k===box}" data-box="${k}">${l}</button>`).join('');
  $$('#boxTabs [data-box]').forEach(b=>b.onclick=()=>{box=b.dataset.box;sel=null;render()});
  const L=TK.filter(inBox);const cnt=k=>L.filter(t=>bucket(t)===k).length;
- $('#fSeg').innerHTML=[['need','Cần phản hồi'],['doing','Đang làm'],['done','Đã xong']].map(([k,l])=>`<button aria-pressed="${k===filt}" data-f="${k}">${l} · ${cnt(k)}</button>`).join('');
+ $('#fSeg').innerHTML=[['need','Needs response'],['doing','In progress'],['done','Done']].map(([k,l])=>`<button aria-pressed="${k===filt}" data-f="${k}">${l} · ${cnt(k)}</button>`).join('');
  $$('#fSeg [data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;sel=null;render()});
  const late=L.filter(t=>tStat(t).k==='late'),soon=L.filter(t=>tStat(t).k==='soon');
- $('#topAi').innerHTML=late.length||soon.length?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · cần xử lý trước</div><div class="hrm-ai__body">${late.length?`<b>${late.length} ticket quá hạn</b>: ${late.map(t=>esc(t.step)+' ('+esc(t.proc.replace('Onboarding ',''))+')').join('; ')}. `:''}${soon.length?`${soon.length} ticket sắp đến hạn: ${soon.map(t=>esc(t.step)).join('; ')}.`:''}</div><div class="hrm-ai__meta">Hạn do hệ thống tính từ kế hoạch onboarding. AI chỉ tóm tắt.</div></div>`:'';
+ $('#topAi').innerHTML=late.length||soon.length?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion · handle first</div><div class="hrm-ai__body">${late.length?`<b>${late.length} overdue tickets</b>: ${late.map(t=>esc(t.step)+' ('+esc(t.proc.replace(/^Onboarding (of )?/,''))+')').join('; ')}. `:''}${soon.length?`${soon.length} tickets due soon: ${soon.map(t=>esc(t.step)).join('; ')}.`:''}</div><div class="hrm-ai__meta">The system calculates due dates from the onboarding plan. AI only summarizes.</div></div>`:'';
  const S=L.filter(t=>bucket(t)===filt).sort((a,b)=>({late:0,soon:1,ok:2,done:3,closed:4})[tStat(a).k]-({late:0,soon:1,ok:2,done:3,closed:4})[tStat(b).k]);
  if(!sel||!S.find(t=>t.id===sel))sel=S[0]?S[0].id:null;
- $('#tlist').innerHTML=S.map(t=>{const s=ST[t.st];const ts=tStat(t);return `<button class="tcard" data-id="${t.id}" aria-current="${t.id===sel}"><span class="s">${t.id} · ${esc(t.proc)}</span><span class="t">${esc(t.step)}</span><span class="s">${esc(t.when)}${t.assignee&&box==='dept'?' · '+esc(t.assignee):''}</span><span class="row" style="gap:6px">${badge(s[0],s[1],s[2]+(t.st==='deptAssigned'?' · '+t.assignee:''))}${tBadge(ts)}</span></button>`}).join('')||`<div class="hrm-card hrm-empty">${ic('inbox',false)}<div class="hrm-subtitle2">Không có ticket</div><div class="hrm-muted">Không có ticket ở mục này.</div></div>`;
+ $('#tlist').innerHTML=S.map(t=>{const s=ST[t.st];const ts=tStat(t);return `<button class="tcard" data-id="${t.id}" aria-current="${t.id===sel}"><span class="s">${t.id} · ${esc(t.proc)}</span><span class="t">${esc(t.step)}</span><span class="s">${esc(t.when)}${t.assignee&&box==='dept'?' · '+esc(t.assignee):''}</span><span class="row" style="gap:6px">${badge(s[0],s[1],s[2]+(t.st==='deptAssigned'?' · '+t.assignee:''))}${tBadge(ts)}</span></button>`}).join('')||`<div class="hrm-card hrm-empty">${ic('inbox',false)}<div class="hrm-subtitle2">No tickets</div><div class="hrm-muted">There are no tickets in this section.</div></div>`;
  $$('#tlist [data-id]').forEach(b=>b.onclick=()=>{sel=b.dataset.id;render()});
  renderDetail()}
-function renderDetail(){const t=TK.find(x=>x.id===sel);const d=$('#detail');if(!t){d.innerHTML=`<div class="hrm-empty">${ic('ticket',false)}<div class="hrm-muted">Chọn một ticket để xem chi tiết.</div></div>`;return}
+function renderDetail(){const t=TK.find(x=>x.id===sel);const d=$('#detail');if(!t){d.innerHTML=`<div class="hrm-empty">${ic('ticket',false)}<div class="hrm-muted">Select a ticket to see its details.</div></div>`;return}
  const s=ST[t.st],ts=tStat(t),R=ME();const mine=t.assignee===R.name;const ocD=t.oc.filter(o=>o.done).length;
  const myOpen=t.oc.filter(o=>myOc(t,o)&&!o.done);
  const groups={};t.people.forEach(p=>(groups[p.val]=(groups[p.val]||0)+1));
  let acts='';
- if(t.st==='pending')acts=`<button class="hrm-btn hrm-btn--primary" data-a="accept">${ic('check')}Chấp nhận</button><button class="hrm-btn" data-a="decline">${ic('x')}Từ chối</button>`;
- else if(t.st==='sent'&&R.lead)acts=`<label class="hrm-sr" for="asg">Phân công cho</label><select class="hrm-input" id="asg" style="width:auto">${R.members.map(m=>`<option>${m}</option>`).join('')}</select><button class="hrm-btn hrm-btn--primary" data-a="assign">${ic('people')}Phân công</button>`;
- else if(['accepted','deptAssigned'].includes(t.st)&&(mine||R.lead))acts=`<button class="hrm-btn" data-a="update">${ic('sync')}Cập nhật tiến độ</button><button class="hrm-btn hrm-btn--primary" data-a="finish" ${myOpen.length?'disabled title="Đánh done các kết quả của bạn trước"':''}>${ic('check')}Hoàn thành ticket</button>`;
+ if(t.st==='pending')acts=`<button class="hrm-btn hrm-btn--primary" data-a="accept">${ic('check')}Accept</button><button class="hrm-btn" data-a="decline">${ic('x')}Decline</button>`;
+ else if(t.st==='sent'&&R.lead)acts=`<label class="hrm-sr" for="asg">Assign to</label><select class="hrm-input" id="asg" style="width:auto">${R.members.map(m=>`<option>${m}</option>`).join('')}</select><button class="hrm-btn hrm-btn--primary" data-a="assign">${ic('people')}Assign</button>`;
+ else if(['accepted','deptAssigned'].includes(t.st)&&(mine||R.lead))acts=`<button class="hrm-btn" data-a="update">${ic('sync')}Update progress</button><button class="hrm-btn hrm-btn--primary" data-a="finish" ${myOpen.length?'disabled title="Mark your results as done first"':''}>${ic('check')}Complete ticket</button>`;
  d.innerHTML=`<div><div class="hrm-caption">${t.id} · ${esc(t.proc)}</div><h2 class="hrm-subtitle1" style="margin:2px 0 6px">${esc(t.step)}</h2><div class="row">${badge(s[0],s[1],s[2]+(t.st==='deptAssigned'?' · '+t.assignee:''))}${tBadge(ts)}</div></div>
-  ${t.st==='declined'?`<div class="hrm-msg hrm-msg--warning">${ic('warn',false)}<div>Bạn đã từ chối: ${esc(t.reason)}. HR đang chỉ định người khác.</div></div>`:''}
-  <dl class="kv"><dt>Thời gian</dt><dd>${esc(t.when)}</dd><dt>Địa điểm</dt><dd>${esc(t.place)}</dd><dt>Gửi bởi</dt><dd>${esc(t.from)} · ${t.created}</dd><dt>${['sent','pending'].includes(t.st)?'Hạn chấp nhận':'Hạn hoàn thành'}</dt><dd>${fmtDT(['sent','pending'].includes(t.st)?t.acceptDue:t.due)}${ts.k==='late'?' · <span class="late-tx">quá hạn</span>':ts.k==='soon'?' · <span class="soon-tx">sắp đến hạn</span>':''}</dd><dt>Người mới</dt><dd>${t.people.length} người</dd></dl>
+  ${t.st==='declined'?`<div class="hrm-msg hrm-msg--warning">${ic('warn',false)}<div>You declined: ${esc(t.reason)}. HR is assigning someone else.</div></div>`:''}
+  <dl class="kv"><dt>Time</dt><dd>${esc(t.when)}</dd><dt>Location</dt><dd>${esc(t.place)}</dd><dt>Sent by</dt><dd>${esc(t.from)} · ${t.created}</dd><dt>${['sent','pending'].includes(t.st)?'Accept by':'Complete by'}</dt><dd>${fmtDT(['sent','pending'].includes(t.st)?t.acceptDue:t.due)}${ts.k==='late'?' · <span class="late-tx">overdue</span>':ts.k==='soon'?' · <span class="soon-tx">due soon</span>':''}</dd><dt>New hire</dt><dd>${t.people.length} people</dd></dl>
   ${acts?`<div class="row">${acts}</div>`:''}
-  ${t.varLabel?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · tóm tắt yêu cầu theo người</div><div class="hrm-ai__body">${Object.entries(groups).map(([v,n])=>`${n} người: ${esc(v)}`).join('; ')}. Hạn ${fmtDT(t.due)}.</div></div>`:''}
-  <div class="stack-sm"><div class="sec">Mô tả từ HR</div><div class="desc">${esc(t.desc)}</div></div>
-  ${t.varLabel?`<div class="stack-sm"><div class="sec">${esc(t.varLabel)}</div><div class="hrm-table-wrap"><table class="hrm-table" aria-label="${esc(t.varLabel)}"><thead><tr><th>Người mới</th><th>Chức danh · phòng</th><th>Yêu cầu</th></tr></thead><tbody>${t.people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.title)} · ${esc(p.dept)}</td><td>${esc(p.val)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
-  <div class="stack-sm"><div class="row"><div class="sec grow">Kết quả cần đạt · ${ocD}/${t.oc.length}</div><span class="hrm-caption">Bên được giao, HR hoặc người mới đánh done; hệ thống ghi ai, lúc nào</span></div>
+  ${t.varLabel?`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion · request summary per person</div><div class="hrm-ai__body">${Object.entries(groups).map(([v,n])=>`${n} people: ${esc(v)}`).join('; ')}. Due ${fmtDT(t.due)}.</div></div>`:''}
+  <div class="stack-sm"><div class="sec">Description from HR</div><div class="desc">${esc(t.desc)}</div></div>
+  ${t.varLabel?`<div class="stack-sm"><div class="sec">${esc(t.varLabel)}</div><div class="hrm-table-wrap"><table class="hrm-table" aria-label="${esc(t.varLabel)}"><thead><tr><th>New hire</th><th>Job title · department</th><th>Request</th></tr></thead><tbody>${t.people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.title)} · ${esc(p.dept)}</td><td>${esc(p.val)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="stack-sm"><div class="row"><div class="sec grow">Expected results · ${ocD}/${t.oc.length}</div><span class="hrm-caption">The assignee, HR, or the new hire marks them as done; the system records who and when</span></div>
    <div>${t.oc.map((o,i)=>{const can=myOc(t,o)&&!o.done&&['accepted','deptAssigned'].includes(t.st)&&(mine||R.lead);
-    return `<div class="oc ${o.done?'done':''}"><span class="mk">${ic(o.done?'check':'dot')}</span><div><div class="tx">${esc(o.txt)}</div><div class="hrm-caption">${o.done?`Xong · ${esc(o.done.by)} · ${o.done.t}${o.done.res?' · '+esc(o.done.res):''}`:o.who===NH?'Người mới tự xác nhận trên cổng':ts.k==='late'?'<span class="late-tx">Chưa xong · quá hạn</span>':'Chưa xong'}</div></div>
+    return `<div class="oc ${o.done?'done':''}"><span class="mk">${ic(o.done?'check':'dot')}</span><div><div class="tx">${esc(o.txt)}</div><div class="hrm-caption">${o.done?`Done · ${esc(o.done.by)} · ${o.done.t}${o.done.res?' · '+esc(o.done.res):''}`:o.who===NH?'The new hire confirms on the portal':ts.k==='late'?'<span class="late-tx">Not done · overdue</span>':'Not done'}</div></div>
     <div class="row"><span class="who ${o.who===NH?'nh':''}">${ic(o.who===NH?'person':'people')}${esc(o.who)}</span>${can?`<button class="hrm-btn" data-oc="${i}">${ic('check')}Done</button>`:''}</div></div>`}).join('')}</div></div>
-  <div class="stack-sm"><div class="sec">Lịch sử</div><div class="log">${t.log.map(l=>`<div><b>${esc(l[0])}</b> ${esc(l[1])} · ${l[2]}</div>`).join('')}</div></div>`;
+  <div class="stack-sm"><div class="sec">History</div><div class="log">${t.log.map(l=>`<div><b>${esc(l[0])}</b> ${esc(l[1])} · ${l[2]}</div>`).join('')}</div></div>`;
  $$('#detail [data-a]').forEach(b=>b.onclick=()=>act(t,b.dataset.a));
  $$('#detail [data-oc]').forEach(b=>b.onclick=()=>doneOc(t,+b.dataset.oc))}
 function act(t,a){const R=ME();
- if(a==='accept'){t.st='accepted';t.assignee=R.name;t.log.push([R.name,'chấp nhận',now()]);filt='doing';sel=t.id;render();toast('Đã chấp nhận. HR thấy chặng chuyển "Đã có người nhận".')}
- if(a==='decline')openModal({title:'Từ chối ticket',desc:`${t.id} · ${t.step}. HR nhận thông báo ngay để chỉ định người khác.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Lý do <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" placeholder="Ví dụ: nghỉ phép ngày 18/11"></textarea></div><div class="hrm-field"><label class="hrm-field__label" for="mAlt">Gợi ý người thay (không bắt buộc)</label><input class="hrm-input" id="mAlt"></div>`,ok:'Từ chối',validate:()=>req('#mIn','Nhập lý do từ chối.'),done:()=>{t.st='declined';t.assignee=R.name;t.reason=$('#mIn').value.trim();t.log.push([R.name,'từ chối: '+t.reason,now()]);filt='done';sel=t.id;render();toast('Đã từ chối. HR được báo.','info')}});
- if(a==='assign'){const m=$('#asg').value;t.st='deptAssigned';t.assignee=m;t.log.push([R.name,'phân công '+m,now()]);filt='doing';box=m===R.name?'mine':(R.lead?'dept':'mine');sel=t.id;render();toast(`Đã phân công ${m}. HR thấy "Đã phân công · ${m}".`)}
- if(a==='update')openModal({title:'Cập nhật tiến độ',desc:`${t.id} · ${t.step}. Cập nhật hiện cho HR và trên màn theo dõi chung.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Nội dung <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn">${t.id==='TK-3988'?'Đã nhận laptop từ kho lúc 11:50, đang cài phần mềm. Dự kiến bàn giao 08:30 sáng 18/11.':''}</textarea></div>`,ok:'Đăng cập nhật',validate:()=>req('#mIn','Nhập nội dung cập nhật.'),done:()=>{t.log.push([R.name,'cập nhật: '+$('#mIn').value.trim(),now()]);render();toast('Đã đăng cập nhật.','info')}});
- if(a==='finish'){t.st='done';t.log.push([R.name,'hoàn thành ticket',now()]);filt='done';sel=t.id;render();toast(`Đã hoàn thành ${t.id}.`)}}
+ if(a==='accept'){t.st='accepted';t.assignee=R.name;t.log.push([R.name,'accepted',now()]);filt='doing';sel=t.id;render();toast('Accepted. HR sees the step change to "Accepted".')}
+ if(a==='decline')openModal({title:'Decline ticket',desc:`${t.id} · ${t.step}. HR is notified immediately so that someone else can be assigned.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Reason <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn" placeholder="Example: on leave on 18/11"></textarea></div><div class="hrm-field"><label class="hrm-field__label" for="mAlt">Suggested replacement (optional)</label><input class="hrm-input" id="mAlt"></div>`,ok:'Decline',validate:()=>req('#mIn','Enter the reason for declining.'),done:()=>{t.st='declined';t.assignee=R.name;t.reason=$('#mIn').value.trim();t.log.push([R.name,'declined: '+t.reason,now()]);filt='done';sel=t.id;render();toast('Declined. HR has been informed.','info')}});
+ if(a==='assign'){const m=$('#asg').value;t.st='deptAssigned';t.assignee=m;t.log.push([R.name,'assigned '+m,now()]);filt='doing';box=m===R.name?'mine':(R.lead?'dept':'mine');sel=t.id;render();toast(`Assigned ${m}. HR sees "Assigned · ${m}".`)}
+ if(a==='update')openModal({title:'Update progress',desc:`${t.id} · ${t.step}. The update is shown to HR and on the shared tracking screen.`,body:`<div class="hrm-field"><label class="hrm-field__label" for="mIn">Content <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="mIn">${t.id==='TK-3988'?'Received the laptop from stock at 11:50, installing software. Handover expected at 08:30 on 18/11.':''}</textarea></div>`,ok:'Post update',validate:()=>req('#mIn','Enter the update.'),done:()=>{t.log.push([R.name,'update: '+$('#mIn').value.trim(),now()]);render();toast('Update posted.','info')}});
+ if(a==='finish'){t.st='done';t.log.push([R.name,'completed the ticket',now()]);filt='done';sel=t.id;render();toast(`Completed ${t.id}.`)}}
 function doneOc(t,i){const o=t.oc[i];const R=ME();
- const fin=res=>{o.done={by:R.name,t:now(),res};t.log.push([R.name,'đánh done: '+o.txt+(res?' · '+res:''),now()]);render();toast('Đã đánh done. HR thấy kết quả cập nhật.')};
- if(o.asset)openModal({title:'Ghi mã tài sản',desc:'Ticket cấp phát chỉ hoàn thành khi có đủ mã tài sản; kết quả ghi vào Sổ cấp phát của từng người.',body:t.people.map((p,j)=>`<div class="hrm-field"><label class="hrm-field__label" for="as${j}">${esc(p.name)} · mã tài sản <span class="hrm-field__req">*</span></label><input class="hrm-input" id="as${j}" placeholder="TS-xxxx"></div>`).join(''),ok:'Lưu và đánh done',
-  validate:()=>t.people.every((p,j)=>req('#as'+j,'Nhập mã tài sản.')),done:()=>fin(t.people.map((p,j)=>p.name.split(' ').pop()+' '+$('#as'+j).value.trim()).join(', '))});
+ const fin=res=>{o.done={by:R.name,t:now(),res};t.log.push([R.name,'marked as done: '+o.txt+(res?' · '+res:''),now()]);render();toast('Marked as done. HR sees the updated result.')};
+ if(o.asset)openModal({title:'Record asset codes',desc:'An equipment ticket can be completed only when all asset codes are entered; the result is recorded in each person’s asset ledger.',body:t.people.map((p,j)=>`<div class="hrm-field"><label class="hrm-field__label" for="as${j}">${esc(p.name)} · asset code <span class="hrm-field__req">*</span></label><input class="hrm-input" id="as${j}" placeholder="TS-xxxx"></div>`).join(''),ok:'Save and mark as done',
+  validate:()=>t.people.every((p,j)=>req('#as'+j,'Enter the asset code.')),done:()=>fin(t.people.map((p,j)=>p.name.split(' ').pop()+' '+$('#as'+j).value.trim()).join(', '))});
  else fin()}
 /* modal */
 let mCfg,mLast;

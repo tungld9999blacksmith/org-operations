@@ -1,42 +1,42 @@
-# Cấu trúc backend và quy ước API
+# Backend structure and API conventions
 
-## Mục tiêu
+## Goals
 
-Backend HRM là **modular monolith** chạy trong một tiến trình `HRM.Api` (ADR-002, ADR-015). Mỗi module nghiệp vụ là một class library, và mỗi use case là một **vertical slice**. Ba nguyên tắc:
+The HRM backend is a **modular monolith** running in one process `HRM.Api` (ADR-002, ADR-015). Each business module is a class library, and each use case is a **vertical slice**. Three principles:
 
-- **Vertical slice**: một `operationId` = một thư mục `Features/<UseCase>/` chứa command, validator, handler, endpoint.
-- **Clean architecture trong module**: quy tắc phụ thuộc đi từ ngoài vào trong. Domain không biết HTTP, EF Core hay Redis.
-- **Shared kernel tối thiểu**: `HRM.SharedKernel`, `HRM.ProcessKernel` và `HRM.Platform.Abstractions` chỉ chứa khối xây dựng chung, không chứa nghiệp vụ.
+- **Vertical slice**: one `operationId` = one folder `Features/<UseCase>/` with command, validator, handler, endpoint.
+- **Clean architecture inside a module**: dependencies point from the outside in. The domain knows nothing about HTTP, EF Core, or Redis.
+- **Minimal shared kernel**: `HRM.SharedKernel`, `HRM.ProcessKernel` and `HRM.Platform.Abstractions` contains only common building blocks, no business logic.
 
-Quyết định gốc: [ADR-018](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) và các ADR 014, 023–029. Bảng ADR đầy đủ ở [reference.md](reference.md).
+Original decisions: [ADR-018](../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md) and ADRs 014, 023–029. The full ADR table is in [reference.md](reference.md).
 
-## Cấu trúc thư mục
+## Folder structure
 
 ```text
 hrm/src/
 ├── HRM.slnx
-├── Directory.Build.props               # net10.0, nullable, InternalsVisibleTo cho test
+├── Directory.Build.props               # net10.0, nullable, InternalsVisibleTo for tests
 ├── Host/
 │   ├── HRM.Api/                        # the only executable: Program.cs, Dockerfile, appsettings
 │   ├── HRM.AppHost/                    # Aspire, development only
 │   └── HRM.ServiceDefaults/            # OpenTelemetry, health, resilience
 ├── Shared/
 │   ├── HRM.SharedKernel/               # Entity, AggregateRoot, Result, Error, ErrorCodes
-│   ├── HRM.ProcessKernel/              # engine process chung Onboarding/Offboarding (ADR-009), TimeStatus
+│   ├── HRM.ProcessKernel/              # process engine shared by Onboarding and Offboarding (ADR-009), TimeStatus
 │   └── HRM.Platform.Abstractions/      # port: IClock, ICurrentUser, IUnitOfWork, IOutbox, IDistributedLock, IEndpoint...
 ├── Platform/
 │   ├── HRM.Platform.Persistence/       # the single HrmDbContext, migrations, schema "hrm"
 │   ├── HRM.Platform.Infrastructure/    # adapters: authentication, validation pipeline, Problem Details, Redis lock
 │   └── HRM.Platform.AI/                # M.E.AI, Semantic Kernel, masking, vector store (xem ai-platform.md)
 └── Modules/
-    ├── Onboarding/                     # đã có 15 operation (sprint 2)
-    ├── Offboarding/                    # khung, chưa có slice
+    ├── Onboarding/                     # 15 operations so far (sprint 2)
+    ├── Offboarding/                    # skeleton, no slices yet
     ├── TicketManagement/, Assets/, Organization/, IdentityAccess/
     ├── Notifications/, Assistant/, TeamsIntegration/, ComplianceInspection/
-    └── (mỗi module có cùng bố cục bên dưới)
+    └── (each module has the layout below)
 ```
 
-Bố cục của một module (ví dụ `Modules/Onboarding`):
+Layout of one module (for example `Modules/Onboarding`):
 
 ```text
 Modules/Onboarding/
@@ -45,15 +45,15 @@ Modules/Onboarding/
 ├── Common/                    # OnboardingAccess (permissions), ErrorMapping, Mappers/, Responses/, Bodies/, Validation/
 ├── Infrastructure/
 │   └── Persistence/           # IEntityTypeConfiguration, ProcessRepository (implements the port)
-├── Features/<UseCase>/        # Command, Validator, Handler, Endpoint (+ Response khi riêng)
+├── Features/<UseCase>/        # Command, Validator, Handler, Endpoint (+ Response when separate)
 └── OnboardingModule.cs        # AddOnboardingModule(), MapOnboardingEndpoints()
 ```
 
-Ví dụ thực tế: [Modules/Onboarding](../../../src/Modules/Onboarding/) (15 slice, `Common/Responses/ProcessResponses.cs`, `Infrastructure/Persistence/ProcessRepository.cs`).
+Real example: [Modules/Onboarding](../../../src/Modules/Onboarding/) (15 slices, `Common/Responses/ProcessResponses.cs`, `Infrastructure/Persistence/ProcessRepository.cs`).
 
-## Trách nhiệm của từng khu vực
+## Responsibility of each area
 
-| Thư mục | Chứa gì | Không được chứa |
+| Folder | Contains | Must not contain |
 |---|---|---|
 | `Domain` | Aggregate (`OnboardingProcess`), child entities, enums, business rules, repository port (`IProcessRepository`) | EF Core, HTTP, DTO, configuration |
 | `Interfaces` | Interfaces for other modules, integration records, `OnboardingOptions` | `internal` types of Domain |
@@ -61,77 +61,77 @@ Ví dụ thực tế: [Modules/Onboarding](../../../src/Modules/Onboarding/) (15
 | `Infrastructure` | `IEntityTypeConfiguration`, repositories, adapters implementing ports | Used directly from `Features` |
 | `Features/<UseCase>` | One command/query, validator, handler, endpoint | Calls other slices |
 
-## Quy tắc phụ thuộc
+## Dependency rules
 
-| Thư mục | Được phụ thuộc |
+| Folder | May depend on |
 |---|---|
 | `Domain` | `HRM.SharedKernel`, `HRM.ProcessKernel` (Onboarding, Offboarding only) |
 | `Interfaces` | `Domain`, `HRM.SharedKernel`, `HRM.Platform.Abstractions` |
 | `Common` | `Domain`, `Interfaces` |
 | `Infrastructure` | `Domain`, `Common`, `HRM.Platform.Persistence` |
-| `Features` | `Domain`, `Common`, `Interfaces`, `HRM.Platform.Abstractions` — **không** `Infrastructure` hay `HRM.Platform.Persistence` |
+| `Features` | `Domain`, `Common`, `Interfaces`, `HRM.Platform.Abstractions` — **not** `Infrastructure` or `HRM.Platform.Persistence` |
 | Other modules | Only the `Interfaces` of this module |
 | `HRM.Api` | Only calls `Add<Module>Module()` and `Map<Module>Endpoints()` |
 
-Hiện chưa có công cụ kiểm tự động. Project `HRM.ArchitectureTests` đã có nhưng chưa có test và chưa thêm NetArchTest (xem [testing.md](testing.md)).
+There is no automatic check yet. The project `HRM.ArchitectureTests` exists but has no tests, and NetArchTest is not added (see [testing.md](testing.md)).
 
-## Luồng một request
+## Flow of one request
 
 ```text
 HTTP ──► IEndpoint.Map (Features/<UseCase>/<UseCase>Endpoint.cs)
-           │  đọc route/body, dựng Command, gọi ISender
+           │  reads route/body, builds the Command, calls ISender
            ▼
         MediatR pipeline
-           │  ValidationBehavior: chạy mọi FluentValidation, lỗi → ValidationException
+           │  ValidationBehavior: runs every FluentValidation validator, errors → ValidationException
            ▼
         Handler.Handle
-           │  kiểm quyền (ICurrentUser) → tải aggregate qua port → gọi method của aggregate
-           │  → IUnitOfWork.SaveChangesAsync → trả Result<T>
+           │  checks permissions (ICurrentUser) → loads the aggregate through the port → calls the aggregate method
+           │  → IUnitOfWork.SaveChangesAsync → returns Result<T>
            ▼
         Result.ToHttpResult()  (Common/ResultHttpExtensions.cs)
-           ├─ thành công → 200 / 201 / 204 (JSON)
-           └─ thất bại  → Problem Details (errorCode, violations/errors, traceId)
+           ├─ success → 200 / 201 / 204 (JSON)
+           └─ failure → Problem Details (errorCode, violations/errors, traceId)
 
-Ngoại lệ không bắt trong handler → HrmExceptionHandler (Platform/HRM.Platform.Infrastructure/Errors)
-   ValidationException → 400 · ConcurrencyException → 409 · BadHttpRequest → 400 · khác → 500 (không lộ chi tiết)
+Exceptions not caught in the handler → HrmExceptionHandler (Platform/HRM.Platform.Infrastructure/Errors)
+   ValidationException → 400 · ConcurrencyException → 409 · BadHttpRequest → 400 · other → 500 (no details exposed)
 ```
 
 Rules:
 
-- **Endpoint không chứa nghiệp vụ**: chỉ map HTTP → command và `Result` → HTTP.
-- **Handler không dùng EF Core, `DbContext` hay kiểu HTTP**. Handler chỉ nói chuyện với port trong `Domain/Repositories` và `IUnitOfWork`.
-- **Nghiệp vụ nằm trong aggregate**. Handler kiểm quyền, tải dữ liệu, gọi aggregate, lưu.
-- **Validation tách khỏi domain**: định dạng (độ dài, enum, email) ở FluentValidation; quy tắc trạng thái (chỉ sửa khi Nháp, D0 phải sau hôm nay) ở aggregate.
+- **Endpoints contain no business logic**: they only map HTTP → command and `Result` → HTTP.
+- **Handlers do not use EF Core, `DbContext` or HTTP types**. A handler only talks to ports in `Domain/Repositories` and `IUnitOfWork`.
+- **Business logic lives in the aggregate**. The handler checks permissions, loads data, calls the aggregate, saves.
+- **Validation is separate from the domain**: format (length, enum, email) in FluentValidation; state rules (edit only in Draft, D0 must be after today) in the aggregate.
 
-## Đặt tên
+## Naming
 
 | Type | Convention | Example |
 |---|---|---|
 | Slice | `Features/<OperationId PascalCase>/` | `Features/PublishProcess/` |
-| Request | `<OperationId>Command` hoặc `<OperationId>Query` | `PublishProcessCommand` |
+| Request | `<OperationId>Command` or `<OperationId>Query` | `PublishProcessCommand` |
 | Endpoint | `<OperationId>Endpoint : IEndpoint`, `.WithName("<operationId>")` | `PublishProcessEndpoint` |
-| Body HTTP | `<Schema>Body` trong `Common/Bodies` | `CreateProcessBody`, `PersonWriteBody` |
+| HTTP body | `<Schema>Body` in `Common/Bodies` | `CreateProcessBody`, `PersonWriteBody` |
 | Table | module prefix, snake_case | `onb_process`, `ofb_leaver` |
-| Route | `/api/v1` + path trong openapi | `/api/v1/onboarding/processes/{processId}` |
+| Route | `/api/v1` + the path in openapi | `/api/v1/onboarding/processes/{processId}` |
 
-`operationId` lấy từ [openapi.yaml](../../../onboarding/docs/api/openapi.yaml). Tên đó giữ ổn định vì frontend và tài liệu tham chiếu nó.
+`operationId` comes from [openapi.yaml](../../../onboarding/docs/api/openapi.yaml). That name stays stable because the frontend and the documents refer to it.
 
-## Định dạng dữ liệu trên API
+## Data formats in the API
 
-| Nội dung | Quy ước | Cơ chế |
+| Content | Convention | Mechanism |
 |---|---|---|
-| Enum trong JSON | Tên API `SNAKE_UPPER`: `BATCH`, `NEW_HIRE`, `DONE_ON_TIME` | `JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)` đăng ký trong `Program.cs` |
-| Enum trong DB | Tên C# `PascalCase`: `Draft`, `Running`, `Batch` | `HasConversion<string>()`; check constraint viết theo cùng tên (xem [database.md](database.md)) |
-| Ngày | `YYYY-MM-DD` (`DateOnly`) | mặc định của STJ |
-| Thời điểm | ISO 8601 UTC (`DateTimeOffset`) | lưu `timestamptz` |
-| Giờ trong ngày | chuỗi `HH:mm` | `TimeParser` (STJ không đọc `TimeOnly` kiểu `11:00`) |
-| Trạng thái thời gian | `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` | tính khi đọc bằng `TimeStatusCalculator` (ADR-006), không lưu |
+| Enum in JSON | API name `SNAKE_UPPER`: `BATCH`, `NEW_HIRE`, `DONE_ON_TIME` | `JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)` registered in `Program.cs` |
+| Enum in the DB | C# name `PascalCase`: `Draft`, `Running`, `Batch` | `HasConversion<string>()`; check constraints use the same names (see [database.md](database.md)) |
+| Date | `YYYY-MM-DD` (`DateOnly`) | STJ default |
+| Point in time | ISO 8601 UTC (`DateTimeOffset`) | stored as `timestamptz` |
+| Time of day | string `HH:mm` | `TimeParser` (STJ does not read `TimeOnly` of type `11:00`) |
+| Time status | `ON_TRACK`, `DUE_SOON`, `OVERDUE`, `DONE_ON_TIME`, `DONE_LATE` | calculated on read by `TimeStatusCalculator` (ADR-006), not stored |
 
-## Lỗi
+## Errors
 
-Mã lỗi chỉ lấy từ `ErrorCodes` (`Shared/HRM.SharedKernel/ErrorCodes.cs`), đồng bộ với `onboarding/docs/api/README.md`. Không thêm mã mới khi chưa cập nhật tài liệu.
+Error codes come only from `ErrorCodes` (`Shared/HRM.SharedKernel/ErrorCodes.cs`), in sync with `onboarding/docs/api/README.md`. Do not add a new code before updating the document.
 
-| `errorCode` | HTTP | Khi nào |
+| `errorCode` | HTTP | When |
 |---|---|---|
 | `VALIDATION_FAILED` | 400 | Data in the wrong format or breaking a field rule (`errors` by field name) |
 | `AUTH_INVALID_CREDENTIALS` | 401 | Authentication missing or wrong |
@@ -142,79 +142,79 @@ Mã lỗi chỉ lấy từ `ErrorCodes` (`Shared/HRM.SharedKernel/ErrorCodes.cs`
 | `PUBLISH_VALIDATION_FAILED` | 422 | Not eligible for publishing (BR-ONB-16), with `violations[]` |
 | `INTERNAL_SERVER_ERROR` | 500 | Unexpected error; full log on the server |
 
-Ví dụ `422`:
+Example `422`:
 
 ```json
 {
   "type": "https://hrm.example/problems/business-rule",
   "title": "Process not eligible for publishing",
   "status": 422,
-  "detail": "Chặng \"Nhận máy tính\" chưa có địa điểm.",
+  "detail": "Step \"Receive laptop\" has no location.",
   "errorCode": "PUBLISH_VALIDATION_FAILED",
   "traceId": "00-83804babb140d0680b952d5716da27b4-c7fd6d0c58ab8015-01",
   "violations": [
-    { "rule": "BR-ONB-16", "target": "step:1", "message": "Chặng \"Nhận máy tính\" chưa có địa điểm." }
+    { "rule": "BR-ONB-16", "target": "step:1", "message": "Step \"Receive laptop\" has no location." }
   ]
 }
 ```
 
-Ví dụ `400` với lỗi theo trường:
+Example `400` with errors per field:
 
 ```json
 {
   "errorCode": "VALIDATION_FAILED",
   "status": 400,
-  "errors": { "Name": ["Nhập tên process."], "People[0].Email": ["Email không đúng định dạng."] }
+  "errors": { "Name": ["Enter the process name."], "People[0].Email": ["The email format is not valid."] }
 }
 ```
 
-Quy tắc khi viết lỗi:
+Rules for writing errors:
 
-- Thông điệp tiếng Việt, nói việc cần làm: "Chọn ngày kết thúc sau ngày bắt đầu."
-- `traceId` lấy từ `Activity.Current` hoặc `HttpContext.TraceIdentifier`. Khi báo lỗi cho người dùng, gửi kèm `traceId` để tra log.
-- Không trả stack trace hoặc nội dung exception cho client ở lỗi 500.
+- Messages are in English and say what to do: "Select an end date after the start date."
+- `traceId` comes from `Activity.Current` or `HttpContext.TraceIdentifier`. When you report an error to the user, include the `traceId` to look up the log.
+- Do not return stack traces or exception content to the client on a 500 error.
 
-## Phân quyền
+## Permissions
 
-- `ICurrentUser.UserId` lấy từ claim `NameIdentifier`. `IsInRole` đọc claim `role`.
-- Vai trò Onboarding: `ONB_HR` (đọc và ghi), `ONB_HR_ADMIN` (chỉ đọc). Kiểm tra trong handler qua `OnboardingAccess.CanManage` và `CanView`.
-- Khi không có quyền, trả `ACCESS_DENIED` (403). Người ngoài phạm vi dữ liệu trả `RESOURCE_NOT_FOUND` (404) để không lộ sự tồn tại.
-- Vai trò lấy từ CSDL HRM, không từ IdP (ADR-016). Phần này chờ module IdentityAccess (sprint 1). Hiện claim do JWT hoặc header giả lập cung cấp.
+- `ICurrentUser.UserId` comes from the claim `NameIdentifier`. `IsInRole` reads the claim `role`.
+- Onboarding roles: `ONB_HR` (read and write), `ONB_HR_ADMIN` (read only). Checked in the handler through `OnboardingAccess.CanManage` and `CanView`.
+- Without permission, return `ACCESS_DENIED` (403). Callers outside the data scope get `RESOURCE_NOT_FOUND` (404) so that existence is not revealed.
+- Roles come from the HRM database, not the IdP (ADR-016). This waits for the IdentityAccess module (sprint 1). For now the claims come from the JWT or the simulated headers.
 
-## Tranh chấp đồng thời
+## Concurrency conflicts
 
-Aggregate gốc có cột `version` làm khoá lạc quan (ADR-013):
+The aggregate root has the column `version` as an optimistic lock (ADR-013):
 
-- Mỗi lần ghi, aggregate tăng `Version` (hàm `Touch`).
-- Client gửi `version` đã đọc. Handler so với `process.Version` và trả `BUSINESS_CONFLICT` khi lệch.
-- Nếu hai giao dịch cùng ghi, EF Core ném `DbUpdateConcurrencyException`. `HrmDbContext` đổi thành `ConcurrencyException`, và `HrmExceptionHandler` trả 409.
+- On every write, the aggregate increments `Version` (method `Touch`).
+- The client sends the `version` it read. The handler compares it with `process.Version` and returns `BUSINESS_CONFLICT` when they differ.
+- If two transactions write at the same time, EF Core throws `DbUpdateConcurrencyException`. `HrmDbContext` converts it to `ConcurrencyException`, and `HrmExceptionHandler` returns 409.
 
-## Cách thêm một use case
+## How to add a use case
 
-Ví dụ: thêm operation `getProcessSummary` (chỉ là ví dụ).
+Example: add the operation `getProcessSummary` (only an example).
 
-1. **Đọc hợp đồng** trong `openapi.yaml`: path, method, request, response, `x-roles`, mã lỗi.
-2. **Domain**: nếu cần rule mới, thêm method vào aggregate trả `Result`. Không đưa DTO vào Domain.
-3. **Port**: nếu cần truy vấn mới, thêm method vào `Domain/Repositories/I<Aggregate>Repository.cs`, cài đặt trong `Infrastructure/Persistence`.
-4. **Slice**: tạo `Features/GetProcessSummary/` với:
+1. **Read the contract** in `openapi.yaml`: path, method, request, response, `x-roles`, error codes.
+2. **Domain**: if a new rule is needed, add a method to the aggregate that returns `Result`. Do not bring DTOs into the Domain.
+3. **Port**: if a new query is needed, add a method to `Domain/Repositories/I<Aggregate>Repository.cs`, implemented in `Infrastructure/Persistence`.
+4. **Slice**: create `Features/GetProcessSummary/` with:
    - `GetProcessSummaryQuery.cs`: `internal sealed record GetProcessSummaryQuery(long ProcessId) : IQuery<ProcessSummaryResponse>;`
    - `GetProcessSummaryValidator.cs`: `AbstractValidator<GetProcessSummaryQuery>`.
-   - `GetProcessSummaryHandler.cs`: kiểm quyền, tải, gọi domain, trả `Result`.
+   - `GetProcessSummaryHandler.cs`: checks permissions, loads, calls the domain, returns `Result`.
    - `GetProcessSummaryEndpoint.cs`: `IEndpoint`, `MapGet(...).WithName("getProcessSummary").RequireAuthorization()`.
-5. **Response và mapper**: dùng lại `Common/Responses` nếu đã có. Thêm mapper vào `Common/Mappers` khi hai slice trở lên dùng.
-6. **Đăng ký**: không cần làm gì thêm nếu `MediatR`, `AddValidatorsFromAssembly` và `MapEndpointsFromAssembly` đã quét assembly module.
-7. **Test**: unit test cho aggregate trong `Tests/HRM.UnitTests/<Module>/`. Thử endpoint theo [testing-onboarding-api.md](testing-onboarding-api.md).
-8. **Tài liệu**: cập nhật bảng operation trong `onboarding/docs/api/README.md` (phần "Implementation status") và [RUNNING_LOCAL_BACKEND.MD](../../../src/RUNNING_LOCAL_BACKEND.MD) mục 8.
+5. **Response and mapper**: reuse `Common/Responses` if it exists. Add a mapper to `Common/Mappers` when two or more slices use it.
+6. **Registration**: nothing more to do if `MediatR`, `AddValidatorsFromAssembly` and `MapEndpointsFromAssembly` already scans the module assembly.
+7. **Test**: unit tests for the aggregate in `Tests/HRM.UnitTests/<Module>/`. Try the endpoint with [testing-onboarding-api.md](testing-onboarding-api.md).
+8. **Documents**: update the operation table in `onboarding/docs/api/README.md` (the part "Implementation status") and [RUNNING_LOCAL_BACKEND.MD](../../../src/RUNNING_LOCAL_BACKEND.MD) section 8.
 
-Ràng buộc slice:
+Slice constraints:
 
-- Slice không gọi slice khác. Logic dùng chung từ hai slice trở lên chuyển vào `Domain`, `Common` hoặc sau một port.
-- Hiệu ứng phụ (email, thông báo) đi qua outbox trong cùng transaction (ADR-026, chưa triển khai; xem [outbox.md](outbox.md)).
-- Không dùng `DateTime.Now` hay `DateTime.UtcNow` trong Domain và handler. Lấy thời gian từ `IClock` (NFR-TIME-01).
+- A slice does not call another slice. Logic shared by two or more slices moves to `Domain`, `Common` or behind a port.
+- Side effects (email, notifications) go through the outbox in the same transaction (ADR-026, not implemented; see [outbox.md](outbox.md)).
+- Do not use `DateTime.Now` or `DateTime.UtcNow` in the Domain or handlers. Take the time from `IClock` (NFR-TIME-01).
 
-## Những điểm chưa hoàn chỉnh
+## Incomplete points
 
-- `templateId`, `notes`, `phone`, `note` trong openapi chưa được lưu; body bỏ qua các trường này.
-- `busyAssignees`, `acceptedTickets`, `totalTickets` luôn rỗng hoặc bằng 0 đến khi có module ticket và lịch rảnh.
-- Quyền "người được giao tự cập nhật việc chuẩn bị" chưa có; hiện chỉ HR.
-- Chi tiết đầy đủ ở [RUNNING_LOCAL_BACKEND.MD](../../../src/RUNNING_LOCAL_BACKEND.MD) mục 8.
+- `templateId`, `notes`, `phone`, `note` in openapi are not stored yet; the body ignores these fields.
+- `busyAssignees`, `acceptedTickets`, `totalTickets` are always empty or 0 until the ticket and availability modules exist.
+- The permission "the assignee updates their own prep task" does not exist yet; currently HR only.
+- Full details are in [RUNNING_LOCAL_BACKEND.MD](../../../src/RUNNING_LOCAL_BACKEND.MD) section 8.

@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-27_172619",
-  "syncedAt": "2026-12-27T17:26:19+07:00",
+  "version": "2026-12-28_142251",
+  "syncedAt": "2026-12-28T14:22:51+07:00",
   "source": "http://localhost:5145/openapi/v1.json",
   "apiVersion": "1.0.0",
   "file": "api-models.ts",

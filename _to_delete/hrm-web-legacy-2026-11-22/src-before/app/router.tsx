@@ -17,7 +17,7 @@ import { OfbCaseEditorPage } from "@/features/offboarding/pages/case-editor-page
 import { OfbCaseListPage } from "@/features/offboarding/pages/case-list-page"
 import { OfbTrackerPage } from "@/features/offboarding/pages/ofb-tracker-page"
 
-/** Tuyến trang. Mã màn (P-ONB-xx, P-OFB-xx) theo docs/04-information-architecture.md của từng module. */
+/** Page routes. Screen codes (P-ONB-xx, P-OFB-xx) follow docs/04-information-architecture.md of each module. */
 export const router = createBrowserRouter([
   {
     element: <AppShell />,

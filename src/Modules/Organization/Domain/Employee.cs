@@ -39,6 +39,8 @@ internal sealed class Employee : Entity
     public long? DepartmentId { get; private set; }
     public bool IsLead { get; private set; }
     public bool IsActive { get; private set; }
+
+    internal void MarkLeft() => IsActive = false;
 }
 
 /// <summary>A busy period of an employee, synchronized from the calendar system.</summary>

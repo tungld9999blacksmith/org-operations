@@ -50,7 +50,7 @@ internal sealed class RemoveProcessPersonHandler(
             return OnboardingErrors.Forward<ProcessPersonResponse>(removed);
         }
 
-        await tickets.RemovePersonAsync(process.Id, request.PersonId, "The new hire was removed from the process.", cancellationToken);
+        await tickets.RemovePersonAsync(StepTickets.Modules, process.Id, request.PersonId, "The new hire was removed from the process.", cancellationToken);
         if (issued.Count > 0)
         {
             await CreateRecoveryTicketsAsync(process, onboardingCase!, removed.Value, issued, now, cancellationToken);
@@ -66,7 +66,7 @@ internal sealed class RemoveProcessPersonHandler(
         OnboardingProcess process, OnboardingCase onboardingCase, ProcessPerson person, IReadOnlyList<IssuedAsset> issued, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        var sources = (await tickets.ListByProcessAsync(process.Id, cancellationToken)).ToDictionary(t => t.Id);
+        var sources = (await tickets.ListByProcessAsync(StepTickets.Modules, process.Id, cancellationToken)).ToDictionary(t => t.Id);
         // Proposed deadline, not confirmed by HR: the next working day.
         var due = WorkingDays.Add(schedule.LocalDate(now), 1);
         foreach (var asset in issued)

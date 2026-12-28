@@ -1,6 +1,6 @@
 # HRM · Offboarding — arc42 Architecture Documentation
 
-> **Status:** Baseline (stack chốt 22/11/2026; 7 quyết định nghiệp vụ đang chờ) · **Audience:** developers, reviewers, and maintainers
+> **Status:** Baseline (stack fixed on 22/11/2026; 7 business decisions pending) · **Audience:** developers, reviewers, and maintainers
 
 This documentation uses arc42 to explain goals, constraints, decisions, and runtime scenarios. C4 Mermaid diagrams provide the primary structural views; arc42 does not define a separate architecture.
 
@@ -36,9 +36,9 @@ flowchart LR
 
 ## Baseline
 
-- **Current:** prototype HTML tĩnh theo vai trò; chưa có backend, database.
-- **Target:** dùng chung container HRM với Onboarding; thêm component Resignation, Handover, Recovery, Clearance & Settlement, Exit Interview, Privacy Filter.
-- **Principle:** mọi mốc thời gian tính từ LWD ở backend; mọi dữ liệu nhiều bên đi qua Privacy Filter; AI không tính số, không xác nhận.
-- **Deferred deployment choices:** nơi đặt máy chủ, IdP, kênh Payroll, truy cập sau LWD.
+- **Current:** static HTML prototype by role; no backend or database yet.
+- **Target:** share the HRM container with Onboarding; add the components Resignation, Handover, Recovery, Clearance & Settlement, Exit Interview, Privacy Filter.
+- **Principle:** every point in time is calculated from the LWD in the backend; all data from several parties goes through the Privacy Filter; AI does not calculate or confirm.
+- **Deferred deployment choices:** server location, IdP, Payroll channel, access after the LWD.
 
 Related: [C4 C1 → C3](../c4/README.md) · [Use Case Diagram](../../03-use-cases.md#use-case-diagram).

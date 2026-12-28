@@ -5,9 +5,9 @@
 ```mermaid
 flowchart LR
     hr(["HR / HRBP"])
-    lv(["Người nghỉ"])
-    mg(["Quản lý / Approver"])
-    rc(["Người nhận"])
+    lv(["Leaver"])
+    mg(["Manager / Approver"])
+    rc(["Recipient"])
     bo(["Back-office, C&B"])
     sys["HRM · Offboarding<br/><i>[Software System]</i>"]
     payroll["Payroll<br/><i>[External]</i>"]
@@ -27,34 +27,34 @@ flowchart LR
     style sso fill:#999,color:#fff
 ```
 
-Chi tiết: [C1 — System Context](../c4/01-system-context.md).
+Details: [C1 — System Context](../c4/01-system-context.md).
 
 ## 3.2 Business Scope
 
 | Inside HRM · Offboarding | Outside V1 scope |
 |---|---|
-| Đơn nghỉ, LWD, duyệt, rút đơn | Kỷ luật sa thải (chỉ nhận kết quả) |
-| Hồ sơ theo LWD, chặng, ticket, kết quả cần đạt | Tính lương, trợ cấp thôi việc |
-| Bàn giao có xác nhận | Nội dung dự án (nếu D-OFB-04 chốt) |
-| Thu hồi theo Sổ cấp phát, lịch khoá tài khoản | Khoá tự động trên hệ thống IT |
-| Clearance, đầu vào quyết toán, giấy tờ | Nộp BHXH lên cơ quan bảo hiểm |
-| Exit interview ẩn danh | Đánh giá "có tuyển lại không" (Q-12) |
+| Resignation request, LWD, approval, withdrawal | Disciplinary dismissal (only the result is received) |
+| LWD-based case, steps, tickets, expected results | Payroll and severance calculation |
+| Confirmed handover | Project content (if D-OFB-04 is confirmed) |
+| Recovery by asset ledger, account locking schedule | Automatic locking in IT systems |
+| Clearance, settlement input, documents | Filing social insurance with the insurance agency |
+| Anonymous exit interview | Evaluation of "eligible for rehire" (Q-12) |
 
 ## 3.3 Business interfaces
 
 | Actor | Input | Output |
 |---|---|---|
-| Người nghỉ | Đơn, danh mục bàn giao, exit interview | LWD sớm nhất, việc cần làm, giấy tờ, quyết toán của mình |
-| Quản lý / Approver | Quyết định duyệt, người nhận, xác nhận hoàn tất | Bối cảnh đơn, trạng thái bàn giao |
-| Người nhận | Xác nhận / hỏi lại / trả lại | Hạng mục, buổi chuyển giao |
-| Back-office | Tình trạng tài sản, khoá tài khoản, clearance | Ticket có giờ theo LWD |
-| C&B | Kiểm tra, gửi đầu vào quyết toán | Bảng gom sẵn, có nguồn |
-| Payroll | — | File đầu vào quyết toán (V1) |
+| Leaver | Request, handover list, exit interview | Earliest LWD, tasks, documents, own settlement |
+| Manager / Approver | Approval decision, recipient, completion confirmation | Request context, handover status |
+| Recipient | Confirm / question / return | Items, transfer sessions |
+| Back-office | Asset condition, account locking, clearance | Tickets with times based on the LWD |
+| C&B | Checks and sends the settlement input | Prepared sheet with sources |
+| Payroll | — | Settlement input file (V1) |
 
 ## 3.4 Technical context
 
-Như Onboarding: HTTPS REST/JSON, OIDC, TLS tới database, URL ký ngắn hạn tới object storage, SMTP/Graph cho thông báo. Thêm: xuất file quyết toán tới Payroll (SFTP hoặc thư mục chia sẻ — OPEN).
+As in Onboarding: HTTPS REST/JSON, OIDC, TLS to the database, short-lived signed URLs to object storage, SMTP/Graph for notifications. In addition: settlement file export to Payroll (SFTP or shared folder — OPEN).
 
 ## 3.5 Status boundary
 
-Chỉ có prototype HTML tĩnh. Tích hợp Payroll, SSO, email là thiết kế mục tiêu.
+Only a static HTML prototype exists. The Payroll, SSO, and email integrations are target designs.

@@ -7,7 +7,7 @@ type ToastFn = (text: string, kind?: ToastKind) => void
 
 const ToastContext = React.createContext<ToastFn>(() => {})
 
-/** Thông báo ngắn góc dưới phải; tự ẩn sau 4 giây; vùng aria-live cho trình đọc màn hình. */
+/** Short notification at the bottom right; hides after 4 seconds; aria-live region for screen readers. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<ToastItem[]>([])
   const push = React.useCallback<ToastFn>((text, kind = "success") => {

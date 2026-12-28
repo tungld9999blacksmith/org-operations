@@ -1,88 +1,88 @@
-# Kênh Microsoft Teams cho ticket: tạo, duyệt, thực hiện
+# Microsoft Teams channel for tickets: create, approve, execute
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
-[← Về Xử lý ticket](README.md) · [← Về README](../README.md)
+[← Back to Ticket handling](README.md) · [← Back to README](../README.md)
 
-Tài liệu này bổ sung **kênh Teams** cho nền tảng ticket. Nó không đổi nghiệp vụ trong [02-spec-v2.md](../../Ai-Ticket-Agent/02-spec-v2.md): loại ticket, business rule, luồng duyệt và phân quyền giữ nguyên. Teams chỉ là **một nơi khác để thao tác**, cùng backend, cùng rule và cùng audit log với web.
+This document adds a **Teams channel** to the ticket platform. It does not change the business rules in [02-spec-v2.md](../../Ai-Ticket-Agent/02-spec-v2.md): ticket types, business rules, approval flows and permissions stay the same. Teams is only **another place to act**, with the same backend, rules and audit log as the web.
 
-Mã định danh dùng tiền tố `TEAMS` để không trùng với `UC-01…`, `US-01…`, `BR-01…` của spec ticket.
+Identifiers use the prefix `TEAMS` so that they do not clash with `UC-01…`, `US-01…`, `BR-01…` of the ticket spec.
 
-## 1. Bối cảnh và điểm phải chốt trước
+## 1. Context and points to settle first
 
-| Nguồn | Nội dung | Ảnh hưởng tới Teams |
+| Source | Content | Effect on Teams |
 |---|---|---|
-| Họp 15/11, mục 2 | Bỏ assistant chat; "tạo ticket qua chat" chuyển sang làm bằng form | Không làm bot nói chuyện tự do. Tạo ticket trên Teams phải là **form** (Adaptive Card hoặc tab) |
-| BR-COM-04 | Không có assistant chat. Mọi thao tác qua form và màn hình nghiệp vụ | Cần sửa câu chữ: "form" gồm cả form trên Teams. Xem Q-21 |
-| Brainstorm v1, UC-14, NFR-05 | Duyệt nhanh trên điện thoại hoặc từ email, vì quản lý hay vắng máy tính | Teams là lời giải trực tiếp cho UC-14 |
-| Brainstorm v1, UC-22, BR-T16 | HR tạo ticket thay nhân viên; nhân viên xác nhận trong 3 ngày làm việc | Nhân viên có Teams thì xác nhận trên Teams thay cho OTP |
-| Brainstorm v1, BR-T15 | Ticket nhạy cảm không duyệt qua link email; phải đăng nhập và xác thực lại | Áp dụng tương tự cho card Teams |
+| Meeting 15/11, section 2 | Drop the assistant chat; "ticket creation by chat" is replaced by forms | No free-conversation bot. Creating a ticket in Teams must use a **form** (Adaptive Card or tab) |
+| BR-COM-04 | No assistant chat. Every action goes through forms and business screens | The wording needs a fix: "form" includes forms in Teams. See Q-21 |
+| Brainstorm v1, UC-14, NFR-05 | Quick approval on a phone or from email, because managers are often away from a computer | Teams is the direct answer to UC-14 |
+| Brainstorm v1, UC-22, BR-T16 | HR creates a ticket on behalf of an employee; the employee confirms within 3 working days | Employees with Teams confirm there instead of by OTP |
+| Brainstorm v1, BR-T15 | Sensitive tickets are not approved through an email link; sign-in and re-authentication are required | Applies to Teams cards too |
 | ticket/README.md, T-01 | Back-office execution ticket: Accept → In progress → Completed / Returned | Back-office accepts and closes the work in Teams |
 
-**Đề xuất cách hiểu:** Teams là **kênh form và thông báo**, không phải chat AI. Không có ô gõ câu tự do để tạo ticket. AI chỉ xuất hiện như trên web: gợi ý trong form và tóm tắt cho người duyệt, có nhãn "AI gợi ý".
+**Proposed reading:** Teams is a **channel for forms and notifications**, not an AI chat. There is no free-text box for creating tickets. AI appears only as on the web: suggestions in the form and summaries for approvers, labeled "AI suggestion".
 
-## 2. Phạm vi
+## 2. Scope
 
 | | In-scope V1 | Out-of-scope V1 |
 |---|---|---|
-| **Tạo ticket** | Nghỉ (4 loại), đăng ký OT, giải trình công bằng card form. Yêu cầu tuyển dụng mở tab web nhúng trong Teams (form dài, có JD) | Tạo ticket bằng câu nói tự do; tạo ticket trong group chat hoặc channel |
-| **Tạo thay** | HR tạo thay trên web hoặc tab; nhân viên xác nhận trên Teams | Tổ trưởng tạo thay (để sau, theo cấu hình) |
-| **Duyệt** | Quản lý, Trưởng BP, Giám đốc, HR, C&B, Tài chính: Duyệt / Từ chối / Yêu cầu bổ sung trên card cá nhân | Duyệt hàng loạt trên card (xem Q-24); duyệt một phần, mời ý kiến (làm trên web) |
-| **Đồng thuận trước** | Nhân viên đồng ý OT do quản lý đăng ký cho team (US-07) | Đồng nghiệp đồng ý đổi ca |
-| **Thực hiện** | Back-office: Nhận, Hoàn thành (nhập kết quả bắt buộc), Trả về | Gán lại việc giữa người trong hàng đợi |
-| **Thông báo** | Ticket mới, chuyển bước, kết quả, nhắc 24 giờ, leo thang 48 giờ, card tự cập nhật trạng thái | Thông báo vào channel của phòng ban |
-| **Người dùng** | Nhân viên có tài khoản Microsoft 365 / Entra ID | Tài khoản khách (guest), người không có giấy phép Teams (dùng HR tạo thay) |
+| **Create tickets** | Leave (4 types), overtime requests and attendance explanations with a card form. Recruitment requests open a web tab embedded in Teams (long form with a JD) | Creating tickets from free text; creating tickets in a group chat or channel |
+| **Create on behalf** | HR creates on behalf on the web or in the tab; the employee confirms in Teams | Team leaders creating on behalf (later, by configuration) |
+| **Approve** | Manager, Department lead, Director, HR, C&B, Finance: Approve / Reject / Request more information on a personal card | Bulk approval on cards (see Q-24); partial approval, inviting comments (done on the web) |
+| **Prior consent** | Employees agree to overtime requested by the manager for the team (US-07) | Colleagues agreeing to swap shifts |
+| **Execute** | Back office: Accept, Complete (enter the required result), Return | Reassigning work between people in the queue |
+| **Notifications** | New tickets, step changes, results, 24-hour reminder, 48-hour escalation, cards that update their status | Notifications to a department channel |
+| **Users** | Employees with a Microsoft 365 / Entra ID account | Guest accounts, people without a Teams license (HR creates on their behalf) |
 
 ## 3. Actor
 
-| Actor | Loại | Làm gì trên Teams |
+| Actor | Type | What they do in Teams |
 |---|---|---|
-| Nhân viên | Chính | Tạo ticket, theo dõi, huỷ, bổ sung; đồng ý OT; xác nhận ticket HR tạo thay |
-| Người duyệt (Quản lý, Trưởng BP, GĐ, HR, C&B, Tài chính) | Chính | Duyệt, từ chối, yêu cầu bổ sung ticket đang chờ mình |
-| HR | Chính | Tạo ticket thay nhân viên; duyệt bước HR |
-| Back-office (IT, Hành chính, C&B, Kế toán) | Chính | Nhận và hoàn thành ticket thực hiện |
-| IT Admin Microsoft 365 | Hỗ trợ | Phê duyệt app, cài app cho người dùng, cấp quyền Graph |
-| HRM Teams Bot | Hệ thống | Gửi card, nhận thao tác, cập nhật card |
-| Scheduler | Hệ thống | Nhắc 24 giờ, leo thang 48 giờ |
-| AI-Agent | Hỗ trợ | Gợi ý trong form, tóm tắt cho người duyệt (AI-1…AI-5) |
+| Employee | Primary | Create, follow, cancel and add to tickets; consent to overtime; confirm tickets HR created on their behalf |
+| Approver (Manager, Department lead, Director, HR, C&B, Finance) | Primary | Approve, reject or request more information on tickets waiting for them |
+| HR | Primary | Create tickets on behalf of employees; approve the HR step |
+| Back office (IT, Administration, C&B, Accounting) | Primary | Accept and complete execution tickets |
+| Microsoft 365 IT Admin | Supporting | Approve the app, install it for users, grant Graph permissions |
+| HRM Teams Bot | System | Sends cards, receives actions, updates cards |
+| Scheduler | System | 24-hour reminder, 48-hour escalation |
+| AI Agent | Supporting | Suggestions in the form, summaries for approvers (AI-1…AI-5) |
 
 ## 4. Feature
 
-| ID | Feature | Mô tả |
+| ID | Feature | Description |
 |---|---|---|
-| F-TEAMS-01 | App HRM trên Teams | Gồm bot cá nhân (chat 1:1) và tab cá nhân nhúng web HRM, đăng nhập một lần (SSO) |
-| F-TEAMS-02 | Liên kết danh tính | Ánh xạ tài khoản Entra ID ↔ mã nhân viên HRM; không khớp thì không cho thao tác |
-| F-TEAMS-03 | Card tạo ticket | Form trên card cho nghỉ, OT, giải trình công; hiển thị số ngày bị trừ, số dư, người duyệt dự kiến trước khi gửi |
-| F-TEAMS-04 | Card duyệt | Card chỉ hiện nút cho người của bước hiện tại; người khác thấy bản chỉ đọc |
-| F-TEAMS-05 | Card đồng thuận | Nhân viên đồng ý hoặc không đồng ý làm OT |
-| F-TEAMS-06 | Card xác nhận tạo thay | Nhân viên xác nhận ticket HR tạo thay |
-| F-TEAMS-07 | Card việc back-office | Nhận, Hoàn thành (kết quả bắt buộc), Trả về (lý do bắt buộc) |
-| F-TEAMS-08 | Đồng bộ trạng thái | Ticket xử lý ở web thì card trên Teams cập nhật; ngược lại cũng vậy |
-| F-TEAMS-09 | Nhắc hạn trên Teams | Nhắc và leo thang theo SLA của nền tảng ticket |
-| F-TEAMS-10 | Cài đặt thông báo | Người dùng chọn nhận trên Teams, email hoặc cả hai (in-app luôn bật) |
+| F-TEAMS-01 | HRM app in Teams | A personal bot (1:1 chat) and a personal tab embedding the HRM web, with single sign-on (SSO) |
+| F-TEAMS-02 | Identity linking | Maps Entra ID accounts ↔ HRM employee IDs; no match means no actions |
+| F-TEAMS-03 | Ticket creation card | A form on a card for leave, overtime and attendance explanations; shows days deducted, balance and expected approver before submitting |
+| F-TEAMS-04 | Approval card | The card only shows buttons to the person at the current step; others see a read-only version |
+| F-TEAMS-05 | Consent card | The employee agrees or does not agree to work overtime |
+| F-TEAMS-06 | On-behalf confirmation card | The employee confirms a ticket HR created on their behalf |
+| F-TEAMS-07 | Back-office work card | Accept, Complete (result required), Return (reason required) |
+| F-TEAMS-08 | Status sync | When a ticket is handled on the web, the Teams card updates, and vice versa |
+| F-TEAMS-09 | Reminders in Teams | Reminders and escalation follow the ticket platform’s SLA |
+| F-TEAMS-10 | Notification settings | Users choose Teams, email or both (in-app is always on) |
 
 ## 5. Use case
 
-### 5.1 Sơ đồ
+### 5.1 Diagram
 
 ```mermaid
 flowchart LR
-    NV["Nhân viên"]
-    ND["Người duyệt<br/>(QL, TBP, GĐ, HR, C&B, TC)"]
+    NV["Employee"]
+    ND["Approver<br/>(Manager, Department lead, Director, HR, C&B, Finance)"]
     HR["HR"]
     BO["Back-office"]
     ADM["IT Admin M365"]
     SCH["Scheduler"]
     AI["AI-Agent"]
 
-    subgraph TEAMS["Kênh Teams của HRM Ticket"]
-        U1(["UC-TEAMS-01 Cài app, liên kết tài khoản"])
-        U2(["UC-TEAMS-02 Tạo ticket trên Teams"])
-        U3(["UC-TEAMS-03 Xác nhận ticket HR tạo thay"])
-        U4(["UC-TEAMS-04 Duyệt ticket trên Teams"])
-        U5(["UC-TEAMS-05 Đồng ý OT trên Teams"])
-        U6(["UC-TEAMS-06 Nhận và hoàn thành việc back-office"])
-        U7(["UC-TEAMS-07 Nhắc hạn, leo thang qua Teams"])
+    subgraph TEAMS["HRM Ticket Teams channel"]
+        U1(["UC-TEAMS-01 Install the app, link the account"])
+        U2(["UC-TEAMS-02 Create a ticket in Teams"])
+        U3(["UC-TEAMS-03 Confirm a ticket HR created on your behalf"])
+        U4(["UC-TEAMS-04 Approve a ticket in Teams"])
+        U5(["UC-TEAMS-05 Consent to overtime in Teams"])
+        U6(["UC-TEAMS-06 Accept and complete back-office work"])
+        U7(["UC-TEAMS-07 Remind and escalate through Teams"])
     end
 
     ADM --- U1
@@ -98,69 +98,69 @@ flowchart LR
     U4 -.- AI
 ```
 
-### 5.2 Đặc tả
+### 5.2 Specification
 
 | UC | Main actor | Main flow (summary) | Exceptions | AI role |
 |---|---|---|---|---|
-| **UC-TEAMS-01 Cài app, liên kết tài khoản** | IT Admin | Phê duyệt app trong kho app của tổ chức → cài cho nhóm người dùng → lần đầu mở, hệ thống ánh xạ Entra ID với mã nhân viên | Không tìm thấy nhân viên khớp: báo "Tài khoản chưa liên kết với hồ sơ nhân sự, liên hệ HR" và chặn thao tác · Nhân viên chặn bot: chỉ nhận email và in-app | — |
-| **UC-TEAMS-02 Tạo ticket trên Teams** | Nhân viên | Mở chat với bot → chọn "Tạo ticket" → chọn loại → điền card → hệ thống kiểm tra rule và hiện số ngày/giờ bị trừ, số dư, người duyệt dự kiến → Gửi → card đổi sang "Chờ duyệt" | Vi phạm BR-02, 03, 05, trùng ngày: card hiện lỗi tại trường, không gửi · Loại cần form dài (tuyển dụng) hoặc đính kèm nhiều file: mở tab web · Kỳ công đã chốt (BR-07): không cho gửi | Gợi ý loại nghỉ phù hợp, cảnh báo sắp chạm trần OT; nhãn "AI gợi ý", nút Áp dụng / Bỏ qua |
-| **UC-TEAMS-03 Xác nhận ticket HR tạo thay** | Nhân viên, HR | HR tạo thay trên web → nhân viên nhận card "HR tạo thay cho bạn" → Xác nhận hoặc Không đúng → ticket vào luồng duyệt | Quá 3 ngày làm việc không xác nhận: tự huỷ, báo HR (BR-T16) · Nhân viên không có Teams: dùng OTP | — |
-| **UC-TEAMS-04 Duyệt ticket trên Teams** | Người của bước hiện tại | Nhận card → xem tóm tắt, bối cảnh (lịch nghỉ team, OT tháng/năm, định biên) → Duyệt / Từ chối (lý do) / Yêu cầu bổ sung (nội dung) → hệ thống kiểm tra lại rồi chuyển bước → card cập nhật cho mọi người liên quan | Ticket đã được xử lý ở web hoặc đã huỷ: card báo "Đã xử lý bởi … lúc …", không thực hiện · Duyệt làm vượt trần OT: chặn · Ticket nhạy cảm: nút "Mở để duyệt" thay cho nút Duyệt (BR-TEAMS-04) | Tóm tắt ticket và bối cảnh; gắn cờ bất thường. Không có nút duyệt thay |
-| **UC-TEAMS-05 Đồng ý OT trên Teams** | Nhân viên | Quản lý đăng ký OT cho team → mỗi người nhận card → Đồng ý hoặc Không đồng ý → ticket của người đồng ý vào bước Quản lý duyệt | Không phản hồi trước giờ bắt đầu OT: ticket huỷ · Người vượt trần: không nhận card, quản lý thấy lý do loại | — |
-| **UC-TEAMS-06 Nhận và hoàn thành việc back-office** | Back-office | Hàng đợi bộ phận nhận card việc mới → một người bấm Nhận → card của người khác chuyển "Đã có người nhận" → Hoàn thành (nhập kết quả bắt buộc) hoặc Trả về (lý do) | Hai người bấm Nhận cùng lúc: người đến trước được nhận · Việc có giờ hẹn (T-05): nút Hoàn thành chỉ mở từ giờ hẹn | — |
-| **UC-TEAMS-07 Nhắc hạn, leo thang qua Teams** | Scheduler | Quá 24 giờ: gửi nhắc vào chat với người duyệt · Quá 48 giờ: chuyển cấp trên, gửi card mới cho cấp trên, card cũ thành chỉ đọc | Người duyệt có uỷ quyền đang hiệu lực: card gửi người được uỷ quyền | — |
+| **UC-TEAMS-01 Install the app, link the account** | IT Admin | Approve the app in the organization’s app store → install it for user groups → on first open, the system maps the Entra ID to an employee ID | No matching employee: shows "Your account is not linked to an employee file, contact HR" and blocks actions · The employee blocks the bot: only email and in-app notifications are received | — |
+| **UC-TEAMS-02 Create a ticket in Teams** | Employee | Open the chat with the bot → choose "Create ticket" → choose a type → fill in the card → the system checks the rules and shows days/hours deducted, balance and expected approver → Submit → the card changes to "Pending approval" | Violates BR-02, 03, 05 or overlapping dates: the card shows the error at the field and does not submit · Types that need a long form (recruitment) or several attachments: open the web tab · Attendance period closed (BR-07): cannot submit | Suggests a suitable leave type, warns when close to the overtime cap; labeled "AI suggestion", with Apply / Dismiss buttons |
+| **UC-TEAMS-03 Confirm a ticket HR created on your behalf** | Employee, HR | HR creates it on the web → the employee receives the card "HR created this on your behalf" → Confirm or Not correct → the ticket enters the approval flow | Not confirmed within 3 working days: cancelled automatically, HR is notified (BR-T16) · Employee without Teams: use OTP | — |
+| **UC-TEAMS-04 Approve a ticket in Teams** | Person at the current step | Receive the card → read the summary and context (team leave schedule, monthly/yearly overtime, headcount plan) → Approve / Reject (reason) / Request more information (content) → the system checks again and moves the step → the card updates for everyone involved | Ticket already handled on the web or cancelled: the card shows "Already handled by … at …"and does nothing · Approval would exceed the overtime cap: blocked · Sensitive ticket: the button "Open to approve" replaces the Approve button (BR-TEAMS-04) | Summarizes the ticket and context; flags anomalies. No button that approves on someone’s behalf |
+| **UC-TEAMS-05 Consent to overtime in Teams** | Employee | The manager requests overtime for the team → each person receives a card → Agree or Do not agree → tickets of those who agree go to the Manager approval step | No reply before the overtime starts: the ticket is cancelled · People over the cap: receive no card, the manager sees why they were excluded | — |
+| **UC-TEAMS-06 Accept and complete back-office work** | Back office | The department queue receives a new work card → one person presses Accept → the card for others changes to "Already accepted" → Complete (enter the required result) or Return (reason) | Two people press Accept at the same time: the first one gets it · Scheduled work (T-05): the Complete button only opens at the scheduled time | — |
+| **UC-TEAMS-07 Remind and escalate through Teams** | Scheduler | Over 24 hours: send a reminder in the approver’s chat · Over 48 hours: escalate, send a new card to the next level, the old card becomes read-only | The approver has an active delegation: the card goes to the delegate | — |
 
-### 5.3 Luồng tạo và duyệt ticket nghỉ trên Teams
+### 5.3 Creating and approving a leave ticket in Teams
 
 ```mermaid
 sequenceDiagram
-    actor NV as Nhân viên
+    actor NV as Employee
     participant BOT as HRM Teams Bot
     participant SYS as HRM Backend
-    actor QL as Quản lý
+    actor QL as Manager
     actor HR as HR
 
-    NV->>BOT: Tạo ticket → Nghỉ phép năm
-    BOT->>SYS: Lấy số dư, lịch, người duyệt (quyền của NV)
-    SYS-->>BOT: Còn 5 ngày; người duyệt: QL
-    BOT-->>NV: Card form (có gợi ý AI nếu có)
-    NV->>BOT: Điền ngày, bấm Gửi
-    BOT->>SYS: Tạo ticket (kênh = Teams)
-    SYS->>SYS: Kiểm tra BR-02/03, ghi audit log
-    SYS-->>BOT: Ticket #L-1024 Chờ duyệt
-    BOT-->>NV: Card cập nhật: Chờ duyệt, người giữ: QL
-    SYS->>BOT: Gửi card duyệt cho QL
-    BOT-->>QL: Card duyệt + tóm tắt AI
-    QL->>BOT: Duyệt
-    BOT->>SYS: Duyệt #L-1024 (kiểm tra lại trạng thái, quyền, rule)
-    alt Thai sản / không lương > 14 ngày
-        SYS->>BOT: Card duyệt cho HR
-        BOT-->>HR: Card chỉ có nút "Mở để duyệt" (nhạy cảm)
-        HR->>SYS: Duyệt trên tab web, xác thực lại
+    NV->>BOT: Create ticket → Annual leave
+    BOT->>SYS: Get balance, calendar, approver (NV’s permissions)
+    SYS-->>BOT: 5 days left; approver: QL
+    BOT-->>NV: Card form (with AI suggestions if any)
+    NV->>BOT: Fill in dates, press Submit
+    BOT->>SYS: Create ticket (channel = Teams)
+    SYS->>SYS: Check BR-02/03, write audit log
+    SYS-->>BOT: Ticket #L-1024 Pending approval
+    BOT-->>NV: Card updated: Pending approval, holder: QL
+    SYS->>BOT: Send the approval card to QL
+    BOT-->>QL: Approval card + AI summary
+    QL->>BOT: Approve
+    BOT->>SYS: Approve #L-1024 (check status, permission, rules again)
+    alt Maternity / unpaid > 14 days
+        SYS->>BOT: Approval card for HR
+        BOT-->>HR: The card only has the button "Open to approve" (sensitive)
+        HR->>SYS: Approve in the web tab, re-authenticate
     end
-    SYS-->>BOT: Đã duyệt
-    BOT-->>NV: Card cập nhật: Đã duyệt, đã trừ số dư
-    BOT-->>QL: Card của QL chuyển chỉ đọc
+    SYS-->>BOT: Approved
+    BOT-->>NV: Card updated: Approved, balance deducted
+    BOT-->>QL: QL’s card becomes read-only
 ```
 
-### 5.4 Trạng thái card duyệt
+### 5.4 Approval card states
 
 ```mermaid
 stateDiagram-v2
-    [*] --> CoNut: Gửi cho người của bước hiện tại
-    CoNut --> DaXuLy: Bấm Duyệt / Từ chối / Yêu cầu bổ sung
-    CoNut --> ChiDoc: Ticket đã xử lý ở web hoặc kênh khác
-    CoNut --> ChiDoc: Leo thang 48 giờ, chuyển cấp trên
-    CoNut --> ChiDoc: Người gửi huỷ ticket
-    DaXuLy --> [*]
-    ChiDoc --> [*]
+    [*] --> WithButtons: Sent to the person at the current step
+    WithButtons --> Handled: Press Approve / Reject / Request more information
+    WithButtons --> ReadOnly: Ticket handled on the web or another channel
+    WithButtons --> ReadOnly: 48-hour escalation to the next level
+    WithButtons --> ReadOnly: The sender cancels the ticket
+    Handled --> [*]
+    ReadOnly --> [*]
 ```
 
-`CoNut` = card có nút thao tác · `DaXuLy` = hiện kết quả người này vừa làm · `ChiDoc` = chỉ hiện trạng thái hiện tại và người đang giữ.
+`WithButtons` = the card has action buttons · `Handled` = shows what this person just did · `ReadOnly` = only shows the current status and holder.
 
 ## 6. User story (I.N.V.E.S.T)
 
-### Epic TEAMS-A — Nền tảng kênh Teams
+### Epic TEAMS-A — Teams channel foundation
 
 | ID | User story | Acceptance criteria | INVEST |
 |---|---|---|---|
@@ -168,7 +168,7 @@ stateDiagram-v2
 | US-TEAMS-02 | As an **employee**, I want to open the HRM app in Teams without signing in again | Given I am signed in to Teams, When I open the tab or chat with the bot, Then I see my own data. Given the Teams account does not match an HR record, Then I see "This account is not linked to an HR record, contact HR" and cannot act | Pass |
 | US-TEAMS-03 | As an **employee**, I want to choose notifications via Teams, email or both, so I am not disturbed twice | Given I choose "Teams only", Then I receive no email for ticket events, except that the system sends email instead if Teams delivery fails | Pass |
 
-### Epic TEAMS-B — Tạo ticket trên Teams
+### Epic TEAMS-B — Create tickets in Teams
 
 | ID | User story | Acceptance criteria | INVEST |
 |---|---|---|---|
@@ -176,9 +176,9 @@ stateDiagram-v2
 | US-TEAMS-05 | As an **employee**, I want to register overtime in Teams and see the hours I still may work | Given I have 38 OT hours this month, When I register 3 hours, Then the card reports "2 hours left this month" and does not submit. The "I agree to work overtime" box is required | I: needs US-06 |
 | US-TEAMS-06 | As an **employee**, I want to explain a missing timesheet day from a reminder card in Teams | Given 05/11 only has a check-in time, Then I receive a reminder card with a draft explanation labelled "AI suggestion"; I edit it and click Submit. Given the October pay period is locked, Then the card is read-only (BR-07) | I: needs US-09 |
 | US-TEAMS-07 | As an **employee**, I want to track and cancel my tickets in Teams | Given a ticket is Pending approval, When I click Cancel and confirm, Then the ticket becomes Cancelled, the held balance is restored, and the approver's card becomes read-only | Pass |
-| US-TEAMS-08 | Là **trưởng bộ phận**, tôi muốn bắt đầu yêu cầu tuyển dụng từ Teams | When chọn "Yêu cầu tuyển dụng", Then Teams mở tab web với form UC-04 (JD, định biên, ngân sách), không dùng card | I: cần US-11 |
+| US-TEAMS-08 | As a **department head**, I want to start a recruitment request from Teams | When choosing "Recruitment request", Then Teams opens the web tab with the UC-04 form (JD, headcount plan, budget), without a card | I: needs US-11 |
 
-### Epic TEAMS-C — Duyệt và thực hiện trên Teams
+### Epic TEAMS-C — Approve and execute in Teams
 
 | ID | User story | Acceptance criteria | INVEST |
 |---|---|---|---|
@@ -195,55 +195,55 @@ stateDiagram-v2
 
 | ID | Rule | Reason |
 |---|---|---|
-| BR-TEAMS-01 | Teams chỉ là kênh. Mọi kiểm tra rule, tính số ngày/giờ, tìm người duyệt do HRM backend làm. Card không tự tính | AI-2; một nguồn sự thật |
-| BR-TEAMS-02 | Mỗi thao tác trên card được kiểm tra lại tại thời điểm bấm: trạng thái ticket, quyền ở bước hiện tại, rule (ví dụ trần OT). Card cũ không được dùng để thao tác | Tránh duyệt trùng, duyệt sai trạng thái |
-| BR-TEAMS-03 | Nút thao tác chỉ hiện cho người của bước hiện tại (hoặc người được uỷ quyền). Người khác thấy card chỉ đọc | BR-01; least privilege |
-| BR-TEAMS-04 | Ticket nhạy cảm (thai sản và nghỉ có giấy tờ y tế, kỷ luật, lương) không duyệt trên card; card chỉ có nút "Mở để duyệt", mở tab web và xác thực lại | BR-T15; AI-5 |
-| BR-TEAMS-05 | Card và tin nhắn không chứa dữ liệu y tế, lương, số định danh. Tóm tắt AI trên card dùng dữ liệu đã che | AI-5; NFR-PDP-04 |
-| BR-TEAMS-06 | Bot chỉ hoạt động trong chat 1:1 (personal). Không gửi card duyệt hay nội dung ticket vào group chat hoặc channel | Riêng tư |
-| BR-TEAMS-07 | Từ chối bắt buộc nhập lý do; Yêu cầu bổ sung bắt buộc nhập nội dung cần bổ sung | UC-05 |
-| BR-TEAMS-08 | Audit log ghi thêm kênh thao tác (Web / Teams / Email) và mã tin nhắn Teams | FR-COM-07; Thanh tra |
-| BR-TEAMS-09 | Gửi Teams thất bại (bot bị chặn, chưa cài app, Teams lỗi) thì gửi email và in-app thay. Không ticket nào chỉ dựa vào Teams để báo người duyệt | Không treo ticket quá 48 giờ |
-| BR-TEAMS-10 | Không tạo ticket bằng câu nói tự do trên Teams. Mọi ticket tạo bằng form (card hoặc tab) | Họp 15/11 mục 2; BR-COM-04 |
-| BR-TEAMS-11 | Tài khoản Teams phải ánh xạ được tới đúng một hồ sơ nhân viên đang làm việc. Nhân viên đã nghỉ việc thì mất quyền thao tác trên Teams ngay khi khoá tài khoản | Bảo mật; offboarding |
+| BR-TEAMS-01 | Teams is only a channel. The HRM backend does every rule check, day/hour calculation and approver lookup. Cards calculate nothing | AI-2; one source of truth |
+| BR-TEAMS-02 | Every card action is checked again when pressed: ticket status, permission at the current step, rules (for example the overtime cap). Old cards cannot be used to act | Prevents duplicate approval and approval in the wrong status |
+| BR-TEAMS-03 | Action buttons are shown only to the person at the current step (or their delegate). Others see a read-only card | BR-01; least privilege |
+| BR-TEAMS-04 | Sensitive tickets (maternity and leave with medical documents, discipline, salary) are not approved on a card; the card only has the button "Open to approve", which opens the web tab and asks for re-authentication | BR-T15; AI-5 |
+| BR-TEAMS-05 | Cards and messages contain no medical data, salary or identity numbers. AI summaries on cards use masked data | AI-5; NFR-PDP-04 |
+| BR-TEAMS-06 | The bot only works in 1:1 (personal) chats. Approval cards and ticket content are never sent to a group chat or channel | Privacy |
+| BR-TEAMS-07 | Reject requires a reason; Request more information requires stating what is missing | UC-05 |
+| BR-TEAMS-08 | The audit log also records the action channel (Web / Teams / Email) and the Teams message ID | FR-COM-07; Inspection |
+| BR-TEAMS-09 | When sending through Teams fails (bot blocked, app not installed, Teams error), email and in-app are used instead. No ticket relies on Teams alone to notify the approver | No ticket stuck for more than 48 hours |
+| BR-TEAMS-10 | Tickets are not created from free text in Teams. Every ticket is created with a form (card or tab) | Meeting 15/11 section 2; BR-COM-04 |
+| BR-TEAMS-11 | A Teams account must map to exactly one active employee file. Employees who have left lose the right to act in Teams as soon as their account is locked | Security; offboarding |
 
-## 8. Phân quyền bổ sung
+## 8. Additional permissions
 
-Không có quyền mới. Teams kế thừa nguyên bảng phân quyền của spec ticket mục 5.
+No new permissions. Teams inherits the permission table in section 5 of the ticket spec.
 
-| Chức năng trên Teams | Ai | Phạm vi |
+| Function in Teams | Who | Scope |
 |---|---|---|
 | Create, cancel, track tickets | All linked employees | Own |
-| Thấy nút duyệt trên card | Người của bước hiện tại, người được uỷ quyền | Step |
+| See approval buttons on the card | Person at the current step, delegate | Step |
 | View read-only card | Submitter, approvers of previous steps | Own / Step already passed |
-| Nhận việc back-office | Thành viên hàng đợi bộ phận | Hàng đợi của mình |
-| Cài app, cấp quyền Graph | IT Admin M365 | Không xem nội dung ticket |
-| Bot | Không có quyền riêng; mọi thao tác chạy với danh tính người bấm | AI-3, NFR-AI-06 |
+| Accept back-office work | Members of the department queue | Their own queue |
+| Install the app, grant Graph permissions | M365 IT Admin | Cannot see ticket content |
+| Bot | No permissions of its own; every action runs with the identity of the person who pressed | AI-3, NFR-AI-06 |
 
-## 9. Non-functional requirement bổ sung
+## 9. Additional non-functional requirements
 
 | ID | Requirement |
 |---|---|
-| NFR-TEAMS-01 | Bấm nút trên card nhận phản hồi trong ≤ 3 giây (đề xuất); quá thời gian thì card hiện "Đang xử lý" rồi tự cập nhật |
-| NFR-TEAMS-02 | Card cập nhật trạng thái cho mọi người liên quan trong ≤ 10 giây sau khi ticket đổi trạng thái ở bất kỳ kênh nào (đề xuất) |
-| NFR-TEAMS-03 | Card hiển thị đúng trên Teams desktop, web và điện thoại; giao diện tiếng Việt, ngày `dd/mm/yyyy`, giờ 24h |
-| NFR-TEAMS-04 | Trạng thái trên card dùng đúng tên và màu trong CLAUDE.md mục 3, luôn có chữ |
-| NFR-TEAMS-05 | Token và secret của bot lưu trong kho bí mật; không ghi nội dung card vào log ứng dụng |
+| NFR-TEAMS-01 | Pressing a button on a card gets a response in ≤ 3 seconds (proposed); beyond that the card shows "In progress" and then updates itself |
+| NFR-TEAMS-02 | Cards update the status for everyone involved within ≤ 10 seconds after the ticket changes status in any channel (proposed) |
+| NFR-TEAMS-03 | Cards display correctly in Teams desktop, web and mobile; English interface, dates `dd/mm/yyyy`, 24-hour time |
+| NFR-TEAMS-04 | Statuses on cards use the exact names and colors of CLAUDE.md section 3, always with text |
+| NFR-TEAMS-05 | The bot’s tokens and secrets are kept in the secret store; card content is not written to application logs |
 
-## 10. Ghi chú kỹ thuật (để đội kỹ thuật kiểm chứng)
+## 10. Technical notes (for the engineering team to verify)
 
-| Chủ đề | Ghi chú |
+| Topic | Note |
 |---|---|
-| Card có nút theo người xem | Teams hỗ trợ Universal Actions: dùng `Action.Execute` và thuộc tính `refresh.userIds` để mỗi người thấy một bản card riêng (người duyệt thấy nút, người khác chỉ đọc). Giới hạn: tối đa 60 người thấy bản riêng trên một card — đủ cho card 1:1 |
-| Cập nhật card khi trạng thái đổi | Bot sửa (edit) tin nhắn đã gửi để mọi người thấy trạng thái mới; đây là cơ chế chuẩn của mẫu "up-to-date cards" |
-| Gửi tin chủ động | Bot chỉ gửi được khi app đã cài cho người dùng. Cài hàng loạt qua Microsoft Graph cần app nằm trong kho app của tổ chức và quyền `TeamsAppInstallation.ReadWriteSelfForUser.All` |
-| Activity feed | Thông báo activity feed của Graph chỉ là chữ, không có card; dùng làm thông báo phụ, không thay card duyệt |
-| Codebase hiện tại | `HRM.Api` đã tham chiếu thư viện `Microsoft.Graph`; cần thêm Bot (Teams SDK / Bot Framework) và manifest app |
-| Microsoft Approvals có sẵn | Không đề xuất dùng: luồng duyệt, rule và DoA nằm ở HRM; Approvals không biết BR-01…08 (xem Q-26) |
+| Cards with buttons by viewer | Teams supports Universal Actions: use `Action.Execute` and the property `refresh.userIds` so that each person sees their own version of the card (the approver sees buttons, others read-only). Limit: at most 60 people see their own version of one card — enough for 1:1 cards |
+| Updating the card when the status changes | The bot edits the message it sent so that everyone sees the new status; this is the standard mechanism of the template "up-to-date cards" |
+| Proactive messages | The bot can only send when the app is installed for the user. Bulk installation through Microsoft Graph needs the app in the organization’s app store and the permission `TeamsAppInstallation.ReadWriteSelfForUser.All` |
+| Activity feed | Graph activity feed notifications are text only, without cards; use them as secondary notifications, not instead of approval cards |
+| Current codebase | `HRM.Api` already references the library `Microsoft.Graph`; a Bot (Teams SDK / Bot Framework) and an app manifest must be added |
+| Built-in Microsoft Approvals | Not recommended: approval flows, rules and DoA live in HRM; Approvals does not know BR-01…08 (see Q-26) |
 
-Nguồn: Microsoft Learn — [Up to date cards](https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/up-to-date-views), [User specific views](https://learn.microsoft.com/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/user-specific-views), [Proactive installation](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/proactive-bots-and-messages/graph-proactive-bots-and-messages), [Send proactive messages](https://learn.microsoft.com/en-ie/MicrosoftTeams/platform/bots/how-to/conversations/send-proactive-messages).
+Sources: Microsoft Learn — [Up to date cards](https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/up-to-date-views), [User specific views](https://learn.microsoft.com/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/user-specific-views), [Proactive installation](https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/proactive-bots-and-messages/graph-proactive-bots-and-messages), [Send proactive messages](https://learn.microsoft.com/en-ie/MicrosoftTeams/platform/bots/how-to/conversations/send-proactive-messages).
 
-## 11. Tài liệu hiện có cần sửa theo
+## 11. Existing documents to update
 
 | Document | Section | What to change |
 |---|---|---|

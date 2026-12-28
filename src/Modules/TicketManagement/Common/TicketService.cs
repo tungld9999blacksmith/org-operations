@@ -33,11 +33,12 @@ internal sealed class TicketService(
         return new TicketRef(code, () => ticket.Id);
     }
 
-    public Task<IReadOnlyList<TicketSummary>> ListByProcessAsync(long processId, CancellationToken cancellationToken) =>
-        tickets.ListSummariesAsync(processId, openOnly: false, cancellationToken);
+    public Task<IReadOnlyList<TicketSummary>> ListByProcessAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, CancellationToken cancellationToken) =>
+        tickets.ListSummariesAsync(sourceModules, processId, openOnly: false, cancellationToken);
 
-    public Task<IReadOnlyList<TicketSummary>> ListOpenAsync(CancellationToken cancellationToken) =>
-        tickets.ListSummariesAsync(null, openOnly: true, cancellationToken);
+    public Task<IReadOnlyList<TicketSummary>> ListOpenAsync(IReadOnlyCollection<string>? sourceModules, CancellationToken cancellationToken) =>
+        tickets.ListSummariesAsync(sourceModules, null, openOnly: true, cancellationToken);
 
     public async Task CancelOpenAsync(string sourceModule, long sourceRef, string reason, CancellationToken cancellationToken)
     {
@@ -48,12 +49,13 @@ internal sealed class TicketService(
         }
     }
 
-    public async Task RemovePersonAsync(long processId, long personId, string reason, CancellationToken cancellationToken)
+    public async Task RemovePersonAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, long personId, string reason, CancellationToken cancellationToken)
     {
-        foreach (var ticket in await tickets.ListOpenByPersonAsync(processId, personId, cancellationToken))
+        foreach (var ticket in await tickets.ListOpenByPersonAsync(sourceModules, processId, personId, cancellationToken))
         {
             ticket.RemovePerson(personId, reason, user.UserId, clock.UtcNow);
-            NotifyAssignee(ticket, "TICKET_CHANGED", $"{ticket.Code}: a new hire was removed");
+            NotifyAssignee(ticket, "TICKET_CHANGED", $"{ticket.Code}: one person was removed");
         }
     }
 

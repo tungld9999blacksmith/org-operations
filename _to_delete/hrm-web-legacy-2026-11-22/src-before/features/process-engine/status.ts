@@ -4,8 +4,8 @@ import type { BadgeTone } from "@/components/hrm/status-badge"
 import type { ProcessStatus } from "@/features/process-engine/types"
 
 export const PROCESS_STATUS: Record<ProcessStatus, { tone: BadgeTone; icon: LucideIcon; label: string }> = {
-  draft: { tone: "draft", icon: Pencil, label: "Nháp" },
-  running: { tone: "processing", icon: RefreshCw, label: "Đang chạy" },
-  done: { tone: "done", icon: Check, label: "Hoàn tất" },
-  issue: { tone: "returned", icon: AlertTriangle, label: "Đóng có tồn đọng" },
+  draft: { tone: "draft", icon: Pencil, label: "Draft" },
+  running: { tone: "processing", icon: RefreshCw, label: "Running" },
+  done: { tone: "done", icon: Check, label: "Completed" },
+  issue: { tone: "returned", icon: AlertTriangle, label: "Closed with open items" },
 }

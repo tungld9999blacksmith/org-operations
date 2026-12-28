@@ -1,82 +1,82 @@
-# Tổng quan — Cụm nghiệp vụ quản lý của HR
+# Overview — HR management business group
 
 > Design status: TARGET V1 · Implementation status: NOT STARTED · Draft 0.1 · 17/11/2026
 
 [← Back to README](README.md)
 
-## 1. Nguồn yêu cầu
+## 1. Requirement sources
 
-| Nguồn | Nội dung dùng cho cụm này |
+| Source | Content used for this group |
 |---|---|
-| Mindmap "AI in HR" | Nhánh **Thủ tục** (Nhập liệu và trích xuất; Đối chiếu và xác minh), nhánh **Quản lý** (chưa có mục con), ý tưởng rời **Onboarding**, **Back office** |
-| Biên bản họp 15/11/2026 | Mục 5 (OCR hồ sơ), mục 6 (Onboarding đẩy sang back-office), mục 2 (bỏ assistant chat, tạo ticket bằng form) |
-| Spec ticket v2.0 | Nền tảng duyệt, nguyên tắc AI-1…AI-5, phân quyền |
-| UC-08 Thanh tra | Xử lý sai phạm quy trình, phiếu điều chỉnh |
-| Ghi chú của anh Tùng (17/11) | Chi tiết Onboarding đa bên, OCR + AI check hồ sơ bản cứng, đầu việc Offboarding |
+| Mindmap "AI in HR" | **Procedures** branch (Data entry and extraction; Comparison and verification), **Management** branch (no children yet), loose ideas **Onboarding**, **Back office** |
+| Meeting minutes 15/11/2026 | Section 5 (document OCR), section 6 (Onboarding pushed to the back office), section 2 (drop the assistant chat, create tickets with a form) |
+| Ticket spec v2.0 | Approval platform, principles AI-1…AI-5, permissions |
+| UC-08 Inspection | Handling process violations, adjustment slips |
+| Tùng’s notes (17/11) | Details of multi-party Onboarding, OCR + AI check of paper documents, Offboarding tasks |
 
-Cụm này lấp nhánh **Quản lý** đang trống trên mindmap và gắn hai ý tưởng rời **Onboarding**, **Back office** vào đúng chỗ.
+This group fills the empty **Management** branch of the mindmap and puts the two loose ideas **Onboarding** and **Back office** in the right place.
 
-## 2. Bốn module và cách chúng nối nhau
+## 2. Four modules and how they connect
 
 ```mermaid
 flowchart LR
-    TD["Tuyển dụng<br/>(ngoài cụm)"] -- "Ứng viên nhận offer" --> ONB
-    subgraph CUM["Cụm nghiệp vụ quản lý HR"]
+    TD["Recruitment<br/>(outside the group)"] -- "Candidate accepts the offer" --> ONB
+    subgraph CUM["HR management business group"]
         ONB["M1 Onboarding"]
         OFB["M2 Offboarding"]
-        TK["M3 Xử lý ticket<br/>(nền tảng duyệt + việc back-office)"]
-        TT["M4 Thanh tra<br/>(vi phạm, giải trình công)"]
+        TK["M3 Ticket handling<br/>(approval platform + back-office work)"]
+        TT["M4 Inspection<br/>(violations, attendance explanations)"]
     end
-    ONB -- "Sinh ticket cấp thiết bị,<br/>tài khoản, thẻ, đồng phục" --> TK
-    OFB -- "Sinh ticket thu hồi,<br/>xác nhận công nợ" --> TK
-    ONB -- "Sổ tài sản, quyền đã cấp" --> OFB
-    TK -- "Ticket quá hạn, sai quy trình" --> TT
-    ONB -. "Phản ánh" .-> TT
-    OFB -. "Phản ánh" .-> TT
-    ONB -- "Hồ sơ nhân viên" --> HS["Hồ sơ nhân sự"]
-    OFB -- "Đầu vào quyết toán" --> PAY["Payroll (ngoài cụm)"]
-    ONB -- "Khoá hội nhập, bài test" --> LMS["LMS (ngoài cụm)"]
+    ONB -- "Create tickets for equipment,<br/>accounts, cards, uniforms" --> TK
+    OFB -- "Create recovery tickets,<br/>debt confirmation" --> TK
+    ONB -- "Asset ledger, granted access" --> OFB
+    TK -- "Overdue tickets, process violations" --> TT
+    ONB -. "Reports" .-> TT
+    OFB -. "Reports" .-> TT
+    ONB -- "Employee file" --> HS["Personnel file"]
+    OFB -- "Settlement input" --> PAY["Payroll (outside the group)"]
+    ONB -- "Induction course, tests" --> LMS["LMS (outside the group)"]
 ```
 
-| Liên kết | Ý nghĩa nghiệp vụ |
+| Link | Business meaning |
 |---|---|
-| Onboarding → Ticket | HR không tự cấp thiết bị hay tài khoản. Mỗi đầu việc của back-office là một ticket có người nhận, hạn, trạng thái |
-| Onboarding → Offboarding | Những gì đã cấp lúc vào (tài sản, tài khoản, thẻ, vé xe) là danh sách phải thu hồi lúc ra. Hai module dùng chung **Sổ cấp phát** |
-| Ticket → Thanh tra | Ticket bị treo, làm sai quy trình là đầu vào của Thanh tra (như UC-08) |
-| On/Offboarding → Thanh tra | Nhân viên có thể phản ánh: chậm ký hợp đồng, chậm quyết toán, giữ giấy tờ gốc |
+| Onboarding → Ticket | HR does not issue equipment or accounts itself. Each back-office task is a ticket with an assignee, a due date and a status |
+| Onboarding → Offboarding | Everything issued on the way in (assets, accounts, cards, parking passes) is the list to recover on the way out. The two modules share the **Asset ledger** |
+| Ticket → Inspection | Stuck tickets and process violations are input for Inspection (as in UC-08) |
+| On/Offboarding → Inspection | Employees can report: late contract signing, late settlement, original documents being withheld |
 
-## 3. Mô hình dùng chung cho Onboarding và Offboarding
+## 3. Shared model for Onboarding and Offboarding
 
-Hai module có cùng một khung, chỉ khác nội dung:
+The two modules have the same frame and differ only in content:
 
-| Khái niệm | Giải thích | Onboarding | Offboarding |
+| Concept | Explanation | Onboarding | Offboarding |
 |---|---|---|---|
-| **Hồ sơ (Case)** | Một lần vào/ra của một nhân viên | Hồ sơ onboarding | Hồ sơ offboarding |
-| **Mẫu (Template)** | Bộ đầu việc chuẩn theo vị trí, phòng ban, địa điểm, loại hợp đồng | Mẫu onboarding | Mẫu offboarding theo lý do nghỉ |
-| **Đầu việc (Task)** | Một việc có người phụ trách, hạn, bằng chứng hoàn thành | Gửi mail chào mừng, nộp CCCD… | Bàn giao việc, trả laptop… |
-| **Ticket thực hiện** | Đầu việc giao cho back-office, chạy trên nền tảng ticket | Cấp laptop, tạo tài khoản | Thu hồi laptop, khoá tài khoản |
-| **Mốc (Milestone)** | Thời điểm kiểm soát | D-7, D-1, D0, D+7, D+30, hết thử việc | Ngày duyệt đơn, ngày làm việc cuối (LWD), LWD+14 ngày làm việc |
-| **Sổ cấp phát** | Danh sách tài sản và quyền của một nhân viên | Ghi khi cấp | Đối chiếu khi thu hồi |
+| **Case** | One entry or exit of one employee | Onboarding case | Offboarding case |
+| **Template** | A standard set of tasks by position, department, location and contract type | Onboarding template | Offboarding template by reason for leaving |
+| **Task** | One piece of work with an owner, a due date and proof of completion | Send the welcome email, submit the citizen ID… | Hand over work, return the laptop… |
+| **Execution ticket** | A task assigned to the back office, running on the ticket platform | Issue a laptop, create an account | Recover the laptop, lock the account |
+| **Milestone** | A control point | D-7, D-1, D0, D+7, D+30, end of probation | Request approval date, last working day (LWD), LWD+14 working days |
+| **Asset ledger** | The list of an employee’s assets and access rights | Recorded when issued | Compared when recovered |
 
-Thiết kế một engine "Hồ sơ – Mẫu – Đầu việc" cho cả hai module. Không dựng hai hệ thống riêng.
+Design one engine "Case – Template – Task" for both modules. Do not build two separate systems.
 
-## 4. Vai trò AI trong cụm
+## 4. Role of AI in the group
 
 Applies the AI-1…AI-5 principles of the ticket spec and the decision from the 15/11 meeting (**no chat assistant**, actions done through forms).
 
 | Task | AI does | Code does | Human does |
 |---|---|---|---|
-| Hồ sơ giấy tờ | OCR, phân loại giấy tờ, gợi ý giá trị trường, chỉ ra chỗ bất nhất | So khớp theo quy tắc, tính độ đầy đủ, kiểm tra hạn | HR xác nhận từng trường độ tin cậy thấp; quyết định hợp lệ |
-| Checklist | Gợi ý đầu việc bổ sung theo vị trí | Sinh checklist từ mẫu, tính hạn, nhắc, leo thang | HR chỉnh và chốt checklist |
-| Thư, thông báo, văn bản | Soạn nháp | Điền dữ liệu vào mẫu | HR sửa và bấm gửi |
-| Bàn giao | Tóm tắt biên bản, chỉ ra việc/tài sản/quyền còn mở | Đối chiếu Sổ cấp phát | Quản lý và người nhận xác nhận |
-| Quyết toán | Giải thích con số | Tính công, phép chưa nghỉ | C&B xác nhận |
+| Documents | OCR, document classification, field value suggestions, pointing out mismatches | Rule-based matching, completeness calculation, due date checks | HR confirms each low-confidence field; decides validity |
+| Checklist | Suggest additional tasks by position | Generate the checklist from the template, calculate due dates, remind, escalate | HR edits and finalizes the checklist |
+| Emails, notices, documents | Draft | Fill data into the template | HR edits and presses send |
+| Handover | Summarize the minutes, point out open work, assets and access | Compare with the Asset ledger | The manager and the recipient confirm |
+| Settlement | Explain the figures | Calculate attendance and unused leave | C&B confirms |
 
-AI **không**: gửi thư thay HR, đánh dấu hồ sơ hợp lệ, duyệt ticket, kết luận giấy tờ giả, quyết định cho nghỉ hay giữ người.
+AI does **not**: send emails for HR, mark documents as valid, approve tickets, conclude that a document is forged, or decide to let someone go or keep them.
 
-## 5. Điểm cần lưu ý ngay
+## 5. Points to note now
 
-1. **Kiểm tra lý lịch trên mạng** (họp 15/11, mục 6) chưa đưa vào V1, chờ ý kiến Pháp chế. Xem [open-questions.md](open-questions.md) Q-05.
-2. **Dữ liệu cá nhân**: từ 01/01/2026 áp dụng Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, không chỉ Nghị định 13/2023 như biên bản họp ghi. Ảnh CCCD, sơ yếu lý lịch, giấy khám sức khoẻ cần được Pháp chế rà theo luật mới.
-3. **Tạo ticket qua chat** đã bị bỏ ở buổi họp, nhưng spec ticket v2.0 còn US-04 (AI tạo đơn từ câu nói). Cần chốt lại, xem [ticket/README.md](ticket/README.md).
-4. Mọi căn cứ pháp lý trong bộ tài liệu là bản BA tổng hợp, **cần Pháp chế xác nhận** trước khi chốt.
+1. **Online background checks** (meeting 15/11, section 6) are not in V1, pending Legal’s opinion. See [open-questions.md](open-questions.md) Q-05.
+2. **Personal data**: from 01/01/2026 the Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (Personal Data Protection Law) and Nghị định 356/2025/NĐ-CP (Decree 356/2025) apply, not only Nghị định 13/2023 (Decree 13/2023) as the meeting minutes say. Citizen ID photos, personal background statements and health certificates must be reviewed by Legal under the new law.
+3. **Creating tickets by chat** was dropped at the meeting, but ticket spec v2.0 still has US-04 (AI creates a request from a sentence). This needs a decision, see [ticket/README.md](ticket/README.md).
+4. Every legal basis in this document set was compiled by the BA and **needs confirmation from Legal** before it is final.

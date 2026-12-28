@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 !deployments/logs/
 deployments/compose/.env*
 !deployments/compose/.env.example
+
+# runtime uploads written by HRM.Api in Development (local data, never commit)
+src/Host/HRM.Api/data/

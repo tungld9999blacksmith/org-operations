@@ -1,12 +1,12 @@
-# C4 Level 4 — Code — Đổi LWD và phản hồi hạng mục bàn giao
+# C4 Level 4 — Code — LWD change and handover item response
 
 > **Purpose:** show the code-level collaboration for the most important features only.
 >
 > Design status: TARGET V1 · Implementation status: NOT STARTED
 
-Cùng mẫu với [C4 Level 4 Onboarding](../../../../onboarding/docs/architecture/c4/04-code.md): Endpoint (Minimal API) → MediatR → pipeline → Handler → aggregate → repository → `HrmDbContext`. Engine process (chặng, kết quả, việc chuẩn bị, tính hạn) dùng chung (ADR-009).
+Same pattern as [C4 Level 4 Onboarding](../../../../onboarding/docs/architecture/c4/04-code.md): Endpoint (Minimal API) → MediatR → pipeline → Handler → aggregate → repository → `HrmDbContext`. The process engine (steps, results, prep tasks, due dates) is shared (ADR-009).
 
-## L4.1 Đổi ngày làm việc cuối (`changeLastWorkingDay`, BR-OFB-01, 06, 10, 17, US-OFB-22)
+## L4.1 Change the last working day (`changeLastWorkingDay`, BR-OFB-01, 06, 10, 17, US-OFB-22)
 
 ```mermaid
 flowchart TB
@@ -16,12 +16,12 @@ flowchart TB
         cmd["ChangeLastWorkingDayCommand<br/><i>[MediatR request]</i><br/>lastWorkingDay, agreedEarlier, version"]
         validator["ChangeLastWorkingDayValidator<br/><i>[FluentValidation]</i>"]
         handler["ChangeLastWorkingDayHandler<br/><i>[Class]</i>"]
-        notice["NoticePeriodCalculator<br/><i>[Class]</i><br/>LWD sớm nhất (BR-OFB-01, 02)"]
+        notice["NoticePeriodCalculator<br/><i>[Class]</i><br/>earliest LWD (BR-OFB-01, 02)"]
         model["OffboardingProcess<br/><i>[Aggregate]</i><br/>ChangeLastWorkingDay()"]
-        due["DueDateCalculator<br/><i>[Class, shared]</i><br/>dời dueAt chưa xong"]
-        pay["PaymentDueCalculator<br/><i>[Class]</i><br/>LWD + 14 ngày làm việc (BR-OFB-10)"]
-        access["AccessRevocation<br/><i>[Entity]</i><br/>giờ khoá = cuối ngày LWD (BR-OFB-06)"]
-        tickets["ITicketGateway<br/><i>[Interface, M3]</i><br/>dời hạn ticket đang mở"]
+        due["DueDateCalculator<br/><i>[Class, shared]</i><br/>moves unfinished dueAt"]
+        pay["PaymentDueCalculator<br/><i>[Class]</i><br/>LWD + 14 working days (BR-OFB-10)"]
+        access["AccessRevocation<br/><i>[Entity]</i><br/>locking time = end of the LWD (BR-OFB-06)"]
+        tickets["ITicketGateway<br/><i>[Interface, M3]</i><br/>moves the due dates of open tickets"]
         repo["IOffboardingProcessRepository<br/><i>[Interface]</i>"]
         impl["OffboardingProcessRepository<br/><i>[Class, EF Core]</i>"]
 
@@ -45,7 +45,7 @@ flowchart TB
     style model fill:#0b4f9e,color:#fff
 ```
 
-## L4.2 Người nhận phản hồi hạng mục bàn giao (`respondHandoverItem`, US-OFB-05)
+## L4.2 The recipient responds to a handover item (`respondHandoverItem`, US-OFB-05)
 
 ```mermaid
 flowchart TB
@@ -53,12 +53,12 @@ flowchart TB
         direction TB
         ctrl["HandoverEndpoints<br/><i>[Minimal API endpoint]</i><br/>POST /offboarding/handover/{id}/response"]
         cmd["RespondHandoverItemCommand<br/><i>[MediatR request]</i><br/>action CONFIRM / QUESTION / RETURN, text"]
-        validator["RespondHandoverItemValidator<br/><i>[FluentValidation]</i><br/>text bắt buộc với QUESTION, RETURN"]
+        validator["RespondHandoverItemValidator<br/><i>[FluentValidation]</i><br/>text required with QUESTION, RETURN"]
         handler["RespondHandoverItemHandler<br/><i>[Class]</i>"]
-        policy["HandoverPolicy<br/><i>[Class]</i><br/>chỉ receiver của hạng mục"]
+        policy["HandoverPolicy<br/><i>[Class]</i><br/>only the receiver of the item"]
         model["HandoverItem<br/><i>[Entity]</i><br/>Confirm() / Question() / Return()"]
-        progress["IHandoverProgress<br/><i>[Interface]</i><br/>đủ ACCEPTED → mở nút báo quản lý"]
-        outbox["IOutbox<br/><i>[Interface]</i><br/>báo người nghỉ, quản lý"]
+        progress["IHandoverProgress<br/><i>[Interface]</i><br/>all ACCEPTED → enables the button to inform the manager"]
+        outbox["IOutbox<br/><i>[Interface]</i><br/>informs the leaver, the manager"]
         repo["IHandoverRepository<br/><i>[Interface]</i>"]
         impl["HandoverRepository<br/><i>[Class, EF Core]</i>"]
 
@@ -82,10 +82,10 @@ flowchart TB
 
 ## Shared Rules for Both Features
 
-- **Endpoint:** map DTO ↔ command; không có logic nghiệp vụ.
-- **Handler:** một transaction; đổi LWD cập nhật hồ sơ, chặng, kết quả, lịch khoá, hạn thanh toán và hạn ticket trong cùng transaction (Transaction boundaries ở [05-data-model](../../05-data-model.md)).
-- **Privacy:** phản hồi đọc đi qua `IPrivacyFilter` (ADR-010); lệnh ghi không trả trường công nợ cho vai trò không có quyền.
-- **Nội dung bàn giao:** `details`, `link` để nullable tới khi chốt D-OFB-04 (ADR-012); handler không đọc nội dung, chỉ trạng thái.
-- **Audit, concurrency, time:** như Onboarding (`AuditInterceptor`, cột `version`, `IClock` + `IWorkingCalendar`).
+- **Endpoint:** maps DTO ↔ command; no business logic.
+- **Handler:** one transaction; an LWD change updates the case, steps, results, locking schedule, payment deadline, and ticket due dates in the same transaction (Transaction boundaries in [05-data-model](../../05-data-model.md)).
+- **Privacy:** read responses go through `IPrivacyFilter` (ADR-010); write commands do not return debt fields to roles without permission.
+- **Handover content:** `details`, `link` stay nullable until D-OFB-04 is confirmed (ADR-012); the handler does not read the content, only the status.
+- **Audit, concurrency, time:** as in Onboarding (`AuditInterceptor`, column `version`, `IClock` + `IWorkingCalendar`).
 
 **Related:** [UML class](../uml/01-class-diagrams.md) · [Sequence](../uml/02-sequence-diagrams.md) · [07-folder-structure](../../07-folder-structure.md)

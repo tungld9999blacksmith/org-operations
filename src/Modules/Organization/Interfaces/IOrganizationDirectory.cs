@@ -16,8 +16,10 @@ public interface IOrganizationDirectory
 }
 
 /// <param name="IsLead">Head of the department: dispatches its tickets and receives escalations.</param>
+/// <param name="IsActive">False after the employee left the company.</param>
 public sealed record EmployeeInfo(
-    long UserId, string FullName, string? Email, string? JobTitle, long? DepartmentId, string? DepartmentName, string? DepartmentCode, bool IsLead);
+    long UserId, string FullName, string? Email, string? JobTitle, long? DepartmentId, string? DepartmentName, string? DepartmentCode, bool IsLead,
+    bool IsActive = true);
 
 public sealed record DepartmentInfo(long Id, string Code, string Name, IReadOnlyList<long> LeadUserIds);
 
@@ -33,4 +35,11 @@ public static class DepartmentCodes
 {
     /// <summary>Learning and development: may run orientation sessions (AC-UC-ONB-08).</summary>
     public const string LearningAndDevelopment = "LND";
+
+    /// <summary>Confirms debts and advances when somebody leaves (AC-UC-OFB-06).</summary>
+    public const string Accounting = "FIN";
+    public const string InformationTechnology = "IT";
+    public const string Administration = "ADM";
+    public const string Security = "SEC";
+    public const string CompensationAndBenefits = "CNB";
 }

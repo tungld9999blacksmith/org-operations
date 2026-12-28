@@ -1,11 +1,11 @@
 # Master Traceability Matrix — HRM · Offboarding V1
 
 > Design status: TARGET V1
-> Test status: chưa có mã backend; mọi mã kiểm chứng (`INT-*`, `UNIT-*`, `PERF-*`, `SEC-*`, `E2E-*`) là PLANNED tới khi có bằng chứng chạy trong CI (ADR-017)
+> Test status: no backend code yet; every verification code (`INT-*`, `UNIT-*`, `PERF-*`, `SEC-*`, `E2E-*`) is PLANNED until there is evidence of a CI run (ADR-017)
 
 ## Functional traceability
 
-Mỗi user story một dòng: requirement → use case → acceptance criteria → màn hình → component C3 → API → bảng → module mã nguồn và mẫu runtime (S01…, xem [API traceability](../architecture/uml/03-api-traceability.md)) → kiểm chứng.
+One line per user story: requirement → use case → acceptance criteria → screen → C3 component → API → table → source module and runtime pattern (S01…, see [API traceability](../architecture/uml/03-api-traceability.md)) → verification.
 
 | Requirement | Priority | Use Case | Acceptance Criteria | Screen | C4 Component | API operationId | Database | Target module / UML | Verification |
 |---|---|---|---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Mỗi user story một dòng: requirement → use case → acceptance criteria �
 | US-OFB-14 | Must · 5 | UC-OFB-02, UC-OFB-10 | AC-UC-OFB-10 | P-OFB-01, 02; P-OFB-02; P-OFB-02, 08 | Offboarding Planning, Assignment & Outcomes | `createOffboarding`, `getOffboarding`, `updateOffboarding`, `publishOffboarding`, `addLeavers`, `updateLeaver`, `createOffboardingStep`, `updateOffboardingStep`, `deleteOffboardingStep`, `createOffboardingPrepTask`, `updateOffboardingPrepTask` | `ofb_process, ofb_leaver, ofb_return_item, ofb_step, ofb_step_variant, ofb_outcome, ofb_outcome_ack, ofb_prep_task` | `Modules/Offboarding/Features (Cases)`; `Modules/Offboarding/Features (Steps)`; `Modules/Offboarding/Features (Outcomes)`; S03, S01, S02 | `INT-OFB-014` PLANNED |
 | US-OFB-15 | Must · 8 | UC-OFB-11 | AC-UC-OFB-11 | P-OFB-02 | Offboarding Planning | `assignOffboardingStep`, `createOffboardingStepTicket` | `ofb_step, ofb_step_variant` | `Modules/Offboarding/Features (Steps)`; S02 | `INT-OFB-015` PLANNED |
 | US-OFB-16 | Must · 5 | UC-OFB-12 | AC-UC-OFB-12 | P-OFB-02, 08 | Assignment & Outcomes | `createOffboardingOutcome`, `completeOffboardingOutcome`, `reopenOffboardingOutcome` | `ofb_outcome, ofb_outcome_ack, ofb_prep_task` | `Modules/Offboarding/Features (Outcomes)`; S02 | `INT-OFB-016` PLANNED |
-| US-OFB-17 | Could · 5 | UC-OFB-13 | AC-UC-OFB-13 | P-OFB-06 | AI Gateway | n/a — chờ Q-27 | n/a | n/a | `INT-OFB-017` PLANNED |
+| US-OFB-17 | Could · 5 | UC-OFB-13 | AC-UC-OFB-13 | P-OFB-06 | AI Gateway | n/a — waits for Q-27 | n/a | n/a | `INT-OFB-017` PLANNED |
 | US-OFB-18 | Must · 5 | UC-OFB-03 | AC-UC-OFB-03 | P-OFB-06, 07, 08 | Handover | `listHandoverItems`, `createHandoverItem`, `updateHandoverItem`, `sendHandoverItems` | `ofb_handover_item, ofb_handover_session, ofb_handover_completion` | `Modules/Offboarding/Features (Handover)`; S01, S02, S05 | `INT-OFB-018` PLANNED |
 | US-OFB-19 | Should · 5 | UC-OFB-03, UC-OFB-13 | AC-UC-OFB-03 | P-OFB-06, 07, 08; P-OFB-08 | Handover, Privacy Filter + Offboarding Planning | `scheduleHandoverSession`, `confirmHandoverComplete`, `postOffboardingMessage` | `ofb_handover_item, ofb_handover_session, ofb_handover_completion, ofb_task_progress, ofb_track_message` | `Modules/Offboarding/Features (Handover)`; `Modules/Offboarding/Features (Tracking)`; S02 | `INT-OFB-019` PLANNED |
 | US-OFB-20 | Should · 5 | UC-OFB-13 | AC-UC-OFB-13 | P-OFB-08 | Privacy Filter + Offboarding Planning | `getOffboardingTracker`, `postOffboardingTaskProgress`, `listOffboardingMessages`, `postOffboardingMessage` | `ofb_task_progress, ofb_track_message` | `Modules/Offboarding/Features (Tracking)`; S07, S02 | `INT-OFB-020` PLANNED |
@@ -34,28 +34,28 @@ Mỗi user story một dòng: requirement → use case → acceptance criteria �
 | US-OFB-23 | Must · 3 | UC-OFB-09 | AC-UC-OFB-09 | P-OFB-01, 02 | Offboarding Planning | `closeOffboarding` | `ofb_process, ofb_leaver, ofb_return_item` | `Modules/Offboarding/Features (Cases)`; S02 | `INT-OFB-023` PLANNED |
 | US-OFB-24 | Should · 3 | UC-OFB-11 | AC-UC-OFB-11 | P-OFB-02 | Offboarding Planning | `listOffboardingLibrary`, `listOffboardingExports` | `ofb_library_item` | `Modules/Offboarding/Features (Library)`; S01 | `INT-OFB-024` PLANNED |
 | US-OFB-25 | Must · 3 | UC-OFB-04 | AC-UC-OFB-04 | P-OFB-08, 09 | Recovery | `listReturnItems`, `recordAssetReturn` | `ofb_return_item, ofb_access_revocation, shared_asset_ledger` | `Modules/Offboarding/Features (Recovery)`; S01, S02 | `INT-OFB-025` PLANNED |
-| US-OFB-26 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-01 | n/a | n/a | `INT-OFB-026` PLANNED (sau khi chốt) |
-| US-OFB-27 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-03 | n/a | n/a | `INT-OFB-027` PLANNED (sau khi chốt) |
-| US-OFB-28 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-04 | n/a | n/a | `INT-OFB-028` PLANNED (sau khi chốt) |
-| US-OFB-29 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-05 | n/a | n/a | `INT-OFB-029` PLANNED (sau khi chốt) |
-| US-OFB-30 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-06 | n/a | n/a | `INT-OFB-030` PLANNED (sau khi chốt) |
-| US-OFB-31 | Chờ quyết định | n/a | n/a | n/a | n/a | n/a — chờ D-OFB-07, Q-27 | n/a | n/a | `INT-OFB-031` PLANNED (sau khi chốt) |
+| US-OFB-26 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-01 | n/a | n/a | `INT-OFB-026` PLANNED (after confirmation) |
+| US-OFB-27 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-03 | n/a | n/a | `INT-OFB-027` PLANNED (after confirmation) |
+| US-OFB-28 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-04 | n/a | n/a | `INT-OFB-028` PLANNED (after confirmation) |
+| US-OFB-29 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-05 | n/a | n/a | `INT-OFB-029` PLANNED (after confirmation) |
+| US-OFB-30 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-06 | n/a | n/a | `INT-OFB-030` PLANNED (after confirmation) |
+| US-OFB-31 | Waiting for a decision | n/a | n/a | n/a | n/a | n/a — waits for D-OFB-07, Q-27 | n/a | n/a | `INT-OFB-031` PLANNED (after confirmation) |
 
 ## Quality/NFR traceability
 
 | Requirement | ADR | C4 Component | API / Module | Implementation Mechanism | Verification |
 |---|---|---|---|---|---|
-| NFR-PERF-02 danh sách ≤ 2 s P95 | ADR-004, 013 | Persistence | `listOffboardings` | Projection, index `last_working_day`, `due_at` | `PERF-OFB-001` PLANNED |
-| NFR-TIME-01 `timeStatus` | ADR-006 | Due & Time Status (dùng chung) | mọi phản hồi có `TimeInfo` | Như Onboarding; với người nghỉ hiện "Đang chậm" | `UNIT-TIME-011…015` PLANNED |
-| NFR-OFB-01, 02 | ADR-006 | Recovery | `AccessAfterLwdJob`, `PaymentDueJob` | Quét theo `due_at`, cảnh báo HR + IT | `INT-JOB-OFB-001…002` PLANNED |
-| NFR-SEC-02 lọc riêng tư | ADR-010 | Privacy Filter | `PrivacyBehavior` | DTO `[Sensitive]`; test theo vai trò cho mọi query đọc nhiều bên | `INT-PRIV-001…010` PLANNED |
-| NFR-SEC-06 truy cập sau LWD | ADR-016 | Identity & Access | `getMyOffboarding` | Tài khoản tạm sau khi khoá tài khoản công ty — OPEN | `SEC-OFB-001` PLANNED |
-| NFR-SEC-07 | ADR-014 | Identity & Access | `AuthorizationBehavior` | Như Onboarding | `INT-AUTHZ-OFB-*` PLANNED |
-| NFR-PDP-02 thời hạn lưu | — | Persistence | job lưu trữ | Chờ Q-07 | n/a — OPEN |
-| NFR-INT-01 xuất file Payroll | ADR-011 | Clearance & Settlement | `sendSettlementInput`; `IPayrollExport` | File SFTP qua outbox | `INT-OFB-PAY-001` PLANNED |
-| NFR-AVAIL-02 | ADR-015 | Job nền | `shared_reminder_log` | Như Onboarding | `INT-JOB-001` PLANNED |
-| NFR-AUD-02 | ADR-013 | Audit Log | `AuditInterceptor` | Truy từ hồ sơ tới bàn giao, thu hồi, clearance | `INT-AUDIT-002` PLANNED |
+| NFR-PERF-02 list ≤ 2 s P95 | ADR-004, 013 | Persistence | `listOffboardings` | Projection, index `last_working_day`, `due_at` | `PERF-OFB-001` PLANNED |
+| NFR-TIME-01 `timeStatus` | ADR-006 | Due & Time Status (shared) | every response with `TimeInfo` | As in Onboarding; for the leaver shows "Behind schedule" | `UNIT-TIME-011…015` PLANNED |
+| NFR-OFB-01, 02 | ADR-006 | Recovery | `AccessAfterLwdJob`, `PaymentDueJob` | Scan by `due_at`, alert HR + IT | `INT-JOB-OFB-001…002` PLANNED |
+| NFR-SEC-02 privacy filtering | ADR-010 | Privacy Filter | `PrivacyBehavior` | DTO `[Sensitive]`; tests by role for every query that reads data of several parties | `INT-PRIV-001…010` PLANNED |
+| NFR-SEC-06 access after the LWD | ADR-016 | Identity & Access | `getMyOffboarding` | Temporary account after the company account is locked — OPEN | `SEC-OFB-001` PLANNED |
+| NFR-SEC-07 | ADR-014 | Identity & Access | `AuthorizationBehavior` | As in Onboarding | `INT-AUTHZ-OFB-*` PLANNED |
+| NFR-PDP-02 retention period | — | Persistence | retention job | Waits for Q-07 | n/a — OPEN |
+| NFR-INT-01 Payroll file export | ADR-011 | Clearance & Settlement | `sendSettlementInput`; `IPayrollExport` | SFTP file through the outbox | `INT-OFB-PAY-001` PLANNED |
+| NFR-AVAIL-02 | ADR-015 | Background jobs | `shared_reminder_log` | As in Onboarding | `INT-JOB-001` PLANNED |
+| NFR-AUD-02 | ADR-013 | Audit Log | `AuditInterceptor` | Trace from the case to handover, recovery, clearance | `INT-AUDIT-002` PLANNED |
 
 ## Conformance
 
-Cả 53 operation trong [openapi.yaml](../api/openapi.yaml) xuất hiện ít nhất một lần ở cột API qua user story sở hữu; bảng đầy đủ operation → owner nằm ở [03-api-traceability](../architecture/uml/03-api-traceability.md) và [07-folder-structure mục 6](../07-folder-structure.md#6-api--thư-mục-sở-hữu). Khi thêm hoặc đổi operation: cập nhật hợp đồng, bảng này và test tích hợp cùng lúc.
+All 53 operations in [openapi.yaml](../api/openapi.yaml) appear at least once in the API column through the user story that owns them; the full operation → owner table is in [03-api-traceability](../architecture/uml/03-api-traceability.md) and [07-folder-structure section 6](../07-folder-structure.md#6-api--folders-ownership). When you add or change an operation, update the contract, this table, and the integration tests together.

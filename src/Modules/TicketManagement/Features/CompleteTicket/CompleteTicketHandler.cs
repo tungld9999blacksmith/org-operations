@@ -24,14 +24,28 @@ internal sealed class CompleteTicketHandler(
         }
 
         // Nothing is saved on the failure paths below, so the changed aggregate is simply dropped with the request.
-        if (workflow.CallbackOf(ticket) is { } callback && ticket.Kind != TicketKind.Recovery)
+        var callback = workflow.CallbackOf(ticket);
+        if (callback is not null && ticket.Kind != TicketKind.Recovery)
         {
+            if (!callback.IssuesAssets && request.AssetCodes.Count > 0)
+            {
+                return Result<ExecutionTicketResponse>.Failure(ErrorCodes.ValidationFailed,
+                    new Error(ErrorCodes.ValidationFailed, "This ticket does not issue assets. Remove the asset codes.", "assetCodes"));
+            }
+
             var open = await callback.GetOpenOutcomesAsync(ticket.SourceRef, ticket.AssigneeId, ticket.DepartmentId, cancellationToken);
             if (open.Count > 0)
             {
                 return Result<ExecutionTicketResponse>.Failure(ErrorCodes.OutcomesOpen, open
                     .Select(o => new Error(ErrorCodes.OutcomesOpen, $"Complete the outcome \"{o.Text}\" first.", $"outcome:{o.Id}"))
                     .ToArray());
+            }
+
+            var blockers = await callback.GetBlockersAsync(
+                ticket.SourceModule, ticket.SourceRef, ticket.AssigneeId, ticket.DepartmentId, cancellationToken);
+            if (blockers.Count > 0)
+            {
+                return Result<ExecutionTicketResponse>.Failure(ErrorCodes.OutcomesOpen, blockers.ToArray());
             }
         }
 
@@ -56,11 +70,15 @@ internal sealed class CompleteTicketHandler(
 
             foreach (var person in issued)
             {
-                ledger.Record(new AssetIssue(AssetHolder.OnboardingPerson(person.PersonId), "EQUIPMENT", person.AssetCode!, ticket.Id, user.UserId, now));
+                ledger.Record(new AssetIssue(AssetHolder.OnboardingPerson(person.PersonId), AssetKinds.Equipment, person.AssetCode!, ticket.Id, user.UserId, now));
             }
         }
 
-        notifier.ToRole("ONB_HR", "TICKET_COMPLETED", $"{ticket.Code} is done: {ticket.Title}", $"/onboarding/processes/{ticket.ProcessId}");
+        if (callback is not null)
+        {
+            notifier.ToRole(callback.HrRole, "TICKET_COMPLETED", $"{ticket.Code} is done: {ticket.Title}", callback.ProcessLink(ticket.ProcessId));
+        }
+
         return await workflow.FinishAsync(ticket, completed, TicketChangeKind.Completed, request.Note, cancellationToken);
     }
 }

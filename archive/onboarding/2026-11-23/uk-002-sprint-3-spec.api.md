@@ -6,11 +6,11 @@
 
 ### 1.1 API Name
 
-`completeTicket` — Hoàn thành ticket thực hiện.
+`completeTicket` — Complete an execution ticket.
 
 ### 1.2 Purpose
 
-Bên được giao đóng ticket; với ticket cấp phát ghi mã tài sản từng người vào Sổ cấp phát.
+The assigned party closes the ticket; for issuing tickets, the asset code of each person is recorded in the Asset ledger.
 
 ### 1.3 Endpoint
 
@@ -18,11 +18,11 @@ Bên được giao đóng ticket; với ticket cấp phát ghi mã tài sản t�
 
 ### 1.4 HTTP Method
 
-`POST` — chuyển trạng thái, không idempotent tự nhiên (xem §13).
+`POST` — a status transition, not naturally idempotent (see §13).
 
 ### 1.5 Scope
 
-Ticket thực hiện của Onboarding (và Offboarding dùng chung handler).
+Execution tickets of Onboarding (Offboarding shares the handler).
 
 ---
 
@@ -38,8 +38,8 @@ Bearer JWT (ADR-016).
 
 ## 2.3 Authorization Rules
 
-- Người gọi = `assignee_id`, hoặc là trưởng của `department_id`.
-- Ticket ngoài phạm vi đọc → `404 RESOURCE_NOT_FOUND`; đọc được nhưng không được hoàn thành → `403 ACCESS_DENIED`.
+- The caller = `assignee_id`, or is the lead of `department_id`.
+- A ticket outside the read scope → `404 RESOURCE_NOT_FOUND`; readable but not allowed to complete → `403 ACCESS_DENIED`.
 
 ---
 
@@ -52,7 +52,7 @@ Bearer JWT (ADR-016).
 | Header | Required | Note |
 |---|---|---|
 | `Authorization` | Yes | Bearer |
-| `Idempotency-Key` | Khuyến nghị | UUID |
+| `Idempotency-Key` | Recommended | UUID |
 | `Content-Type` | Yes | `application/json` |
 
 ### Path Parameters
@@ -65,16 +65,16 @@ Bearer JWT (ADR-016).
 
 | Field | Type | Required | Rule |
 |---|---|---|---|
-| `assetCodes[]` | array | Yes nếu `kind = PROVISION` | Mỗi người trong ticket đúng một dòng |
-| `assetCodes[].personId` | int64 | Yes | Thuộc `tkt_ticket_person` |
-| `assetCodes[].assetCode` | string | Yes | 1–50 ký tự, `^[A-Z0-9-]+$`, không trùng trong request |
-| `note` | string | No | ≤ 1000 ký tự |
+| `assetCodes[]` | array | Yes if `kind = PROVISION` | Exactly one row per person in the ticket |
+| `assetCodes[].personId` | int64 | Yes | Belongs to `tkt_ticket_person` |
+| `assetCodes[].assetCode` | string | Yes | 1–50 characters, `^[A-Z0-9-]+$`, no duplicates in the request |
+| `note` | string | No | ≤ 1000 characters |
 
 ## 3.3 Field Technical Specification
 
 ### `assetCodes`
 
-Chuẩn hoá: trim, upper-case trước khi kiểm.
+Normalization: trim and upper-case before checking.
 
 ---
 
@@ -82,11 +82,11 @@ Chuẩn hoá: trim, upper-case trước khi kiểm.
 
 | Layer | Rule | Error |
 |---|---|---|
-| FluentValidation | Định dạng, độ dài, trùng mã trong request | `400 VALIDATION_FAILED` |
-| Domain | Ticket đã đóng | `409 TICKET_ALREADY_CLOSED` |
-| Domain | Trạng thái không phải `ACCEPTED`/`DEPT_ASSIGNED` | `409 BUSINESS_CONFLICT` |
-| Domain | `PROVISION` thiếu mã cho người nào | `422 ASSET_CODE_REQUIRED` + `violations[]` |
-| Domain (callback) | Còn kết quả cần đạt của bên được giao chưa done | `422 OUTCOMES_OPEN` + `violations[]` |
+| FluentValidation | Format, length, duplicate codes in the request | `400 VALIDATION_FAILED` |
+| Domain | Ticket already closed | `409 TICKET_ALREADY_CLOSED` |
+| Domain | Status is not `ACCEPTED`/`DEPT_ASSIGNED` | `409 BUSINESS_CONFLICT` |
+| Domain | `PROVISION` is missing the code of someone | `422 ASSET_CODE_REQUIRED` + `violations[]` |
+| Domain (callback) | A required outcome of the assigned party is not done | `422 OUTCOMES_OPEN` + `violations[]` |
 
 ---
 
@@ -106,7 +106,7 @@ sequenceDiagram
     H->>R: GetAsync(ticketId)
     H->>H: ticket.Complete(actor, assetCodes)
     H->>CB: EnsureCanComplete(stepId, assigneeSide)
-    CB-->>H: ok hoặc OUTCOMES_OPEN
+    CB-->>H: ok or OUTCOMES_OPEN
     H->>L: Record(person, assetCode, ticketId)
     H->>CB: OnCompleted(stepId, actor)
     H->>DB: SaveChanges + outbox (1 transaction)
@@ -117,35 +117,35 @@ sequenceDiagram
 
 ### Step 1 — Authorize
 
-Pipeline `AuthorizationBehavior` kiểm vai trò; handler kiểm phạm vi trên ticket.
+Pipeline `AuthorizationBehavior` checks the role; the handler checks the scope on the ticket.
 
 ### Step 2 — Load
 
-Tải ticket + `tkt_ticket_person` (tracking).
+Load the ticket + `tkt_ticket_person` (tracking).
 
 ### Step 3 — Domain
 
-`ticket.Complete(...)`: kiểm trạng thái, đủ mã nếu `PROVISION`; đặt `DONE`, `completed_*`; thêm lịch sử `COMPLETED`.
+`ticket.Complete(...)`: check the status, and that all codes are present if `PROVISION`; set `DONE`, `completed_*`; add history `COMPLETED`.
 
 ### Step 4 — Outcomes
 
-`IStepTicketCallback.EnsureCanComplete` kiểm kết quả cần đạt có `assignee_type/ref` khớp bên được giao đều `completed_at` (BR-ONB-15).
+`IStepTicketCallback.EnsureCanComplete` check that the required outcomes with `assignee_type/ref` matching the assigned party are all `completed_at` (BR-ONB-15).
 
 ### Step 5 — Ledger
 
-Mỗi mã → `shared_asset_ledger` (`employee_ref`, `asset_kind` theo mẫu, `asset_code`, `issued_at = now`, `issued_by`, `source_ticket_id`).
+Each code → `shared_asset_ledger` (`employee_ref`, `asset_kind` from the template, `asset_code`, `issued_at = now`, `issued_by`, `source_ticket_id`).
 
 ### Step 6 — Callback
 
-`OnCompleted`: chặng cập nhật trạng thái phụ trách, ghi audit.
+`OnCompleted`: the step updates its assignment status and writes the audit.
 
 ### Step 7 — Persist
 
-`TransactionBehavior`: một `SaveChanges`, outbox `TicketCompleted` (báo HR, cập nhật board).
+`TransactionBehavior`: one `SaveChanges`, outbox `TicketCompleted` (notify HR, update the board).
 
 ### Step 8 — Respond
 
-`200` với `ExecutionTicket`.
+`200` with `ExecutionTicket`.
 
 ---
 
@@ -179,7 +179,7 @@ WHERE id=@id AND version=@version;
 
 ## 6.4 Database Transaction
 
-Một transaction Read Committed; `version` chống ghi đè; mã tài sản có unique `(asset_code) WHERE returned_at IS NULL` ở Sổ cấp phát.
+One Read Committed transaction; `version` prevents overwrites; asset codes have a unique constraint on `(asset_code) WHERE returned_at IS NULL` in the Asset ledger.
 
 ---
 
@@ -187,15 +187,15 @@ Một transaction Read Committed; `version` chống ghi đè; mã tài sản có
 
 ### Rule 1 — BR-ONB-05
 
-Cấp phát chỉ xong khi đủ mã từng người.
+Issuing is done only when the code of every person is present.
 
 ### Rule 2 — BR-ONB-15
 
-Bên được giao phải xong phần kết quả của mình trước khi đóng ticket.
+The assigned party must finish its own outcomes before closing the ticket.
 
-### Rule 3 — Mã đang cấp cho người khác
+### Rule 3 — Code already issued to someone else
 
-Mã đang ở Sổ cấp phát chưa trả → `422 ASSET_CODE_REQUIRED` với violation `code: "ASSET_IN_USE"`.
+A code in the Asset ledger that has not been returned → `422 ASSET_CODE_REQUIRED` with violation `code: "ASSET_IN_USE"`.
 
 ---
 
@@ -209,14 +209,14 @@ RFC 7807 ProblemDetails + `errorCode`, `traceId`, `violations[]` (422) — [api/
 
 | Case | HTTP | errorCode |
 |---|---|---|
-| Body sai định dạng | 400 | `VALIDATION_FAILED` |
-| Không đăng nhập | 401 | `AUTH_INVALID_CREDENTIALS` |
-| Không phải người được giao | 403 | `ACCESS_DENIED` |
-| Không thấy ticket | 404 | `RESOURCE_NOT_FOUND` |
-| Đã đóng | 409 | `TICKET_ALREADY_CLOSED` |
-| Sai trạng thái / version | 409 | `BUSINESS_CONFLICT` |
-| Thiếu mã | 422 | `ASSET_CODE_REQUIRED` |
-| Kết quả còn mở | 422 | `OUTCOMES_OPEN` |
+| Malformed body | 400 | `VALIDATION_FAILED` |
+| Not signed in | 401 | `AUTH_INVALID_CREDENTIALS` |
+| Not the assignee | 403 | `ACCESS_DENIED` |
+| Ticket not found | 404 | `RESOURCE_NOT_FOUND` |
+| Already closed | 409 | `TICKET_ALREADY_CLOSED` |
+| Wrong status / version | 409 | `BUSINESS_CONFLICT` |
+| Codes missing | 422 | `ASSET_CODE_REQUIRED` |
+| Outcomes still open | 422 | `OUTCOMES_OPEN` |
 
 ---
 
@@ -236,7 +236,7 @@ RFC 7807 ProblemDetails + `errorCode`, `traceId`, `violations[]` (422) — [api/
 
 ### Response Body
 
-`ExecutionTicket` (openapi), `status = DONE`, `history` có dòng hoàn thành.
+`ExecutionTicket` (openapi), `status = DONE`, `history` has a completion entry.
 
 ---
 
@@ -245,10 +245,10 @@ RFC 7807 ProblemDetails + `errorCode`, `traceId`, `violations[]` (422) — [api/
 | Field | Note |
 |---|---|
 | `id`, `code`, `title`, `status` | |
-| `people[]` | Kèm `value` |
-| `outcomes[]` | Trạng thái kết quả sau khi đóng |
+| `people[]` | With `value` |
+| `outcomes[]` | Outcome status after closing |
 | `history[]` | `action`, `actor`, `at` |
-| `timeStatus`, `dueAt` | `TimeInfo` do backend tính |
+| `timeStatus`, `dueAt` | `TimeInfo` calculated by the backend |
 
 ---
 
@@ -257,34 +257,34 @@ RFC 7807 ProblemDetails + `errorCode`, `traceId`, `violations[]` (422) — [api/
 ## 12.1 Business rule
 
 ```json
-{ "type": "https://hrm/errors/asset-code-required", "title": "Thiếu mã tài sản", "status": 422,
+{ "type": "https://hrm/errors/asset-code-required", "title": "Asset code missing", "status": 422,
   "errorCode": "ASSET_CODE_REQUIRED", "traceId": "00-ab12…",
-  "violations": [{ "code": "ASSET_CODE_REQUIRED", "target": "person:502", "message": "Chưa nhập mã tài sản cho Trần Thu Hà" }] }
+  "violations": [{ "code": "ASSET_CODE_REQUIRED", "target": "person:502", "message": "No asset code entered for Trần Thu Hà" }] }
 ```
 
 ## 12.2 Conflict
 
 ```json
-{ "status": 409, "errorCode": "TICKET_ALREADY_CLOSED", "title": "Ticket đã đóng" }
+{ "status": 409, "errorCode": "TICKET_ALREADY_CLOSED", "title": "The ticket is closed" }
 ```
 
 ---
 
 # 13. Idempotency
 
-`Idempotency-Key` lưu 24 h (bảng `idempotency_key`); lặp cùng key trả lại kết quả cũ. Không key mà ticket đã `DONE` → 409.
+`Idempotency-Key` kept 24 h (table `idempotency_key`); a repeated call with the same key returns the previous result. Without a key when the ticket is already `DONE` → 409.
 
 ---
 
 # 14. Concurrency / Race Condition
 
-Hai người cùng hoàn thành: một thành công, người kia `409 BUSINESS_CONFLICT` (version) hoặc `TICKET_ALREADY_CLOSED`.
+Two people complete at the same time: one succeeds, the other gets `409 BUSINESS_CONFLICT` (version) or `TICKET_ALREADY_CLOSED`.
 
 ---
 
 # 15. External Dependencies
 
-Không gọi hệ thống ngoài đồng bộ; email/notification qua outbox.
+No synchronous calls to external systems; email/notifications go through the outbox.
 
 ---
 
@@ -292,17 +292,17 @@ Không gọi hệ thống ngoài đồng bộ; email/notification qua outbox.
 
 ## Logging
 
-`TicketCompleted {ticketId, kind, assetCount}` — không log tên người.
+`TicketCompleted {ticketId, kind, assetCount}` — people names are not logged.
 
 ## Metrics
 
-`hrm_ticket_completed_total{kind}`, thời lượng handler.
+`hrm_ticket_completed_total{kind}`, handler duration.
 
 ---
 
 # 17. Performance Requirements
 
-P95 ≤ 500 ms với ≤ 50 người/ticket.
+P95 ≤ 500 ms with ≤ 50 people/ticket.
 
 ---
 
@@ -314,13 +314,13 @@ P95 ≤ 500 ms với ≤ 50 người/ticket.
 
 ## Retry
 
-Client không tự retry; dùng `Idempotency-Key` nếu retry thủ công.
+The client does not retry automatically; use `Idempotency-Key` for a manual retry.
 
 ---
 
 # 19. Versioning
 
-`/api/v1`; thay đổi phá vỡ → `/api/v2`.
+`/api/v1`; breaking change → `/api/v2`.
 
 ---
 
@@ -332,7 +332,7 @@ Authorization: Bearer …
 Idempotency-Key: 5d1c…
 Content-Type: application/json
 
-{ "assetCodes": [ { "personId": 501, "assetCode": "TS-0412" } ], "note": "Đã bàn giao laptop" }
+{ "assetCodes": [ { "personId": 501, "assetCode": "TS-0412" } ], "note": "Laptop handed over" }
 ```
 
 ---
@@ -340,7 +340,7 @@ Content-Type: application/json
 # 21. Example Success Response
 
 ```json
-{ "id": 412, "code": "TKT-2026-0412", "title": "Chuẩn bị thiết bị", "status": "DONE",
+{ "id": 412, "code": "TKT-2026-0412", "title": "Prepare equipment", "status": "DONE",
   "timeStatus": "ON_TRACK", "dueAt": "2026-11-28T10:00:00Z",
   "history": [{ "action": "COMPLETED", "actor": "Phạm Minh Khoa", "at": "2026-11-26T08:12:00Z" }] }
 ```
@@ -357,7 +357,7 @@ Xem §12.
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |
 
 ---
 
@@ -365,7 +365,7 @@ Xem §12.
 
 | ID | Question |
 |---|---|
-| API-TKT-Q1 | Có kiểm mã tài sản với danh mục kho (Q-09)? V1: không. |
+| API-TKT-Q1 | Check asset codes against the inventory catalog (Q-09)? V1: no. |
 
 ---
 

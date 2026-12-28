@@ -5,11 +5,11 @@
 | Field         | Value                                    |
 | ------------- | ---------------------------------------- |
 | Entity ID     | `ENT-ONB-001`                            |
-| Entity Name   | `OnboardingProcess` (aggregate gồm `ProcessPerson`, `ProcessStep`, `Outcome`, `StepVariant`, `PrepTask`) |
+| Entity Name   | `OnboardingProcess` (aggregate with `ProcessPerson`, `ProcessStep`, `Outcome`, `StepVariant`, `PrepTask`) |
 | Business Name | Process onboarding                       |
 | Version       | `v1.0`                                   |
 | Status        | `Draft`                                  |
-| Owner         | Module `HRM.Onboarding` · Chủ dự án      |
+| Owner         | Module `HRM.Onboarding` · Project owner  |
 | Created Date  | `2026-11-22`                             |
 | Updated Date  | `2026-11-22`                             |
 
@@ -21,16 +21,16 @@ Related: [FEAT-ONB-001](uk-001-sprint-2-spec.ff.md) · [05-data-model](../05-dat
 
 ## 2.1 Description
 
-Kế hoạch onboarding theo timeline cho một người hoặc một đợt người mới cùng ngày đi làm (D0). Là aggregate root: mọi thay đổi chặng, kết quả, việc chuẩn bị, người mới đi qua process.
+An onboarding plan on a timeline for one person or for a batch of new hires with the same start date (D0). It is the aggregate root: every change to steps, outcomes, preparation tasks, and new hires goes through the process.
 
 ## 2.2 Business Purpose
 
-Lập một lần cho cả đợt, sinh hạn theo D0, kiểm điều kiện phát hành, mở hồ sơ từng người.
+Prepared once for the whole batch; generates due dates from D0, checks the publish conditions, and opens a case for each person.
 
 ## 2.3 Scope
 
-- Bao gồm: `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_outcome`, `onb_outcome_ack`, `onb_prep_task`.
-- Không bao gồm: hồ sơ từng người (`onb_case` — tạo khi phát hành, entity riêng), ticket (`tkt_ticket` — M3), giấy tờ.
+- Includes: `onb_process`, `onb_process_person`, `onb_step`, `onb_step_variant`, `onb_outcome`, `onb_outcome_ack`, `onb_prep_task`.
+- Does not include: individual cases (`onb_case` — created on publishing, a separate entity), tickets (`tkt_ticket` — M3), documents.
 
 ---
 
@@ -38,20 +38,20 @@ Lập một lần cho cả đợt, sinh hạn theo D0, kiểm điều kiện ph�
 
 ## Definition
 
-Một process là một bản kế hoạch có D0, danh sách người mới và các chặng; mỗi chặng có ngày tương đối với D0, giờ, địa điểm, phụ trách và kết quả cần đạt.
+A process is a plan with a D0, a list of new hires, and steps; each step has a day relative to D0, a time, a location, an assignee, and required outcomes.
 
 ## Example
 
-"Đợt 01/12/2026 · Khối Công nghệ", `BATCH`, D0 01/12/2026, 3 người mới, 11 chặng, 9 việc chuẩn bị.
+"Batch 01/12/2026 · Technology Division", `BATCH`, D0 01/12/2026, 3 new hires, 11 steps, 9 preparation tasks.
 
 ## Terminology
 
 | Term | Meaning |
 |---|---|
 | D0 | `start_date` |
-| Chặng | `ProcessStep` / `onb_step` |
-| Kết quả cần đạt | `Outcome` / `onb_outcome` |
-| Giá trị theo người | `StepVariant` / `onb_step_variant` |
+| Step | `ProcessStep` / `onb_step` |
+| Required outcome | `Outcome` / `onb_outcome` |
+M-ONB-03 Publish `StepVariant` / `onb_step_variant` |
 
 ---
 
@@ -61,18 +61,18 @@ Một process là một bản kế hoạch có D0, danh sách người mới và
 
 | Field | Type     | Description       |
 | ----- | -------- | ----------------- |
-| `id`  | `bigint` identity | Khoá kỹ thuật; API `int64` |
+| `id`  | `bigint` identity | Technical key; API `int64` |
 
 ### Rules
 
-- Không lộ ý nghĩa nghiệp vụ; không dùng lại.
+- Does not reveal business meaning; is never reused.
 
 ## 4.2 Candidate / Unique Keys
 
 | Field     | Unique | Description                   |
 | --------- | -----: | ----------------------------- |
-| `code`    |    Yes | Mã hiển thị `PRC-yymm-nnn`, sinh khi tạo |
-| `onb_process_person(process_id, lower(email))` | Yes | Một người không xuất hiện hai lần trong cùng process |
+| `code`    |    Yes | Display code `PRC-yymm-nnn`, generated on creation |
+| `onb_process_person(process_id, lower(email))` | Yes | A person does not appear twice in the same process |
 
 ---
 
@@ -80,21 +80,21 @@ Một process là một bản kế hoạch có D0, danh sách người mới và
 
 | Field | Type | Required | Nullable | Default | Description | Constraints |
 | --- | --- | ---: | ---: | --- | --- | --- |
-| `id` | `bigint` | Yes | No | identity | Khoá | PK |
-| `code` | `text` | Yes | No | sinh | Mã process | Unique, `^PRC-\d{4}-\d{3}$` |
-| `name` | `text` | Yes | No | - | Tên process | 1–200 ký tự |
-| `type` | `text` | Yes | No | - | Loại | `SINGLE`, `BATCH` |
-| `start_date` | `date` | Yes | No | - | D0 | > ngày tạo |
-| `status` | `text` | Yes | No | `DRAFT` | Trạng thái | `DRAFT`, `RUNNING`, `DONE` |
-| `template_id` | `bigint` | No | Yes | - | Mẫu đã dùng | FK `onb_template` |
-| `template_version_no` | `int` | No | Yes | - | Phiên bản mẫu tại lúc tạo (BR-ONB-02) | |
-| `published_at` | `timestamptz` | No | Yes | - | Thời điểm phát hành | Có khi `status <> DRAFT` |
-| `version` | `int` | Yes | No | `1` | Khoá lạc quan | Tăng mỗi lần lưu |
-| `created_by`, `updated_by` | `bigint` | Yes | No | actor | Người tạo / sửa | FK user |
+| `id` | `bigint` | Yes | No | identity | Key | PK |
+| `code` | `text` | Yes | No | generated | Process code | Unique, `^PRC-\d{4}-\d{3}$` |
+| `name` | `text` | Yes | No | - | Process name | 1–200 characters |
+| `type` | `text` | Yes | No | - | Type | `SINGLE`, `BATCH` |
+| `start_date` | `date` | Yes | No | - | D0 | > creation date |
+| `status` | `text` | Yes | No | `DRAFT` | Status | `DRAFT`, `RUNNING`, `DONE` |
+| `template_id` | `bigint` | No | Yes | - | Template used | FK `onb_template` |
+| `template_version_no` | `int` | No | Yes | - | Template version at creation time (BR-ONB-02) | |
+| `published_at` | `timestamptz` | No | Yes | - | Publish time | Present when `status <> DRAFT` |
+| `version` | `int` | Yes | No | `1` | Optimistic lock | Increases on every save |
+| `created_by`, `updated_by` | `bigint` | Yes | No | actor | Created / updated by | FK user |
 | `created_at`, `updated_at` | `timestamptz` | Yes | No | now (UTC) | | |
-| `deleted_at` | `timestamptz` | No | Yes | - | Xoá mềm (chỉ DRAFT) | |
+| `deleted_at` | `timestamptz` | No | Yes | - | Soft delete (DRAFT only) | |
 
-Bảng con (tóm tắt — chi tiết cột ở [05-data-model](../05-data-model.md)):
+Child tables (summary — column details in [05-data-model](../05-data-model.md)):
 
 | Table | Key columns |
 |---|---|
@@ -115,17 +115,17 @@ Bảng con (tóm tắt — chi tiết cột ở [05-data-model](../05-data-model
 | Type       | `date`      |
 | Required   | Yes         |
 | Nullable   | No          |
-| Format     | `YYYY-MM-DD` (không có giờ, không múi giờ) |
-| Default    | Không       |
+| Format     | `YYYY-MM-DD` (no time, no time zone) |
+| Default    | None        |
 
 ### Business Meaning
 
-Ngày đi làm đầu tiên của mọi người trong process.
+The first working day of everyone in the process.
 
 ### Constraints
 
-- Phải sau ngày hiện tại khi tạo và khi đổi.
-- Đổi qua `changeProcessStartDate` (không qua `updateProcess`) để kích hoạt tính lại hạn.
+- Must be after the current date on creation and on change.
+- Changed through `changeProcessStartDate` (not through `updateProcess`) to trigger the due date recalculation.
 
 ## `onb_step.due_at`
 
@@ -137,12 +137,12 @@ Ngày đi làm đầu tiên của mọi người trong process.
 
 ### Business Meaning
 
-Hạn của chặng, dùng tính `timeStatus` (không lưu).
+Due date of a step, used to calculate `timeStatus` (not stored).
 
 ### Constraints
 
-- `= DueDateCalculator.For(start_date, day_offset, end_time, is_deadline_only)`: ngày = D0 cộng `day_offset` ngày làm việc; giờ = `end_time` nếu có giờ, ngược lại 17:30 (cấu hình), theo `Asia/Ho_Chi_Minh` rồi đổi UTC.
-- Chỉ được ghi bởi aggregate; không nhận từ client.
+- `= DueDateCalculator.For(start_date, day_offset, end_time, is_deadline_only)`: date = D0 plus `day_offset` working days; time = `end_time` when there is a time, otherwise 17:30 (configurable), in `Asia/Ho_Chi_Minh` then converted to UTC.
+- Written only by the aggregate; never accepted from the client.
 
 ---
 
@@ -167,17 +167,17 @@ erDiagram
 
 | Related Entity | Relationship | Cardinality | Description |
 | --- | --- | --- | --- |
-| `OnboardingTemplate` | created from | N:1 | Mẫu nguồn (có thể null nếu tạo trống) |
-| `ProcessPerson` | contains | 1:N | Người mới trong process |
-| `ProcessStep` | contains | 1:N | Chặng |
-| `PrepTask` | contains | 1:N | Việc chuẩn bị |
-| `OnboardingCase` | opens | 1:1 / người | Tạo khi phát hành |
-| `ExecutionTicket` | referenced by step | 1:0..1 | Ticket của chặng, ở M3 |
+| `OnboardingTemplate` | created from | N:1 | Source template (may be null when created blank) |
+| `ProcessPerson` | contains | 1:N | New hires in the process |
+| `ProcessStep` | contains | 1:N | Steps |
+| `PrepTask` | contains | 1:N | Preparation tasks |
+| `OnboardingCase` | opens | 1:1 / person | Created on publishing |
+| `ExecutionTicket` | referenced by step | 1:0..1 | Ticket of the step, in M3 |
 
 ### Relationship Rules
 
-- Xoá process chỉ là xoá mềm ở `DRAFT`; `RUNNING` không xoá.
-- Bảng con không tồn tại độc lập; khoá ngoại `ON DELETE RESTRICT`.
+- Deleting a process is only a soft delete in `DRAFT`; `RUNNING` is never deleted.
+- Child tables do not exist on their own; foreign key `ON DELETE RESTRICT`.
 
 ---
 
@@ -187,9 +187,9 @@ erDiagram
 
 | State      | Meaning                |
 | ---------- | ---------------------- |
-| `DRAFT` | Nháp |
-| `RUNNING` | Đã phát hành |
-| `DONE` | Mọi hồ sơ đã đóng hoặc huỷ |
+| `DRAFT` | Draft |
+| `RUNNING` | Published |
+| `DONE` | Every case is closed or cancelled |
 
 ## 8.2 State Transition
 
@@ -197,34 +197,34 @@ erDiagram
 stateDiagram-v2
     [*] --> DRAFT: createProcess
     DRAFT --> RUNNING: publishProcess
-    RUNNING --> DONE: hồ sơ cuối cùng đóng
+    RUNNING --> DONE: the last case is closed
 ```
 
 ## 8.3 Transition Rules
 
-- `DRAFT → RUNNING`: BR-ONB-16 đạt; không người nào có hồ sơ mở khác (BR-ONB-01).
-- `RUNNING → DONE`: hệ thống tự chuyển khi mọi `onb_case` ở `CLOSED` hoặc `CANCELLED`.
-- Không quay lại `DRAFT`.
+- `DRAFT → RUNNING`: BR-ONB-16 passes; nobody has another open case (BR-ONB-01).
+- `RUNNING → DONE`: the system moves it automatically when every `onb_case` in `CLOSED` or `CANCELLED`.
+- No return to `DRAFT`.
 
 ---
 
 # 9. Business Rules & Constraints
 
-## BR-ENT-001 — Hạn do aggregate tính
+## BR-ENT-001 — The aggregate calculates due dates
 
-`due_at` của chặng, kết quả, việc chuẩn bị chỉ do `OnboardingProcess` tính khi tạo, sửa offset/giờ, hoặc đổi D0 (BR-ONB-03, ADR-006).
+`due_at` of steps, outcomes, and preparation tasks is calculated only by `OnboardingProcess` on creation, on an offset/time change, or on a D0 change (BR-ONB-03, ADR-006).
 
-## BR-ENT-002 — Phát hành
+## BR-ENT-002 — Publish
 
-`Publish()` trả danh sách vi phạm BR-ONB-16; không vi phạm thì đổi trạng thái, ghi `published_at`, mở `OnboardingCase` cho mỗi người `ACTIVE`.
+`Publish()` returns the list of BR-ONB-16 violations; with no violations it changes the status, writes `published_at`, open `OnboardingCase` for each person `ACTIVE`.
 
-## BR-ENT-003 — Chặng có biến thể
+## BR-ENT-003 — Steps with variants
 
-`has_variants = true` thì mọi người `ACTIVE` phải có một `onb_step_variant` khi phát hành; thiếu thì dùng giá trị mặc định của mẫu (BR-ONB-18).
+`has_variants = true` then every person in `ACTIVE` must have a `onb_step_variant` on publishing; a missing value uses the template default (BR-ONB-18).
 
-## BR-ENT-004 — Không áp dụng
+## BR-ENT-004 — Not applicable
 
-`onb_prep_task.na_reason` bắt buộc khi việc bắt buộc chuyển "Không áp dụng" (BR-ONB-04).
+`onb_prep_task.na_reason` is required when a mandatory task moves to "Not applicable" (BR-ONB-04).
 
 ---
 
@@ -232,16 +232,16 @@ stateDiagram-v2
 
 ## Required Relationships
 
-- Mỗi `onb_step`, `onb_prep_task`, `onb_process_person` thuộc đúng một `onb_process`.
+- Each `onb_step`, `onb_prep_task`, `onb_process_person` belongs to exactly one `onb_process`.
 
 ## Referential Integrity
 
-- FK có index; `ON DELETE RESTRICT`.
+- FKs are indexed; `ON DELETE RESTRICT`.
 
 ## Uniqueness
 
-- `code` duy nhất; `(process_id, lower(email))` duy nhất trong `onb_process_person` khi `status = 'ACTIVE'`.
-- `onb_case(process_person_id)` duy nhất khi `status NOT IN ('CLOSED','CANCELLED')` (index một phần).
+- `code` unique; `(process_id, lower(email))` unique within `onb_process_person` khi `status = 'ACTIVE'`.
+- `onb_case(process_person_id)` unique when `status NOT IN ('CLOSED','CANCELLED')` (partial index).
 
 ## Validation
 
@@ -254,15 +254,15 @@ stateDiagram-v2
 
 | Query          | Fields    | Frequency | Required Index |
 | -------------- | --------- | --------- | -------------- |
-| Danh sách process theo trạng thái, D0 | `status`, `start_date` | Cao | `ix_onb_process_status_start_date` |
-| Chặng chưa xong quá hạn | `onb_outcome.due_at` | Cao (job) | `ix_onb_outcome_due_open (due_at) WHERE completed_at IS NULL` |
-| Việc chuẩn bị quá hạn | `onb_prep_task.due_at` | Cao (job) | `ix_onb_prep_task_due_open (due_at) WHERE done_at IS NULL` |
-| Chặng theo process | `onb_step.process_id`, `sort_order` | Cao | `ix_onb_step_process_sort` |
+| Process list by status, D0 | `status`, `start_date` | Cao | `ix_onb_process_status_start_date` |
+| Open overdue steps | `onb_outcome.due_at` | Cao (job) | `ix_onb_outcome_due_open (due_at) WHERE completed_at IS NULL` |
+| Overdue preparation tasks | `onb_prep_task.due_at` | Cao (job) | `ix_onb_prep_task_due_open (due_at) WHERE done_at IS NULL` |
+| Steps by process | `onb_step.process_id`, `sort_order` | Cao | `ix_onb_step_process_sort` |
 
 ### Important Query Patterns
 
-- Màn soạn tải cả aggregate (`Include` people, steps, outcomes, variants, prep tasks) một truy vấn tách (`AsSplitQuery`).
-- Danh sách dùng projection có đếm (`peopleCount`, `overdueSteps`) — không tải aggregate.
+- The editor loads the whole aggregate (`Include` people, steps, outcomes, variants, prep tasks) with a split query (`AsSplitQuery`).
+- The list uses a projection with counts (`peopleCount`, `overdueSteps`) — it does not load the aggregate.
 
 ---
 
@@ -270,12 +270,12 @@ stateDiagram-v2
 
 ## Ownership Rule
 
-Process thuộc phạm vi phòng Nhân sự; người tạo không có quyền riêng.
+A process belongs to the Human Resources scope; the creator has no special rights.
 
 ## Authorization Rules
 
-- Ghi: `ONB_HR`. Đọc: `ONB_HR`, `ONB_HR_ADMIN`.
-- Việc chuẩn bị: người được giao đổi trạng thái việc của mình (`updatePrepTask`, phạm vi `assigned`).
+- Ghi: `ONB_HR`. Read: `ONB_HR`, `ONB_HR_ADMIN`.
+- Preparation tasks: the assignee changes the status of their own tasks (`updatePrepTask`, scope `assigned`).
 
 ---
 
@@ -283,10 +283,10 @@ Process thuộc phạm vi phòng Nhân sự; người tạo không có quyền r
 
 | Field | Meaning |
 |---|---|
-| `created_by`, `created_at` | Người, thời điểm tạo |
-| `updated_by`, `updated_at` | Lần sửa cuối |
-| `version` | Khoá lạc quan |
-| `shared_audit_log` | Mỗi lệnh ghi: `entity`, `entity_id`, `action` (`PROCESS_CREATED`, `PROCESS_PUBLISHED`, `START_DATE_CHANGED`, `STEP_UPDATED`, …), `actor_id`, `before`/`after` (jsonb, đã che) |
+| `created_by`, `created_at` | Created by, created at |
+| `updated_by`, `updated_at` | Last edit |
+| `version` | Optimistic lock |
+| `shared_audit_log` | Every write command: `entity`, `entity_id`, `action` (`PROCESS_CREATED`, `PROCESS_PUBLISHED`, `START_DATE_CHANGED`, `STEP_UPDATED`, …), `actor_id`, `before`/`after` (jsonb, masked) |
 
 ---
 
@@ -294,18 +294,18 @@ Process thuộc phạm vi phòng Nhân sự; người tạo không có quyền r
 
 ## Source of Truth
 
-HRM là nguồn duy nhất của process. Người mới nhập tay ở V1 Sprint 2; eHiring/Excel là P2 (Q-02).
+HRM is the only source of processes. New hires are entered manually in V1 Sprint 2; eHiring/Excel is P2 (Q-02).
 
 ---
 
 # 15. Data Sensitivity & Security
 
-- Email, họ tên người mới: dữ liệu cá nhân (Luật 91/2025) — chỉ vai trò HR thấy ở màn soạn.
-- Không có dữ liệu định danh (CCCD) trong aggregate này.
+- New hire email and full name: personal data (Law 91/2025) — only HR roles see them in the editor.
+- There is no identity data (Citizen ID) in this aggregate.
 
 ## Security Rules
 
-- Không ghi email đầy đủ vào log kỹ thuật; audit lưu bản che.
+- Never write full emails to technical logs; the audit stores the masked version.
 
 ---
 
@@ -313,16 +313,16 @@ HRM là nguồn duy nhất của process. Người mới nhập tay ở V1 Sprin
 
 ## Retention
 
-Theo thời hạn lưu hồ sơ nhân sự — chờ Q-07.
+Follows the personnel record retention period — waiting for Q-07.
 
 ## Deletion Strategy
 
-Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứng.
+Soft delete (`deleted_at`) for processes and steps in `DRAFT`. No hard delete.
 
 ## Deletion Rules
 
-- `RUNNING`, `DONE`: không xoá.
-- Gỡ người mới sau phát hành: `status = REMOVED` + lý do (BR-ONB-12, ngoài sprint này).
+- `RUNNING`, `DONE`: never deleted.
+- Removing a new hire after publishing: `status = REMOVED` + reason (BR-ONB-12, outside this sprint).
 
 ---
 
@@ -332,7 +332,7 @@ Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứn
 {
   "id": 1201,
   "code": "PRC-2612-001",
-  "name": "Đợt 01/12/2026 · Khối Công nghệ",
+  "name": "Batch 01/12/2026 · Technology Division",
   "type": "BATCH",
   "startDate": "2026-12-01",
   "status": "DRAFT",
@@ -357,7 +357,7 @@ Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứn
 
 # 19. Related Entities
 
-`OnboardingTemplate`, `OnboardingCase`, `ExecutionTicket` ([ENT-TKT-001](uk-002-sprint-3-spec.entity.md)), engine `ProcessBase` dùng chung với `OffboardingProcess` (ADR-009).
+`OnboardingTemplate`, `OnboardingCase`, `ExecutionTicket` ([ENT-TKT-001](uk-002-sprint-3-spec.entity.md)), engine `ProcessBase` shared with `OffboardingProcess` (ADR-009).
 
 ---
 
@@ -371,7 +371,7 @@ Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứn
 
 | ID | Question |
 |---|---|
-| ENT-ONB-001-Q1 | Thời hạn lưu process của người không nhận việc (Q-07) |
+| ENT-ONB-001-Q1 | Retention period for the process of someone who does not start (Q-07) |
 
 ---
 
@@ -379,7 +379,7 @@ Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứn
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |
 
 ---
 
@@ -387,4 +387,4 @@ Xoá mềm (`deleted_at`) cho process và chặng ở `DRAFT`. Không xoá cứn
 
 | Role | Decision | Date |
 |---|---|---|
-| Developer (chủ dự án) | Draft | 2026-11-22 |
+| Developer (project owner) | Draft | 2026-11-22 |

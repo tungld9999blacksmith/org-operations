@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HRM · Nhận bàn giao (prototype)</title>
+<title>HRM · Receive handover (prototype)</title>
 <style>
 /* =====================================================================
    HRM Design System — tokens.css  ·  v0.1 · 17/11/2026
-   Nền: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
-   Màu thương hiệu: violet + sapphire đậm (design/ui-ux/CLAUDE.md, mục 2)
-   Chỉ dùng biến trong file này. Không viết mã hex trong component.
+   Base: Fluent 2 (design/microsoft-design/design/microsoft/css/fluent2-tokens.css)
+   Brand colors: violet + deep sapphire (design/ui-ux/CLAUDE.md, section 2)
+   Use only the variables in this file. Do not write hex codes in components.
    ===================================================================== */
 
 :root{
   color-scheme:light;
 
-  /* ---------- Trung tính (Fluent 2) ---------- */
-  --bg1:#ffffff;        /* card, bảng, modal, ô nhập */
-  --bg2:#fafafa;        /* nền trang, sidebar */
+  /* ---------- Neutrals (Fluent 2) ---------- */
+  --bg1:#ffffff;        /* card, table, modal, input */
+  --bg2:#fafafa;        /* page background, sidebar */
   --bg3:#f5f5f5;        /* hover */
-  --bg4:#f0f0f0;        /* nền nhấn nhẹ, disabled */
-  --fg1:#242424;        /* chữ chính */
-  --fg2:#424242;        /* chữ phụ */
-  --fg3:#616161;        /* nhãn, caption */
-  --fg-dis:#bdbdbd;     /* chữ disabled */
-  --stroke1:#d1d1d1;    /* viền control */
-  --stroke2:#e0e0e0;    /* đường phân tách, viền card */
-  --stroke-acc:#616161; /* viền dưới ô nhập */
+  --bg4:#f0f0f0;        /* subtle emphasis, disabled */
+  --fg1:#242424;        /* primary text */
+  --fg2:#424242;        /* secondary text */
+  --fg3:#616161;        /* labels, captions */
+  --fg-dis:#bdbdbd;     /* disabled text */
+  --stroke1:#d1d1d1;    /* control border */
+  --stroke2:#e0e0e0;    /* dividers, card border */
+  --stroke-acc:#616161; /* input bottom border */
   --white:#ffffff;
   --scrim:rgba(0,0,0,.4);
 
-  /* ---------- Violet: hành động chính, lựa chọn, bước hiện tại ---------- */
+  /* ---------- Violet: primary action, selection, current step ---------- */
   --brand:#6a3fb5;
   --brand-hover:#582f9e;
   --brand-pressed:#3f1f78;
@@ -39,7 +39,7 @@
   --brand-stroke2:#cdbdeb;
   --on-brand:#ffffff;
 
-  /* ---------- Sapphire đậm: thông tin, link, đang xử lý, AI, focus ---------- */
+  /* ---------- Deep sapphire: information, links, in progress, AI, focus ---------- */
   --hrm-sapphire:#0b3d91;
   --hrm-sapphire-hover:#082f70;
   --hrm-sapphire-pressed:#052052;
@@ -48,24 +48,24 @@
   --hrm-sapphire-stroke:#a9c1e8;
   --hrm-focus:#0b3d91;
 
-  /* ---------- Ngữ nghĩa (Fluent 2) ---------- */
+  /* ---------- Semantic (Fluent 2) ---------- */
   --ok:#107c10;    --ok-fg:#0e700e;   --ok-bg:#f1faf1;   --ok-bd:#9fd89f;
   --warn:#f7630c;  --warn-fg:#bc4b09; --warn-bg:#fff9f5; --warn-bd:#fdcfb4;
   --err:#c50f1f;   --err-fg:#b10e1c;  --err-bg:#fdf3f4;  --err-bd:#eeacb2;
 
-  /* ---------- Chữ ---------- */
+  /* ---------- Typography ---------- */
   --hrm-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
   --hrm-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --hrm-w-regular:400;
   --hrm-w-semibold:600;
   --hrm-caption:12px/16px;      /* Caption 1 */
   --hrm-body:14px/20px;         /* Body 1, Body 1 Strong */
-  --hrm-subtitle2:16px/22px;    /* tiêu đề card */
-  --hrm-subtitle1:20px/28px;    /* tiêu đề dialog, drawer */
-  --hrm-title3:24px/32px;       /* tiêu đề mục */
-  --hrm-title2:28px/36px;       /* tiêu đề trang */
+  --hrm-subtitle2:16px/22px;    /* card title */
+  --hrm-subtitle1:20px/28px;    /* dialog and drawer title */
+  --hrm-title3:24px/32px;       /* section title */
+  --hrm-title2:28px/36px;       /* page title */
 
-  /* ---------- Khoảng cách: lưới 4px ---------- */
+  /* ---------- Spacing: 4px grid ---------- */
   --hrm-space-0-5:2px;
   --hrm-space-1:4px;
   --hrm-space-2:8px;
@@ -75,33 +75,33 @@
   --hrm-space-6:24px;
   --hrm-space-8:32px;
 
-  /* ---------- Bo góc ---------- */
-  --hrm-radius-sm:4px;   /* nút, ô nhập, badge */
+  /* ---------- Radius ---------- */
+  --hrm-radius-sm:4px;   /* buttons, inputs, badges */
   --hrm-radius-md:8px;   /* card, modal, drawer, panel */
   --hrm-radius-full:999px;
 
-  /* ---------- Viền ---------- */
+  /* ---------- Borders ---------- */
   --hrm-border:1px;
-  --hrm-border-strong:2px;   /* focus, mục nhấn */
-  --hrm-border-indicator:3px;/* vạch chọn ở sidebar */
+  --hrm-border-strong:2px;   /* focus, emphasized items */
+  --hrm-border-indicator:3px;/* selection bar in the sidebar */
 
-  /* ---------- Đổ bóng (Fluent 2) ---------- */
-  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* card bấm được khi hover */
+  /* ---------- Shadows (Fluent 2) ---------- */
+  --sh2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);   /* interactive card on hover */
   --sh8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);   /* popover, menu */
   --sh16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14); /* toast */
   --sh28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);/* drawer, modal */
-  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* hộp xác nhận */
+  --sh64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);/* confirmation dialog */
 
   /* ---------- Motion ---------- */
   --hrm-ease:cubic-bezier(.33,0,.67,1);
   --hrm-dur-fast:100ms;  /* hover */
-  --hrm-dur-mid:200ms;   /* mở, đóng */
-  --hrm-dur-slow:300ms;  /* chuyển trang */
+  --hrm-dur-mid:200ms;   /* open, close */
+  --hrm-dur-slow:300ms;  /* page transition */
 
-  /* ---------- Kích thước ---------- */
-  --hrm-control-h:36px;   /* nút, ô nhập (Fluent gốc 32px) */
-  --hrm-control-h-lg:40px;/* nút full-width trên mobile */
-  --hrm-row-h:40px;       /* hàng bảng */
+  /* ---------- Sizes ---------- */
+  --hrm-control-h:36px;   /* buttons, inputs (Fluent default 32px) */
+  --hrm-control-h-lg:40px;/* full-width buttons on mobile */
+  --hrm-row-h:40px;       /* table row */
   --hrm-header-h:48px;
   --hrm-sidebar-w:248px;
   --hrm-sidebar-w-compact:64px;
@@ -111,11 +111,11 @@
   --hrm-icon-sm:16px;
   --hrm-content-max:1240px;
 
-  /* ---------- Breakpoint (tham chiếu, dùng trong @media) ----------
+  /* ---------- Breakpoints (reference, used in @media) ----------
      sm 320–479 · md 480–639 · lg 640–1023 · xl 1024–1365 · xxl 1366–1919 · xxxl ≥ 1920 */
 }
 
-/* ===================== Chế độ tối ===================== */
+/* ===================== Dark mode ===================== */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg1:#292929;--bg2:#1f1f1f;--bg3:#141414;--bg4:#0a0a0a;
@@ -136,10 +136,10 @@
 
 /* =====================================================================
    HRM Design System — components.css  ·  v0.1 · 17/11/2026
-   Nhúng sau tokens.css. Mọi class có tiền tố hrm-.
+   Load after tokens.css. Every class has the hrm- prefix.
    ===================================================================== */
 
-/* ---------- Nền ---------- */
+/* ---------- Base ---------- */
 .hrm, .hrm *{box-sizing:border-box}
 .hrm{margin:0;background:var(--bg2);color:var(--fg1);font:var(--hrm-w-regular) var(--hrm-body) var(--hrm-font)}
 .hrm a{color:var(--hrm-sapphire-fg)}
@@ -147,7 +147,7 @@
 .hrm [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.hrm *{transition:none!important;animation:none!important}}
 
-/* ---------- Chữ ---------- */
+/* ---------- Typography ---------- */
 .hrm-title2{font:var(--hrm-w-semibold) var(--hrm-title2) var(--hrm-font);margin:0}
 .hrm-title3{font:var(--hrm-w-semibold) var(--hrm-title3) var(--hrm-font);margin:0}
 .hrm-subtitle1{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font);margin:0}
@@ -164,7 +164,7 @@
 .hrm-icon{width:var(--hrm-icon);height:var(--hrm-icon);flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hrm-icon--sm{width:var(--hrm-icon-sm);height:var(--hrm-icon-sm)}
 
-/* ---------- Khung ứng dụng ---------- */
+/* ---------- App shell ---------- */
 .hrm-app{display:grid;grid-template-rows:var(--hrm-header-h) 1fr;height:100vh}
 .hrm-header{display:flex;align-items:center;gap:var(--hrm-space-4);padding:0 var(--hrm-space-4);background:var(--bg1);border-bottom:var(--hrm-border) solid var(--stroke2)}
 .hrm-header__logo{font:var(--hrm-w-semibold) var(--hrm-subtitle1) var(--hrm-font)}
@@ -250,7 +250,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:var(--hrm-space-3);right:var(--hrm-space-3);bottom:-1px;height:var(--hrm-border-indicator);border-radius:2px;background:var(--brand)}
 .hrm-tabs button:focus-visible{outline:var(--hrm-border-strong) solid var(--hrm-focus);outline-offset:-2px}
 
-/* ---------- Badge trạng thái ---------- */
+/* ---------- Status badge ---------- */
 .hrm-badge{display:inline-flex;align-items:center;gap:var(--hrm-space-1);height:24px;padding:0 var(--hrm-space-2);border-radius:var(--hrm-radius-sm);border:var(--hrm-border) solid transparent;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);white-space:nowrap}
 .hrm-badge--draft,.hrm-badge--new{background:var(--bg4);color:var(--fg1);border-color:var(--stroke1)}
 .hrm-badge--pending,.hrm-badge--returned{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -279,7 +279,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-progress>i{display:block;height:100%;background:var(--brand)}
 .hrm-progress--warn>i{background:var(--warn-fg)}
 
-/* ---------- Bảng ---------- */
+/* ---------- Table ---------- */
 .hrm-table-wrap{background:var(--bg1);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);overflow-x:auto}
 .hrm-table{width:100%;border-collapse:collapse}
 .hrm-table th{height:var(--hrm-row-h);padding:0 var(--hrm-space-3);text-align:left;white-space:nowrap;font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);border-bottom:var(--hrm-border) solid var(--stroke2)}
@@ -316,7 +316,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-ai__actions{display:flex;flex-wrap:wrap;gap:var(--hrm-space-2)}
 .hrm-ai-flag{display:inline-flex;align-items:flex-start;gap:var(--hrm-space-1);font:var(--hrm-caption) var(--hrm-font);color:var(--hrm-sapphire-fg)}
 
-/* ---------- Stepper duyệt ---------- */
+/* ---------- Approval stepper ---------- */
 .hrm-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrm-steps li{position:relative;display:grid;grid-template-columns:24px 1fr;gap:var(--hrm-space-3);padding-bottom:var(--hrm-space-4)}
 .hrm-steps li:last-child{padding-bottom:0}
@@ -342,7 +342,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-dl dt{color:var(--fg3)}
 .hrm-dl dd{margin:0}
 
-/* ---------- Lớp phủ: drawer, modal, toast ---------- */
+/* ---------- Overlays: drawer, modal, toast ---------- */
 .hrm-scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-mid) var(--hrm-ease);z-index:20}
 .hrm-scrim.is-open{opacity:1;pointer-events:auto}
 .hrm-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:var(--hrm-drawer-w);max-width:100vw;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg1);box-shadow:var(--sh28);transform:translateX(105%);transition:transform var(--hrm-dur-mid) var(--hrm-ease)}
@@ -372,7 +372,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
 .hrm-tip__box{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:var(--hrm-space-1) var(--hrm-space-2);border-radius:var(--hrm-radius-sm);background:var(--fg1);color:var(--bg1);font:var(--hrm-caption) var(--hrm-font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--hrm-dur-fast) var(--hrm-ease)}
 .hrm-tip:hover .hrm-tip__box,.hrm-tip:focus-within .hrm-tip__box{opacity:1}
 
-/* ---------- Lịch chấm công ---------- */
+/* ---------- Attendance calendar ---------- */
 .hrm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--hrm-space-1)}
 .hrm-cal__h{font:var(--hrm-w-semibold) var(--hrm-caption) var(--hrm-font);color:var(--fg3);text-align:center;padding:var(--hrm-space-1) 0}
 .hrm-cal__d{min-height:56px;padding:var(--hrm-space-1) 6px;border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-sm);background:var(--bg1);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:2px}
@@ -405,7 +405,7 @@ textarea.hrm-input{height:auto;min-height:96px;padding:var(--hrm-space-2) 10px;r
   .hrm-drawer__meta{grid-template-columns:1fr 1fr}
 }
 
-/* ---- Riêng cho cổng nhân viên mới ---- */
+/* ---- New hire portal only ---- */
 .wrap{max-width:1120px;margin:0 auto;padding:var(--hrm-space-6) var(--hrm-space-4) 120px;display:flex;flex-direction:column;gap:var(--hrm-space-6)}
 .v{display:none;flex-direction:column;gap:var(--hrm-space-5)}.v.is-on{display:flex}
 .row{display:flex;gap:var(--hrm-space-2);align-items:center;flex-wrap:wrap}
@@ -475,7 +475,7 @@ h1[tabindex="-1"]:focus{outline:none}
 @media (max-width:900px){.cols{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
 @media (max-width:639px){.chat{inset:0;width:auto;height:auto;border-radius:0}.fab{right:16px;bottom:16px}.wrap{padding:var(--hrm-space-4) var(--hrm-space-3) 96px}}
 
-/* ---- Riêng cho màn nhận bàn giao ---- */
+/* ---- Receive handover screen only ---- */
 .hero{border-left-color:var(--hrm-sapphire)}
 .count{background:var(--hrm-sapphire-tint)}.count b{color:var(--hrm-sapphire-fg)}
 .item{display:flex;flex-direction:column;gap:var(--hrm-space-2);padding:var(--hrm-space-4);border:var(--hrm-border) solid var(--stroke2);border-radius:var(--hrm-radius-md);background:var(--bg1)}
@@ -504,9 +504,9 @@ h1[tabindex="-1"]:focus{outline:none}
 </head>
 <body class="hrm">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- HRM icon sprite · nét 1.5px, viewBox 20×20, tô bằng currentColor.
-       Dùng: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
-       Vẽ theo phong cách nét regular của Fluent System Icons; khi dùng bộ icon chính thức thì thay file này. -->
+  <!-- HRM icon sprite · 1.5px stroke, viewBox 20×20, painted with currentColor.
+       Usage: <svg class="hrm-icon"><use href="icons.svg#i-check"/></svg>
+       Drawn in the regular line style of Fluent System Icons; replace this file when the official icon set is used. -->
   <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M3 6h14v2.5a1.5 1.5 0 000 3V14H3v-2.5a1.5 1.5 0 000-3z"/><path d="M8 6v8" stroke-dasharray="1.5 1.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -540,10 +540,10 @@ h1[tabindex="-1"]:focus{outline:none}
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmODViNjZkYy1jYTE5LTRiOGQtODkwOS0wNWNmM2I2YjdjNzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaG4X9eG0V+eX7sETlvcmTaQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmYjZjNGEwYi0yODU2LTRmODEtYmVmOC1lMWQ3ZjYzODBlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOUfs/Z2vvcLotO+QyupifAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvC6tO502X/95G+lk6v4f9LdX1XY0P8ChpyINRCZp0lWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOM4OmmypXzG2mW6EKjtCxYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDpVEjLhobWS+xIqFl6Ty1EJJSRAzFtiDjRW/kuO6PQVZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ7WZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY4NWI2NmRjLWNhMTktNGI4ZC04OTA5LTA1Y2YzYjZiN2M3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU3NWNlMTQ1LWQxZDYtNGMxZi1hOGFkLTMwNmJhMTU1NzJiMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8Lq07nTZf/3kb6WTq/h/0t1fVdjQ/wKGnIg1EJmnSVaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggvkjwSkBU7S9e+z9oxkgXS49ufV1pG1CkhbBigvxARs2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggL8PGyJNWpTdIh78I/2WlUiL+hX2MkP+txrOkWhmVld50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIj4nJL2FI4DAIXO54qeHhtcc70flGIrjYIHm4VL9WNjtmEAGDkh9miwqv938LtZ20Id5GcPqdLcWsgewQ9RahI=</c2pa:manifest></metadata></svg>
 
 <header class="hrm-header" style="position:sticky;top:0;z-index:10">
-  <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Nhận bàn giao · prototype</span>
+  <span class="hrm-header__logo">HRM</span><span class="hrm-caption">Receive handover · prototype</span>
   <span class="hrm-header__spacer"></span>
-  <a class="hrm-btn hrm-btn--subtle" href="offboarding-tracker.html" style="text-decoration:none"><svg class="hrm-icon hrm-icon--sm"><use href="#i-filter"/></svg>Tiến độ chung</a>
-  <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Đổi chế độ sáng hoặc tối" title="Đổi chế độ sáng hoặc tối"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
+  <a class="hrm-btn hrm-btn--subtle" href="offboarding-tracker.html" style="text-decoration:none"><svg class="hrm-icon hrm-icon--sm"><use href="#i-filter"/></svg>Shared progress</a>
+  <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="themeBtn" aria-label="Switch light or dark mode" title="Switch light or dark mode"><svg class="hrm-icon"><use href="#i-moon"/></svg></button>
   <span class="hrm-avatar" title="Lê Minh Châu">LC</span>
 </header>
 
@@ -551,37 +551,37 @@ h1[tabindex="-1"]:focus{outline:none}
 <section class="v is-on" aria-labelledby="h-main">
   <div class="hrm-card hero">
     <div class="stack-sm">
-      <div class="hrm-caption">Offboarding OFB-2612-001 · Nghỉ việc · Lê Văn Đức</div>
-      <h1 class="hrm-title2" id="h-main">Bạn nhận bàn giao từ Lê Văn Đức</h1>
-      <p style="margin:0;color:var(--fg2)">Kỹ sư phần mềm · ngày làm việc cuối Thứ Ba 15/12/2026. Quản lý Trần Thị Bình chỉ định bạn là người nhận chính. Xác nhận từng hạng mục; hỏi lại hoặc trả lại khi chưa đủ để tiếp nhận.</p>
+      <div class="hrm-caption">Offboarding OFB-2612-001 · Resignation · Lê Văn Đức</div>
+      <h1 class="hrm-title2" id="h-main">You are receiving a handover from Lê Văn Đức</h1>
+      <p style="margin:0;color:var(--fg2)">Software engineer · last working day Tuesday 15/12/2026. Manager Trần Thị Bình assigned you as the main recipient. Confirm each item; ask a question or return it when it is not ready to take over.</p>
       <div class="row" style="margin-top:4px"><div class="hrm-progress grow" style="max-width:360px" role="img" id="progA"><i id="prog"></i></div><span class="hrm-caption hrm-num" id="progTx"></span></div>
     </div>
-    <div class="count" aria-label="Hạn xác nhận 11/12/2026, còn 17 ngày làm việc"><b>17</b><span class="hrm-caption">ngày làm việc đến hạn<br>xác nhận 11/12</span></div>
+    <div class="count" aria-label="Confirmation due 11/12/2026, 17 working days left"><b>17</b><span class="hrm-caption">working days until due<br>confirm by 11/12</span></div>
   </div>
   <div id="topAi"></div>
   <div class="cols">
     <div class="stack">
-      <div class="row"><div class="hrm-seg" role="group" aria-label="Lọc hạng mục" id="fSeg"><button data-f="all" aria-pressed="true">Tất cả</button><button data-f="wait" aria-pressed="false">Chờ xác nhận</button><button data-f="ask" aria-pressed="false">Đang hỏi lại</button><button data-f="acc" aria-pressed="false">Đã nhận</button></div><span class="grow"></span><span class="hrm-caption" id="otherNote"></span></div>
+      <div class="row"><div class="hrm-seg" role="group" aria-label="Filter items" id="fSeg"><button data-f="all" aria-pressed="true">All</button><button data-f="wait" aria-pressed="false">Waiting for confirmation</button><button data-f="ask" aria-pressed="false">Questioned</button><button data-f="acc" aria-pressed="false">Accepted</button></div><span class="grow"></span><span class="hrm-caption" id="otherNote"></span></div>
       <div class="stack" id="items"></div>
       <div class="hrm-card stack-sm" id="finishBox"></div>
     </div>
     <aside class="stack">
-      <section class="hrm-card stack-sm" aria-labelledby="h-sess"><div class="row"><h2 class="hrm-subtitle2 grow" id="h-sess">Buổi chuyển giao</h2><button class="hrm-btn" id="sessAdd"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Đặt buổi</button></div><div id="sessList"></div></section>
-      <section class="hrm-card stack-sm" aria-labelledby="h-rights" style="border-left:4px solid var(--hrm-sapphire)"><h2 class="hrm-subtitle2" id="h-rights">Quyền sẽ chuyển cho bạn</h2><div id="rights"></div><p class="hrm-caption" style="margin:0">IT thực hiện theo ticket thu hồi, gắn với ngày làm việc cuối của Đức. Đổi ngày cuối thì lịch đổi theo.</p></section>
-      <section class="hrm-card stack-sm" aria-labelledby="h-ct"><h2 class="hrm-subtitle2" id="h-ct">Người liên hệ</h2><div id="contacts" class="stack-sm"></div></section>
+      <section class="hrm-card stack-sm" aria-labelledby="h-sess"><div class="row"><h2 class="hrm-subtitle2 grow" id="h-sess">Transfer sessions</h2><button class="hrm-btn" id="sessAdd"><svg class="hrm-icon hrm-icon--sm"><use href="#i-plus"/></svg>Schedule a session</button></div><div id="sessList"></div></section>
+      <section class="hrm-card stack-sm" aria-labelledby="h-rights" style="border-left:4px solid var(--hrm-sapphire)"><h2 class="hrm-subtitle2" id="h-rights">Access to be transferred to you</h2><div id="rights"></div><p class="hrm-caption" style="margin:0">IT does this through the recovery tickets, tied to Đức’s last working day. When the last day changes, the schedule changes with it.</p></section>
+      <section class="hrm-card stack-sm" aria-labelledby="h-ct"><h2 class="hrm-subtitle2" id="h-ct">Contacts</h2><div id="contacts" class="stack-sm"></div></section>
     </aside>
   </div>
 </section>
 </div>
 
-<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="chat"><svg class="hrm-icon"><use href="#i-ai"/></svg>Trợ lý bàn giao</button>
+<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="chat"><svg class="hrm-icon"><use href="#i-ai"/></svg>Handover assistant</button>
 <section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
-  <div class="chat-h"><div class="ttl"><div class="hrm-body-strong" id="chatTitle">Trợ lý bàn giao</div><div class="hrm-caption">Trả lời từ các hạng mục Đức đã bàn giao cho bạn. Soạn nháp câu hỏi, kế hoạch tiếp nhận; không xác nhận thay bạn.</div></div>
-    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="chatClose" aria-label="Đóng trợ lý"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
+  <div class="chat-h"><div class="ttl"><div class="hrm-body-strong" id="chatTitle">Handover assistant</div><div class="hrm-caption">Answers from the items Đức handed over to you. Drafts questions and a takeover plan; does not confirm on your behalf.</div></div>
+    <button class="hrm-btn hrm-btn--subtle hrm-btn--icon" id="chatClose" aria-label="Close assistant"><svg class="hrm-icon"><use href="#i-x"/></svg></button></div>
   <div class="chat-b" id="chatBody" aria-live="polite"></div>
   <form class="chat-f" id="chatForm" novalidate>
     <div class="sugg" id="sugg"></div>
-    <div class="row" style="flex-wrap:nowrap"><label class="hrm-sr" for="chatIn">Câu hỏi hoặc yêu cầu</label><input class="hrm-input" id="chatIn" placeholder="Ví dụ: còn rủi ro gì trước khi Đức nghỉ?" autocomplete="off"><button class="hrm-btn hrm-btn--icon" type="submit" aria-label="Gửi" style="background:var(--hrm-sapphire);color:var(--white);border-color:transparent"><svg class="hrm-icon"><use href="#i-up"/></svg></button></div>
+    <div class="row" style="flex-wrap:nowrap"><label class="hrm-sr" for="chatIn">Question or request</label><input class="hrm-input" id="chatIn" placeholder="Example: what risks remain before Đức leaves?" autocomplete="off"><button class="hrm-btn hrm-btn--icon" type="submit" aria-label="Send" style="background:var(--hrm-sapphire);color:var(--white);border-color:transparent"><svg class="hrm-icon"><use href="#i-up"/></svg></button></div>
   </form>
 </section>
 
@@ -602,72 +602,72 @@ function toast(msg,kind='ok'){const t=document.createElement('div');t.className=
 let mm=9*60+30;const now=()=>{mm+=1;return `18/11/2026 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 
-/* ---------- Dữ liệu ---------- */
-const ST={sent:['pending','clock','Chờ bạn xác nhận'],ask:['new','info','Đang hỏi lại'],accepted:['approved','check','Đã nhận'],returned:['returned','back','Bạn đã trả lại']};
+/* ---------- Data ---------- */
+const ST={sent:['pending','clock','Waiting for your confirmation'],ask:['new','info','Questioned'],accepted:['approved','check','Accepted'],returned:['returned','back','You returned it']};
 let IT=[
- {k:'h1',type:'Dự án',name:'Cổng thanh toán v2 (payment-api)',desc:'Sprint 14, release 20/12 (sau ngày cuối của Đức). Còn 3 ticket mở: PAY-412, PAY-418, PAY-421. PAY-421 (hoàn tiền một phần) đã xong API, còn kiểm thử tích hợp với VNPay.',links:['Jira PAY','Confluence "Payment v2 – kiến trúc"'],right:null,sess:'s1',st:'sent',th:[]},
- {k:'h2',type:'Dự án',name:'Đồng bộ dữ liệu khách hàng (CRM sync)',desc:'Bảo trì. Job chạy 02:00 hằng ngày; lỗi thường gặp và cách xử lý ở runbook.',links:['Runbook CRM-sync'],right:null,sess:'s2',st:'accepted',at:'17/11/2026 16:20',th:[]},
- {k:'h4',type:'Kho mã',name:'Kho mã payment-api',desc:'Quyền maintainer chuyển cho bạn. Đức giữ quyền đến 17:30 ngày 15/12.',links:['gitlab/payment/payment-api'],right:'r1',st:'sent',th:[]},
- {k:'h5',type:'Kho mã',name:'Kho mã crm-sync',desc:'Kho mã job đồng bộ CRM. Nhánh chính main; triển khai qua pipeline CI khi merge. Cấu hình kết nối CRM ở Vault team-dev/crm.',links:['gitlab/data/crm-sync'],right:'r2',st:'ask',th:[{who:'Lê Minh Châu',t:'17/11/2026 17:05',txt:'Anh Đức ơi, pipeline CI của crm-sync dùng runner riêng hay runner chung của team ạ?'}]},
- {k:'h6',type:'Tài khoản dùng chung',name:'Tài khoản dịch vụ CI (ci-bot)',desc:'Giao qua kho mật khẩu. Sau 15/12 bạn đổi mật khẩu và cập nhật các pipeline đang dùng.',links:['Vault team-dev/ci-bot'],right:'r3',st:'sent',th:[]},
- {k:'h7',type:'Đầu mối',name:'Đầu mối với đối tác VNPay',desc:'Anh Hoàng (VNPay). Họp hai tuần một lần, chiều thứ Năm.',links:['Outlook · VNPay sync'],right:null,st:'sent',th:[]}];
-const OTHERS=[{n:'Báo cáo nội bộ Q4',to:'Nguyễn Tuấn Anh'},{n:'Thư mục làm việc trên OneDrive',to:'Trần Thị Bình'}];
-const RIGHTS={r1:{n:'GitLab · maintainer payment-api',when:'15/12/2026 17:30',st:'Chờ đến ngày cuối'},r2:{n:'GitLab · maintainer crm-sync',when:'15/12/2026 17:30',st:'Chờ đến ngày cuối'},r3:{n:'Vault · team-dev/ci-bot',when:'14/12/2026',st:'IT đang xử lý'}};
-let SESS=[{k:'s1',t:'24/11 14:00',n:'Walkthrough Payment v2 và PAY-421',where:'Teams · 60 phút',st:'Đã đặt'},{k:'s2',t:'17/11 15:00',n:'Runbook CRM sync',where:'Phòng Mai, tầng 5 · 45 phút',st:'Đã diễn ra'}];
-const CT=[['LĐ','Lê Văn Đức','Người bàn giao · đến 15/12','0912 004 118'],['TB','Trần Thị Bình','Quản lý trực tiếp','0903 118 552'],['VH','Vũ Thị Hằng','IT · chuyển quyền','Máy lẻ 1900']];
-const AIQ={h1:['PAY-421 còn kiểm thử tích hợp gì, môi trường sandbox VNPay ai cấp?','Release 20/12 cần ai duyệt, checklist release ở đâu?','PAY-412 và PAY-418 có rủi ro gì nếu trễ?'],h4:['Nhánh nào đang được bảo vệ, ai được merge?','Biến môi trường bí mật lưu ở đâu?'],h5:['Runner CI dùng chung hay riêng?','Cảnh báo lỗi job gửi tới kênh nào?'],h6:['ci-bot đang dùng ở những pipeline nào?','Sau khi đổi mật khẩu cần cập nhật ở đâu?'],h7:['Anh Hoàng có biết việc đổi đầu mối chưa?','Hợp đồng với VNPay, phụ lục mới nhất ở đâu?'],h2:['Có cảnh báo nào đang mở không?']};
+ {k:'h1',type:'Project',name:'Payment gateway v2 (payment-api)',desc:'Sprint 14, release 20/12 (after Đức’s last day). 3 tickets still open: PAY-412, PAY-418, PAY-421. For PAY-421 (partial refund) the API is done and integration testing with VNPay remains.',links:['Jira PAY','Confluence "Payment v2 – architecture"'],right:null,sess:'s1',st:'sent',th:[]},
+ {k:'h2',type:'Project',name:'Customer data sync (CRM sync)',desc:'Maintenance. The job runs at 02:00 daily; common errors and fixes are in the runbook.',links:['Runbook CRM-sync'],right:null,sess:'s2',st:'accepted',at:'17/11/2026 16:20',th:[]},
+ {k:'h4',type:'Repository',name:'Repository payment-api',desc:'The maintainer role goes to you. Đức keeps access until 17:30 on 15/12.',links:['gitlab/payment/payment-api'],right:'r1',st:'sent',th:[]},
+ {k:'h5',type:'Repository',name:'Repository crm-sync',desc:'Repository of the CRM sync job. Main branch main; deployed by the CI pipeline on merge. The CRM connection configuration is in Vault team-dev/crm.',links:['gitlab/data/crm-sync'],right:'r2',st:'ask',th:[{who:'Lê Minh Châu',t:'17/11/2026 17:05',txt:'Hi Đức, does the crm-sync CI pipeline use its own runner or the team’s shared runner?'}]},
+ {k:'h6',type:'Shared account',name:'CI service account (ci-bot)',desc:'Handed over through the password vault. After 15/12 you change the password and update the pipelines that use it.',links:['Vault team-dev/ci-bot'],right:'r3',st:'sent',th:[]},
+ {k:'h7',type:'Contact',name:'Contact for the partner VNPay',desc:'Mr. Hoàng (VNPay). Meeting every two weeks, Thursday afternoon.',links:['Outlook · VNPay sync'],right:null,st:'sent',th:[]}];
+const OTHERS=[{n:'Internal report Q4',to:'Nguyễn Tuấn Anh'},{n:'Working folder on OneDrive',to:'Trần Thị Bình'}];
+const RIGHTS={r1:{n:'GitLab · maintainer payment-api',when:'15/12/2026 17:30',st:'Waiting for the last day'},r2:{n:'GitLab · maintainer crm-sync',when:'15/12/2026 17:30',st:'Waiting for the last day'},r3:{n:'Vault · team-dev/ci-bot',when:'14/12/2026',st:'IT is working on it'}};
+let SESS=[{k:'s1',t:'24/11 14:00',n:'Walkthrough of Payment v2 and PAY-421',where:'Teams · 60 minutes',st:'Scheduled'},{k:'s2',t:'17/11 15:00',n:'Runbook CRM sync',where:'Mai Room, 5th floor · 45 minutes',st:'Held'}];
+const CT=[['LĐ','Lê Văn Đức','Handing over · until 15/12','0912 004 118'],['TB','Trần Thị Bình','Direct manager','0903 118 552'],['VH','Vũ Thị Hằng','IT · access transfer','Extension 1900']];
+const AIQ={h1:['Which integration tests remain for PAY-421, and who grants the VNPay sandbox?','Who approves the 20/12 release, and where is the release checklist?','What are the risks if PAY-412 and PAY-418 are late?'],h4:['Which branches are protected, and who can merge?','Where are the secret environment variables stored?'],h5:['Is the CI runner shared or dedicated?','Which channel receives job failure alerts?'],h6:['Which pipelines use ci-bot?','What must be updated after the password change?'],h7:['Does Mr. Hoàng know that the contact person is changing?','Where are the VNPay contract and its latest appendix?'],h2:['Are there any open alerts?']};
 let filt='all',aiOpen=new Set(),finished=null;
 
-/* ---------- Vẽ ---------- */
+/* ---------- Rendering ---------- */
 function stat(){const n=IT.length,a=IT.filter(x=>x.st==='accepted').length,q=IT.filter(x=>x.st==='ask').length,r=IT.filter(x=>x.st==='returned').length;return {n,a,q,r,w:n-a-q-r}}
-function render(){const s=stat();$('#prog').style.width=(s.a/s.n*100)+'%';$('#progA').setAttribute('aria-label',`${s.a} trên ${s.n} hạng mục đã nhận`);$('#progTx').textContent=`${s.a}/${s.n} hạng mục đã nhận · ${s.q} đang hỏi lại`;
- $('#otherNote').textContent=`${OTHERS.length} hạng mục khác giao cho người khác`;
- $('#topAi').innerHTML=`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}Gợi ý của AI · cần làm trước khi Đức nghỉ</div><div class="hrm-ai__body">PAY-421 và release 20/12 rơi vào sau ngày cuối của Đức: nên hỏi rõ trong buổi walkthrough 24/11. Quyền GitLab chỉ chuyển lúc 17:30 ngày 15/12, nên thử quyền cùng IT ngay trong ngày. Câu hỏi về runner CI của crm-sync chưa có trả lời.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="aiPlan">Soạn kế hoạch tiếp nhận 30 ngày</button><button class="hrm-btn hrm-btn--subtle" id="aiAsk">Hỏi trợ lý</button></div></div>`;
- $('#aiPlan').onclick=()=>{openChat();ask('Soạn kế hoạch tiếp nhận 30 ngày')};$('#aiAsk').onclick=openChat;
+function render(){const s=stat();$('#prog').style.width=(s.a/s.n*100)+'%';$('#progA').setAttribute('aria-label',`${s.a} of ${s.n} items accepted`);$('#progTx').textContent=`${s.a}/${s.n} items accepted · ${s.q} questioned`;
+ $('#otherNote').textContent=`${OTHERS.length} other items are assigned to other people`;
+ $('#topAi').innerHTML=`<div class="hrm-ai"><div class="hrm-ai__label">${ic('ai')}AI suggestion · to do before Đức leaves</div><div class="hrm-ai__body">PAY-421 and the 20/12 release fall after Đức’s last day: ask about them in the walkthrough on 24/11. GitLab access is only transferred at 17:30 on 15/12, so test it with IT on that day. The question about the crm-sync CI runner has no answer yet.</div><div class="hrm-ai__actions"><button class="hrm-btn" id="aiPlan">Draft a 30-day takeover plan</button><button class="hrm-btn hrm-btn--subtle" id="aiAsk">Ask the assistant</button></div></div>`;
+ $('#aiPlan').onclick=()=>{openChat();ask('Draft a 30-day takeover plan')};$('#aiAsk').onclick=openChat;
  $$('#fSeg [data-f]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===filt);b.onclick=()=>{filt=b.dataset.f;render()}});
  const L=IT.filter(x=>filt==='all'||(filt==='wait'&&x.st==='sent')||(filt==='ask'&&x.st==='ask')||(filt==='acc'&&x.st==='accepted'));
- $('#items').innerHTML=L.map(itemHtml).join('')||`<div class="hrm-card hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">Không có hạng mục</div><div class="hrm-muted">Không có hạng mục nào ở trạng thái này.</div></div>`;
+ $('#items').innerHTML=L.map(itemHtml).join('')||`<div class="hrm-card hrm-empty">${ic('check',false)}<div class="hrm-subtitle2">No items</div><div class="hrm-muted">No items have this status.</div></div>`;
  bindItems();
- $('#finishBox').innerHTML=finished?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>Bạn đã báo nhận đủ bàn giao lúc ${finished}. Quản lý Trần Thị Bình xác nhận hoàn tất.</div></div>`
-  :`<div class="row"><div class="grow"><b>Báo nhận đủ bàn giao cho quản lý</b><div class="hrm-caption">${s.a===s.n?'Bạn đã nhận đủ các hạng mục.':`Còn ${s.n-s.a} hạng mục chưa nhận. Nút mở khi bạn đã nhận đủ.`}</div></div><button class="hrm-btn hrm-btn--primary" id="finish" ${s.a===s.n?'':'disabled'}>${ic('check')}Báo nhận đủ</button></div>`;
- const f=$('#finish');if(f)f.onclick=()=>{finished=now();render();toast('Đã báo quản lý. Trần Thị Bình xác nhận bàn giao hoàn tất trên Tiến độ chung.')};
+ $('#finishBox').innerHTML=finished?`<div class="hrm-msg hrm-msg--success">${ic('check',false)}<div>You reported the handover as fully received at ${finished}. Manager Trần Thị Bình confirms completion.</div></div>`
+  :`<div class="row"><div class="grow"><b>Report full receipt of the handover to the manager</b><div class="hrm-caption">${s.a===s.n?'You have accepted all items.':`Remaining: ${s.n-s.a} items not accepted. The button unlocks when you have accepted all of them.`}</div></div><button class="hrm-btn hrm-btn--primary" id="finish" ${s.a===s.n?'':'disabled'}>${ic('check')}Report full receipt</button></div>`;
+ const f=$('#finish');if(f)f.onclick=()=>{finished=now();render();toast('Manager notified. Trần Thị Bình confirms that the handover is complete in Shared progress.')};
  $('#sessList').innerHTML=SESS.map(x=>`<div class="sess"><time>${x.t}</time><div><b>${esc(x.n)}</b><div class="hrm-caption">${esc(x.where)} · ${x.st}</div></div></div>`).join('');
  $('#rights').innerHTML=Object.values(RIGHTS).map(r=>`<div class="sess"><time style="font-size:12px">${r.when.slice(0,5)}</time><div><b>${esc(r.n)}</b><div class="hrm-caption">${r.when} · ${r.st}</div></div></div>`).join('');
  $('#contacts').innerHTML=CT.map(c=>`<div class="person"><span class="hrm-avatar">${c[0]}</span><div><b>${c[1]}</b><div class="hrm-caption">${c[2]} · ${c[3]}</div></div></div>`).join('')}
 function itemHtml(x){const s=ST[x.st];const r=x.right?RIGHTS[x.right]:null;const ss=x.sess?SESS.find(z=>z.k===x.sess):null;
  return `<article class="item ${x.st==='accepted'?'is-acc':''}" aria-labelledby="n-${x.k}"><div class="top"><div><div class="ty">${x.type}</div><div class="nm" id="n-${x.k}">${esc(x.name)}</div></div>${badge(s[0],s[1],s[2])}</div>
   <div>${esc(x.desc)}</div>
-  <div class="chips">${x.links.map(l=>`<span class="chip2">${ic('doc')}${esc(l)}</span>`).join('')}${ss?`<span class="chip2">${ic('cal')}Buổi chuyển giao ${ss.t}</span>`:''}</div>
-  ${r?`<div class="right">${ic('lock')}${esc(r.n)} · chuyển ${r.when}</div>`:''}
-  ${x.th.length?`<div class="thr">${x.th.map(m=>`<div class="m"><b>${esc(m.who)}</b> · ${m.t}<div style="color:var(--fg1)">${esc(m.txt)}</div></div>`).join('')}${x.st==='ask'?`<button class="qbtn" data-simans="${x.k}" style="margin-left:0;align-self:flex-start">Giả lập: Đức trả lời</button>`:''}</div>`:''}
-  ${x.st==='returned'?`<div class="hrm-caption">Lý do trả lại: ${esc(x.reason)}</div>`:''}
-  ${x.at?`<div class="hrm-caption">${ic('check')} Bạn đã nhận lúc ${x.at}</div>`:''}
+  <div class="chips">${x.links.map(l=>`<span class="chip2">${ic('doc')}${esc(l)}</span>`).join('')}${ss?`<span class="chip2">${ic('cal')}Transfer session ${ss.t}</span>`:''}</div>
+  ${r?`<div class="right">${ic('lock')}${esc(r.n)} · transfer ${r.when}</div>`:''}
+  ${x.th.length?`<div class="thr">${x.th.map(m=>`<div class="m"><b>${esc(m.who)}</b> · ${m.t}<div style="color:var(--fg1)">${esc(m.txt)}</div></div>`).join('')}${x.st==='ask'?`<button class="qbtn" data-simans="${x.k}" style="margin-left:0;align-self:flex-start">Simulate: Đức replies</button>`:''}</div>`:''}
+  ${x.st==='returned'?`<div class="hrm-caption">Return reason: ${esc(x.reason)}</div>`:''}
+  ${x.at?`<div class="hrm-caption">${ic('check')} You accepted it at ${x.at}</div>`:''}
   ${aiOpen.has(x.k)?aiBox(x):''}
-  ${x.st==='accepted'?'':`<div class="iacts"><button class="hrm-btn hrm-btn--primary" data-acc="${x.k}">${ic('check')}Xác nhận đã nhận</button><button class="hrm-btn" data-ask="${x.k}">${ic('info')}Hỏi lại</button><button class="hrm-btn hrm-btn--subtle" data-ret="${x.k}">${ic('back')}Trả lại</button><span class="grow"></span><button class="hrm-btn hrm-btn--subtle" data-ai="${x.k}" aria-expanded="${aiOpen.has(x.k)}">${ic('ai')}Tóm tắt, câu hỏi nên hỏi</button></div>`}</article>`}
+  ${x.st==='accepted'?'':`<div class="iacts"><button class="hrm-btn hrm-btn--primary" data-acc="${x.k}">${ic('check')}Confirm receipt</button><button class="hrm-btn" data-ask="${x.k}">${ic('info')}Ask a question</button><button class="hrm-btn hrm-btn--subtle" data-ret="${x.k}">${ic('back')}Return</button><span class="grow"></span><button class="hrm-btn hrm-btn--subtle" data-ai="${x.k}" aria-expanded="${aiOpen.has(x.k)}">${ic('ai')}Summary, questions to ask</button></div>`}</article>`}
 function aiBox(x){const qs=AIQ[x.k]||[];const asked=x.th.map(m=>m.txt);
- return `<div class="ai-in"><div class="lab">${ic('ai')}Gợi ý của AI</div><div>${esc(summary(x))}</div>${qs.length?`<div class="hrm-caption">Câu hỏi nên hỏi Đức trước 15/12:</div><ul>${qs.map((q,i)=>`<li>${esc(q)}${asked.includes(q)?' <span class="hrm-caption">· đã hỏi</span>':`<button class="qbtn" data-q="${x.k}|${i}">Gửi câu hỏi</button>`}</li>`).join('')}</ul>`:''}<div class="hrm-caption">AI tóm tắt từ mô tả, liên kết Đức gửi. Bạn tự quyết xác nhận.</div></div>`}
-function summary(x){return {h1:'Dự án đang chạy, 3 ticket mở; release 20/12 sau ngày cuối của Đức. Rủi ro chính: PAY-421 chưa kiểm thử tích hợp.',h4:'Kho mã chính của Payment v2. Quyền maintainer chỉ có sau 17:30 ngày 15/12; trước đó bạn cần Đức merge hộ.',h5:'Kho mã job CRM sync, triển khai tự động khi merge. Câu hỏi về runner CI đang chờ trả lời.',h6:'Tài khoản dịch vụ dùng cho pipeline. Sau 15/12 bạn đổi mật khẩu và cập nhật nơi dùng.',h7:'Đầu mối đối tác, họp định kỳ. Lịch họp do Đức tổ chức sẽ mất người tổ chức khi tài khoản bị khoá.',h2:'Đã nhận. Job ổn định, runbook đầy đủ.'}[x.k]||x.desc}
+ return `<div class="ai-in"><div class="lab">${ic('ai')}AI suggestion</div><div>${esc(summary(x))}</div>${qs.length?`<div class="hrm-caption">Questions to ask Đức before 15/12:</div><ul>${qs.map((q,i)=>`<li>${esc(q)}${asked.includes(q)?' <span class="hrm-caption">· asked</span>':`<button class="qbtn" data-q="${x.k}|${i}">Send question</button>`}</li>`).join('')}</ul>`:''}<div class="hrm-caption">AI summarizes the description and links from Đức. You decide whether to confirm.</div></div>`}
+function summary(x){return {h1:'Running project with 3 open tickets; the 20/12 release is after Đức’s last day. Main risk: PAY-421 has no integration test yet.',h4:'Main repository of Payment v2. The maintainer role is available only after 17:30 on 15/12; until then Đức has to merge for you.',h5:'Repository of the CRM sync job, deployed automatically on merge. The question about the CI runner is waiting for an answer.',h6:'Service account used by pipelines. After 15/12 you change the password and update where it is used.',h7:'Partner contact with recurring meetings. The meeting organized by Đức will lose its organizer when the account is locked.',h2:'Accepted. The job is stable and the runbook is complete.'}[x.k]||x.desc}
 function bindItems(){
  $$('[data-acc]').forEach(b=>b.onclick=()=>{const x=IT.find(i=>i.k===b.dataset.acc);
-  openModal('Xác nhận đã nhận',`<p style="margin:0"><b>${esc(x.name)}</b></p>${x.right?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div>Quyền "${esc(RIGHTS[x.right].n)}" chuyển cho bạn lúc ${RIGHTS[x.right].when}. Bạn vẫn xác nhận được nhận phần hiểu biết, tài liệu từ bây giờ.</div></div>`:''}
-   <label class="hrm-check"><input type="checkbox" id="cf"><span>Tôi đã có đủ tài liệu, thông tin để tiếp nhận hạng mục này</span></label><div class="hrm-field"><label class="hrm-field__label" for="cfN">Ghi chú (không bắt buộc)</label><textarea class="hrm-input" id="cfN"></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk" disabled>${ic('check')}Xác nhận</button>`);
+  openModal('Confirm receipt',`<p style="margin:0"><b>${esc(x.name)}</b></p>${x.right?`<div class="hrm-msg hrm-msg--info">${ic('info',false)}<div>Access "${esc(RIGHTS[x.right].n)}" is transferred to you at ${RIGHTS[x.right].when}. You can still confirm the knowledge and documents now.</div></div>`:''}
+   <label class="hrm-check"><input type="checkbox" id="cf"><span>I have enough documents and information to take over this item</span></label><div class="hrm-field"><label class="hrm-field__label" for="cfN">Note (optional)</label><textarea class="hrm-input" id="cfN"></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk" disabled>${ic('check')}Confirm</button>`);
   $('#cf').onchange=e=>$('#mOk').disabled=!e.target.checked;$('#mClose').onclick=closeModal;
-  $('#mOk').onclick=()=>{x.st='accepted';x.at=now();closeModal();render();toast(`Đã nhận "${x.name}". Đức và quản lý thấy cập nhật.`)}});
+  $('#mOk').onclick=()=>{x.st='accepted';x.at=now();closeModal();render();toast(`Accepted "${x.name}". Đức and the manager see the update.`)}});
  $$('[data-ask]').forEach(b=>b.onclick=()=>askItem(b.dataset.ask,''));
  $$('[data-ret]').forEach(b=>b.onclick=()=>{const x=IT.find(i=>i.k===b.dataset.ret);
-  openModal('Trả lại hạng mục',`<p style="margin:0">Trả lại <b>${esc(x.name)}</b> cho Đức. Hạng mục quay về trạng thái cần xử lý ở phía Đức; quản lý được báo.</p><div class="hrm-field"><label class="hrm-field__label" for="rt">Lý do <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="rt" placeholder="Ví dụ: thiếu tài liệu kiến trúc, chưa có quyền truy cập"></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--danger" id="mOk">Trả lại</button>`);
-  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#rt').value.trim();if(!v)return fErr('#rt','Nhập lý do trả lại.');x.st='returned';x.reason=v;closeModal();render();toast('Đã trả lại. Đức và quản lý nhận thông báo.','info')}});
+  openModal('Return item',`<p style="margin:0">Return <b>${esc(x.name)}</b> to Đức. The item goes back to needs action on Đức’s side; the manager is notified.</p><div class="hrm-field"><label class="hrm-field__label" for="rt">Reason <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="rt" placeholder="Example: missing architecture document, no access yet"></textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--danger" id="mOk">Return</button>`);
+  $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#rt').value.trim();if(!v)return fErr('#rt','Enter the return reason.');x.st='returned';x.reason=v;closeModal();render();toast('Returned. Đức and the manager are notified.','info')}});
  $$('[data-ai]').forEach(b=>b.onclick=()=>{const k=b.dataset.ai;aiOpen.has(k)?aiOpen.delete(k):aiOpen.add(k);render()});
  $$('[data-q]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.q.split('|');sendQ(k,AIQ[k][+i])});
- $$('[data-simans]').forEach(b=>b.onclick=()=>{const x=IT.find(i=>i.k===b.dataset.simans);x.th.push({who:'Lê Văn Đức',t:now(),txt:x.k==='h5'?'Runner riêng "crm-runner" trên máy build-02. Cấu hình ở .gitlab-ci.yml, mục tags.':'Anh đã bổ sung tài liệu vào liên kết của hạng mục.'});x.st='sent';render();toast('Đức đã trả lời. Hạng mục quay lại chờ bạn xác nhận.','info')})}
-function sendQ(k,q){const x=IT.find(i=>i.k===k);x.th.push({who:'Lê Minh Châu',t:now(),txt:q});x.st='ask';render();toast('Đã gửi câu hỏi cho Đức.','info')}
+ $$('[data-simans]').forEach(b=>b.onclick=()=>{const x=IT.find(i=>i.k===b.dataset.simans);x.th.push({who:'Lê Văn Đức',t:now(),txt:x.k==='h5'?'Dedicated runner "crm-runner" on machine build-02. The configuration is in .gitlab-ci.yml, section tags.':'I added the documents to the item links.'});x.st='sent';render();toast('Đức replied. The item is waiting for your confirmation again.','info')})}
+function sendQ(k,q){const x=IT.find(i=>i.k===k);x.th.push({who:'Lê Minh Châu',t:now(),txt:q});x.st='ask';render();toast('Question sent to Đức.','info')}
 function askItem(k,pre){const x=IT.find(i=>i.k===k);
- openModal('Hỏi lại người bàn giao',`<p style="margin:0">Câu hỏi về <b>${esc(x.name)}</b> gửi cho Lê Văn Đức. Hạng mục chuyển "Đang hỏi lại" tới khi Đức trả lời.</p><div class="hrm-field"><label class="hrm-field__label" for="aq">Câu hỏi <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="aq">${esc(pre)}</textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi</button>`);
- $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#aq').value.trim();if(!v)return fErr('#aq','Nhập câu hỏi.');closeModal();sendQ(k,v)}}
-$('#sessAdd').onclick=()=>{openModal('Đặt buổi chuyển giao',`<div class="hrm-field"><label class="hrm-field__label" for="sI">Hạng mục</label><select class="hrm-input" id="sI">${IT.filter(x=>x.st!=='accepted').map(x=>`<option value="${x.k}">${esc(x.name)}</option>`).join('')}</select></div><div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="sD">Ngày</label><input type="date" class="hrm-input" id="sD" value="2026-11-26"></div><div class="hrm-field"><label class="hrm-field__label" for="sT">Giờ</label><input type="time" class="hrm-input" id="sT" value="10:00"></div></div><div class="hrm-msg hrm-msg--info" id="sBusy">${ic('info',false)}<div>Lịch của Đức: rảnh trong khung giờ này.</div></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Huỷ</button><button class="hrm-btn hrm-btn--primary" id="mOk">Gửi lời mời</button>`);
- const chk=()=>{const d=$('#sD').value;const late=d>'2026-12-15';const busy=d==='2026-12-11'&&$('#sT').value>='14:00'&&$('#sT').value<'15:00';$('#sBusy').className='hrm-msg '+(late||busy?'hrm-msg--warning':'hrm-msg--info');$('#sBusy').innerHTML=`${ic(late||busy?'warn':'info',false)}<div>${late?'Sau ngày làm việc cuối của Đức (15/12). Chọn ngày sớm hơn.':busy?'Đức bận: exit interview 14:00–14:45.':'Lịch của Đức: rảnh trong khung giờ này.'}</div>`;return !late};
+ openModal('Ask the person handing over',`<p style="margin:0">The question about <b>${esc(x.name)}</b> is sent to Lê Văn Đức. The item changes to "Questioned" until Đức replies.</p><div class="hrm-field"><label class="hrm-field__label" for="aq">Question <span class="hrm-field__req">*</span></label><textarea class="hrm-input" id="aq">${esc(pre)}</textarea></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send</button>`);
+ $('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{const v=$('#aq').value.trim();if(!v)return fErr('#aq','Enter a question.');closeModal();sendQ(k,v)}}
+$('#sessAdd').onclick=()=>{openModal('Schedule a transfer session',`<div class="hrm-field"><label class="hrm-field__label" for="sI">Item</label><select class="hrm-input" id="sI">${IT.filter(x=>x.st!=='accepted').map(x=>`<option value="${x.k}">${esc(x.name)}</option>`).join('')}</select></div><div class="hrm-form-grid"><div class="hrm-field"><label class="hrm-field__label" for="sD">Date</label><input type="date" class="hrm-input" id="sD" value="2026-11-26"></div><div class="hrm-field"><label class="hrm-field__label" for="sT">Time</label><input type="time" class="hrm-input" id="sT" value="10:00"></div></div><div class="hrm-msg hrm-msg--info" id="sBusy">${ic('info',false)}<div>Đức’s calendar: free in this time slot.</div></div>`,`<button class="hrm-btn hrm-btn--subtle" id="mClose">Cancel</button><button class="hrm-btn hrm-btn--primary" id="mOk">Send invitation</button>`);
+ const chk=()=>{const d=$('#sD').value;const late=d>'2026-12-15';const busy=d==='2026-12-11'&&$('#sT').value>='14:00'&&$('#sT').value<'15:00';$('#sBusy').className='hrm-msg '+(late||busy?'hrm-msg--warning':'hrm-msg--info');$('#sBusy').innerHTML=`${ic(late||busy?'warn':'info',false)}<div>${late?'This is after Đức’s last working day (15/12). Choose an earlier date.':busy?'Đức is busy: exit interview 14:00–14:45.':'Đức’s calendar: free in this time slot.'}</div>`;return !late};
  $('#sD').onchange=chk;$('#sT').onchange=chk;$('#mClose').onclick=closeModal;
- $('#mOk').onclick=()=>{if(!chk())return;const x=IT.find(i=>i.k===$('#sI').value);const d=$('#sD').value;const k='s'+(SESS.length+1);SESS.push({k,t:`${d.slice(8,10)}/${d.slice(5,7)} ${$('#sT').value}`,n:x.name,where:'Teams · 45 phút',st:'Đã gửi lời mời'});x.sess=x.sess||k;closeModal();render();toast('Đã gửi lời mời cho Đức.')}};
+ $('#mOk').onclick=()=>{if(!chk())return;const x=IT.find(i=>i.k===$('#sI').value);const d=$('#sD').value;const k='s'+(SESS.length+1);SESS.push({k,t:`${d.slice(8,10)}/${d.slice(5,7)} ${$('#sT').value}`,n:x.name,where:'Teams · 45 minutes',st:'Invitation sent'});x.sess=x.sess||k;closeModal();render();toast('Invitation sent to Đức.')}};
 
 /* ---------- Modal ---------- */
 let mLast;
@@ -676,29 +676,29 @@ function openModal(title,body,foot){mLast=document.activeElement;$('#mTitle').te
 function closeModal(){$('#modal').classList.remove('is-open');$('#modal').setAttribute('aria-hidden','true');$('#mscrim').classList.remove('is-open');mLast&&document.body.contains(mLast)&&mLast.focus()}
 $('#mscrim').onclick=closeModal;
 
-/* ---------- Trợ lý bàn giao ---------- */
+/* ---------- Handover assistant ---------- */
 const INTENTS=[
- {k:['tom tat','tong quan','tinh hinh'],a:()=>{const s=stat();return {txt:`Đức bàn giao cho bạn ${s.n} hạng mục: ${s.a} đã nhận, ${s.w} chờ bạn xác nhận, ${s.q} đang hỏi lại.\n${IT.map(x=>`• ${x.name}: ${ST[x.st][2].toLowerCase()}`).join('\n')}`,src:'Danh mục bàn giao OFB-2612-001'}}},
- {k:['rui ro','con thieu','nguy co','truoc khi duc nghi','can lam gi'],a:()=>({txt:'Rủi ro trước khi Đức nghỉ 15/12:\n• PAY-421 và release 20/12 rơi vào sau ngày cuối; chưa kiểm thử tích hợp VNPay.\n• Quyền maintainer GitLab chỉ có sau 17:30 ngày 15/12; trước đó merge phải nhờ Đức.\n• ci-bot cần đổi mật khẩu sau 15/12; chưa rõ đang dùng ở những pipeline nào.\n• Lịch họp "VNPay sync" do Đức tổ chức sẽ mất người tổ chức khi tài khoản bị khoá.',src:'Mô tả hạng mục, lịch chuyển quyền',ask:[['h1',AIQ.h1[0]],['h6',AIQ.h6[0]],['h7',AIQ.h7[0]]]})},
- {k:['cau hoi','nen hoi','hoi gi'],a:()=>({txt:'Câu hỏi nên hỏi Đức trước 15/12, theo hạng mục chưa nhận:',src:'Gợi ý từ mô tả hạng mục',ask:IT.filter(x=>x.st!=='accepted').flatMap(x=>(AIQ[x.k]||[]).slice(0,1).map(q=>[x.k,q]))})},
- {k:['ke hoach','30 ngay','tiep nhan'],a:()=>({txt:'Nháp kế hoạch tiếp nhận 30 ngày. Bạn sửa rồi gửi quản lý.',draft:'Tuần 1 (đến 24/11): đọc tài liệu Payment v2, dự walkthrough 24/11; chốt câu hỏi về PAY-421.\nTuần 2–3 (đến 11/12): cùng Đức kiểm thử tích hợp PAY-421; nắm runner CI crm-sync; danh sách nơi dùng ci-bot.\nTuần 4 (14–15/12): thử quyền GitLab, Vault cùng IT ngay khi chuyển; chuyển người tổ chức lịch "VNPay sync".\nSau 15/12: đổi mật khẩu ci-bot; chủ trì release 20/12; báo cáo quản lý tuần đầu.',send:'Gửi cho quản lý · Trần Thị Bình',src:'Danh mục bàn giao, lịch chuyển quyền, buổi chuyển giao'})},
- {k:['lich','buoi chuyen giao','walkthrough','hop'],a:()=>({txt:`Buổi chuyển giao:\n${SESS.map(s=>`• ${s.t} · ${s.n} · ${s.st}`).join('\n')}\nBạn đặt thêm buổi ở khung bên phải; hệ thống kiểm tra lịch của Đức.`,src:'Lịch chuyển giao'})},
- {k:['quyen','gitlab','vault','maintainer','ci-bot','ci bot'],a:()=>({txt:`Quyền sẽ chuyển cho bạn:\n${Object.values(RIGHTS).map(r=>`• ${r.n} · ${r.when} · ${r.st}`).join('\n')}\nIT thực hiện theo ticket thu hồi gắn với ngày cuối của Đức.`,src:'Ticket thu hồi quyền · IT'})},
- {k:['payment','pay-421','pay 421','vnpay','hoan tien'],a:()=>({txt:'Cổng thanh toán v2: sprint 14, release 20/12. Còn PAY-412, PAY-418, PAY-421. PAY-421 (hoàn tiền một phần) đã xong API, còn kiểm thử tích hợp với VNPay; cấu hình sandbox ở Vault team-dev/vnpay.',src:'Hạng mục "Cổng thanh toán v2" · Jira PAY'})},
- {k:['crm','runner'],a:()=>({txt:'crm-sync: job đồng bộ chạy 02:00 hằng ngày, triển khai khi merge vào main. Bạn đã hỏi Đức về runner CI lúc 17:05 ngày 17/11, chưa có trả lời.',src:'Hạng mục "Kho mã crm-sync"'})}];
+ {k:['summar','overview','status'],a:()=>{const s=stat();return {txt:`Đức is handing over ${s.n} items to you: ${s.a} accepted, ${s.w} waiting for your confirmation, ${s.q} questioned.\n${IT.map(x=>`• ${x.name}: ${ST[x.st][2].toLowerCase()}`).join('\n')}`,src:'Handover list OFB-2612-001'}}},
+ {k:['risk','missing','before duc leaves','what should i do'],a:()=>({txt:'Risks before Đức leaves on 15/12:\n• PAY-421 and the 20/12 release fall after the last day; VNPay integration is not tested yet.\n• The GitLab maintainer role is available only after 17:30 on 15/12; until then Đức has to merge.\n• The ci-bot password must change after 15/12; it is not clear which pipelines use it.\n• The meeting "VNPay sync" organized by Đức will lose its organizer when the account is locked.',src:'Item descriptions, access transfer schedule',ask:[['h1',AIQ.h1[0]],['h6',AIQ.h6[0]],['h7',AIQ.h7[0]]]})},
+ {k:['question','should i ask','ask duc'],a:()=>({txt:'Questions to ask Đức before 15/12, by item not accepted yet:',src:'Suggested from the item descriptions',ask:IT.filter(x=>x.st!=='accepted').flatMap(x=>(AIQ[x.k]||[]).slice(0,1).map(q=>[x.k,q]))})},
+ {k:['plan','30-day','30 day','takeover'],a:()=>({txt:'Draft 30-day takeover plan. Edit it, then send it to the manager.',draft:'Week 1 (to 24/11): read the Payment v2 documents, attend the walkthrough on 24/11; settle the questions about PAY-421.\nWeeks 2–3 (to 11/12): run the PAY-421 integration tests with Đức; learn the crm-sync CI runner; list where ci-bot is used.\nWeek 4 (14–15/12): test GitLab and Vault access with IT right after the transfer; change the organizer of the meeting "VNPay sync".\nAfter 15/12: change the ci-bot password; lead the 20/12 release; report to the manager after the first week.',send:'Send to manager · Trần Thị Bình',src:'Handover list, access transfer schedule, transfer sessions'})},
+ {k:['schedule','session','walkthrough','meeting'],a:()=>({txt:`Transfer sessions:\n${SESS.map(s=>`• ${s.t} · ${s.n} · ${s.st}`).join('\n')}\nSchedule more sessions in the panel on the right; the system checks Đức’s calendar.`,src:'Transfer schedule'})},
+ {k:['access','permission','gitlab','vault','maintainer','ci-bot','ci bot'],a:()=>({txt:`Access to be transferred to you:\n${Object.values(RIGHTS).map(r=>`• ${r.n} · ${r.when} · ${r.st}`).join('\n')}\nIT does this through the recovery tickets tied to Đức’s last day.`,src:'Access recovery ticket · IT'})},
+ {k:['payment','pay-421','pay 421','vnpay','refund'],a:()=>({txt:'Payment gateway v2: sprint 14, release 20/12. Open: PAY-412, PAY-418, PAY-421. For PAY-421 (partial refund) the API is done and integration testing with VNPay remains; the sandbox configuration is in Vault team-dev/vnpay.',src:'Item "Payment gateway v2" · Jira PAY'})},
+ {k:['crm','runner'],a:()=>({txt:'crm-sync: the sync job runs at 02:00 daily and is deployed on merge to main. You asked Đức about the CI runner at 17:05 on 17/11; there is no answer yet.',src:'Item "Repository crm-sync"'})}];
 let chatLog=[],asked=new Set();
-const SUGG=['Tóm tắt các hạng mục','Còn rủi ro gì trước khi Đức nghỉ?','Câu hỏi nên hỏi Đức','Soạn kế hoạch tiếp nhận 30 ngày','Khi nào tôi có quyền GitLab?'];
+const SUGG=['Summarize the items','What risks remain before Đức leaves?','Questions to ask Đức','Draft a 30-day takeover plan','When do I get GitLab access?'];
 function answer(q){const n=norm(q);let it=null,best=0;INTENTS.forEach(x=>{const sc=x.k.filter(k=>n.includes(k)).reduce((a,k)=>a+k.length,0);if(sc>best){best=sc;it=x}});
- if(it)return it.a();return {txt:'Mình chưa có thông tin cho câu hỏi này trong các hạng mục Đức đã bàn giao. Bạn có thể hỏi trực tiếp Đức ở hạng mục liên quan.'}}
+ if(it)return it.a();return {txt:'I do not have information for this question in the items Đức handed over. You can ask Đức directly on the related item.'}}
 function renderChat(){
- $('#chatBody').innerHTML=`<div class="cm b"><div class="lab">${ic('ai')}Gợi ý của AI</div>Chào Châu. Bạn đang nhận ${IT.length} hạng mục từ Đức, hạn xác nhận 11/12. Mình tóm tắt, chỉ ra rủi ro, gợi ý câu hỏi và soạn kế hoạch tiếp nhận. Việc xác nhận là của bạn.</div>`+
- chatLog.map((m,i)=>m.u?`<div class="cm u">${esc(m.u)}</div>`:m.typing?`<div class="typing">Đang trả lời…</div>`:`<div class="cm b"><div class="lab">${ic('ai')}Gợi ý của AI</div><div class="txt">${esc(m.txt)}</div>
-  ${m.ask&&m.ask.length?`<div class="links">${m.ask.map(([k,q],j)=>IT.find(x=>x.k===k).th.some(t=>t.txt===q)?`<div class="hrm-caption">${ic('check')} Đã hỏi: ${esc(q)}</div>`:`<button class="lk" data-cq="${i}|${j}">${ic('info')}Hỏi Đức: ${esc(q)}${ic('chevron')}</button>`).join('')}</div>`:''}
-  ${m.draft?`<div class="draft">${esc(m.draft)}</div><div class="acts2">${m.sent?`<span class="hrm-caption">${ic('check')} Đã gửi lúc ${m.sent}</span>`:`<button class="hrm-btn" data-sendd="${i}">${ic('up')}${m.send}</button><button class="hrm-btn hrm-btn--subtle" data-skip="${i}">Bỏ qua</button>`}</div>`:''}
-  ${m.src?`<div class="src">Nguồn: ${m.src}</div>`:''}</div>`).join('');
+ $('#chatBody').innerHTML=`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div>Hello Châu. You are receiving ${IT.length} items from Đức, confirmation due 11/12. I summarize, point out risks, suggest questions, and draft a takeover plan. Confirming is up to you.</div>`+
+ chatLog.map((m,i)=>m.u?`<div class="cm u">${esc(m.u)}</div>`:m.typing?`<div class="typing">Answering…</div>`:`<div class="cm b"><div class="lab">${ic('ai')}AI suggestion</div><div class="txt">${esc(m.txt)}</div>
+  ${m.ask&&m.ask.length?`<div class="links">${m.ask.map(([k,q],j)=>IT.find(x=>x.k===k).th.some(t=>t.txt===q)?`<div class="hrm-caption">${ic('check')} Asked: ${esc(q)}</div>`:`<button class="lk" data-cq="${i}|${j}">${ic('info')}Ask Đức: ${esc(q)}${ic('chevron')}</button>`).join('')}</div>`:''}
+  ${m.draft?`<div class="draft">${esc(m.draft)}</div><div class="acts2">${m.sent?`<span class="hrm-caption">${ic('check')} Sent at ${m.sent}</span>`:`<button class="hrm-btn" data-sendd="${i}">${ic('up')}${m.send}</button><button class="hrm-btn hrm-btn--subtle" data-skip="${i}">Skip</button>`}</div>`:''}
+  ${m.src?`<div class="src">Source: ${m.src}</div>`:''}</div>`).join('');
  $('#chatBody').scrollTop=$('#chatBody').scrollHeight;
  $$('#chatBody [data-cq]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.cq.split('|').map(Number);const [k,q]=chatLog[i].ask[j];sendQ(k,q);renderChat()});
- $$('#chatBody [data-sendd]').forEach(b=>b.onclick=()=>{chatLog[+b.dataset.sendd].sent=now();renderChat();toast('Đã gửi kế hoạch cho Trần Thị Bình.')});
+ $$('#chatBody [data-sendd]').forEach(b=>b.onclick=()=>{chatLog[+b.dataset.sendd].sent=now();renderChat();toast('Plan sent to Trần Thị Bình.')});
  $$('#chatBody [data-skip]').forEach(b=>b.onclick=()=>{delete chatLog[+b.dataset.skip].draft;renderChat()});
  $('#sugg').innerHTML=SUGG.filter(s=>!asked.has(s)).slice(0,4).map(s=>`<button type="button" class="sg">${s}</button>`).join('');
  $$('#sugg .sg').forEach(b=>b.onclick=()=>ask(b.textContent))}

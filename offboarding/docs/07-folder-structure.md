@@ -1,42 +1,42 @@
 # Folder Structure — Offboarding (React + ASP.NET Core)
 
-> **Scope:** Step 5 · **Status:** TARGET V1, đã dựng khung (22/11/2026). Frontend: code prototype đã chuyển sang cấu trúc mới; backend: project và module đã tạo, chưa có slice.
-> **Quy tắc chung (không lặp lại ở đây):** backend [hrm/src/README.md](../../src/README.md), frontend [hrm/src/hrm-web/README.md](../../src/hrm-web/README.md), quyết định [ADR-018](architecture/arc42/09-architecture-decisions.md).
+> **Scope:** Step 5 · **Status:** TARGET V1, skeleton built (22/11/2026). Frontend: the prototype code has moved to the new structure; backend: the project and module exist, without slices.
+> **General rules (not repeated here):** backend [hrm/src/README.md](../../src/README.md), frontend [hrm/src/hrm-web/README.md](../../src/hrm-web/README.md), decision [ADR-018](architecture/arc42/09-architecture-decisions.md).
 
-Tài liệu này chỉ ghi phần riêng của module Offboarding: thư mục nào, slice nào, ai sở hữu API nào.
+This document records only what is specific to the Offboarding module: which folder, which slice, who owns which API.
 
-## 1. Nguyên tắc
+## 1. Principles
 
-1. Backend theo kiến trúc Strata: modular monolith + clean architecture trong module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + vertical slice mỗi use case + shared kernel. Quy tắc chi tiết: ADR-023…029 (onboarding arc42 mục 9).
-2. Mỗi `operationId` = một slice `Features/<OperationId>/` gồm Command/Query, Validator, Handler, Response, Endpoint (Minimal API). Không dùng controller.
-3. Handler không dùng EF Core hay HTTP; kiểm phạm vi dữ liệu trong handler. Endpoint không chứa nghiệp vụ.
-4. Offboarding không tham chiếu `Domain`/`Features` của module khác; chỉ dùng `Interfaces` hoặc integration event.
-5. Frontend tổ chức giống backend: `modules/<module>/features/<feature>/presentation`, dùng chung qua `shared/`. Feature không import feature khác; module không import module khác (ESLint `no-restricted-imports`).
-6. Tên resource, DTO, endpoint theo [openapi.yaml](api/openapi.yaml).
+1. The backend follows the Strata architecture: modular monolith + clean architecture inside the module (`Domain`, `Interfaces`, `Common`, `Infrastructure`, `Features`) + one vertical slice per use case + shared kernel. Detailed rules: ADR-023…029 (onboarding arc42 section 9).
+2. Each `operationId` = one slice `Features/<OperationId>/` with Command/Query, Validator, Handler, Response, Endpoint (Minimal API). No controllers.
+3. A handler does not use EF Core or HTTP; it checks the data scope. An endpoint contains no business logic.
+4. Offboarding does not reference the `Domain`/`Features` of another module; it uses only `Interfaces` or integration events.
+5. The frontend is organized like the backend: `modules/<module>/features/<feature>/presentation`, shared through `shared/`. A feature does not import another feature; a module does not import another module (ESLint `no-restricted-imports`).
+6. Resource, DTO, and endpoint names follow [openapi.yaml](api/openapi.yaml).
 
 ## 2. Frontend
 
 ```text
 hrm/src/hrm-web/src/
-├── app/        # app.tsx, providers.tsx (TanStack Query, toast), router.tsx (ghép route các module)
-├── config/     # api.config.ts, roles.config.ts, demo-clock.config.ts (bỏ khi có API)
+├── app/        # app.tsx, providers.tsx (TanStack Query, toast), router.tsx (combines the module routes)
+├── config/     # api.config.ts, roles.config.ts, demo-clock.config.ts (removed when the API exists)
 ├── styles/     # index.css — token HRM, Tailwind v4
-├── layout/     # shell/app-shell.tsx: header, menu theo vai trò
+├── layout/     # shell/app-shell.tsx: header, menu by role
 ├── shared/     # components/ui (shadcn), components (badge, primitives, toast, AiSuggestion),
 │               # lib (dates, time-status, store), api (http-client, problem-details),
-│               # process-engine (engine + UI dùng chung ONB/OFB — khớp HRM.ProcessKernel), journey-tracker
-└── modules/    # onboarding · offboarding · tickets — khớp Modules/ của backend
+│               # process-engine (engine + UI shared by ONB/OFB — matches HRM.ProcessKernel), journey-tracker
+└── modules/    # onboarding · offboarding · tickets — matches Modules/ of the backend
 ```
 
 ### 2.1 Module Offboarding
 
 ```text
 modules/offboarding/
-├── routes.ts                         # route lazy-load của module (P-OFB-01…10)
+├── routes.ts                         # lazy-loaded routes of the module (P-OFB-01…10)
 ├── api/                              # cases.api.ts, handover.api.ts, recovery.api.ts, clearance.api.ts …
-├── models/                           # *.api.model.ts (sinh từ openapi.yaml) · *.dto.model.ts
+├── models/                           # *.api.model.ts (generated from openapi.yaml) · *.dto.model.ts
 ├── hooks/                            # useOffboardingQuery, useChangeLastWorkingDayMutation …
-├── config/                           # process.config.ts (ProcessConfig mốc LWD), tracker.config.tsx
+├── config/                           # process.config.ts (ProcessConfig with the LWD anchor), tracker.config.tsx
 ├── services/                         # process.store.ts — store mock (TD-04)
 ├── mocks/                            # leaver.data.ts, process.data.ts, tracker.data.ts
 └── features/
@@ -47,41 +47,41 @@ modules/offboarding/
     ├── resignations/                 # target: P-OFB-03
     ├── exit-interview/               # target: P-OFB-04
     └── settlement/                   # target: P-OFB-10
-modules/tickets/features/inbox/       # P-OFB-09 dùng chung hộp ticket
+modules/tickets/features/inbox/       # P-OFB-09 uses the shared ticket inbox
 ```
 
-### 2.2 Chế độ dữ liệu
+### 2.2 Data mode
 
 ```text
 page → modules/offboarding/hooks (TanStack Query) → modules/offboarding/api → shared/api/http-client → /api/v1   (VITE_API_MODE=http)
 page → modules/offboarding/hooks → modules/offboarding/mocks                                                     (VITE_API_MODE=mock)
 ```
 
-Hook là ranh giới: trang không biết dữ liệu từ mock hay HTTP. Mỗi sprint chuyển một feature từ `services/process.store.ts` sang hook; xong hết thì xoá `services/` và `mocks/` (TD-04).
+The hook is the boundary: a page does not know whether data comes from mock or HTTP. Each sprint moves one feature from `services/process.store.ts` to hooks; when all are done, delete `services/` and `mocks/` (TD-04).
 
 ## 3. Backend
 
 ```text
 Modules/Offboarding/                           # class library HRM.Offboarding
 ├── Domain/
-│   ├── OffboardingProcess.cs, Leaver.cs       # aggregate (ProcessBase, mốc LWD), NoticePeriodPolicy
-│   ├── HandoverItem.cs, HandoverSession.cs    # bàn giao
-│   ├── ReturnItem.cs, AccessRevocation.cs     # thu hồi
+│   ├── OffboardingProcess.cs, Leaver.cs       # aggregate (ProcessBase, LWD anchor), NoticePeriodPolicy
+│   ├── HandoverItem.cs, HandoverSession.cs    # handover
+│   ├── ReturnItem.cs, AccessRevocation.cs     # recovery
 │   ├── Clearance.cs, SettlementInput.cs, OffboardingDocument.cs, ExitInterview.cs
 │   └── Events/                                # LastWorkingDayChanged, HandoverCompleted …
 ├── Interfaces/                                # PUBLIC
 │   ├── Ports/IOffboardingRepository.cs, IHandoverRepository.cs
 │   └── Events/LeaverExitedIntegrationEvent.cs
 ├── Common/                                    # ErrorMapping, OffboardingPermissions, PrivacyFilter
-├── Infrastructure/Tickets/StepTicketCallback.cs # cài IStepTicketCallback (Interfaces của TicketManagement)
-├── Infrastructure/Persistence/                # *Configuration.cs (bảng ofb_*), repository
-├── Features/<UseCase>/                        # một slice mỗi operationId (mục 6)
+├── Infrastructure/Tickets/StepTicketCallback.cs # implements IStepTicketCallback (Interfaces of TicketManagement)
+├── Infrastructure/Persistence/                # *Configuration.cs (ofb_* tables), repositories
+├── Features/<UseCase>/                        # one slice per operationId (section 6)
 └── OffboardingModule.cs
-Dùng qua Interfaces: Assets (IAssetLedger — Sổ cấp phát), Organization (IBusinessCalendar, lịch bận),
+Used through Interfaces: Assets (IAssetLedger — asset ledger), Organization (IBusinessCalendar, busy calendar),
 TicketManagement (ITicketCommands), Notifications (integration event).
 ```
 
-Một slice (ví dụ `calculateEarliestLastWorkingDay`):
+One slice (example `calculateEarliestLastWorkingDay`):
 
 ```text
 Modules/Offboarding/Features/CalculateEarliestLastWorkingDay/
@@ -90,10 +90,10 @@ Modules/Offboarding/Features/CalculateEarliestLastWorkingDay/
 ├── CalculateEarliestLastWorkingDayHandler.cs
 ├── CalculateEarliestLastWorkingDayResponse.cs
 ├── CalculateEarliestLastWorkingDayEndpoint.cs   # MapGet("/resignations/earliest-lwd").WithName("calculateEarliestLastWorkingDay")
-└── CalculateEarliestLastWorkingDayTool.cs       # tuỳ chọn: công cụ MCP gọi cùng Query (ADR-019)
+└── CalculateEarliestLastWorkingDayTool.cs       # optional: MCP tool that calls the same Query (ADR-019)
 ```
 
-## 4. C3 → thư mục
+## 4. C3 → folders
 
 | C3 component | Backend | Frontend |
 |---|---|---|
@@ -107,19 +107,19 @@ Modules/Offboarding/Features/CalculateEarliestLastWorkingDay/
 | Privacy Filter + Offboarding Planning | `Modules/Offboarding` | `modules/offboarding/features/tracker` |
 | Privacy Filter | `Modules/Offboarding` | `modules/offboarding/features/leaver-portal, handover` |
 
-## 5. Quy ước đặt tên
+## 5. Naming conventions
 
-| Loại | Quy ước | Ví dụ |
+| Type | Convention | Example |
 |---|---|---|
 | Slice | `Features/<OperationId PascalCase>/` | `Features/PublishProcess/` |
 | Request | `<OperationId>Command` / `<OperationId>Query` | `PublishProcessCommand` |
 | Endpoint | `<OperationId>Endpoint : IEndpoint`, `.WithName(operationId)` | `PublishProcessEndpoint` |
-| Bảng | tiền tố module, snake_case | `onb_process`, `ofb_leaver` |
+| Table | module prefix, snake_case | `onb_process`, `ofb_leaver` |
 | FE page | `<name>-page.tsx`, export `function <Name>Page` | `process-editor-page.tsx` |
 | FE hook | `use<Resource>Query`, `use<OperationId>Mutation` | `usePublishProcessMutation` |
 | FE model | `<resource>.api.model.ts` (OpenAPI), `<resource>.dto.model.ts` (UI) | `process.api.model.ts` |
 
-## 6. API → thư mục (sở hữu)
+## 6. API → folders (ownership)
 
 | operationId | HTTP | Backend slice | Frontend | C3 |
 |---|---|---|---|---|
@@ -177,35 +177,35 @@ Modules/Offboarding/Features/CalculateEarliestLastWorkingDay/
 | `listOffboardingLibrary` | GET `/offboarding/cases/{caseId}/library` | `Modules/Offboarding/Features/ListOffboardingLibrary` (Query) | `shared/process-engine (library-panel)` | Offboarding Planning |
 | `listOffboardingExports` | GET `/offboarding/cases/{caseId}/exports` | `Modules/Offboarding/Features/ListOffboardingExports` (Query) | `shared/process-engine (library-panel)` | Offboarding Planning |
 
-## 7. Cưỡng chế ranh giới
+## 7. Boundary enforcement
 
-| Luật | Công cụ |
+| Rule | Tool |
 |---|---|
-| `Features` không dùng `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) theo namespace |
-| Offboarding chỉ dùng `*.Interfaces.*` của module khác | `HRM.ArchitectureTests` |
-| Type ngoài `Interfaces` là `internal` | `HRM.ArchitectureTests` |
-| Slice không tham chiếu slice khác | `HRM.ArchitectureTests` (namespace `Features.<A>` ↛ `Features.<B>`) |
-| `shared/` không import `modules/`, `layout/`, `app/`; module không import module khác | ESLint `no-restricted-imports` (`hrm-web/eslint.config.js`) |
+| `Features` does not use `Infrastructure`, `HRM.Platform.Persistence`, EF Core | `HRM.ArchitectureTests` (NetArchTest) by namespace |
+| Offboarding uses only the `*.Interfaces.*` of other modules | `HRM.ArchitectureTests` |
+| Types outside `Interfaces` are `internal` | `HRM.ArchitectureTests` |
+| A slice does not reference another slice | `HRM.ArchitectureTests` (namespace `Features.<A>` ↛ `Features.<B>`) |
+| `shared/` does not import `modules/`, `layout/`, `app/`; a module does not import another module | ESLint `no-restricted-imports` (`hrm-web/eslint.config.js`) |
 
-## 8. Cấu hình và bí mật
+## 8. Configuration and secrets
 
 ```text
-hrm/src/Host/HRM.Api/appsettings.json              # không bí mật: ngưỡng DUE_SOON, giờ hạn, Ai:Enabled, VectorStore
-hrm/src/Host/HRM.Api/appsettings.{Staging,Production}.json  # Qdrant cho staging/production
-hrm/src/.env, observability/.env                   # KHÔNG commit: mật khẩu DB, khoá AI, Qdrant, Langfuse
-hrm/src/hrm-web/.env.local                         # KHÔNG commit: VITE_API_MODE, VITE_OIDC_*
+hrm/src/Host/HRM.Api/appsettings.json              # not secret: DUE_SOON threshold, due time, Ai:Enabled, VectorStore
+hrm/src/Host/HRM.Api/appsettings.{Staging,Production}.json  # Qdrant for staging/production
+hrm/src/.env, observability/.env                   # NEVER commit: DB password, AI keys, Qdrant, Langfuse
+hrm/src/hrm-web/.env.local                         # NEVER commit: VITE_API_MODE, VITE_OIDC_*
 ```
 
-- Dev: `dotnet user-secrets` (AppHost, Api). Docker: biến môi trường / `.env`. Bundle SPA chỉ chứa giá trị `VITE_*` công khai.
-- Tham số nghiệp vụ đổi được (ngưỡng, giờ hạn, số lần nhắc) đọc qua `IOptions<...>` của module.
+- Dev: `dotnet user-secrets` (AppHost, Api). Docker: environment variables / `.env`. The SPA bundle contains only `VITE_*` values that are public.
+- Business parameters that can change (thresholds, due time, number of reminders) are read through the `IOptions<...>` of the module.
 
-## 9. Kiểm tra bước 5
+## 9. Step 5 check
 
-- [x] Cấu trúc frontend hiện tại khớp tài liệu (đã chuyển, tsc + eslint sạch).
-- [x] Mọi màn có feature trong `modules/`.
-- [x] Mọi operationId có slice backend và nơi gọi frontend (mục 6).
-- [x] Mọi C3 component có thư mục (mục 4).
-- [x] Luật phụ thuộc có công cụ cưỡng chế (mục 7).
-- [x] Vị trí test: `hrm/src/Tests/*`, `hrm-web/src/**/*.test.tsx`.
+- [x] The current frontend structure matches the document (moved, tsc + eslint clean).
+- [x] Every screen has a feature in `modules/`.
+- [x] Every operationId has a backend slice and a frontend caller (section 6).
+- [x] Every C3 component has a folder (section 4).
+- [x] The dependency rules have an enforcement tool (section 7).
+- [x] Test locations: `hrm/src/Tests/*`, `hrm-web/src/**/*.test.tsx`.
 
-Đọc thêm: [UML](architecture/uml/README.md) · [09-step-7-readiness](09-step-7-readiness.md) · module [Onboarding](../../onboarding/docs/07-folder-structure.md).
+Further reading: [UML](architecture/uml/README.md) · [09-step-7-readiness](09-step-7-readiness.md) · module [Onboarding](../../onboarding/docs/07-folder-structure.md).

@@ -2,7 +2,7 @@
   "name": "hrm.web",
   "version": "1.0.0",
   "private": true,
-  "description": "Giao diện Blazor Web của VSF HRM - build CSS Tailwind",
+  "description": "VSF HRM Blazor Web UI - Tailwind CSS build",
   "license": "ISC",
   "scripts": {
     "build:css": "tailwindcss -i ./Styles/tailwind.css -o ./wwwroot/css/tailwind.css --minify",

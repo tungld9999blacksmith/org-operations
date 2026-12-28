@@ -5,13 +5,13 @@ import { ONB_CLOCK } from "@/app/demo-clock"
 import { fmtDate, normalize, WEEKDAY_SHORT } from "@/lib/dates"
 import { TIME_STATUS_LABEL } from "@/lib/time-status"
 
-/** Cấu hình engine process cho Onboarding (mốc D0). */
+/** Process engine configuration for Onboarding (D0 anchor). */
 export const onboardingConfig: ProcessConfig = {
   module: "onboarding",
-  anchorLabel: "Ngày đi làm",
+  anchorLabel: "Start date",
   anchorShort: "D",
   peopleLabel: NEW_HIRE,
-  personNoun: "người mới",
+  personNoun: "new hire",
   hrName: HR_NAME,
   clock: ONB_CLOCK,
   members: MEMBERS,
@@ -19,17 +19,17 @@ export const onboardingConfig: ProcessConfig = {
   busy: BUSY,
   variants: VARIANTS,
   ticketTemplates: [
-    { key: "thietbi", label: "Cấp phát thiết bị, tài khoản", body: () => "Đề nghị chuẩn bị thiết bị và tài khoản cho người mới dưới đây theo cấu hình của từng người." },
-    { key: "haucan", label: "Hậu cần: thẻ, vé xe, đồng phục", body: () => "Đề nghị chuẩn bị thẻ nhân viên, vé xe tháng, đồng phục và chỗ ngồi cho người mới dưới đây." },
-    { key: "buoi", label: "Phụ trách buổi, hoạt động", body: (t) => `Đề nghị phụ trách "${t}" cho người mới dưới đây; chuẩn bị nội dung và phòng trước giờ bắt đầu.` },
-    { key: "chung", label: "Yêu cầu chung", body: (t) => `Đề nghị phối hợp thực hiện "${t}" cho người mới dưới đây.` },
+    { key: "thietbi", label: "Provide devices and accounts", body: () => "Please prepare devices and accounts for the new hires below according to each person’s configuration." },
+    { key: "haucan", label: "Logistics: badge, parking pass, uniform", body: () => "Please prepare employee badges, monthly parking passes, uniforms and seats for the new hires below." },
+    { key: "buoi", label: "Lead a session or activity", body: (t) => `Please take charge of "${t}" for the new hires below; prepare the content and the room before the start time.` },
+    { key: "chung", label: "General request", body: (t) => `Please help carry out "${t}" for the new hires below.` },
   ],
   dayOptions: [-10, -7, -5, -3, -2, -1, 0, 1, 2, 3, 4, 5],
   groupOf: (s, anchor) =>
-    s.kind === "people" ? "Bước đầu" : s.offset < 0 ? "Trước ngày đầu" : s.offset === 0 ? `Ngày đầu · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "Tuần đầu",
+    s.kind === "people" ? "Getting started" : s.offset < 0 ? "Before day one" : s.offset === 0 ? `Day one · ${WEEKDAY_SHORT[anchor.getDay()]} ${fmtDate(anchor)}` : "First week",
   listPath: "/onboarding/processes",
-  intakeSources: ["Nhập từ eHiring", "Tải Excel, CSV", "Quét PDF, ảnh (OCR)", "Dán văn bản"],
-  peopleStepTitle: "Hồ sơ người mới",
+  intakeSources: ["Import from eHiring", "Upload Excel, CSV", "Scan PDF, image (OCR)", "Paste text"],
+  peopleStepTitle: "New hire profiles",
   assistant: (p, q) => {
     const t = normalize(q)
     if (/xung dot|kiem tra/.test(t)) {
@@ -39,27 +39,27 @@ export const onboardingConfig: ProcessConfig = {
       return {
         text:
           [
-            ...declined.map((s) => `• "${s.title}": ${s.owner!.person} từ chối (${s.owner!.reason}).`),
-            ...none.map((s) => `• "${s.title}": chưa gửi ticket.`),
+            ...declined.map((s) => `• "${s.title}": ${s.owner!.person} declined (${s.owner!.reason}).`),
+            ...none.map((s) => `• "${s.title}": ticket not sent yet.`),
             ...busy.map((s) => `• "${s.title}": ${s.owner!.person} — ${BUSY[s.owner!.person!]}.`),
-          ].join("\n") || "Không thấy xung đột lịch hay chặng chưa có người nhận.",
-        source: "Timeline các chặng, lịch rảnh nhập trong HRM",
+          ].join("\n") || "No schedule conflicts and no steps without an assignee.",
+        source: "Step timeline, availability entered in HRM",
       }
     }
     if (/qua han|tre|cham/.test(t)) {
       const late = lateSteps(p, onboardingConfig)
       return {
-        text: late.length ? late.map((s) => `• ${s.title} · ${TIME_STATUS_LABEL[stepTime(p, s, onboardingConfig).status]} · ${fmtDate(stepDate(p, s))}`).join("\n") : "Chưa có chặng nào quá hạn.",
-        source: "Hạn và trạng thái thời gian do hệ thống tính",
+        text: late.length ? late.map((s) => `• ${s.title} · ${TIME_STATUS_LABEL[stepTime(p, s, onboardingConfig).status]} · ${fmtDate(stepDate(p, s))}`).join("\n") : "No steps are overdue.",
+        source: "Deadlines and time status calculated by the system",
       }
     }
     if (/tom tat|ke hoach/.test(t))
       return {
-        text: `${p.name}: ${p.people.length} người mới, ${p.steps.length - 1} chặng, ngày đi làm ${fmtDate(new Date(p.anchorDate))}.\n${p.steps.filter((s) => s.offset === 0).map((s) => `• ${s.start} ${s.title}`).join("\n")}`,
-        source: "Timeline các chặng",
+        text: `${p.name}: ${p.people.length} new hires, ${p.steps.length - 1} steps, start date ${fmtDate(new Date(p.anchorDate))}.\n${p.steps.filter((s) => s.offset === 0).map((s) => `• ${s.start} ${s.title}`).join("\n")}`,
+        source: "Step timeline",
       }
     return {
-      text: "Mình chưa xử lý được yêu cầu này trong prototype. Thử: \"kiểm tra xung đột\", \"chặng nào quá hạn\", \"tóm tắt kế hoạch\".",
+      text: "I cannot handle this request in the prototype yet. Try: \"check conflicts\", \"which steps are overdue\", \"summarize the plan\".",
     }
   },
 }

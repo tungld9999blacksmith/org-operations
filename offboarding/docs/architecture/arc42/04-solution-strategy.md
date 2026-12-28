@@ -2,19 +2,19 @@
 
 ## 4.1 Strategy in One Sentence
 
-Offboarding dùng lại engine process, Due & Time Status, Ticket M3 và Sổ cấp phát của HRM; mọi thứ gắn với LWD (hạn, giờ khoá, hạn thanh toán) được tính ở backend, và mọi phản hồi đi qua một bộ lọc quyền riêng tư trước khi tới người dùng.
+Offboarding reuses the process engine, Due & Time Status, Ticket M3, and asset ledger of HRM; everything tied to the LWD (due dates, locking time, payment deadline) is calculated in the backend, and every response goes through a privacy filter before it reaches the user.
 
 ## 4.2 Goal-to-Solution Mapping
 
 | Goal | Strategy |
 |---|---|
-| QG-1 Đúng hạn theo LWD | `dueAt` tính từ LWD; đổi LWD tính lại trong một transaction; Worker cảnh báo tài khoản mở sau LWD và hạn thanh toán |
-| QG-2 Quyền riêng tư | Privacy Filter duy nhất cho phản hồi, tin nhắn, thông báo; exit interview chỉ tổng hợp |
-| QG-3 Truy vết | Audit chỉ thêm; mỗi xác nhận bàn giao, thu hồi, clearance ghi người, thời điểm |
-| QG-4 Không mặc định an toàn giả | Clearance có trạng thái `NO_RESPONSE` riêng; khoá tài khoản chỉ xong khi IT xác nhận |
-| QG-5 Dễ dùng | Cổng nghỉ việc, màn nhận bàn giao riêng; người nghỉ thấy "Đang chậm" thay vì chi tiết nội bộ |
-| GO1, GO2 | Danh sách thu hồi nạp từ Sổ cấp phát; ticket khoá có giờ cuối ngày LWD |
-| GO3 | Đầu vào quyết toán gom tự động; cảnh báo còn 3 ngày |
+| QG-1 On time by LWD | `dueAt` calculated from the LWD; an LWD change recalculates in one transaction; a Worker alerts about accounts open after the LWD and about the payment deadline |
+| QG-2 Privacy | One Privacy Filter for responses, messages, and notifications; exit interview only as a summary |
+| QG-3 Traceability | Append-only audit; every handover, recovery, and clearance confirmation records the person and time |
+| QG-4 No false sense of safety | Clearance has a separate status `NO_RESPONSE` ; account locking is done only when IT confirms |
+| QG-5 Easy to use | Separate leaver portal and handover screen; the leaver sees "Behind schedule" instead of internal details |
+| GO1, GO2 | Recovery list loaded from the asset ledger; locking ticket timed at the end of the LWD |
+| GO3 | Settlement input collected automatically; alert when 3 days are left |
 
 ## 4.3 Dependency Direction
 
@@ -30,8 +30,8 @@ flowchart LR
     style domain fill:#1168bd,color:#fff
 ```
 
-Frontend không ẩn dữ liệu riêng tư thay backend; component nghiệp vụ không tự lọc theo vai trò ngoài Privacy Filter.
+The frontend does not hide private data in place of the backend; business components do not filter by role outside the Privacy Filter.
 
 ## 4.4 Technology Decisions
 
-Stack: React SPA + ASP.NET Core API + PostgreSQL, một container `hrm-api` (ADR-001, 002, 004, 013–017). Dùng chung ADR-001…008 (xem [Onboarding](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md)); quyết định riêng ADR-009…012 ở [mục 9](09-architecture-decisions.md).
+Stack: React SPA + ASP.NET Core API + PostgreSQL, one container `hrm-api` (ADR-001, 002, 004, 013–017). ADR-001…008 are shared (see [Onboarding](../../../../onboarding/docs/architecture/arc42/09-architecture-decisions.md)); the specific decisions ADR-009…012 are in [section 9](09-architecture-decisions.md).
