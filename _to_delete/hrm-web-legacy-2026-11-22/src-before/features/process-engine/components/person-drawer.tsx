@@ -8,7 +8,7 @@ import type { ProcessConfig } from "@/features/process-engine/config"
 import { patchPerson, type Update } from "@/features/process-engine/mutations"
 import type { Person, Process } from "@/features/process-engine/types"
 
-/** Drawer xem và sửa chi tiết một người trong process (D-ONB-02). Thẻ ở chặng hồ sơ chỉ hiện thông tin cơ bản. */
+/** Drawer to view and edit the details of one person in a process (D-ONB-02). The card in the documents step shows only basic information. */
 export function PersonDrawer({ cfg, process: p, personId, update, onClose }: { cfg: ProcessConfig; process: Process; personId: string | null; update: Update; onClose: () => void }) {
   const toast = useToast()
   const person = p.people.find((x) => x.id === personId) ?? null
@@ -17,14 +17,14 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: { c
   if (!person || !draft) return null
   const set = (k: keyof Person, v: string) => setDraft({ ...draft, [k]: v })
   const setExtra = (k: string, v: string) => setDraft({ ...draft, extra: { ...(draft.extra ?? {}), [k]: v } })
-  const depts = [...new Set([...cfg.members.map((m) => m.dept), "Phòng Phát triển phần mềm", "Phòng Kiểm thử", "Phòng Hạ tầng", "Phòng Kế toán", "Phòng Thiết kế", "Phòng Kinh doanh", draft.dept].filter(Boolean))]
+  const depts = [...new Set([...cfg.members.map((m) => m.dept), "Software Development", "Quality Assurance", "Infrastructure", "Accounting", "Design", "Sales", draft.dept].filter(Boolean))]
 
   return (
     <Sheet
       open
       onOpenChange={(o) => !o && onClose()}
-      title={draft.name || `${cfg.peopleLabel} chưa có tên`}
-      description={`Nguồn: ${draft.source}`}
+      title={draft.name || `${cfg.peopleLabel} no name yet`}
+      description={`Source: ${draft.source}`}
       footer={
         <>
           <Button
@@ -32,48 +32,48 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: { c
             disabled={p.type === "single"}
             onClick={() => {
               update((x) => ({ ...x, people: x.people.filter((y) => y.id !== person.id) }))
-              toast(`Đã gỡ ${person.name} khỏi process.`, "info")
+              toast(`Removed ${person.name} from the process.`, "info")
               onClose()
             }}
           >
-            Gỡ khỏi process
+            Remove from process
           </Button>
           <span className="flex-1" />
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             onClick={() => {
               if (!draft.name.trim()) {
-                setErr("Nhập họ tên.")
+                setErr("Enter the full name.")
                 return
               }
               update(patchPerson(person.id, () => draft))
-              toast("Đã lưu thông tin.")
+              toast("Information saved.")
               onClose()
             }}
           >
-            Lưu
+            Save
           </Button>
         </>
       }
     >
-      <Field label="Họ và tên" htmlFor="pd-name" required error={err}>
+      <Field label="Full name" htmlFor="pd-name" required error={err}>
         <Input id="pd-name" value={draft.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!err} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Chức danh" htmlFor="pd-title">
+        <Field label="Job title" htmlFor="pd-title">
           <Input id="pd-title" value={draft.title} onChange={(e) => set("title", e.target.value)} />
         </Field>
-        <Field label="Phòng ban" htmlFor="pd-dept">
+        <Field label="Department" htmlFor="pd-dept">
           <NativeSelect id="pd-dept" value={draft.dept} onChange={(e) => set("dept", e.target.value)}>
-            <option value="">Chọn phòng ban</option>
+            <option value="">Select department</option>
             {depts.map((d) => (
               <option key={d}>{d}</option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Quản lý trực tiếp" htmlFor="pd-mgr">
+        <Field label="Direct manager" htmlFor="pd-mgr">
           <Input id="pd-mgr" value={draft.manager} onChange={(e) => set("manager", e.target.value)} />
         </Field>
         {cfg.module === "onboarding" && (
@@ -84,7 +84,7 @@ export function PersonDrawer({ cfg, process: p, personId, update, onClose }: { c
         <Field label="Email" htmlFor="pd-mail">
           <Input id="pd-mail" type="email" value={draft.email ?? ""} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field label="Điện thoại" htmlFor="pd-phone">
+        <Field label="Phone" htmlFor="pd-phone">
           <Input id="pd-phone" value={draft.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
         </Field>
         {cfg.personFields?.map((f) => (

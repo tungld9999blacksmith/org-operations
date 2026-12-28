@@ -6,7 +6,7 @@ import type { Outcome, OwnerState, Process, Step } from "@/features/process-engi
 export const anchorOf = (p: Process) => fromIso(p.anchorDate)
 export const stepDate = (p: Process, s: Step) => addWorkingDays(anchorOf(p), s.offset)
 
-/** Hạn của chặng: giờ kết thúc nếu có giờ, giờ hạn nếu là việc có hạn, 17:30 với chặng hồ sơ. */
+/** Step deadline: the end time if set, the due time for deadline tasks, 17:30 for the profile step. */
 export function stepDueAt(p: Process, s: Step): Date {
   const d = stepDate(p, s)
   if (s.kind === "people") return atTime(d, "17:30")
@@ -58,18 +58,18 @@ export function ticketStats(p: Process) {
 export const sortedSteps = (p: Process) =>
   [...p.steps].sort((a, b) => (a.kind === "people" ? -1 : b.kind === "people" ? 1 : a.offset - b.offset || (a.start || "").localeCompare(b.start || "")))
 
-/** Kiểm tra phát hành (BR-ONB-16, BR-OFB-19). */
+/** Publish checks (BR-ONB-16, BR-OFB-19). */
 export function publishErrors(p: Process, cfg: ProcessConfig): string[] {
   const e: string[] = []
-  if (!p.people.length) e.push(`Chưa có ${cfg.personNoun} nào.`)
+  if (!p.people.length) e.push(`There are no ${cfg.personNoun} yet.`)
   p.people.forEach((x) => {
-    const miss = [!x.name && "họ tên", !x.title && "chức danh", !x.dept && "phòng ban"].filter(Boolean)
-    if (miss.length) e.push(`${x.name || "Một " + cfg.personNoun} thiếu ${miss.join(", ")}.`)
+    const miss = [!x.name && "full name", !x.title && "job title", !x.dept && "department"].filter(Boolean)
+    if (miss.length) e.push(`${x.name || "One " + cfg.personNoun} is missing ${miss.join(", ")}.`)
   })
   p.steps.forEach((s) => {
     if (s.kind === "people") return
-    if (!s.place) e.push(`Chặng "${s.title}" chưa có địa điểm.`)
-    if (s.owner?.state === "declined") e.push(`Chặng "${s.title}" đang bị ${s.owner.person} từ chối; chọn người khác.`)
+    if (!s.place) e.push(`Steps "${s.title}" has no location.`)
+    if (s.owner?.state === "declined") e.push(`Steps "${s.title}" was ${s.owner.person} declined; choose someone else.`)
   })
   return [...e, ...(cfg.extraPublishChecks?.(p) ?? [])]
 }
@@ -77,4 +77,4 @@ export function publishErrors(p: Process, cfg: ProcessConfig): string[] {
 export const nowText = (cfg: ProcessConfig) => `${fmtDate(cfg.clock)} ${fmtTime(new Date())}`
 
 export const availability = (cfg: ProcessConfig, name: string) =>
-  cfg.busy[name] ? { free: false, text: cfg.busy[name] } : { free: true, text: "Rảnh trong khung giờ của chặng" }
+  cfg.busy[name] ? { free: false, text: cfg.busy[name] } : { free: true, text: "Available in the step’s time slot" }

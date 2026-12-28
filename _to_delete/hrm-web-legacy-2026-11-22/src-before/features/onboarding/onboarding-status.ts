@@ -6,27 +6,27 @@ import type { CaseState, DocState, TaskState } from "@/features/onboarding/data/
 type S = { tone: BadgeTone; icon: LucideIcon; label: string }
 
 export const CASE_STATE: Record<CaseState, S> = {
-  nhap: { tone: "draft", icon: Pencil, label: "Nháp" },
-  chuanbi: { tone: "processing", icon: RefreshCw, label: "Đang chuẩn bị" },
-  sansang: { tone: "approved", icon: Check, label: "Sẵn sàng ngày đầu" },
-  hoinhap: { tone: "processing", icon: Users, label: "Đang hội nhập" },
-  dong: { tone: "done", icon: Check, label: "Đã đóng" },
-  huy: { tone: "new", icon: X, label: "Đã huỷ" },
+  nhap: { tone: "draft", icon: Pencil, label: "Draft" },
+  chuanbi: { tone: "processing", icon: RefreshCw, label: "Preparing" },
+  sansang: { tone: "approved", icon: Check, label: "Ready for day one" },
+  hoinhap: { tone: "processing", icon: Users, label: "Integrating" },
+  dong: { tone: "done", icon: Check, label: "Closed" },
+  huy: { tone: "new", icon: X, label: "Canceled" },
 }
 
 export const TASK_STATE: Record<TaskState, S> = {
-  chua: { tone: "draft", icon: Circle, label: "Chưa bắt đầu" },
-  danglam: { tone: "processing", icon: RefreshCw, label: "Đang làm" },
-  cho: { tone: "pending", icon: Clock, label: "Chờ xác nhận" },
-  xong: { tone: "done", icon: Check, label: "Hoàn thành" },
-  na: { tone: "new", icon: X, label: "Không áp dụng" },
+  chua: { tone: "draft", icon: Circle, label: "Not started" },
+  danglam: { tone: "processing", icon: RefreshCw, label: "Working" },
+  cho: { tone: "pending", icon: Clock, label: "Waiting for confirmation" },
+  xong: { tone: "done", icon: Check, label: "Completed" },
+  na: { tone: "new", icon: X, label: "Not applicable" },
 }
 
 export const DOC_STATE: Record<DocState, S> = {
-  chua: { tone: "draft", icon: Circle, label: "Chưa nộp" },
-  nop: { tone: "pending", icon: Clock, label: "Chờ kiểm tra" },
-  bs: { tone: "returned", icon: RotateCcw, label: "Cần bổ sung" },
-  no: { tone: "new", icon: Clock, label: "Bổ sung sau" },
-  ok: { tone: "approved", icon: Check, label: "Đã chấp nhận" },
-  goc: { tone: "done", icon: Check, label: "Đã đối chiếu bản gốc" },
+  chua: { tone: "draft", icon: Circle, label: "Not submitted" },
+  nop: { tone: "pending", icon: Clock, label: "Waiting for review" },
+  bs: { tone: "returned", icon: RotateCcw, label: "More information needed" },
+  no: { tone: "new", icon: Clock, label: "Submit later" },
+  ok: { tone: "approved", icon: Check, label: "Accepted" },
+  goc: { tone: "done", icon: Check, label: "Original verified" },
 }

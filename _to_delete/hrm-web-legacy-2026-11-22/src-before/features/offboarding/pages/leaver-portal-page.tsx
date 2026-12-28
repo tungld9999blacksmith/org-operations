@@ -14,17 +14,17 @@ import { normalize } from "@/lib/dates"
 
 type View = "home" | "handover" | "assets" | "clear" | "exit" | "lastday" | "papers" | "settle" | "contacts"
 const HST: Record<HoState, [BadgeTone, LucideIcon, string]> = {
-  draft: ["draft", Pencil, "Nháp, chưa gửi"],
-  sent: ["pending", Clock, "Chờ người nhận"],
-  accepted: ["approved", Check, "Đã nhận"],
-  returned: ["returned", RotateCcw, "Bị trả lại"],
-  ask: ["new", Info, "Người nhận hỏi lại"],
+  draft: ["draft", Pencil, "Draft, not sent"],
+  sent: ["pending", Clock, "Waiting for recipient"],
+  accepted: ["approved", Check, "Accepted"],
+  returned: ["returned", RotateCcw, "Returned"],
+  ask: ["new", Info, "Recipient asked a question"],
 }
 const ICON: Record<string, LucideIcon> = { clock: Clock, dot: Circle, check: Check }
 
 /**
- * P-OFB-06 Cổng người nghỉ (UC-OFB-03/05/06/07): việc trước LWD, bàn giao, tài sản và tài khoản, clearance,
- * exit interview (không bắt buộc, BR-OFB-09), lịch ngày cuối, giấy tờ, quyết toán (số liệu do C&B tính, BR-OFB-10, 13).
+ * P-OFB-06 Leaver portal (UC-OFB-03/05/06/07): tasks before the LWD, handover, assets and accounts, clearance,
+ * exit interview (optional, BR-OFB-09), last-day schedule, documents, final settlement (figures calculated by C&B, BR-OFB-10, 13).
  */
 export function LeaverPortalPage() {
   const toast = useToast()
@@ -54,16 +54,16 @@ export function LeaverPortalPage() {
   const h = { n: ho.length, acc: ho.filter((x) => x.st === "accepted").length, dr: ho.filter((x) => x.st === "draft").length, rt: ho.filter((x) => x.st === "returned" || x.st === "ask").length }
   const debt = clr.find((c) => c.st === "debt")
   const todos: { t: string; done: boolean; when: string; go?: View; act?: "ack" | "email" }[] = [
-    { t: "Xác nhận đã đọc lịch ngày làm việc cuối", done: !!ack, when: "hôm nay", act: "ack" },
-    { t: `Lập và gửi danh mục bàn giao (${h.n - h.dr}/${h.n} đã gửi)`, done: h.dr === 0, when: "03/12", go: "handover" },
-    { t: "Xử lý hạng mục bị trả lại hoặc được hỏi lại", done: h.rt === 0, when: "11/12", go: "handover" },
-    { t: "Phản hồi lịch exit interview", done: !!exitDone, when: "04/12", go: "exit" },
-    { t: "Hoàn ứng hoặc nộp chứng từ tạm ứng", done: !!refund || !debt, when: "10/12", go: "clear" },
-    { t: "Cập nhật email cá nhân để nhận giấy tờ sau khi nghỉ", done: emailOk, when: "14/12", act: "email" },
-    { t: `Chuẩn bị trước khi trả máy (${prep.filter((p) => p.d).length}/${prep.length})`, done: prep.every((p) => p.d), when: "14/12", go: "assets" },
-    { t: "Trả thiết bị 10:00, thẻ và đồng phục 11:00", done: false, when: "15/12", go: "lastday" },
-    { t: "Ký biên bản bàn giao, nhận quyết định 15:00", done: false, when: "15/12", go: "papers" },
-    { t: "Xem bảng quyết toán, phản hồi nếu sai", done: false, when: "22/12", go: "settle" },
+    { t: "Confirm that you have read the last working day schedule", done: !!ack, when: "today", act: "ack" },
+    { t: `Create and send the handover list (${h.n - h.dr}/${h.n} sent)`, done: h.dr === 0, when: "03/12", go: "handover" },
+    { t: "Handle items that were returned or have a question", done: h.rt === 0, when: "11/12", go: "handover" },
+    { t: "Respond to the exit interview invitation", done: !!exitDone, when: "04/12", go: "exit" },
+    { t: "Repay the advance or submit its documents", done: !!refund || !debt, when: "10/12", go: "clear" },
+    { t: "Update your personal email to receive documents after leaving", done: emailOk, when: "14/12", act: "email" },
+    { t: `Prepare before returning the laptop (${prep.filter((p) => p.d).length}/${prep.length})`, done: prep.every((p) => p.d), when: "14/12", go: "assets" },
+    { t: "Return devices at 10:00, badge and uniform at 11:00", done: false, when: "15/12", go: "lastday" },
+    { t: "Sign the handover minutes and receive the decision at 15:00", done: false, when: "15/12", go: "papers" },
+    { t: "Review the settlement statement and report any errors", done: false, when: "22/12", go: "settle" },
   ]
   const done = todos.filter((x) => x.done).length
   const first = todos.findIndex((x) => !x.done)
@@ -73,12 +73,12 @@ export function LeaverPortalPage() {
     const s = HANDOVER_SUGGEST.find((x) => x.name === name)!
     setHo((all) => [...all, { k: `h${all.length + 1}-${Date.now()}`, type: s.type, name: s.name, desc: s.desc, links: s.links, recv: "", st: "draft" }])
     setSugDone((x) => new Set(x).add(name))
-    toast(`Đã thêm "${name}" vào danh mục (nháp).`, "info")
+    toast(`Added "${name}" to the list (draft).`, "info")
   }
   const act = (a: "ack" | "email") => {
     if (a === "ack") {
       setAck(now())
-      toast("Đã ghi nhận. Phòng Nhân sự thấy bạn đã đọc lịch ngày cuối.")
+      toast("Recorded. Human Resources can see that you have read the last-day schedule.")
     } else setModal("email")
   }
 
@@ -86,63 +86,63 @@ export function LeaverPortalPage() {
     const n = normalize(q)
     const link = (label: string, v: View) => ({ label, onClick: () => go(v) })
     if (["luong", "thu nhap", "tro cap", "bao nhieu tien", "thue"].some((k) => n.includes(k)))
-      return { text: "Con số lương và các khoản quyết toán do C&B tính theo hồ sơ của bạn. Mình không trả lời số thay C&B. Hạn thanh toán là 04/01/2027.", source: "BR-OFB-10, 13", actions: [link("Quyết toán, phép năm", "settle"), { label: "Gửi câu hỏi cho C&B · Hoàng Mỹ Linh", onClick: () => toast("Đã gửi câu hỏi cho C&B.") }] }
+      return { text: "Salary and settlement figures are calculated by C&B from your records. I do not answer with figures on behalf of C&B. Payment is due 04/01/2027.", source: "BR-OFB-10, 13", actions: [link("Final settlement, annual leave", "settle"), { label: "Send a question to C&B · Hoàng Mỹ Linh", onClick: () => toast("Question sent to C&B.") }] }
     if (/hang muc|danh muc|ban giao|con thieu/.test(n))
       return {
-        text: `Danh mục bàn giao: ${h.n} hạng mục, ${h.acc} đã được nhận, ${h.dr} chưa gửi${h.rt ? `, ${h.rt} bị trả lại` : ""}.${leftSug.length ? `\nMình thấy ${leftSug.length} việc bạn đang giữ chưa có trong danh mục.` : ""}`,
-        source: "Danh mục bàn giao · Jira, Teams, Outlook (dữ liệu bạn có quyền)",
-        actions: [...leftSug.map((s) => ({ label: `Thêm "${s.name}"`, onClick: () => addSug(s.name) })), link("Mở bàn giao công việc", "handover")],
+        text: `Handover list: ${h.n} items, ${h.acc} accepted, ${h.dr} not sent${h.rt ? `, ${h.rt} returned` : ""}.${leftSug.length ? `\nI found ${leftSug.length} tasks you hold that are not in the list yet.` : ""}`,
+        source: "Handover list · Jira, Teams, Outlook (data you can access)",
+        actions: [...leftSug.map((s) => ({ label: `Add "${s.name}"`, onClick: () => addSug(s.name) })), link("Open work handover", "handover")],
       }
     if (/cap quyen|tuan anh|tra lai|bao cao q4/.test(n))
       return {
-        text: 'Nháp đề nghị gửi quản lý:\n\nGửi chị Trần Thị Bình,\nĐể bàn giao "Báo cáo nội bộ Q4" (REP-77) cho Nguyễn Tuấn Anh, em đề nghị chị duyệt cấp cho Tuấn Anh quyền đọc kho dữ liệu doanh thu trước 10/12/2026.\nEm cảm ơn chị.\nĐức',
-        source: "Hạng mục bị trả lại · 17/11/2026",
-        actions: [{ label: "Gửi cho quản lý · Trần Thị Bình", onClick: () => toast("Đã gửi cho Trần Thị Bình.") }],
+        text: 'Draft request to your manager:\n\nDear Trần Thị Bình,\nTo hand over "Internal Q4 report" (REP-77) to Nguyễn Tuấn Anh, I would like to ask you to approve read access to the revenue data warehouse for Tuấn Anh before 10/12/2026.\nThank you.\nĐức',
+        source: "Returned item · 17/11/2026",
+        actions: [{ label: "Send to manager · Trần Thị Bình", onClick: () => toast("Sent to Trần Thị Bình.") }],
       }
-    if (/con phai lam|viec can lam|can lam gi|tiep theo/.test(n)) return { text: `Bạn còn ${todos.length - done} việc:\n${todos.filter((x) => !x.done).map((x) => `• ${x.t} · hạn ${x.when}`).join("\n")}`, source: "Việc cần làm của bạn", actions: [link("Trang chủ", "home")] }
-    if (/ngay cuoi|lwd|may gio|tra may|tra the|lich/.test(n)) return { text: `Ngày làm việc cuối: Thứ Ba 15/12/2026.\n${LAST_DAY.map(([t, w]) => `${t} ${w}`).join("\n")}`, source: "Kế hoạch offboarding", actions: [link("Lịch ngày cuối", "lastday")] }
-    if (/phep/.test(n)) return { text: "C&B tạm tính 4,5 ngày phép chưa nghỉ đến 15/12. Số chính thức có trong bảng quyết toán.", source: "Đầu vào quyết toán · C&B", actions: [link("Quyết toán, phép năm", "settle")] }
-    if (/email|chuyen tiep/.test(n)) return { text: "Email công ty khoá 17:30 ngày 15/12. Quản lý đã đề nghị chuyển tiếp 30 ngày về hộp thư của quản lý (BR-OFB-07, có log). Bạn không giữ được hộp thư sau ngày cuối.", source: "Ticket khoá tài khoản · IT", actions: [link("Tài sản, tài khoản", "assets")] }
-    if (/chia tay|thu/.test(n)) return { text: "Nháp thư chia tay team:\n\nChào cả nhà,\nNgày 15/12 là ngày làm việc cuối của mình. Các việc của mình đã bàn giao cho Châu và Tuấn Anh. Cảm ơn mọi người vì những năm làm việc cùng nhau.\nĐức", source: "Soạn nháp · bạn kiểm tra trước khi gửi" }
-    return { text: "Mình chưa có thông tin chắc chắn cho câu hỏi này trong hồ sơ offboarding của bạn.", actions: [{ label: "Gửi câu hỏi cho Phòng Nhân sự · Mai Phương", onClick: () => toast("Đã gửi câu hỏi cho Phòng Nhân sự.") }] }
+    if (/con phai lam|viec can lam|can lam gi|tiep theo/.test(n)) return { text: `You have ${todos.length - done} tasks left:\n${todos.filter((x) => !x.done).map((x) => `• ${x.t} · due ${x.when}`).join("\n")}`, source: "Your to-dos", actions: [link("Home", "home")] }
+    if (/ngay cuoi|lwd|may gio|tra may|tra the|lich/.test(n)) return { text: `Last working day: Tuesday 15/12/2026.\n${LAST_DAY.map(([t, w]) => `${t} ${w}`).join("\n")}`, source: "Offboarding plan", actions: [link("Last-day schedule", "lastday")] }
+    if (/phep/.test(n)) return { text: "C&B estimates 4.5 unused leave days up to 15/12. The official figure is in the settlement statement.", source: "Settlement input · C&B", actions: [link("Final settlement, annual leave", "settle")] }
+    if (/email|chuyen tiep/.test(n)) return { text: "Your company email is locked at 17:30 on 15/12. The manager has requested forwarding to the manager’s mailbox for 30 days (BR-OFB-07, logged). You cannot keep the mailbox after your last day.", source: "Account lock ticket · IT", actions: [link("Assets, accounts", "assets")] }
+    if (/chia tay|thu/.test(n)) return { text: "Draft farewell message:\n\nHi everyone,\n15/12 is my last working day. I have handed my work over to Châu and Tuấn Anh. Thank you all for the years we worked together.\nĐức", source: "Draft · check it before sending" }
+    return { text: "I do not have reliable information for this question in your offboarding case.", actions: [{ label: "Send a question to Human Resources · Mai Phương", onClick: () => toast("Question sent to Human Resources.") }] }
   }
 
   const back = (
     <button type="button" className="hrm-caption flex items-center gap-0.5 hover:underline" onClick={() => go("home")}>
       <ChevronLeft className="size-3.5" />
-      Trang chủ
+      Home
     </button>
   )
   const NAV: { go: View; icon: LucideIcon; t: string; d: string; s: React.ReactNode }[] = [
-    { go: "handover", icon: Users, t: "Bàn giao công việc", d: "Danh mục, người nhận, xác nhận từng hạng mục", s: h.rt ? <StatusBadge tone="returned" icon={RotateCcw}>{h.rt} hạng mục cần xử lý</StatusBadge> : h.dr ? <StatusBadge tone="draft" icon={Pencil}>{h.dr} hạng mục chưa gửi</StatusBadge> : <StatusBadge tone="processing" icon={RefreshCw}>{h.acc}/{h.n} đã nhận</StatusBadge> },
-    { go: "assets", icon: Box, t: "Tài sản, tài khoản", d: "Thiết bị, thẻ, vé xe, tài khoản cần trả hoặc khoá", s: <StatusBadge tone="pending" icon={Clock}>Trả 15/12 · chuẩn bị {prep.filter((p) => p.d).length}/{prep.length}</StatusBadge> },
-    { go: "clear", icon: Shield, t: "Công nợ, cam kết", d: "Kế toán, L&D, Hành chính, IT xác nhận", s: refund ? <StatusBadge tone="pending" icon={Clock}>Chờ Kế toán xác nhận</StatusBadge> : debt ? <StatusBadge tone="returned" icon={AlertTriangle}>1 khoản tồn</StatusBadge> : <StatusBadge tone="processing" icon={RefreshCw}>Đang xác nhận</StatusBadge> },
-    { go: "exit", icon: Pencil, t: "Exit interview", d: "Không bắt buộc · 11/12 14:00", s: exitDone ? <StatusBadge tone="done" icon={Check}>{exitMode === "no" ? "Đã từ chối" : "Đã phản hồi"}</StatusBadge> : <StatusBadge tone="new" icon={Clock}>Chờ bạn phản hồi</StatusBadge> },
-    { go: "lastday", icon: CalendarDays, t: "Lịch ngày cuối", d: "15/12: trả máy, trả thẻ, ký giấy tờ, khoá tài khoản", s: <StatusBadge tone="processing" icon={CalendarDays}>Thứ Ba 15/12</StatusBadge> },
-    { go: "papers", icon: FileText, t: "Giấy tờ nghỉ việc", d: "Quyết định, biên bản, sổ BHXH", s: <StatusBadge tone="pending" icon={Clock}>Ký 15/12 15:00</StatusBadge> },
-    { go: "settle", icon: Clock, t: "Quyết toán, phép năm", d: "Đầu vào quyết toán, hạn thanh toán", s: <StatusBadge tone="draft" icon={Circle}>Sau ngày cuối</StatusBadge> },
-    { go: "contacts", icon: User, t: "Người liên hệ", d: "HR, quản lý, người nhận, IT, Kế toán, C&B", s: <span className="hrm-caption">{LEAVER_CONTACTS.length} người</span> },
+    { go: "handover", icon: Users, t: "Work handover", d: "List, recipients, confirmation of each item", s: h.rt ? <StatusBadge tone="returned" icon={RotateCcw}>{h.rt} items need action</StatusBadge> : h.dr ? <StatusBadge tone="draft" icon={Pencil}>{h.dr} items not sent</StatusBadge> : <StatusBadge tone="processing" icon={RefreshCw}>{h.acc}/{h.n} accepted</StatusBadge> },
+    { go: "assets", icon: Box, t: "Assets, accounts", d: "Devices, badge, parking pass and accounts to return or lock", s: <StatusBadge tone="pending" icon={Clock}>Return on 15/12 · prepare {prep.filter((p) => p.d).length}/{prep.length}</StatusBadge> },
+    { go: "clear", icon: Shield, t: "Debts, commitments", d: "Accounting, L&D, Administration and IT confirm", s: refund ? <StatusBadge tone="pending" icon={Clock}>Waiting for Accounting to confirm</StatusBadge> : debt ? <StatusBadge tone="returned" icon={AlertTriangle}>1 outstanding item</StatusBadge> : <StatusBadge tone="processing" icon={RefreshCw}>Being confirmed</StatusBadge> },
+    { go: "exit", icon: Pencil, t: "Exit interview", d: "Optional · 11/12 14:00", s: exitDone ? <StatusBadge tone="done" icon={Check}>{exitMode === "no" ? "Declined" : "Responded"}</StatusBadge> : <StatusBadge tone="new" icon={Clock}>Waiting for your response</StatusBadge> },
+    { go: "lastday", icon: CalendarDays, t: "Last-day schedule", d: "15/12: return laptop, return badge, sign documents, account lock", s: <StatusBadge tone="processing" icon={CalendarDays}>Tuesday 15/12</StatusBadge> },
+    { go: "papers", icon: FileText, t: "Leaving documents", d: "Decision, minutes, social insurance book", s: <StatusBadge tone="pending" icon={Clock}>Sign on 15/12 at 15:00</StatusBadge> },
+    { go: "settle", icon: Clock, t: "Final settlement, annual leave", d: "Settlement input, payment deadline", s: <StatusBadge tone="draft" icon={Circle}>After the last day</StatusBadge> },
+    { go: "contacts", icon: User, t: "Contacts", d: "HR, manager, recipients, IT, Accounting, C&B", s: <span className="hrm-caption">{LEAVER_CONTACTS.length} people</span> },
   ]
 
   let body: React.ReactNode
   if (view === "home")
     body = (
       <>
-        <PageHeader title="Chào Đức, còn 19 ngày làm việc đến ngày cuối" description="Kỹ sư phần mềm · Phòng Phát triển phần mềm. Ngày làm việc cuối Thứ Ba 15/12/2026." />
+        <PageHeader title="Hello Đức, 19 working days until your last day" description="Software Engineer · Software Development. Last working day Tuesday 15/12/2026." />
         <AiSuggestion
-          label="Gợi ý của AI · việc nên làm tiếp"
-          applyLabel="Mở bàn giao"
+          label="AI suggestion · what to do next"
+          applyLabel="Open handover"
           onApply={() => go("handover")}
         >
-          {ret && `${ret.recv} trả lại hạng mục "${ret.name}": ${ret.reason} `}
-          {h.dr > 0 && `Còn ${h.dr} hạng mục bàn giao chưa gửi. `}
-          {`Mình tìm thấy ${leftSug.length} việc bạn đang giữ trên Jira, Teams, Outlook chưa có trong danh mục.`}
+          {ret && `${ret.recv} returned the item "${ret.name}": ${ret.reason} `}
+          {h.dr > 0 && `There are ${h.dr} handover items not sent. `}
+          {`I found ${leftSug.length} tasks you hold in Jira, Teams and Outlook that are not in the list.`}
         </AiSuggestion>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Panel title="Việc cần làm" actions={<span className="hrm-caption">Còn {todos.length - done} việc</span>}>
+          <Panel title="To-dos" actions={<span className="hrm-caption">Remaining: {todos.length - done} tasks</span>}>
             <div className="mb-3 flex items-center gap-3">
-              <ProgressBar className="flex-1" value={Math.round((done / todos.length) * 100)} label={`${done} trên ${todos.length} việc xong`} />
-              <span className="hrm-caption">{done}/{todos.length} việc xong</span>
+              <ProgressBar className="flex-1" value={Math.round((done / todos.length) * 100)} label={`${done} of ${todos.length} tasks done`} />
+              <span className="hrm-caption">{done}/{todos.length} tasks done</span>
             </div>
             <ul className="divide-y divide-stroke2">
               {todos.map((x, i) => (
@@ -150,17 +150,17 @@ export function LeaverPortalPage() {
                   <span className={cn("flex size-5 items-center justify-center rounded-full border", x.done ? "border-ok-fg bg-ok-fg text-white" : "border-stroke1")}>{x.done && <Check className="size-3" />}</span>
                   <div className="min-w-0 flex-1">
                     <div className={x.done ? "text-fg3 line-through" : ""}>{x.t}</div>
-                    <div className="hrm-caption">{x.done ? "Đã xong" : `Hạn ${x.when}`}</div>
+                    <div className="hrm-caption">{x.done ? "Done" : `Due ${x.when}`}</div>
                   </div>
                   {!x.done &&
                     (x.act ? (
                       <Button variant={i === first ? "default" : "outline"} size="sm" onClick={() => act(x.act!)}>
                         {x.act === "ack" ? <Check /> : <Pencil />}
-                        {x.act === "ack" ? "Xác nhận" : "Cập nhật"}
+                        {x.act === "ack" ? "Confirm" : "Update the"}
                       </Button>
                     ) : (
                       <Button variant="ghost" size="sm" onClick={() => go(x.go!)}>
-                        Mở
+                        Open
                         <ChevronRight />
                       </Button>
                     ))}
@@ -169,11 +169,11 @@ export function LeaverPortalPage() {
             </ul>
           </Panel>
           <div className="flex flex-col gap-4">
-            <Panel title="Ngày cuối · 15/12/2026">
+            <Panel title="Last day · 15/12/2026">
               <KeyValue items={LAST_DAY.map(([t, w, where]) => [<span key={t} className="tabular-nums">{t}</span>, `${w} · ${where.split(" · ")[0]}`])} />
-              {ack && <MessageBar intent="success" className="mt-2">Bạn đã xác nhận đã đọc lúc {ack}.</MessageBar>}
+              {ack && <MessageBar intent="success" className="mt-2">You confirmed reading it at {ack}.</MessageBar>}
             </Panel>
-            <Panel title="Người hỗ trợ bạn">
+            <Panel title="People supporting you">
               <ul className="flex flex-col gap-2">
                 {LEAVER_CONTACTS.slice(0, 3).map((c) => (
                   <li key={c.k} className="flex items-center gap-2">
@@ -203,18 +203,18 @@ export function LeaverPortalPage() {
   else if (view === "handover")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Bàn giao công việc" description="Lập danh mục, chọn người nhận cho từng hạng mục rồi gửi. Người nhận xác nhận, hỏi lại hoặc trả lại từng hạng mục. Hạn gửi 03/12, hạn nhận đủ 11/12." />
+        <PageHeader breadcrumb={back} title="Work handover" description="Create the list, choose a recipient for each item, then send it. Recipients confirm, ask back or return each item. Send by 03/12; all items must be accepted by 11/12." />
         <div className="flex items-center gap-3">
-          <ProgressBar className="flex-1" value={(h.acc / h.n) * 100} label={`${h.acc} trên ${h.n} hạng mục đã nhận`} />
-          <span className="hrm-caption">{h.acc}/{h.n} đã nhận · {h.dr} nháp · {h.rt} cần xử lý</span>
+          <ProgressBar className="flex-1" value={(h.acc / h.n) * 100} label={`${h.acc} of ${h.n} items accepted`} />
+          <span className="hrm-caption">{h.acc}/{h.n} accepted · {h.dr} draft · {h.rt} need action</span>
         </div>
         {leftSug.length > 0 && (
-          <AiSuggestion label="Gợi ý của AI · việc bạn đang giữ chưa có trong danh mục" meta="Từ dữ liệu Jira, Teams, Outlook bạn có quyền xem. Bạn quyết định thêm hay không.">
+          <AiSuggestion label="AI suggestion · tasks you hold that are not in the list" meta="From Jira, Teams and Outlook data you can access. You decide whether to add them.">
             <ul className="flex flex-col gap-1.5">
               {leftSug.map((s) => (
                 <li key={s.name} className="flex flex-wrap items-center gap-2">
                   <span className="flex-1"><b>{s.name}</b> · {s.desc} <span className="hrm-caption">({s.src})</span></span>
-                  <Button variant="outline" size="sm" onClick={() => addSug(s.name)}><Plus />Thêm</Button>
+                  <Button variant="outline" size="sm" onClick={() => addSug(s.name)}><Plus />Add</Button>
                 </li>
               ))}
             </ul>
@@ -232,16 +232,16 @@ export function LeaverPortalPage() {
                   </div>
                   <StatusBadge tone={st[0]} icon={st[1]}>{st[2]}</StatusBadge>
                 </div>
-                {x.desc ? <div>{x.desc}</div> : <div className="hrm-caption">Chưa có mô tả.</div>}
+                {x.desc ? <div>{x.desc}</div> : <div className="hrm-caption">No description yet.</div>}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {x.links && <Tag icon={FileText}>{x.links}</Tag>}
-                  <span className="hrm-caption">Người nhận: {x.recv || "chưa chọn"}</span>
-                  {x.at && <span className="hrm-caption">· nhận lúc {x.at}</span>}
+                  <span className="hrm-caption">Recipient: {x.recv || "not selected"}</span>
+                  {x.at && <span className="hrm-caption">· accepted at {x.at}</span>}
                 </div>
-                {x.st === "returned" && <MessageBar intent="warning">Lý do trả lại: {x.reason}</MessageBar>}
+                {x.st === "returned" && <MessageBar intent="warning">Reason for return: {x.reason}</MessageBar>}
                 {x.st !== "accepted" && x.st !== "sent" && (
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setEdit(x)}><Pencil />{x.st === "draft" ? "Sửa và gửi" : "Bổ sung và gửi lại"}</Button>
+                    <Button variant="outline" onClick={() => setEdit(x)}><Pencil />{x.st === "draft" ? "Edit and send" : "Complete and resend"}</Button>
                   </div>
                 )}
               </article>
@@ -253,25 +253,25 @@ export function LeaverPortalPage() {
   else if (view === "assets")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Tài sản, tài khoản" description="Theo Sổ cấp phát. Thiếu hoặc hỏng được ghi nhận và chuyển Kế toán; hệ thống không tự tính bồi thường." />
-        <Panel title="Cần trả ngày 15/12" bodyClassName="p-0">
+        <PageHeader breadcrumb={back} title="Assets, accounts" description="Based on the asset ledger. Missing or damaged items are recorded and forwarded to Accounting; the system does not calculate compensation." />
+        <Panel title="To return on 15/12" bodyClassName="p-0">
           <ul className="divide-y divide-stroke2">
             {ASSETS.map((a) => (
               <li key={a.n} className="flex flex-wrap items-center gap-3 px-4 py-2">
                 <span className="flex-1"><b>{a.n}</b><span className="hrm-caption block">{a.code} · {a.where}</span></span>
-                <span className="hrm-caption">Nhận: {a.to}</span>
+                <span className="hrm-caption">Received by: {a.to}</span>
               </li>
             ))}
           </ul>
         </Panel>
-        <Panel title="Tài khoản sẽ khoá" bodyClassName="p-0">
+        <Panel title="Accounts to be locked" bodyClassName="p-0">
           <ul className="divide-y divide-stroke2">
             {ACCOUNTS.map((a) => (
               <li key={a.n} className="px-4 py-2"><b>{a.n}</b><span className="hrm-caption block">{a.what}</span></li>
             ))}
           </ul>
         </Panel>
-        <Panel title="Chuẩn bị trước khi trả máy">
+        <Panel title="Prepare before returning the laptop">
           <ul className="flex flex-col gap-2">
             {prep.map((p, i) => (
               <li key={p.t}>
@@ -288,7 +288,7 @@ export function LeaverPortalPage() {
   else if (view === "clear")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Công nợ, cam kết (clearance)" description="Từng bộ phận xác nhận không còn khoản tồn, hoặc ghi khoản tồn kèm căn cứ. Bạn xem được khoản và căn cứ (BR-OFB-08)." />
+        <PageHeader breadcrumb={back} title="Debts, commitments (clearance)" description="Each department confirms there are no outstanding items, or records an item with evidence. You can view the item and its evidence (BR-OFB-08)." />
         <Panel bodyClassName="p-0">
           <ul className="divide-y divide-stroke2">
             {clr.map((c) => (
@@ -296,17 +296,17 @@ export function LeaverPortalPage() {
                 <div className="min-w-0 flex-1">
                   <b>{c.dept}</b> <span className="hrm-caption">· {c.who}</span>
                   <div>{c.txt}</div>
-                  {c.basis && <div className="hrm-caption">Căn cứ: {c.basis}</div>}
-                  {c.at && <div className="hrm-caption">Ghi lúc {c.at}</div>}
+                  {c.basis && <div className="hrm-caption">Evidence: {c.basis}</div>}
+                  {c.at && <div className="hrm-caption">Recorded at {c.at}</div>}
                 </div>
                 {c.st === "debt" ? (
-                  refund ? <StatusBadge tone="pending" icon={Clock}>Đã nộp chứng từ {refund}</StatusBadge> : (
+                  refund ? <StatusBadge tone="pending" icon={Clock}>Documents submitted {refund}</StatusBadge> : (
                     <div className="flex items-center gap-2">
-                      <StatusBadge tone="returned" icon={AlertTriangle}>Khoản tồn</StatusBadge>
-                      <Button size="sm" onClick={() => setModal("refund")}><Send />Hoàn ứng, nộp chứng từ</Button>
+                      <StatusBadge tone="returned" icon={AlertTriangle}>Outstanding item</StatusBadge>
+                      <Button size="sm" onClick={() => setModal("refund")}><Send />Repay the advance, submit documents</Button>
                     </div>
                   )
-                ) : c.st === "ok" ? <StatusBadge tone="done" icon={Check}>Không tồn</StatusBadge> : <StatusBadge tone="draft" icon={Clock}>Chờ xác nhận</StatusBadge>}
+                ) : c.st === "ok" ? <StatusBadge tone="done" icon={Check}>Clear</StatusBadge> : <StatusBadge tone="draft" icon={Clock}>Waiting for confirmation</StatusBadge>}
               </li>
             ))}
           </ul>
@@ -316,21 +316,21 @@ export function LeaverPortalPage() {
   else if (view === "exit")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Exit interview" description="Không bắt buộc. Từ chối không ảnh hưởng thủ tục nghỉ việc. Nội dung chỉ được tổng hợp ẩn danh (BR-OFB-09)." />
+        <PageHeader breadcrumb={back} title="Exit interview" description="Optional. Declining does not affect your offboarding. Content is only aggregated anonymously (BR-OFB-09)." />
         <Panel>
-          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setExitDone(now()); toast(exitMode === "no" ? "Đã ghi nhận bạn từ chối exit interview. Thủ tục không bị ảnh hưởng." : exitMode === "other" ? "Đã gửi đề xuất giờ khác cho Mai Phương." : "Đã xác nhận lịch exit interview.") }}>
-            <Segmented label="Phản hồi lịch" value={exitMode} onChange={setExitMode} options={[{ value: "yes", label: "Tham gia" }, { value: "other", label: "Đề xuất giờ khác" }, { value: "no", label: "Từ chối" }]} />
-            {exitMode === "yes" && <p>14:00–14:45, Thứ Sáu 11/12/2026 · Phòng Lan, tầng 3 Toà A.</p>}
+          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setExitDone(now()); toast(exitMode === "no" ? "Your decision to decline the exit interview was recorded. Your offboarding is not affected." : exitMode === "other" ? "Your proposal for another time was sent to Mai Phương." : "Exit interview confirmed.") }}>
+            <Segmented label="Respond to invitation" value={exitMode} onChange={setExitMode} options={[{ value: "yes", label: "Tham gia" }, { value: "other", label: "Propose another time" }, { value: "no", label: "Reject" }]} />
+            {exitMode === "yes" && <p>14:00–14:45, Friday 11/12/2026 · Lan Room, floor 3, Building A.</p>}
             {exitMode === "other" && (
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Ngày" htmlFor="exD"><Input id="exD" type="date" defaultValue="2026-12-10" /></Field>
-                <Field label="Giờ" htmlFor="exT"><Input id="exT" type="time" defaultValue="10:00" /></Field>
+                <Field label="Day" htmlFor="exD"><Input id="exD" type="date" defaultValue="2026-12-10" /></Field>
+                <Field label="Time" htmlFor="exT"><Input id="exT" type="time" defaultValue="10:00" /></Field>
               </div>
             )}
-            {exitMode === "no" && <p className="hrm-caption">Bạn vẫn có thể gửi khảo sát ngắn bên dưới nếu muốn, hoặc bỏ trống.</p>}
-            <Field label="Góp ý cho công ty (không bắt buộc)" htmlFor="exN"><Textarea id="exN" /></Field>
-            {exitDone && <MessageBar intent="success">Đã gửi lúc {exitDone}.</MessageBar>}
-            <Button type="submit" className="self-end">Gửi phản hồi</Button>
+            {exitMode === "no" && <p className="hrm-caption">You can still send the short survey below, or leave it empty.</p>}
+            <Field label="Feedback for the company (optional)" htmlFor="exN"><Textarea id="exN" /></Field>
+            {exitDone && <MessageBar intent="success">Sent at {exitDone}.</MessageBar>}
+            <Button type="submit" className="self-end">Send feedback</Button>
           </form>
         </Panel>
       </>
@@ -338,7 +338,7 @@ export function LeaverPortalPage() {
   else if (view === "lastday")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Lịch ngày cuối" description="Thứ Ba 15/12/2026. Đổi LWD thì lịch thu hồi và giờ khoá tài khoản đổi theo." />
+        <PageHeader breadcrumb={back} title="Last-day schedule" description="Tuesday 15/12/2026. If the LWD changes, the recovery schedule and account lock time change with it." />
         <Panel bodyClassName="p-0">
           <ol className="divide-y divide-stroke2">
             {LAST_DAY.map(([t, w, where]) => (
@@ -354,7 +354,7 @@ export function LeaverPortalPage() {
   else if (view === "papers")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Giấy tờ nghỉ việc" description="Bản điện tử gửi về email cá nhân của bạn sau khi phát hành." />
+        <PageHeader breadcrumb={back} title="Leaving documents" description="Electronic copies are sent to your personal email once issued." />
         <Panel bodyClassName="p-0">
           <ul className="divide-y divide-stroke2">
             {PAPERS.map(([n, note, tone, icon, label]) => (
@@ -364,30 +364,30 @@ export function LeaverPortalPage() {
               </li>
             ))}
             <li className="flex flex-wrap items-center gap-3 px-4 py-2">
-              <span className="flex-1"><b>Giấy xác nhận quá trình công tác</b><span className="hrm-caption block">Cấp khi bạn yêu cầu</span></span>
-              {workCert ? <StatusBadge tone="pending" icon={Clock}>Đã yêu cầu {workCert}</StatusBadge> : <Button variant="outline" size="sm" onClick={() => { setWorkCert(now().slice(0, 10)); toast("Đã gửi yêu cầu cho C&B.", "info") }}>Yêu cầu</Button>}
+              <span className="flex-1"><b>Employment confirmation letter</b><span className="hrm-caption block">Issued on request</span></span>
+              {workCert ? <StatusBadge tone="pending" icon={Clock}>Requested {workCert}</StatusBadge> : <Button variant="outline" size="sm" onClick={() => { setWorkCert(now().slice(0, 10)); toast("Request sent to C&B.", "info") }}>Request</Button>}
             </li>
           </ul>
         </Panel>
         <MessageBar intent="info">
-          Email nhận giấy tờ: {email} · {emailOk ? "đã xác nhận" : "chưa xác nhận"}.{" "}
-          <button type="button" className="text-sapphire-fg underline" onClick={() => setModal("email")}>Cập nhật</button>
+          Email for documents: {email} · {emailOk ? "confirmed" : "not confirmed"}.{" "}
+          <button type="button" className="text-sapphire-fg underline" onClick={() => setModal("email")}>Update the</button>
         </MessageBar>
       </>
     )
   else if (view === "settle")
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Quyết toán, phép năm" description="Số liệu do C&B tính theo hồ sơ của bạn; trợ lý không trả lời số thay C&B. Hạn thanh toán 04/01/2027 (LWD + 14 ngày làm việc, BR-OFB-10)." />
+        <PageHeader breadcrumb={back} title="Final settlement, annual leave" description="Figures are calculated by C&B from your records; the assistant does not answer with figures on behalf of C&B. Payment due 04/01/2027 (LWD + 14 working days, BR-OFB-10)." />
         <Panel bodyClassName="p-0">
           <table className="w-full text-left">
             <tbody>
               {(
                 [
-                  ["Công đến ngày làm việc cuối", "Tính sau 15/12", "Chấm công", "draft", Circle, "Chưa tính"],
-                  ["Phép năm chưa nghỉ", "4,5 ngày", "C&B tính đến 15/12 theo quy chế nghỉ phép", "processing", RefreshCw, "Tạm tính"],
-                  ["Khấu trừ tạm ứng", "3.000.000 đ", "Kế toán · TU-1123", refund ? "pending" : "returned", refund ? Clock : AlertTriangle, refund ? "Chờ Kế toán xác nhận chứng từ" : "Áp dụng nếu chưa hoàn ứng"],
-                  ["Hạn thanh toán", "04/01/2027", "LWD + 14 ngày làm việc", "draft", CalendarDays, "Theo luật"],
+                  ["Attendance up to the last working day", "Calculated after 15/12", "Attendance", "draft", Circle, "Not calculated"],
+                  ["Unused annual leave", "4.5 days", "Calculated by C&B up to 15/12 under the leave policy", "processing", RefreshCw, "Estimate"],
+                  ["Advance deduction", "3,000,000 VND", "Accounting · TU-1123", refund ? "pending" : "returned", refund ? Clock : AlertTriangle, refund ? "Waiting for Accounting to confirm the documents" : "Applies if the advance is not repaid"],
+                  ["Payment due", "04/01/2027", "LWD + 14 working days", "draft", CalendarDays, "As required by law"],
                 ] as [string, string, string, BadgeTone, LucideIcon, string][]
               ).map(([a, b, c, tone, ic, l]) => (
                 <tr key={a} className="border-b border-stroke2 last:border-0">
@@ -400,19 +400,19 @@ export function LeaverPortalPage() {
             </tbody>
           </table>
         </Panel>
-        <Button variant="outline" className="self-start" onClick={() => setModal("dispute")}>Phản hồi sai lệch</Button>
+        <Button variant="outline" className="self-start" onClick={() => setModal("dispute")}>Report an error</Button>
       </>
     )
   else
     body = (
       <>
-        <PageHeader breadcrumb={back} title="Người liên hệ" description="Hỏi đúng người cho từng loại việc." />
+        <PageHeader breadcrumb={back} title="Contacts" description="Ask the right person for each topic." />
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {LEAVER_CONTACTS.map((c) => (
             <Panel key={c.k}>
               <div className="flex items-center gap-2"><Avatar name={c.name} /><span><b>{c.name}</b><span className="hrm-caption block">{c.role}</span></span></div>
-              <div className="mt-2"><span className="hrm-caption">Hỏi khi cần:</span> {c.when}</div>
-              <KeyValue className="mt-2" items={[["Điện thoại", c.phone], ["Email", c.mail]]} />
+              <div className="mt-2"><span className="hrm-caption">Ask about:</span> {c.when}</div>
+              <KeyValue className="mt-2" items={[["Phone", c.phone], ["Email", c.mail]]} />
             </Panel>
           ))}
         </div>
@@ -425,10 +425,10 @@ export function LeaverPortalPage() {
         <div className="flex min-w-0 flex-col gap-6">{body}</div>
         <AssistantChat
           className="h-[640px] xl:sticky xl:top-4"
-          title="Hỏi về nghỉ việc"
-          subtitle="Trả lời từ hồ sơ offboarding của bạn"
-          intro={`Chào Đức. Còn 19 ngày làm việc đến 15/12. Việc gần nhất: ${h.rt ? "xử lý 1 hạng mục bàn giao bị trả lại, " : ""}gửi ${h.dr} hạng mục còn nháp trước 03/12, nộp chứng từ tạm ứng trước 10/12. Bạn có thể hỏi hoặc nhờ mình soạn nháp.`}
-          suggestions={["Gợi ý hạng mục bàn giao", "Tôi còn phải làm gì?", "Ngày cuối mấy giờ trả máy?", "Phép còn bao nhiêu?", "Có giữ email được không?", "Soạn thư chia tay team", "Lương tháng cuối bao nhiêu?"]}
+          title="Ask about leaving"
+          subtitle="Answers come from your offboarding case"
+          intro={`Hello Đức. 19 working days until 15/12. Next tasks: ${h.rt ? "handle 1 returned handover item, " : ""}send ${h.dr} draft items before 03/12 and submit the advance documents before 10/12. You can ask me questions or have me draft messages.`}
+          suggestions={["Suggest handover items", "What do I still have to do?", "What time do I return the laptop on the last day?", "How much leave do I have left?", "Can I keep my email?", "Draft a farewell message to the team", "How much is my last salary?"]}
           respond={respond}
         />
       </div>
@@ -439,7 +439,7 @@ export function LeaverPortalPage() {
         onSend={(x) => {
           setHo((all) => all.map((y) => (y.k === x.k ? { ...x, st: "sent", reason: undefined } : y)))
           setEdit(null)
-          toast(`Đã gửi "${x.name}" cho ${x.recv}.`)
+          toast(`Sent "${x.name}" cho ${x.recv}.`)
         }}
       />
       <SimpleDialog
@@ -451,11 +451,11 @@ export function LeaverPortalPage() {
           if (modal === "email") {
             setEmail(v)
             setEmailOk(true)
-            toast("Đã cập nhật email cá nhân.")
+            toast("Personal email updated.")
           } else if (modal === "refund") {
             setRefund(now().slice(0, 10))
-            toast("Đã gửi chứng từ cho Kế toán · Đỗ Thị Thanh.", "info")
-          } else toast("Đã gửi C&B · Hoàng Mỹ Linh.", "info")
+            toast("Documents sent to Accounting · Đỗ Thị Thanh.", "info")
+          } else toast("Sent to C&B · Hoàng Mỹ Linh.", "info")
           setModal(null)
         }}
       />
@@ -472,31 +472,31 @@ function EditItemDialog({ item, onClose, onSend }: { item: HoItem | null; onClos
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{x.name}</DialogTitle>
-          <DialogDescription>Không ghi mật khẩu vào mô tả; dùng kho mật khẩu và ghi đường dẫn.</DialogDescription>
+          <DialogDescription>Do not write passwords in the description; use the password vault and record the path.</DialogDescription>
         </DialogHeader>
-        <Field label="Mô tả, việc đang dở" htmlFor="ei-d" required error={err.desc}>
+        <Field label="Description, unfinished work" htmlFor="ei-d" required error={err.desc}>
           <Textarea id="ei-d" value={x.desc} onChange={(e) => setX({ ...x, desc: e.target.value })} aria-invalid={!!err.desc} />
         </Field>
-        <Field label="Liên kết, tài liệu" htmlFor="ei-l"><Input id="ei-l" value={x.links} onChange={(e) => setX({ ...x, links: e.target.value })} /></Field>
-        <Field label="Người nhận" htmlFor="ei-r" required error={err.recv}>
+        <Field label="Links, documents" htmlFor="ei-l"><Input id="ei-l" value={x.links} onChange={(e) => setX({ ...x, links: e.target.value })} /></Field>
+        <Field label="Recipient" htmlFor="ei-r" required error={err.recv}>
           <NativeSelect id="ei-r" value={x.recv} onChange={(e) => setX({ ...x, recv: e.target.value })} aria-invalid={!!err.recv}>
-            <option value="">Chọn người nhận</option>
+            <option value="">Select recipient</option>
             {RECEIVERS.map((r) => <option key={r}>{r}</option>)}
           </NativeSelect>
         </Field>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Huỷ</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button
             onClick={() => {
               const e: Record<string, string> = {}
-              if (!x.desc.trim()) e.desc = "Mô tả để người nhận hiểu việc."
-              if (!x.recv) e.recv = "Chọn người nhận."
+              if (!x.desc.trim()) e.desc = "Add a description so the recipient understands the work."
+              if (!x.recv) e.recv = "Select a recipient."
               setErr(e)
               if (!Object.keys(e).length) onSend(x)
             }}
           >
             <Send />
-            Gửi người nhận
+            Send to recipient
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -505,13 +505,13 @@ function EditItemDialog({ item, onClose, onSend }: { item: HoItem | null; onClos
 }
 
 function SimpleDialog({ kind, email, onClose, onSubmit }: { kind: "email" | "refund" | "dispute" | null; email: string; onClose: () => void; onSubmit: (v: string) => void }) {
-  const [v, setV] = React.useState(kind === "email" ? email : kind === "refund" ? "Chứng từ công tác Đà Nẵng 03–05/10/2026, tổng 2.850.000 đ; hoàn 150.000 đ chuyển khoản." : "")
+  const [v, setV] = React.useState(kind === "email" ? email : kind === "refund" ? "Documents for the Da Nang business trip 03–05/10/2026, total 2,850,000 VND; repaid 150,000 VND by bank transfer." : "")
   const [err, setErr] = React.useState("")
   if (!kind) return null
   const cfg = {
-    email: { t: "Email cá nhân", d: "Nhận giấy tờ, bảng quyết toán sau khi nghỉ.", l: "Email", ok: "Lưu" },
-    refund: { t: "Hoàn ứng, nộp chứng từ", d: "Kế toán xác nhận chứng từ rồi cập nhật khoản tồn.", l: "Nội dung, chứng từ", ok: "Gửi Kế toán" },
-    dispute: { t: "Phản hồi sai lệch quyết toán", d: "C&B kiểm tra và trả lời trên cổng, qua email.", l: "Khoản và lý do", ok: "Gửi C&B" },
+    email: { t: "Personal email", d: "Receive documents and the settlement statement after leaving.", l: "Email", ok: "Save" },
+    refund: { t: "Repay the advance, submit documents", d: "Accounting confirms the documents, then updates the outstanding item.", l: "Details, documents", ok: "Send to Accounting" },
+    dispute: { t: "Report a settlement error", d: "C&B checks it and replies in the portal and by email.", l: "Item and reason", ok: "Send to C&B" },
   }[kind]
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -523,12 +523,12 @@ function SimpleDialog({ kind, email, onClose, onSubmit }: { kind: "email" | "ref
         <Field label={cfg.l} htmlFor="sd-v" required error={err}>
           {kind === "email" ? <Input id="sd-v" type="email" value={v} onChange={(e) => setV(e.target.value)} aria-invalid={!!err} /> : <Textarea id="sd-v" value={v} onChange={(e) => setV(e.target.value)} aria-invalid={!!err} />}
         </Field>
-        {kind === "refund" && <div className="hrm-caption flex items-center gap-1"><Sparkles className="size-3" />Tải ảnh chứng từ ở bước tiếp theo (prototype bỏ qua).</div>}
+        {kind === "refund" && <div className="hrm-caption flex items-center gap-1"><Sparkles className="size-3" />Upload photos of the documents in the next step (skipped in the prototype).</div>}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Huỷ</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button
             onClick={() => {
-              if (kind === "email" ? !/^\S+@\S+\.\S+$/.test(v.trim()) : !v.trim()) return setErr(kind === "email" ? "Nhập email hợp lệ." : "Nhập nội dung.")
+              if (kind === "email" ? !/^\S+@\S+\.\S+$/.test(v.trim()) : !v.trim()) return setErr(kind === "email" ? "Enter a valid email." : "Enter the details.")
               onSubmit(v.trim())
             }}
           >

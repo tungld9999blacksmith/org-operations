@@ -12,12 +12,12 @@ import { useToast } from "@/components/hrm/toast"
 import type { Channel, Pin, ResultInput, TrackerConfig, TrackMsg, TrackState, TrackTask } from "@/features/tracker/types"
 
 const TS: Record<TrackState, [BadgeTone, LucideIcon, string]> = {
-  chua: ["draft", Circle, "Chưa bắt đầu"],
-  danglam: ["processing", RefreshCw, "Đang làm"],
-  cho: ["pending", Clock, "Chờ xác nhận"],
-  xong: ["done", Check, "Hoàn thành"],
-  ton: ["returned", AlertTriangle, "Ghi khoản tồn"],
-  na: ["new", X, "Không áp dụng"],
+  chua: ["draft", Circle, "Not started"],
+  danglam: ["processing", RefreshCw, "Working"],
+  cho: ["pending", Clock, "Waiting for confirmation"],
+  xong: ["done", Check, "Completed"],
+  ton: ["returned", AlertTriangle, "Record outstanding item"],
+  na: ["new", X, "Not applicable"],
 }
 const isDone = (t: TrackTask) => t.st === "xong" || t.st === "na" || t.st === "ton"
 const dueOf = (t: TrackTask) => {
@@ -29,9 +29,9 @@ const fullDue = (t: TrackTask) => (t.due.length === 5 ? `${t.due}/2026` : t.due)
 type Modal = { kind: "done"; t: TrackTask; r: ResultInput } | { kind: "update"; t: TrackTask } | { kind: "pin" } | null
 
 /**
- * Màn theo dõi chung (P-ONB-11 / P-OFB-08): giai đoạn, việc theo bên, Thông tin chính có phiên bản,
- * kênh Chung và Nội bộ. Quyền xem lọc theo vai trò; dữ liệu nhạy cảm chỉ vai trò `priv` (BR-OFB-12).
- * Hạn và trễ hạn do hệ thống tính (hạn 17:30 ngày ghi trên việc), không gán tay.
+ * Shared tracking screen (P-ONB-11 / P-OFB-08): stages, tasks by party, versioned Key information,
+ * Shared and Internal channels. Visibility is filtered by role; sensitive data is only for roles with `priv` (BR-OFB-12).
+ * Deadlines and lateness are calculated by the system (17:30 on the date of the task), never set by hand.
  */
 export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string }) {
   const toast = useToast()
@@ -55,7 +55,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
   const msgBox = React.useRef<HTMLDivElement>(null)
   const ch: Channel = R.ch.includes(chSel) ? chSel : R.ch[0]
 
-  /* Đổi vai trò: chỉnh state ngay trong lúc render (không dùng effect). */
+  /* Role change: adjust state during render (no effect). */
   const [prevRole, setPrevRole] = React.useState(role)
   if (prevRole !== role) {
     setPrevRole(role)
@@ -91,7 +91,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
   const post = (c: Channel, who: string, txt: string, task: string | null, ph: number, q = false, priv = false) => {
     setMsgs((x) => [...x, { ch: c, who, t: now(), txt, task, ph, q, priv }])
   }
-  /* Kênh đang xem coi như đã đọc hết. */
+  /* The channel being viewed counts as fully read. */
   const seenNow = msgs.filter((m) => m.ch === ch && visMsg(m)).length
   if (seen[ch] !== seenNow) setSeen((s) => ({ ...s, [ch]: seenNow }))
   React.useEffect(() => {
@@ -104,10 +104,10 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
   const finish = (t: TrackTask, res?: string, st: TrackState = "xong", resPriv = false) => {
     setTasks((all) => all.map((x) => (x.code === t.code ? { ...x, st, pct: 0, res: res || null, resPriv } : x)))
     const who = cfg.P[role]
-    post("noibo", "sys", `${who.role} · ${who.name} ${st === "ton" ? "ghi khoản tồn ở" : "hoàn thành"} ${t.code}${res && !resPriv ? ": " + res : ""}.`, t.code, t.ph, false, !!t.priv)
+    post("noibo", "sys", `${who.role} · ${who.name} ${st === "ton" ? "recorded an outstanding item in" : "completed"} ${t.code}${res && !resPriv ? ": " + res : ""}.`, t.code, t.ph, false, !!t.priv)
     if (t.nv && t.own !== cfg.subject && !t.priv) post("chung", "sys", `${t.nv}: ${cfg.readyText}.`, t.code, t.ph)
-    if (t.own === cfg.subject) post("chung", "sys", `${cfg.P[cfg.subject].name} hoàn thành: ${t.nv}.`, t.code, t.ph, false, !!t.priv)
-    toast(`Đã cập nhật ${isSubj ? t.nv : t.code}.`)
+    if (t.own === cfg.subject) post("chung", "sys", `${cfg.P[cfg.subject].name} completed: ${t.nv}.`, t.code, t.ph, false, !!t.priv)
+    toast(`Updated ${isSubj ? t.nv : t.code}.`)
   }
   const onDone = (t: TrackTask) => {
     const r = cfg.results[t.code]
@@ -120,17 +120,17 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
     return s.total ? Math.round((s.done / s.total) * 100) : 0
   }
 
-  /* ---------- Hàng việc ---------- */
+  /* ---------- Task row ---------- */
   const taskRow = (t: TrackTask) => {
     const st = TS[t.st]
     const mine = t.own === role && !isDone(t)
     const a = cfg.actions(t)
-    const who = isSubj ? (t.own === cfg.subject ? "Việc của bạn" : cfg.othersWho(cfg.P[t.own])) : `${cfg.P[t.own].role} · ${cfg.P[t.own].name}`
+    const who = isSubj ? (t.own === cfg.subject ? "Your tasks" : cfg.othersWho(cfg.P[t.own])) : `${cfg.P[t.own].role} · ${cfg.P[t.own].name}`
     return (
       <div key={t.code} id={`t-${t.code}`} className={cn("flex flex-wrap items-start gap-3 border-b border-stroke2 py-2 last:border-0", hl === t.code && "-mx-2 rounded-lg bg-sapphire-tint px-2")}>
         <div className="min-w-0 flex-1">
           <div className="hrm-caption">
-            {!isSubj && `${t.code} · `}hạn {fullDue(t)}
+            {!isSubj && `${t.code} · `}due {fullDue(t)}
           </div>
           <div>{label(t)}</div>
           <div className="hrm-caption">{who}</div>
@@ -149,17 +149,17 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
           {isLate(t) ? (
             isSubj && t.own !== cfg.subject ? (
               <StatusBadge tone="pending" icon={Clock}>
-                Đang chậm
+                Delayed
               </StatusBadge>
             ) : (
               <StatusBadge tone="overdue" icon={AlertTriangle}>
-                Quá hạn
+                Overdue
               </StatusBadge>
             )
           ) : (
             isSoon(t) && (
               <StatusBadge tone="pending" icon={Clock}>
-                Sắp đến hạn
+                Due soon
               </StatusBadge>
             )
           )}
@@ -171,7 +171,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                 {a.update && (
                   <Button variant="outline" size="sm" onClick={() => setModal({ kind: "update", t })}>
                     <RefreshCw />
-                    Cập nhật
+                    Update the
                   </Button>
                 )}
                 <Button variant="outline" size="sm" onClick={() => onDone(t)}>
@@ -185,12 +185,12 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
               variant="ghost"
               size="sm"
               onClick={() => {
-                post("noibo", "sys", `${cfg.P[cfg.hr].name} nhắc ${cfg.P[t.own].role} · ${cfg.P[t.own].name} về ${t.code}.`, t.code, t.ph, false, !!t.priv)
-                toast(`Đã nhắc ${cfg.P[t.own].name}.`, "info")
+                post("noibo", "sys", `${cfg.P[cfg.hr].name} reminded ${cfg.P[t.own].role} · ${cfg.P[t.own].name} about ${t.code}.`, t.code, t.ph, false, !!t.priv)
+                toast(`Reminder sent to ${cfg.P[t.own].name}.`, "info")
               }}
             >
               <Bell />
-              Nhắc
+              Remind
             </Button>
           )}
         </div>
@@ -218,14 +218,14 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
             <Tag>{cfg.tag(pin)}</Tag>
             {!isSubj && lateN > 0 && (
               <StatusBadge tone="overdue" icon={AlertTriangle}>
-                {lateN} việc trễ hạn
+                {lateN} overdue tasks
               </StatusBadge>
             )}
           </>
         }
       />
       {cfg.countdown?.(ctx)}
-      <ol className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6" aria-label="Giai đoạn">
+      <ol className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6" aria-label="Phase">
         {cfg.phases.map((p) => {
           const ps = phaseStat(p.k)
           const cur = p.k === curIdx
@@ -234,7 +234,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
               <button
                 type="button"
                 aria-current={p.k === curPh ? "step" : undefined}
-                aria-label={`Giai đoạn ${p.k + 1}: ${p.name}, ${ps.done} trên ${ps.total} việc xong${ps.late ? `, ${ps.late} việc trễ` : ""}`}
+                aria-label={`Stage ${p.k + 1}: ${p.name}, ${ps.done} of ${ps.total} tasks done${ps.late ? `, ${ps.late} tasks late` : ""}`}
                 onClick={() => {
                   setCurPh(p.k)
                   setHl(null)
@@ -254,11 +254,11 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                 </span>
                 <span className="font-semibold">{p.name}</span>
                 <span className="hrm-caption">{p.date}</span>
-                <span className="hrm-caption">{ps.complete ? "Hoàn thành" : cur ? `Đang diễn ra · ${ps.done}/${ps.total}` : `${ps.done}/${ps.total} việc`}</span>
+                <span className="hrm-caption">{ps.complete ? "Completed" : cur ? `In progress · ${ps.done}/${ps.total}` : `${ps.done}/${ps.total} tasks`}</span>
                 {ps.late > 0 && (
                   <span className="flex items-center gap-1 text-[12px] font-semibold text-err-fg">
                     <AlertTriangle className="size-3" />
-                    {ps.late} việc trễ
+                    {ps.late} tasks late
                   </span>
                 )}
               </button>
@@ -272,28 +272,28 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex-1">
                 <div className="hrm-caption">
-                  Giai đoạn {curPh + 1}/{cfg.phases.length} · {cfg.phases[curPh].date}
+                  Phase {curPh + 1}/{cfg.phases.length} · {cfg.phases[curPh].date}
                 </div>
                 <h2 className="hrm-subtitle1">{cfg.phases[curPh].name}</h2>
               </div>
               {!isSubj && (
                 <label className="flex items-center gap-2">
                   <Checkbox role="switch" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />
-                  <span className="hrm-caption">Chỉ việc của tôi</span>
+                  <span className="hrm-caption">My tasks only</span>
                 </label>
               )}
             </div>
             <div className="flex items-center gap-3">
-              <ProgressBar className="flex-1" value={pct(curPh)} label={`${s.done} trên ${s.total} việc xong`} />
+              <ProgressBar className="flex-1" value={pct(curPh)} label={`${s.done} of ${s.total} tasks done`} />
               <span className="hrm-caption tabular-nums">
-                {s.done}/{s.total} việc · {pct(curPh)}%
+                {s.done}/{s.total} tasks · {pct(curPh)}%
               </span>
             </div>
             {isSubj ? (
               <>
                 {mineTs.length > 0 && (
                   <>
-                    <div className="hrm-subtitle2 mt-2">Việc của bạn</div>
+                    <div className="hrm-subtitle2 mt-2">Your tasks</div>
                     <div className="rounded-xl border border-brand-stroke bg-brand-bg1 px-4">{mineTs.map((t) => taskRow(t))}</div>
                   </>
                 )}
@@ -308,7 +308,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
               <>
                 {mineTs.length > 0 && !mineOnly && (
                   <MessageBar intent="info">
-                    Bạn có <b>{mineTs.filter((t) => !isDone(t)).length}</b> việc chưa xong ở giai đoạn này.
+                    You have <b>{mineTs.filter((t) => !isDone(t)).length}</b> unfinished tasks in this stage.
                   </MessageBar>
                 )}
                 {Object.keys(groups).length ? (
@@ -319,8 +319,8 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                     </div>
                   ))
                 ) : (
-                  <EmptyState icon={Check} title="Không có việc của bạn">
-                    Giai đoạn này không có việc giao cho bạn.
+                  <EmptyState icon={Check} title="No tasks for you">
+                    No tasks are assigned to you in this stage.
                   </EmptyState>
                 )}
                 {cfg.privacyNote && !R.priv && tasks.some((t) => t.ph === curPh && t.priv && t.own !== role) && (
@@ -345,7 +345,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
               role === cfg.hr && (
                 <Button variant="ghost" size="sm" onClick={() => setModal({ kind: "pin" })}>
                   <Pencil />
-                  Sửa
+                  Edit
                 </Button>
               )
             }
@@ -353,11 +353,11 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
             <div className="flex flex-col gap-2">
               <KeyValue items={cfg.pinFields.map((f) => [f.label, f.strong ? <b key={f.key}>{pin[f.key]}</b> : pin[f.key]])} />
               <div className="hrm-caption">
-                Phiên bản {pin.ver} · Phòng Nhân sự cập nhật {pin.upd}. {cfg.pinNote}
+                Version {pin.ver} · updated by Human Resources {pin.upd}. {cfg.pinNote}
               </div>
               {isSubj ? (
                 pin.ack ? (
-                  <MessageBar intent="success">Bạn đã xác nhận đã đọc lúc {pin.ack}.</MessageBar>
+                  <MessageBar intent="success">You confirmed reading it at {pin.ack}.</MessageBar>
                 ) : (
                   <Button
                     variant="outline"
@@ -365,24 +365,24 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                     onClick={() => {
                       const at = now()
                       setPin((p) => ({ ...p, ack: at }))
-                      post("chung", "sys", `${cfg.P[cfg.subject].name} đã xác nhận đọc Thông tin chính (phiên bản ${pin.ver}).`, null, cfg.pinPhase)
-                      toast("Đã ghi nhận. Phòng Nhân sự sẽ thấy bạn đã đọc.")
+                      post("chung", "sys", `${cfg.P[cfg.subject].name} confirmed reading Key information (version ${pin.ver}).`, null, cfg.pinPhase)
+                      toast("Recorded. Human Resources will see that you have read it.")
                     }}
                   >
                     <Check />
-                    Tôi đã đọc thông tin này
+                    I have read this information
                   </Button>
                 )
               ) : (
                 <div className="hrm-caption">
-                  {pin.ack ? `✓ ${cfg.P[cfg.subject].name} đã xác nhận đã đọc lúc ${pin.ack}` : `${cfg.P[cfg.subject].name} chưa xác nhận đã đọc phiên bản này.`}
+                  {pin.ack ? `✓ ${cfg.P[cfg.subject].name} confirmed reading it at ${pin.ack}` : `${cfg.P[cfg.subject].name} has not confirmed reading this version.`}
                 </div>
               )}
             </div>
           </Panel>
-          <Panel title="Trao đổi" bodyClassName="flex flex-col gap-3">
+          <Panel title="Discussion" bodyClassName="flex flex-col gap-3">
             <TabBar
-              label="Kênh trao đổi"
+              label="Discussion channel"
               value={ch}
               onChange={setCh}
               tabs={R.ch.map((k) => {
@@ -391,7 +391,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   value: k,
                   label: (
                     <span className="flex items-center gap-1">
-                      {k === "chung" ? "Chung" : "Nội bộ"}
+                      {k === "chung" ? "Chung" : "Internal"}
                       {n > 0 && k !== ch && <span className="rounded-full bg-err-fg px-1.5 text-[11px] text-white">{n}</span>}
                     </span>
                   ),
@@ -404,7 +404,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
             </div>
             <label className="flex items-center gap-2">
               <Checkbox checked={onlyPhase} onChange={(e) => setOnlyPhase(e.target.checked)} />
-              <span className="hrm-caption">Chỉ trao đổi của giai đoạn đang xem</span>
+              <span className="hrm-caption">Only messages from the current stage</span>
             </label>
             <div ref={msgBox} className="flex max-h-[420px] flex-col gap-2 overflow-y-auto" aria-live="polite">
               {list.length ? (
@@ -425,14 +425,14 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-bg2 text-[12px] font-semibold text-brand-fg">{p.ini}</span>
                       <div className={cn("max-w-[85%] rounded-xl border border-stroke2 p-2", me ? "bg-brand-bg1" : "bg-bg2")}>
                         <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-                          <b>{me ? "Bạn" : p.name}</b>
+                          <b>{me ? "You" : p.name}</b>
                           <span className="text-fg3">
                             {p.role} · {m.t}
                           </span>
                           {open && (
                             <span className="flex items-center gap-0.5 font-semibold text-warn-fg">
                               <Clock className="size-3" />
-                              Chưa trả lời
+                              Not answered
                             </span>
                           )}
                         </div>
@@ -455,12 +455,12 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   )
                 })
               ) : (
-                <EmptyState icon={Inbox} title={`Chưa có trao đổi ${onlyPhase ? "ở giai đoạn này" : "trong kênh này"}.`} />
+                <EmptyState icon={Inbox} title={`No messages ${onlyPhase ? "in this stage yet" : "in this channel yet"}.`} />
               )}
             </div>
             {tip && (
               <AiSuggestion
-                meta="AI chỉ tóm tắt và soạn nháp. Bạn kiểm tra rồi bấm Gửi."
+                meta="AI only summarizes and drafts. Check the text, then select Send."
                 onDismiss={() => setAiOff(true)}
                 applyLabel={tip.label}
                 onApply={
@@ -494,12 +494,12 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                 post(ch, role, v, draftTask || null, t ? t.ph : curPh, isSubj && /\?/.test(v), !!(t?.priv && ch === "noibo"))
                 setDraft("")
                 setDraftErr(false)
-                toast(ch === "chung" ? "Đã gửi vào kênh chung." : "Đã gửi vào kênh nội bộ.", "info")
+                toast(ch === "chung" ? "Sent to the shared channel." : "Sent to the internal channel.", "info")
               }}
             >
-              <Field label="Gắn với việc" htmlFor="msgTask">
+              <Field label="Link to task" htmlFor="msgTask">
                 <NativeSelect id="msgTask" value={draftTask} onChange={(e) => setDraftTask(e.target.value)}>
-                  <option value="">Không gắn với việc nào</option>
+                  <option value="">Not linked to a task</option>
                   {cfg.phases.map((p) => (
                     <optgroup key={p.k} label={`${p.k + 1}. ${p.name}`}>
                       {vt
@@ -513,7 +513,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                   ))}
                 </NativeSelect>
               </Field>
-              <Field label="Nội dung" htmlFor="msgIn" error={draftErr ? "Nhập nội dung trước khi gửi." : undefined}>
+              <Field label="Content" htmlFor="msgIn" error={draftErr ? "Enter a message before sending." : undefined}>
                 <Textarea
                   id="msgIn"
                   value={draft}
@@ -526,7 +526,7 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
                 />
               </Field>
               <Button type="submit" className="self-end">
-                Gửi
+                Submit
               </Button>
             </form>
           </Panel>
@@ -546,16 +546,16 @@ export function JourneyTracker({ cfg, role }: { cfg: TrackerConfig; role: string
           post("noibo", role, txt, t.code, t.ph, false, !!t.priv)
           if (R.ch.includes("noibo")) setCh("noibo")
           setModal(null)
-          toast("Đã đăng cập nhật vào kênh nội bộ.", "info")
+          toast("Update posted to the internal channel.", "info")
         }}
         onPin={(vals) => {
           const changed = cfg.pinFields.some((f) => vals[f.key] !== pin[f.key])
           setModal(null)
-          if (!changed) return toast("Không có thay đổi.", "info")
+          if (!changed) return toast("No changes.", "info")
           const ver = String(Number(pin.ver) + 1)
           setPin({ ...pin, ...vals, ver, upd: now(), ack: "" })
-          post("chung", "sys", `Phòng Nhân sự cập nhật Thông tin chính (phiên bản ${ver}). ${cfg.P[cfg.subject].role} cần xác nhận đọc lại.`, null, cfg.pinPhase)
-          toast("Đã lưu phiên bản mới của Thông tin chính.")
+          post("chung", "sys", `Human Resources updated Key information (version ${ver}). ${cfg.P[cfg.subject].role} needs to confirm reading it again.`, null, cfg.pinPhase)
+          toast("New version of Key information saved.")
         }}
       />
     </Page>
@@ -591,32 +591,32 @@ function TrackerModal({
   const [err, setErr] = React.useState<Record<string, string>>({})
   if (!modal) return null
   const set = (k: string, v: string) => setVals((x) => ({ ...x, [k]: v }))
-  const title = modal.kind === "pin" ? "Sửa Thông tin chính" : modal.kind === "update" ? "Cập nhật tiến độ" : modal.r.kind === "clearance" ? "Xác nhận công nợ (clearance)" : "Hoàn thành việc"
+  const title = modal.kind === "pin" ? "Edit Key information" : modal.kind === "update" ? "Update progress" : modal.r.kind === "clearance" ? "Confirm debts (clearance)" : "Complete task"
   const desc =
     modal.kind === "pin"
-      ? "Mọi bên thấy phiên bản mới; cần xác nhận đọc lại; kênh chung nhận thông báo thay đổi."
+      ? "Everyone sees the new version and must confirm reading it again; the shared channel is notified of the change."
       : modal.kind === "update"
-        ? `${modal.t.code} · ${modal.t.name}. Cập nhật đăng vào kênh nội bộ, gắn với việc này.`
+        ? `${modal.t.code} · ${modal.t.name}. The update is posted to the internal channel and linked to this task.`
         : modal.r.kind === "clearance"
-          ? 'Ghi "không còn khoản tồn" hoặc ghi khoản tồn kèm căn cứ. Quá hạn không trả lời sẽ bị leo thang, không tự coi là không tồn.'
-          : `${modal.t.code} · ${modal.t.name}. Kết quả ghi vào hồ sơ và Sổ cấp phát, báo cho HR.`
+          ? 'Ghi "no outstanding items" or record an outstanding item with evidence. No reply by the deadline leads to escalation; it is not treated as clear.'
+          : `${modal.t.code} · ${modal.t.name}. The result is written to the case and the asset ledger, and HR is notified.`
   const submit = () => {
     if (modal.kind === "pin") {
       const e: Record<string, string> = {}
       cfg.pinFields.forEach((f) => {
-        if (f.required && !vals[f.key]?.trim()) e[f.key] = "Không được để trống."
+        if (f.required && !vals[f.key]?.trim()) e[f.key] = "This field cannot be empty."
       })
       setErr(e)
       if (!Object.keys(e).length) onPin(Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v.trim()])))
       return
     }
     const v = (vals.v ?? "").trim()
-    if (modal.kind === "update") return v ? onUpdate(modal.t, v) : setErr({ v: "Nhập nội dung cập nhật." })
+    if (modal.kind === "update") return v ? onUpdate(modal.t, v) : setErr({ v: "Enter the update." })
     if (modal.r.kind === "clearance") {
-      if (vals.opt === "ok") return onDone(modal.t, "Không còn khoản tồn", "xong", true)
-      return v ? onDone(modal.t, v, "ton", true) : setErr({ v: "Nhập khoản và căn cứ." })
+      if (vals.opt === "ok") return onDone(modal.t, "No outstanding items", "xong", true)
+      return v ? onDone(modal.t, v, "ton", true) : setErr({ v: "Enter the item and evidence." })
     }
-    return v ? onDone(modal.t, v, "xong", false) : setErr({ v: `Nhập ${modal.r.label.toLowerCase()}.` })
+    return v ? onDone(modal.t, v, "xong", false) : setErr({ v: `Enter ${modal.r.label.toLowerCase()}.` })
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -632,18 +632,18 @@ function TrackerModal({
             </Field>
           ))}
         {modal.kind === "update" && (
-          <Field label="Nội dung cập nhật" htmlFor="m-v" required error={err.v}>
+          <Field label="Update" htmlFor="m-v" required error={err.v}>
             <Textarea id="m-v" value={vals.v ?? ""} onChange={(e) => set("v", e.target.value)} aria-invalid={!!err.v} />
           </Field>
         )}
         {modal.kind === "done" && (
           <>
             {modal.r.kind === "clearance" && (
-              <div className="flex flex-col gap-1" role="radiogroup" aria-label="Kết quả clearance">
+              <div className="flex flex-col gap-1" role="radiogroup" aria-label="Clearance result">
                 {(
                   [
-                    ["ok", "Không còn khoản tồn"],
-                    ["ton", "Còn khoản tồn"],
+                    ["ok", "No outstanding items"],
+                    ["ton", "Outstanding items remain"],
                   ] as const
                 ).map(([k, l]) => (
                   <label key={k} className="flex items-center gap-2">
@@ -670,9 +670,9 @@ function TrackerModal({
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Huỷ
+            Cancel
           </Button>
-          <Button onClick={submit}>{modal.kind === "pin" ? "Lưu phiên bản mới" : modal.kind === "update" ? "Đăng cập nhật" : modal.r.kind === "clearance" ? "Lưu xác nhận" : "Hoàn thành"}</Button>
+          <Button onClick={submit}>{modal.kind === "pin" ? "Save new version" : modal.kind === "update" ? "Post update" : modal.r.kind === "clearance" ? "Save confirmation" : "Completed"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -7,50 +7,50 @@ import { useToast } from "@/components/hrm/toast"
 
 type Tpl = { name: string; scope: string; tasks: number; optional: number; version: string; from: string; inUse: number }
 const TPL0: Tpl[] = [
-  { name: "Khối Công nghệ · Hà Nội", scope: "Phát triển, Hạ tầng, Kiểm thử · thử việc", tasks: 31, optional: 7, version: "v3", from: "01/10/2026", inUse: 3 },
-  { name: "Khối văn phòng · Hà Nội", scope: "Nhân sự, Kế toán, Hành chính", tasks: 27, optional: 6, version: "v2", from: "15/08/2026", inUse: 1 },
-  { name: "Khối văn phòng · TP.HCM", scope: "Các phòng văn phòng tại TP.HCM", tasks: 27, optional: 6, version: "v2", from: "15/08/2026", inUse: 1 },
-  { name: "Vận hành · Hải Phòng", scope: "Nhà máy, ca kíp, bảo hộ lao động", tasks: 29, optional: 5, version: "v1", from: "01/06/2026", inUse: 1 },
-  { name: "Thực tập sinh", scope: "Mọi khối · thực tập 3 tháng", tasks: 14, optional: 3, version: "v1", from: "01/06/2026", inUse: 0 },
+  { name: "Technology Division · Hanoi", scope: "Development, Infrastructure, Quality Assurance · probation", tasks: 31, optional: 7, version: "v3", from: "01/10/2026", inUse: 3 },
+  { name: "Office Division · Hanoi", scope: "Human Resources, Accounting, Administration", tasks: 27, optional: 6, version: "v2", from: "15/08/2026", inUse: 1 },
+  { name: "Office Division · Ho Chi Minh City", scope: "Office departments in Ho Chi Minh City", tasks: 27, optional: 6, version: "v2", from: "15/08/2026", inUse: 1 },
+  { name: "Operations · Hai Phong", scope: "Factory, shifts, personal protective equipment", tasks: 29, optional: 5, version: "v1", from: "01/06/2026", inUse: 1 },
+  { name: "Intern", scope: "All divisions · 3-month internship", tasks: 14, optional: 3, version: "v1", from: "01/06/2026", inUse: 0 },
 ]
 
-/** P-ONB-08 Mẫu onboarding (UC-ONB-01): sửa mẫu tạo phiên bản mới, hồ sơ đang chạy giữ phiên bản cũ (BR-ONB-02). */
+/** P-ONB-08 Onboarding templates (UC-ONB-01): editing a template creates a new version; running cases keep the old one (BR-ONB-02). */
 export function TemplatesPage() {
   const toast = useToast()
   const [rows, setRows] = React.useState(TPL0)
   const [ai, setAi] = React.useState(true)
-  const soon = () => toast("Prototype: màn hình soạn mẫu chưa dựng.", "info")
+  const soon = () => toast("Prototype: the template editor has not been built yet.", "info")
   return (
     <Page>
       <PageHeader
-        breadcrumb="Onboarding › Mẫu"
-        title="Mẫu onboarding"
-        description="Mẫu sinh chặng và việc cho process mới. Sửa mẫu tạo phiên bản mới; hồ sơ đang chạy giữ phiên bản cũ."
+        breadcrumb="Onboarding › Templates"
+        title="Onboarding templates"
+        description="A template generates the steps and tasks of a new process. Editing a template creates a new version; running cases keep the old version."
         actions={
           <Button onClick={soon}>
             <Plus />
-            Tạo mẫu
+            Create template
           </Button>
         }
       />
       {ai && (
         <AiSuggestion
-          applyLabel="Thêm vào mẫu (tạo phiên bản 4)"
+          applyLabel="Add to template (creates version 4)"
           onApply={() => {
-            setRows((r) => r.map((t, i) => (i === 0 ? { ...t, tasks: t.tasks + 1, version: "v4 (từ 18/11/2026)" } : t)))
+            setRows((r) => r.map((t, i) => (i === 0 ? { ...t, tasks: t.tasks + 1, version: "v4 (from 18/11/2026)" } : t)))
             setAi(false)
-            toast("Đã tạo phiên bản 4 của mẫu Khối Công nghệ · Hà Nội. Hồ sơ đang chạy giữ phiên bản cũ.")
+            toast("Created version 4 of the template Technology Division · Hanoi. Running cases keep the old version.")
           }}
           onDismiss={() => setAi(false)}
         >
-          8 trên 10 hồ sơ gần nhất dùng mẫu "Khối Công nghệ · Hà Nội" được HR thêm tay việc "Cấp quyền kho mã nguồn". Nên đưa việc này vào mẫu, giao IT, hạn D-1.
+          In 8 of the last 10 cases using the template "Technology Division · Hanoi" , HR manually added the task "Grant source repository access". Consider adding this task to the template, assigned to IT, due D-1.
         </AiSuggestion>
       )}
       <div className="overflow-x-auto rounded-xl border border-stroke2 bg-bg1">
-        <table className="w-full min-w-[860px] text-left" aria-label="Mẫu onboarding">
+        <table className="w-full min-w-[860px] text-left" aria-label="Onboarding templates">
           <thead>
             <tr className="border-b border-stroke2 text-[12px] text-fg3">
-              {["Mẫu", "Áp dụng cho", "Số việc", "Phiên bản", "Hiệu lực từ", "Hồ sơ đang dùng"].map((h) => (
+              {["Template", "Applies to", "Tasks", "Version", "Effective from", "Cases using it"].map((h) => (
                 <th key={h} className="h-10 px-3 font-semibold">
                   {h}
                 </th>
@@ -63,9 +63,9 @@ export function TemplatesPage() {
                 <td className="px-3 py-2 font-semibold">{t.name}</td>
                 <td className="px-3 py-2">{t.scope}</td>
                 <td className="px-3 py-2 tabular-nums">
-                  {t.tasks} việc
+                  {t.tasks} tasks
                   <div className="hrm-caption">
-                    {t.tasks - t.optional} bắt buộc · {t.optional} tuỳ chọn
+                    {t.tasks - t.optional} required · {t.optional} optional
                   </div>
                 </td>
                 <td className="px-3 py-2">{t.version}</td>

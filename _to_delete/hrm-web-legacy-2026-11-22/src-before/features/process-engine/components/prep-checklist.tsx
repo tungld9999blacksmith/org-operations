@@ -15,7 +15,7 @@ import { WhoSelect, WhoTag } from "@/features/process-engine/components/who-sele
 import { dayLabel, fmtDate } from "@/lib/dates"
 import { uid } from "@/lib/store"
 
-/** Checklist chuẩn bị dạng dropdown (F-ONB-03): giao người thực hiện, hạn theo mốc, ghi chú, tài liệu, agent. */
+/** Preparation checklist as a dropdown (F-ONB-03): assignee, deadline relative to the anchor, notes, documents, agent. */
 export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig; process: Process; update: Update }) {
   const [open, setOpen] = React.useState(false)
   const [text, setText] = React.useState("")
@@ -34,12 +34,12 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
         onClick={() => setOpen(!open)}
         className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left"
       >
-        <span className="hrm-subtitle2">Checklist chuẩn bị</span>
+        <span className="hrm-subtitle2">Preparation checklist</span>
         <span className="hrm-caption min-w-0 flex-1 truncate">
-          {nLate > 0 && <span className="font-semibold text-err-fg">{nLate} việc quá hạn · </span>}
-          {next ? `Tiếp theo: ${next.text}` : "Đã xong mọi việc"}
+          {nLate > 0 && <span className="font-semibold text-err-fg">{nLate} tasks overdue · </span>}
+          {next ? `Next: ${next.text}` : "All tasks done"}
         </span>
-        <ProgressBar value={p.prep.length ? (done / p.prep.length) * 100 : 0} label={`${done} trên ${p.prep.length} việc`} className="w-36" />
+        <ProgressBar value={p.prep.length ? (done / p.prep.length) * 100 : 0} label={`${done} of ${p.prep.length} tasks`} className="w-36" />
         <span className="hrm-caption tabular-nums">
           {done}/{p.prep.length}
         </span>
@@ -55,7 +55,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
                   <Checkbox
                     className="mt-0.5"
                     checked={c.done}
-                    aria-label={`Đánh dấu xong: ${c.text}`}
+                    aria-label={`Mark as done: ${c.text}`}
                     onChange={(e) => update(patchPrep(c.id, (x) => ({ ...x, done: e.target.checked })))}
                   />
                   <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
                       <WhoTag who={c.who} cfg={cfg} />
                       <span className={cn("flex items-center gap-1", t.status === "OVERDUE" && "font-semibold text-err-fg", t.status === "DUE_SOON" && "font-semibold text-warn-fg")}>
                         {t.status === "OVERDUE" ? <AlertTriangle className="size-3" /> : <CalendarDays className="size-3" />}
-                        {t.status === "OVERDUE" ? "Quá hạn · " : t.status === "DUE_SOON" ? "Sắp đến hạn · " : ""}hạn {fmtDate(t.dueAt)}
+                        {t.status === "OVERDUE" ? "Overdue · " : t.status === "DUE_SOON" ? "Due soon · " : ""}due {fmtDate(t.dueAt)}
                       </span>
                       {c.notes.length > 0 && (
                         <span className="flex items-center gap-1">
@@ -96,12 +96,12 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
             }}
           >
             <label htmlFor="ck-new" className="sr-only">
-              Thêm việc chuẩn bị
+              Add prep task
             </label>
-            <Input id="ck-new" value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Thêm việc cần chuẩn bị" className="min-w-[220px] flex-1" />
-            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Người thực hiện" value={who} onChange={setWho} className="h-9" />
+            <Input id="ck-new" value={text} onChange={(e) => setText(e.target.value)} placeholder="+ Add a prep task" className="min-w-[220px] flex-1" />
+            <WhoSelect cfg={cfg} process={p} id="ck-who" label="Assignee" value={who} onChange={setWho} className="h-9" />
             <Button type="submit" variant="outline">
-              Thêm
+              Add
             </Button>
           </form>
         </div>
@@ -112,10 +112,10 @@ export function PrepChecklist({ cfg, process: p, update }: { cfg: ProcessConfig;
 }
 
 const COMMANDS: [string, string][] = [
-  ["/soan", "Soạn nháp nội dung"],
-  ["/tomtat", "Tóm tắt tài liệu đính kèm"],
-  ["/viecnho", "Tách thành việc nhỏ"],
-  ["/email", "Soạn email nhắc người thực hiện"],
+  ["/soan", "Draft the content"],
+  ["/tomtat", "Summarize the attached document"],
+  ["/viecnho", "Split into subtasks"],
+  ["/email", "Draft a reminder email to the assignee"],
 ]
 
 function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: ProcessConfig; process: Process; taskId: string | null; update: Update; onClose: () => void }) {
@@ -129,14 +129,14 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
   const run = (cmd: string) => {
     const text =
       cmd === "/viecnho"
-        ? `• Kiểm tra nội dung hiện có của "${c.text}"\n• Liệt kê phần cần cập nhật, gửi ${c.who} xác nhận\n• Cập nhật, lưu bản mới vào thư viện tài liệu\n• Đánh dấu xong và báo HR`
+        ? `• Check the current content of "${c.text}"\n• List the parts to update, send them to ${c.who} for confirmation\n• Update and save the new version to the document library\n• Mark as done and notify HR`
         : cmd === "/tomtat"
           ? docs.length
-            ? `Tóm tắt ${docs.join(", ")}:\n• Nội dung chính còn dùng được\n• Phần cần cập nhật: sơ đồ tổ chức, danh sách phòng hỗ trợ\n• Không có thay đổi về quy định giờ làm`
-            : "Việc này chưa có tài liệu đính kèm để tóm tắt."
+            ? `Summary of ${docs.join(", ")}:\n• The main content is still usable\n• To update: organization chart, list of support offices\n• No change to the working hours policy`
+            : "This task has no attached document to summarize."
           : cmd === "/email"
-            ? `Chào ${c.who},\nPhòng Nhân sự nhờ anh/chị hoàn thành "${c.text}" trước ${fmtDate(prepTime(p, c.offset, false, cfg).dueAt)}.\nCảm ơn anh/chị.\n${cfg.hrName}`
-            : `Nháp cho "${c.text}":\n${c.text} cho ${p.people.length} ${cfg.personNoun} của ${p.name}. Người thực hiện: ${c.who}.`
+            ? `Hello ${c.who},\nHuman Resources asks you to complete "${c.text}" before ${fmtDate(prepTime(p, c.offset, false, cfg).dueAt)}.\nThank you.\n${cfg.hrName}`
+            : `Draft for "${c.text}":\n${c.text} cho ${p.people.length} ${cfg.personNoun} of ${p.name}. Assignee: ${c.who}.`
     setAi({ cmd, text })
   }
 
@@ -145,7 +145,7 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
       open
       onOpenChange={(o) => !o && onClose()}
       title={c.text}
-      description={`Việc chuẩn bị · hạn ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
+      description={`Prep task · due ${dayLabel(c.offset, cfg.anchorShort)} · ${fmtDate(prepTime(p, c.offset, c.done, cfg).dueAt)}`}
       footer={
         <Button
           variant="destructive"
@@ -154,17 +154,17 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
             onClose()
           }}
         >
-          Xoá việc
+          Delete task
         </Button>
       }
     >
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Người thực hiện" htmlFor="pt-who">
-          <WhoSelect cfg={cfg} process={p} id="pt-who" label="Người thực hiện" value={c.who} onChange={(v) => update(patchPrep(c.id, (x) => ({ ...x, who: v })))} className="h-9 max-w-none" />
+        <Field label="Assignee" htmlFor="pt-who">
+          <WhoSelect cfg={cfg} process={p} id="pt-who" label="Assignee" value={c.who} onChange={(v) => update(patchPrep(c.id, (x) => ({ ...x, who: v })))} className="h-9 max-w-none" />
         </Field>
-        <Field label="Gắn với chặng" htmlFor="pt-step">
+        <Field label="Link to step" htmlFor="pt-step">
           <NativeSelect id="pt-step" value={c.stepId ?? ""} onChange={(e) => update(patchPrep(c.id, (x) => ({ ...x, stepId: e.target.value || null })))}>
-            <option value="">Không gắn chặng</option>
+            <option value="">Not linked to a step</option>
             {p.steps
               .filter((s) => s.kind !== "people")
               .map((s) => (
@@ -176,7 +176,7 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
         </Field>
       </div>
       <div className="flex flex-col gap-2">
-        <div className="text-[12px] font-semibold text-fg2">Nhờ agent</div>
+        <div className="text-[12px] font-semibold text-fg2">Ask the agent</div>
         <div className="flex flex-wrap gap-2">
           {COMMANDS.map(([cmd, label]) => (
             <Button key={cmd} variant="outline" size="sm" onClick={() => run(cmd)} title={label}>
@@ -187,7 +187,7 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
         </div>
         {ai && (
           <AiSuggestion
-            label={`Gợi ý của AI · ${ai.cmd}`}
+            label={`AI suggestion · ${ai.cmd}`}
             onApply={() => {
               if (ai.cmd === "/viecnho")
                 update((x) => ({
@@ -199,10 +199,10 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
                 }))
               else
                 update(
-                  patchPrep(c.id, (x) => ({ ...x, notes: [...x.notes, { who: `AI soạn · ${cfg.hrName} áp dụng`, at: nowText(cfg), text: ai.text }] })),
+                  patchPrep(c.id, (x) => ({ ...x, notes: [...x.notes, { who: `Drafted by AI · ${cfg.hrName} applied`, at: nowText(cfg), text: ai.text }] })),
                 )
-              update((x) => ({ ...x, exported: [{ id: uid("e"), type: "AI", name: `${ai.cmd} · ${c.text}`, by: `AI · ${cfg.hrName} áp dụng`, ai: true, at: nowText(cfg), stepId: c.stepId, body: ai.text }, ...x.exported] }))
-              toast("Đã áp dụng. Nội dung vào tài liệu đã export.")
+              update((x) => ({ ...x, exported: [{ id: uid("e"), type: "AI", name: `${ai.cmd} · ${c.text}`, by: `AI · ${cfg.hrName} applied`, ai: true, at: nowText(cfg), stepId: c.stepId, body: ai.text }, ...x.exported] }))
+              toast("Applied. The content was added to the exported documents.")
               setAi(null)
             }}
             onDismiss={() => setAi(null)}
@@ -212,8 +212,8 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <div className="text-[12px] font-semibold text-fg2">Ghi chú</div>
-        {c.notes.length === 0 && <span className="hrm-caption">Chưa có ghi chú.</span>}
+        <div className="text-[12px] font-semibold text-fg2">Note</div>
+        {c.notes.length === 0 && <span className="hrm-caption">No notes yet.</span>}
         {c.notes.map((n, i) => (
           <div key={i} className="rounded-lg bg-bg2 p-2">
             <div className="hrm-caption">
@@ -232,17 +232,17 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
           }}
         >
           <label htmlFor="pt-note" className="sr-only">
-            Thêm ghi chú
+            Add a note
           </label>
-          <Textarea id="pt-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Thêm ghi chú" />
+          <Textarea id="pt-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note" />
           <Button type="submit" variant="outline" className="self-start">
-            Lưu ghi chú
+            Save note
           </Button>
         </form>
       </div>
-      <Field label="Tài liệu">
+      <Field label="Documents">
         <div className="flex flex-col gap-1">
-          {docs.length === 0 && <span className="hrm-caption">Chưa có tài liệu.</span>}
+          {docs.length === 0 && <span className="hrm-caption">No documents yet.</span>}
           {docs.map((d) => (
             <span key={d} className="flex items-center gap-1">
               <FileText className="size-3.5 text-fg3" aria-hidden />
@@ -250,12 +250,12 @@ function PrepTaskDrawer({ cfg, process: p, taskId, update, onClose }: { cfg: Pro
             </span>
           ))}
           <NativeSelect
-            aria-label="Đính kèm tài liệu"
+            aria-label="Attach a document"
             value=""
             className="h-8"
             onChange={(e) => e.target.value && update(patchPrep(c.id, (x) => ({ ...x, docs: [...x.docs, e.target.value] })))}
           >
-            <option value="">+ Đính kèm từ tài liệu đã import</option>
+            <option value="">+ Attach from imported documents</option>
             {p.library
               .filter((l) => !c.docs.includes(l.id))
               .map((l) => (

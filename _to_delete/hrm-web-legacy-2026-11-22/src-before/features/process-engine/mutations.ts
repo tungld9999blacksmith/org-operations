@@ -1,7 +1,7 @@
 import type { LibraryItem, Outcome, Person, PrepTask, Process, Step } from "@/features/process-engine/types"
 import { uid } from "@/lib/store"
 
-/** Cập nhật bất biến; component gọi `update(p => …)` với các hàm dưới đây. */
+/** Immutable updates; components call `update(p => …)` with the functions below. */
 export type Update = (fn: (p: Process) => Process) => void
 
 export const patchStep = (id: string, fn: (s: Step) => Step) => (p: Process): Process => ({
@@ -25,5 +25,5 @@ export const patchPerson = (id: string, fn: (x: Person) => Person) => (p: Proces
 export const newLibraryItem = (name: string): LibraryItem => {
   const ext = name.split(".").pop()?.toLowerCase() ?? ""
   const type = ext === "pdf" ? "PDF" : ext.startsWith("ppt") ? "PPT" : ext.startsWith("xls") ? "XLS" : ["png", "jpg", "jpeg"].includes(ext) ? "IMG" : "DOC"
-  return { id: uid("d"), name, type, source: "Tải lên" }
+  return { id: uid("d"), name, type, source: "Upload" }
 }

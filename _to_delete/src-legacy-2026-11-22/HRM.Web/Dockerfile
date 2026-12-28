@@ -1,7 +1,7 @@
-# Build context: thư mục src (chứa HRM.slnx). Được gọi từ docker-compose.yml.
-# Stage tên base / build / publish / final là chuẩn để Visual Studio debug trong container.
+# Build context: the src folder (contains HRM.slnx). Called from docker-compose.yml.
+# The stage names base / build / publish / final are the standard names Visual Studio needs to debug in a container.
 
-# ---------- base: runtime ASP.NET 10 (chạy bằng user không phải root) ----------
+# ---------- base: ASP.NET 10 runtime (runs as a non-root user) ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 USER $APP_UID
 WORKDIR /app
@@ -13,7 +13,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-# Copy file csproj trước để tận dụng cache layer khi restore
+# Copy the csproj files first to reuse the layer cache on restore
 COPY ["HRM.Web/HRM.Web.csproj", "HRM.Web/"]
 COPY ["HRM.ServiceDefaults/HRM.ServiceDefaults.csproj", "HRM.ServiceDefaults/"]
 RUN dotnet restore "HRM.Web/HRM.Web.csproj"
@@ -27,7 +27,7 @@ FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "HRM.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false --no-restore
 
-# ---------- final: image chạy thật ----------
+# ---------- final: the image that actually runs ----------
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
