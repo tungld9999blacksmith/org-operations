@@ -7,7 +7,7 @@
 | Entity ID | `ENT-OFB-002` |
 | Entity | HandoverItem (+ HandoverSession, HandoverCompletion) |
 | Tables | `ofb_handover_item`, `ofb_handover_session`, `ofb_handover_completion` |
-| Aggregate | `Handover` theo `leaver_id` (root logic: leaver); hạng mục sửa qua aggregate để kiểm hoàn tất |
+| Aggregate | `Handover` theo `leaver_id` (logical root: leaver); items are edited through the aggregate to check completion |
 | Module | `HRM.Offboarding` |
 | Version / Status | `v1.0` / `Draft` |
 
@@ -15,19 +15,19 @@
 
 # 2. Overview
 
-Mỗi hạng mục là một thứ người nghỉ chuyển cho một người nhận. Trạng thái do người nhận quyết định.
+Each item is one thing the leaver transfers to one recipient. The recipient decides its status.
 
 ---
 
 # 3. Business Meaning
 
-Ví dụ: "Dự án X — tài liệu kiến trúc" (PROJECT) → Lê B, `QUESTIONED`, câu hỏi "Bản mới nhất ở đâu?".
+Example: "Project X — architecture document" (PROJECT) → Lê B, `QUESTIONED`, question "Where is the latest version?".
 
 ---
 
 # 4. Identity & Keys
 
-`id` bigint identity. Không có khoá nghiệp vụ duy nhất (tiêu đề có thể trùng).
+`id` bigint identity. No unique business key (titles may repeat).
 
 ---
 
@@ -38,15 +38,15 @@ Ví dụ: "Dự án X — tài liệu kiến trúc" (PROJECT) → Lê B, `QUESTI
 | Column | Type | Null | Note |
 |---|---|---|---|
 | `leaver_id` | bigint | No | FK `ofb_leaver` |
-| `receiver_id` | bigint | No | Nhân viên |
+| `receiver_id` | bigint | No | Employee |
 | `kind` | varchar(20) | No | PROJECT, DOCUMENT, CONTACT, ADMIN_RIGHT, OTHER |
 | `title` | varchar(200) | No | |
 | `details` | text | Yes | D-OFB-04 |
-| `link` | varchar(500) | Yes | D-OFB-04; chỉ `https://` |
+| `link` | varchar(500) | Yes | D-OFB-04; only `https://` |
 | `due_date` | date | Yes | |
 | `status` | varchar(20) | No | DRAFT, SENT, QUESTIONED, RETURNED, ACCEPTED |
-| `question` | varchar(1000) | Yes | Lần hỏi gần nhất |
-| `return_reason` | varchar(1000) | Yes | Lần trả gần nhất |
+| `question` | varchar(1000) | Yes | Latest question |
+| `return_reason` | varchar(1000) | Yes | Latest return |
 | `responded_at`, `responded_by` | timestamptz, bigint | Yes | |
 | `sent_at` | timestamptz | Yes | |
 | `version` + audit | | No | |
@@ -59,7 +59,7 @@ Ví dụ: "Dự án X — tài liệu kiến trúc" (PROJECT) → Lê B, `QUESTI
 
 `leaver_id` (unique), `manager_id`, `confirmed_at`.
 
-Lịch sử hỏi/trả lời đầy đủ ở `ofb_handover_event` (`item_id`, `action`, `text`, `actor_id`, `at`) — bổ sung vào [05-data-model](../05-data-model.md).
+The full question/answer history is in `ofb_handover_event` (`item_id`, `action`, `text`, `actor_id`, `at`) — to be added to [05-data-model](../05-data-model.md).
 
 ---
 
@@ -67,11 +67,11 @@ Lịch sử hỏi/trả lời đầy đủ ở `ofb_handover_event` (`item_id`, 
 
 ## `status`
 
-Chỉ người nhận đổi từ `SENT`; người nghỉ/quản lý đổi `DRAFT/QUESTIONED/RETURNED → SENT` khi gửi.
+Only the recipient changes it from `SENT`; the leaver/manager changes `DRAFT/QUESTIONED/RETURNED → SENT` when sending.
 
 ## `details`, `link`
 
-Cấu hình `Handover:AllowDetails=false` → domain bỏ qua/không lưu, API trả `null` (D-OFB-04).
+Configure `Handover:AllowDetails=false` → the domain ignores/does not store it, the API returns `null` (D-OFB-04).
 
 ---
 
@@ -93,9 +93,9 @@ Xem [FF §13](uk-002-sprint-6-spec.ff.md#13-state--status).
 
 | Method | Guard | Effect |
 |---|---|---|
-| `Send(items)` | Hồ sơ `RUNNING`; item DRAFT/QUESTIONED/RETURNED | `SENT`, `sent_at`, outbox báo người nhận |
-| `Respond(item, action, text, actor)` | actor = receiver; item `SENT`; text khi QUESTION/RETURN | Trạng thái mới, event, outbox báo người nghỉ + quản lý |
-| `ConfirmComplete(manager)` | Mọi item `ACCEPTED`; ≥ 1 item | Insert completion; `HandoverCompleted` |
+| `Send(items)` | Case `RUNNING`; item DRAFT/QUESTIONED/RETURNED | `SENT`, `sent_at`, outbox notifies the recipient |
+| `Respond(item, action, text, actor)` | actor = receiver; item `SENT`; text for QUESTION/RETURN | New status, event, outbox notifies the leaver + manager |
+| `ConfirmComplete(manager)` | Every item `ACCEPTED`; ≥ 1 item | Insert completion; `HandoverCompleted` |
 
 ---
 
@@ -107,7 +107,7 @@ BR-HO-01…03 ([FF §12](uk-002-sprint-6-spec.ff.md#12-business-rules)), BR-OFB-
 
 # 10. Data Integrity
 
-`CHECK (receiver_id <> leaver employee)` kiểm ở domain; `CHECK status IN (...)`; `CHECK link ~ '^https://'`.
+`CHECK (receiver_id <> leaver employee)` checked in the domain; `CHECK status IN (...)`; `CHECK link ~ '^https://'`.
 
 ---
 
@@ -115,41 +115,41 @@ BR-HO-01…03 ([FF §12](uk-002-sprint-6-spec.ff.md#12-business-rules)), BR-OFB-
 
 | Index | Purpose |
 |---|---|
-| `(receiver_id, status)` | Hộp nhận bàn giao |
-| `(leaver_id)` | Cổng, tracker |
-| `(due_date) WHERE status <> 'ACCEPTED'` | Quá hạn |
+| `(receiver_id, status)` | Handover inbox |
+| `(leaver_id)` | Portal, tracker |
+| `(due_date) WHERE status <> 'ACCEPTED'` | Overdue |
 
 ---
 
 # 12. Ownership & Authorization
 
-Người nghỉ sở hữu nội dung; người nhận sở hữu phản hồi; quản lý sở hữu xác nhận hoàn tất. Truy vấn luôn lọc theo phạm vi (own/team/receiver).
+The leaver owns the content; the recipient owns the response; the manager owns the completion confirmation. Queries always filter by scope (own/team/receiver).
 
 ---
 
 # 13. Audit
 
-Cột chung + `ofb_handover_event` + `audit_log` khi xác nhận hoàn tất.
+Shared columns + `ofb_handover_event` + `audit_log` when completion is confirmed.
 
 ---
 
 # 15. Sensitivity
 
-`details`, `link` có thể chứa thông tin mật dự án → Confidential; không gửi AI; không đưa vào email (email chỉ có tiêu đề và link vào HRM).
+`details`, `link` may contain confidential project information → Confidential; not sent to AI; not included in emails (emails contain only the title and a link to HRM).
 
 ---
 
 # 16. Retention
 
-Theo hồ sơ offboarding; không xoá hạng mục đã gửi.
+Follows the offboarding case; sent items are not deleted.
 
 ---
 
 # 17. Example
 
 ```json
-{ "id": 1201, "kind": "DOCUMENT", "title": "Quy trình đối soát", "receiver": { "id": 52, "name": "Lê B" },
-  "status": "QUESTIONED", "question": "Bản mới nhất ở đâu?", "details": null, "link": null }
+{ "id": 1201, "kind": "DOCUMENT", "title": "Reconciliation procedure", "receiver": { "id": 52, "name": "Lê B" },
+  "status": "QUESTIONED", "question": "Where is the latest version?", "details": null, "link": null }
 ```
 
 ---
@@ -164,7 +164,7 @@ Theo hồ sơ offboarding; không xoá hạng mục đã gửi.
 
 | ID | Question |
 |---|---|
-| ENT-OFB-002-Q1 | Có giữ cả lịch sử nhiều vòng hỏi/đáp (bảng event) — spec: có. |
+| ENT-OFB-002-Q1 | Keep the history of several question/answer rounds (event table)? — spec: yes. |
 
 ---
 
@@ -172,4 +172,4 @@ Theo hồ sơ offboarding; không xoá hạng mục đã gửi.
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |

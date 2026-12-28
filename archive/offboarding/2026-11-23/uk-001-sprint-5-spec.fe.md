@@ -1,17 +1,17 @@
-# Frontend Technical Specification — Soạn hồ sơ offboarding (P-OFB-02)
+# Frontend Technical Specification — Edit offboarding case (P-OFB-02)
 
 ## 1. Document Information
 
 | Field | Value |
 | --- | --- |
 | Feature | [FEAT-OFB-001](uk-001-sprint-5-spec.ff.md) |
-| Screen | `P-OFB-02` Soạn hồ sơ; `M-OFB-01` Tạo hồ sơ (trên `P-OFB-01`); `M-OFB-02` Đổi LWD; `M-OFB-03` Lỗi phát hành |
+| Screen | `P-OFB-02` Edit case; `M-OFB-01` Create case (on `P-OFB-01`); `M-OFB-02` Change LWD; `M-OFB-03` Publish errors |
 | Route | `/offboarding/cases/:caseId?step=` |
 | Version / Status | `v1.0` / `Draft` |
 | Related API | [changeLastWorkingDay](uk-001-sprint-5-spec.api.md), [openapi.yaml](../api/openapi.yaml) |
 | Last Updated | `2026-11-22` |
 
-Hiện trạng: `features/offboarding/pages/case-editor-page.tsx` → `process-engine/components/process-editor.tsx` với `offboarding-config.ts` (mock). Spec này nối API.
+Current state: `features/offboarding/pages/case-editor-page.tsx` → `process-engine/components/process-editor.tsx` with `offboarding-config.ts` (mock). This spec connects the API.
 
 ---
 
@@ -19,8 +19,8 @@ Hiện trạng: `features/offboarding/pages/case-editor-page.tsx` → `process-e
 
 | Item | Value |
 |---|---|
-| Purpose | HR lập, phát hành và theo dõi hồ sơ nghỉ việc quanh LWD |
-| Entry | P-OFB-01 (dòng / sau tạo), link từ đơn nghỉ đã duyệt |
+| Purpose | HR prepares, publishes, and tracks a leaving case around the LWD |
+| Entry | P-OFB-01 (row / after creation), link from an approved leaving request |
 | Exit | Breadcrumb `/offboarding`; 404 → empty state |
 | Preconditions | `OFB_HR` |
 
@@ -29,15 +29,15 @@ Hiện trạng: `features/offboarding/pages/case-editor-page.tsx` → `process-e
 # 3. UI Structure
 
 ```text
-┌ Header: tên · badge trạng thái · lý do nghỉ · LWD [Đổi] · còn N ngày làm việc · Hạn thanh toán [tag] ┐
-│                                                       [Lưu nháp] [Phát hành] [Đóng hồ sơ]          │
-├ Người nghỉ (bảng: tên, HĐ, LWD sớm nhất, nguồn, cảnh báo thời hạn) ─────────────┬ Thư viện tài liệu │
-├ Timeline chặng: Trước LWD · Ngày LWD · Sau LWD                                  │ Tóm tắt thu hồi    │
-├ Chi tiết chặng: phụ trách, ticket, kết quả, danh sách thu hồi / tài khoản cần khoá│                    │
+┌ Header: name · status badge · leaving reason · LWD [Change] · N working days left · Payment due [tag] ┐
+│                                                       [Save draft] [Publish] [Close case]             │
+├ Leavers (table: name, contract, earliest LWD, source, notice warning) ───────────┬ Document library   │
+├ Step timeline: Before LWD · LWD · After LWD                                     │ Recovery summary   │
+├ Step details: assignee, ticket, outcomes, recovery list / accounts to lock      │                    │
 └─────────────────────────────────────────────────────────────────────────────────┴───────────────────┘
 ```
 
-Dùng chung `ProcessEditor` (engine) với cấu hình Offboarding: nhãn mốc "LWD", nhóm chặng theo offset âm/dương.
+Share `ProcessEditor` (engine) with the Offboarding configuration: anchor label "LWD", step groups by negative/positive offset.
 
 ---
 
@@ -48,32 +48,32 @@ Dùng chung `ProcessEditor` (engine) với cấu hình Offboarding: nhãn mốc 
 | Property | Value |
 |---|---|
 | Data | `case.lastWorkingDay`, `workingDaysToLwd`, `paymentDueDate`, `status` |
-| "Đổi" | Hiện ở `DRAFT`, `RUNNING` |
+| "Change" | Shown in `DRAFT`, `RUNNING` |
 
 ## 4.2 PaymentDueTag (`components/payment-due-tag.tsx`)
 
-| Condition (từ backend `paymentTimeStatus` hoặc tính hiển thị từ ngày backend trả) | UI |
+| Condition (from backend `paymentTimeStatus` or calculated for display from the date the backend returns) | UI |
 |---|---|
-| Còn > 3 ngày làm việc | Neutral "Hạn thanh toán 20/01" |
-| ≤ 3 | Warning "Sắp đến hạn thanh toán" |
-| Quá | Danger "Quá hạn thanh toán" |
+| More than > 3 working days left | Neutral "Payment due 20/01" |
+| ≤ 3 | Warning "Payment due soon" |
+| Past | Danger "Payment overdue" |
 
-Không tự tính ngày làm việc ở client — dùng số backend trả (BR-OFB-17). Nếu openapi chưa có `paymentTimeStatus`, thêm vào `CaseSummary` (FE-OFB-001-Q1).
+Do not calculate working days on the client — use the number the backend returns (BR-OFB-17). If openapi does not have `paymentTimeStatus`, add it to `CaseSummary` (FE-OFB-001-Q1).
 
-## 4.3 M-OFB-02 Đổi LWD
+## 4.3 M-OFB-02 Change LWD
 
-- DatePicker (min = hôm nay), checkbox "Đã thoả thuận LWD sớm hơn thời hạn báo trước" (chỉ hiện khi ngày < max `earliestLwd` của người nghỉ — kiểm sơ bộ client).
-- Ghi chú ảnh hưởng: "Các hạn chưa xong, giờ khoá tài khoản và hạn thanh toán sẽ tính lại."
-- Xác nhận → `changeLastWorkingDay`.
-- Sau thành công, nếu `busyAssignees.length > 0` → MessageBar warning liệt kê người bận, link tới chặng.
+- DatePicker (min = today), checkbox "An LWD earlier than the notice period has been agreed" (shown only when the date < max `earliestLwd` of the leaver — preliminary client check).
+- Impact note: "Open due dates, the account lock time, and the payment due date will be recalculated."
+- Confirm → `changeLastWorkingDay`.
+- After success, if `busyAssignees.length > 0` → a warning MessageBar lists the busy people with links to the steps.
 
 ## 4.4 LeaverTable
 
-Cột cảnh báo: LWD < `earliestLwd` → badge "Chưa đủ thời hạn báo trước"; có thoả thuận → "Đã thoả thuận".
+Warning column: LWD < `earliestLwd` → badge "Notice period not met"; with an agreement → "Agreed".
 
-## 4.5 Recovery list (trong chi tiết chặng thu hồi)
+## 4.5 Recovery list (in the recovery step details)
 
-Danh sách từ `listReturnItems`; tình trạng `GOOD`/`DAMAGED`/`MISSING` chỉ đọc với HR (ghi ở hộp ticket, US-OFB-25).
+List from `listReturnItems`; condition `GOOD`/`DAMAGED`/`MISSING` read-only for HR (recorded in the ticket inbox, US-OFB-25).
 
 ---
 
@@ -84,32 +84,32 @@ sequenceDiagram
     actor HR
     participant UI as P-OFB-02
     participant API as /api/v1
-    HR->>UI: Đổi LWD
+    HR->>UI: Change LWD
     UI->>UI: M-OFB-02
-    HR->>UI: Xác nhận
+    HR->>UI: Confirm
     UI->>API: POST /offboarding/cases/{id}/lwd
     alt 422 NOTICE_PERIOD_NOT_MET
         API-->>UI: violations
-        UI-->>HR: Lỗi trong modal, nêu người, gợi ý tick thoả thuận
+        UI-->>HR: Error in the modal, names the person, suggests ticking the agreement
     else 200
         API-->>UI: LwdChangeResult
-        UI-->>HR: Header, timeline cập nhật, cảnh báo người bận
+        UI-->>HR: Header and timeline updated, busy people warning
     end
 ```
 
 | Action | API |
 |---|---|
-| Mở trang | `getOffboarding` |
-| Đổi LWD | `changeLastWorkingDay` |
-| Thêm người nghỉ | `addLeavers` |
-| Phát hành | `publishOffboarding` |
-| Sửa chặng, phụ trách, ticket | API engine dùng chung (Steps, Outcomes) |
+| Open the page | `getOffboarding` |
+No processes yet. Choose a type above to create one. `changeLastWorkingDay` |
+| Add leaver | `addLeavers` |
+| Publish | `publishOffboarding` |
+| Edit steps, assignees, tickets | Shared engine APIs (Steps, Outcomes) |
 
 ---
 
 # 6. State Management
 
-Query `['offboarding','case',id]`; thành công `changeLastWorkingDay` → `setQueryData(result.case)`, invalidate `['offboarding','cases']` và `['tickets']`. UI cục bộ: modal, `?step=`.
+Query `['offboarding','case',id]`; on success `changeLastWorkingDay` → `setQueryData(result.case)`, invalidate `['offboarding','cases']` and `['tickets']`. Local UI: modal, `?step=`.
 
 ---
 
@@ -117,11 +117,11 @@ Query `['offboarding','case',id]`; thành công `changeLastWorkingDay` → `setQ
 
 | API | Loading | Success | Failure |
 |---|---|---|---|
-| `getOffboarding` | Skeleton | Render | 404 empty, 403 "Không có quyền" |
-| `changeLastWorkingDay` | Nút modal loading | Đóng modal, toast "Đã đổi LWD" | 400 tại trường; 409 MessageBar + Tải lại; 422 trong modal |
-| `publishOffboarding` | Nút loading | Toast | 422 → M-OFB-03 |
+| `getOffboarding` | Skeleton | Render | 404 empty, 403 "No permission" |
+| `changeLastWorkingDay` | Modal button loading | Close the modal, toast "LWD changed" | 400 at the field; 409 MessageBar + Reload; 422 in the modal |
+| `publishOffboarding` | Button loading | Toast | 422 → M-OFB-03 |
 
-Request đổi LWD gửi kèm `version` hiện có trong cache.
+The LWD change request includes the `version` currently in the cache.
 
 ---
 
@@ -129,14 +129,14 @@ Request đổi LWD gửi kèm `version` hiện có trong cache.
 
 | Field | Rule | Message |
 |---|---|---|
-| LWD | ≥ hôm nay | "Chọn ngày từ hôm nay trở đi" |
-| Thoả thuận | Bắt buộc tick khi ngày < LWD sớm nhất | "Cần xác nhận đã thoả thuận" (cảnh báo; backend quyết định) |
+| LWD | ≥ today | "Select today or a later date" |
+| Agreement | Must be ticked when the date < earliest LWD | "Confirm that this was agreed" (warning; the backend decides) |
 
 ---
 
 # 9–10. Loading / Empty
 
-Skeleton header + timeline. Chưa có người nghỉ → thẻ "Thêm người nghỉ" (DRAFT).
+Skeleton header + timeline. No leaver yet → card "Add leaver" (DRAFT).
 
 ---
 
@@ -144,19 +144,19 @@ Skeleton header + timeline. Chưa có người nghỉ → thẻ "Thêm người 
 
 | errorCode | UI |
 |---|---|
-| `VALIDATION_FAILED` | Tại trường |
+| `VALIDATION_FAILED` | At the field |
 | `ACCESS_DENIED` | Toast |
 | `RESOURCE_NOT_FOUND` | Empty state |
-| `BUSINESS_CONFLICT` | MessageBar + Tải lại |
-| `NOTICE_PERIOD_NOT_MET` | Trong M-OFB-02, liệt kê người |
-| `CASE_ALREADY_OPEN` | M-OFB-01: lỗi tại người nghỉ |
+| `BUSINESS_CONFLICT` | MessageBar + Reload |
+| `NOTICE_PERIOD_NOT_MET` | In M-OFB-02, lists the people |
+| `CASE_ALREADY_OPEN` | M-OFB-01: error at the leaver |
 | `PUBLISH_VALIDATION_FAILED` | M-OFB-03 |
 
 ---
 
 # 12. Error Handling
 
-Giữ ngày đã chọn khi lỗi; GET retry 2 lần; mutation không tự retry.
+Keep the selected date on error; GET retries twice; mutations do not retry automatically.
 
 ---
 
@@ -171,34 +171,34 @@ Giữ ngày đã chọn khi lỗi; GET retry 2 lần; mutation không tự retry
 
 # 14. Permission
 
-`OFB_HR` toàn quyền; vai trò khác bị `RequireRole` chặn.
+`OFB_HR` has full access; other roles are blocked by `RequireRole` .
 
 ---
 
 # 15. Responsive
 
-Như P-ONB-03: desktop hai cột từ `xl`; tablet một cột; mobile thông báo dùng máy tính.
+Same as P-ONB-03: desktop has two columns from `xl`; tablet one column; mobile shows a message to use a computer.
 
 ---
 
 # 16. Accessibility
 
-Tag hạn thanh toán có icon + chữ; modal focus trap; DatePicker nhập bằng bàn phím.
+The payment due tag has an icon + text; modal focus trap; the DatePicker accepts keyboard input.
 
 ---
 
 # 17. Analytics
 
-Không.
+None.
 
 ---
 
 # 18. Acceptance Criteria
 
-- **AC-01** Đổi LWD hợp lệ → header (LWD, còn N ngày, hạn thanh toán) và nhãn ngày các chặng đổi theo backend, không reload trang.
-- **AC-02** 422 → modal giữ mở, hiện tên người chưa đủ thời hạn.
-- **AC-03** Có người phụ trách bận → MessageBar liệt kê, bấm tên mở chặng.
-- **AC-04** Hồ sơ `AWAITING_SETTLEMENT` → nút "Đổi" ẩn.
+- **AC-01** Valid LWD change → the header (LWD, N days left, payment due date) and the step date labels change to the backend values without a page reload.
+- **AC-02** 422 → the modal stays open and shows who has not met the notice period.
+- **AC-03** An assignee is busy → a MessageBar lists them; selecting a name opens the step.
+- **AC-04** Case `AWAITING_SETTLEMENT` → the button "Change" is hidden.
 
 ---
 
@@ -219,7 +219,7 @@ features/offboarding/
 
 | ID | Question |
 |---|---|
-| FE-OFB-001-Q1 | Thêm `paymentTimeStatus` (TimeInfo) vào `CaseSummary` để client không tự tính? Đề xuất: có. |
+| FE-OFB-001-Q1 | Add `paymentTimeStatus` (TimeInfo) to `CaseSummary` so that the client does not calculate it? Proposal: yes. |
 
 ---
 
@@ -233,4 +233,4 @@ features/offboarding/
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |

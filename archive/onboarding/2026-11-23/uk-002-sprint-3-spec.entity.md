@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | Entity ID | `ENT-TKT-001` |
-| Entity Name | ExecutionTicket (ticket thực hiện) |
+| Entity Name | ExecutionTicket (execution ticket) |
 | Table | `tkt_ticket` (+ `tkt_ticket_history`, `tkt_ticket_person`) |
-| Module | `HRM.TicketManagement` (M3); dùng bởi Onboarding, Offboarding |
-| Aggregate | `ExecutionTicket` là aggregate root |
+| Module | `HRM.TicketManagement` (M3); used by Onboarding, Offboarding |
+| Aggregate | `ExecutionTicket` is the aggregate root |
 | Version | `v1.0` |
 | Status | `Draft` |
 | Related Feature | [FEAT-ONB-002](uk-002-sprint-3-spec.ff.md) |
@@ -21,16 +21,16 @@
 
 ## 2.1 Description
 
-Việc giao cho một phòng hoặc một người để hoàn thành một chặng của process. Có vòng đời riêng, gọi lại module sở hữu chặng khi đổi trạng thái.
+The assignment of a department or a person to complete one step of a process. It has its own life cycle and calls back the module that owns the step when the status changes.
 
 ## 2.2 Business Purpose
 
-Ghi nhận cam kết, phản hồi và kết quả của back-office; là nguồn cho trạng thái phụ trách của chặng.
+Records the commitment, response, and result of the back office; it is the source of the step’s assignment status.
 
 ## 2.3 Scope
 
-- Gồm: ticket thực hiện của onboarding/offboarding, lịch sử, bảng theo người.
-- Không gồm: ticket phê duyệt (nghỉ phép, OT) — cùng module M3 nhưng khác loại.
+- Includes: execution tickets of onboarding/offboarding, history, per-person table.
+- Does not include: approval tickets (leave, OT) — same module M3 but a different type.
 
 ---
 
@@ -38,19 +38,19 @@ Ghi nhận cam kết, phản hồi và kết quả của back-office; là nguồ
 
 ## Definition
 
-Một ticket = một chặng × một bên nhận. Chặng bị từ chối có thể có nhiều ticket theo thời gian; tại một thời điểm chỉ một ticket mở.
+One ticket = one step × one receiving party. A declined step can have several tickets over time; only one ticket is open at any time.
 
 ## Example
 
-`TKT-2026-0412` "Chuẩn bị thiết bị" gửi Phạm Minh Khoa, hạn chấp nhận 24/11 17:00, 3 người mới, trạng thái `ACCEPTED`.
+`TKT-2026-0412` "Prepare equipment" sent to Phạm Minh Khoa, accept by 24/11 17:00, 3 new hires, status `ACCEPTED`.
 
 ## Terminology
 
 | Term | Meaning |
 |---|---|
-| `source_module` / `source_ref` | Module và id chặng sở hữu ticket (`ONB`, `onb_step.id`) |
-| `template_code` | Mẫu ticket: `EQUIPMENT`, `ACCOUNT`, `SEAT`, `CARD`, `INSURANCE`, `ORIENTATION`, `GENERIC` |
-| `kind` | `PROVISION` (cấp phát, cần mã tài sản) hoặc `TASK` |
+| `source_module` / `source_ref` | Module and id of the step that owns the ticket (`ONB`, `onb_step.id`) |
+| `template_code` | Ticket template: `EQUIPMENT`, `ACCOUNT`, `SEAT`, `CARD`, `INSURANCE`, `ORIENTATION`, `GENERIC` |
+| `kind` | `PROVISION` (issuing, needs asset codes) or `TASK` |
 
 ---
 
@@ -64,14 +64,14 @@ Một ticket = một chặng × một bên nhận. Chặng bị từ chối có 
 
 ### Rules
 
-- Id không lộ thứ tự cho người ngoài phạm vi (truy cập ngoài phạm vi trả 404).
+- The id does not reveal the sequence to people out of scope (out-of-scope access returns 404).
 
 ## 4.2 Candidate / Unique Keys
 
 | Key | Rule |
 |---|---|
-| `code` | Duy nhất toàn hệ thống, dạng `TKT-YYYY-NNNN` |
-| `(source_module, source_ref) WHERE status NOT IN ('DECLINED','DONE')` | Một ticket mở cho một chặng |
+| `code` | Unique across the system, in the form `TKT-YYYY-NNNN` |
+| `(source_module, source_ref) WHERE status NOT IN ('DECLINED','DONE')` | One open ticket per step |
 
 ---
 
@@ -80,30 +80,30 @@ Một ticket = một chặng × một bên nhận. Chặng bị từ chối có 
 | Column | Type | Null | Description |
 |---|---|---|---|
 | `id` | bigint | No | PK |
-| `code` | varchar(20) | No | Mã hiển thị |
+| `code` | varchar(20) | No | Display code |
 | `source_module` | varchar(10) | No | `ONB` / `OFB` |
-| `source_ref` | bigint | No | Id chặng |
+| `source_ref` | bigint | No | Step id |
 | `kind` | varchar(20) | No | `PROVISION` / `TASK` |
-| `template_code` | varchar(30) | No | Mẫu |
-| `title` | varchar(200) | No | Tiêu đề |
-| `description` | text | Yes | Mô tả HR soạn |
+| `template_code` | varchar(30) | No | Template |
+| `title` | varchar(200) | No | Title |
+| `description` | text | Yes | Description written by HR |
 | `target_type` | varchar(10) | No | `DEPT` / `USER` |
-| `department_id` | bigint | Yes | Phòng nhận |
-| `assignee_id` | bigint | Yes | Người nhận / người được phân công |
+| `department_id` | bigint | Yes | Receiving department |
+| `assignee_id` | bigint | Yes | Recipient / assigned person |
 | `status` | varchar(20) | No | Xem §8 |
-| `accept_due_at` | timestamptz | Yes | Hạn chấp nhận (ticket đích danh) |
-| `due_at` | timestamptz | No | Hạn hoàn thành = hạn chặng |
-| `decline_reason` | varchar(500) | Yes | Lý do từ chối |
-| `email_sent_at` | timestamptz | Yes | Khi HR chọn gửi email |
-| `completed_at`, `completed_by` | timestamptz, bigint | Yes | Hoàn thành |
+| `accept_due_at` | timestamptz | Yes | Accept by (tickets to a named person) |
+| `due_at` | timestamptz | No | Completion due date = step due date |
+| `decline_reason` | varchar(500) | Yes | Decline reason |
+| `email_sent_at` | timestamptz | Yes | When HR chooses to send an email |
+| `completed_at`, `completed_by` | timestamptz, bigint | Yes | Completion |
 | `version` | integer | No | Concurrency |
 | `created_at`, `created_by`, `updated_at`, `updated_by` | — | No | Audit chung |
 
-Bảng con:
+Child tables:
 
 | Table | Columns |
 |---|---|
-| `tkt_ticket_person` | `ticket_id`, `person_ref`, `value` (giá trị theo người), `asset_code` |
+| `tkt_ticket_person` | `ticket_id`, `person_ref`, `value` (per-person values), `asset_code` |
 | `tkt_ticket_history` | `ticket_id`, `action` (CREATED, ACCEPTED, DECLINED, DISPATCHED, PROGRESS, COMPLETED), `actor_id`, `note`, `at` |
 
 ---
@@ -115,25 +115,25 @@ Bảng con:
 | Property | Value |
 |---|---|
 | Type | `timestamptz` |
-| Default | 17:00 ngày làm việc kế tiếp sau `created_at` (cấu hình `Tickets:AcceptCutoff`) |
+| Default | 17:00 on the next working day after `created_at` (configured by `Tickets:AcceptCutoff`) |
 
 ### Business Meaning
 
-Mốc người nhận phải phản hồi (BR-ONB-17).
+The time by which the recipient must respond (BR-ONB-17).
 
 ### Constraints
 
-- Chỉ có khi `target_type = USER`; tính bằng `IBusinessCalendar`.
+- Present only when `target_type = USER`; calculated with `IBusinessCalendar`.
 
 ## `tkt_ticket_person.asset_code`
 
 ### Business Meaning
 
-Mã tài sản đã cấp cho người đó (BR-ONB-05).
+The asset code issued to that person (BR-ONB-05).
 
 ### Constraints
 
-- Bắt buộc mỗi dòng khi `kind = PROVISION` lúc hoàn thành; duy nhất trong ticket.
+- Required for every row when `kind = PROVISION` on completion; unique within the ticket.
 
 ---
 
@@ -153,13 +153,13 @@ erDiagram
 
 | From | To | Cardinality | Rule |
 |---|---|---|---|
-| `tkt_ticket` | `onb_step` | N:1 (logic) | Không FK cứng giữa module; tham chiếu qua `source_module`, `source_ref` |
-| `tkt_ticket` | `tkt_ticket_person` | 1:N | Xoá theo ticket |
-| `tkt_ticket` | `shared_asset_ledger` | 1:N | Ghi khi hoàn thành `PROVISION` |
+| `tkt_ticket` | `onb_step` | N:1 (logical) | No hard FK between modules; referenced through `source_module`, `source_ref` |
+| `tkt_ticket` | `tkt_ticket_person` | 1:N | Deleted with the ticket |
+| `tkt_ticket` | `shared_asset_ledger` | 1:N | Written on completion `PROVISION` |
 
 ### Relationship Rules
 
-- Module M3 không đọc bảng `onb_*`; báo lại qua `IStepTicketCallback`.
+- Module M3 does not read the table `onb_*`; it reports back through `IStepTicketCallback`.
 
 ---
 
@@ -187,25 +187,25 @@ stateDiagram-v2
 | Transition | Who | Guard | Side effect |
 |---|---|---|---|
 | → ACCEPTED | `assignee_id` | `status = PENDING` | Callback `OnAccepted` |
-| → DECLINED | `assignee_id` | lý do 1–500 ký tự | Callback `OnDeclined`, outbox báo HR |
-| → DEPT_ASSIGNED | trưởng `department_id` | người được chọn thuộc phòng | `assignee_id` = người đó |
-| → DONE | `assignee_id` hoặc trưởng phòng | kết quả của bên này đã done; đủ mã nếu `PROVISION` | Ghi Sổ cấp phát, callback `OnCompleted` |
+| → DECLINED | `assignee_id` | reason 1–500 characters | Callback `OnDeclined`, outbox notifies HR |
+| → DEPT_ASSIGNED | lead `department_id` | the selected person belongs to the department | `assignee_id` = that person |
+| → DONE | `assignee_id` or the department lead | this party’s outcomes are done; all codes present if `PROVISION` | Write to the Asset ledger, callback `OnCompleted` |
 
 ---
 
 # 9. Business Rules & Constraints
 
-## BR-ENT-TKT-01 — Một ticket mở mỗi chặng
+## BR-ENT-TKT-01 — One open ticket per step
 
-Tạo ticket mới khi chặng còn ticket mở → `409 BUSINESS_CONFLICT`.
+Creating a ticket while the step has an open ticket → `409 BUSINESS_CONFLICT`.
 
-## BR-ENT-TKT-02 — Trạng thái cuối không đổi
+## BR-ENT-TKT-02 — Final statuses do not change
 
-`DONE`, `DECLINED` là cuối; mọi thao tác → `409 TICKET_ALREADY_CLOSED`.
+`DONE`, `DECLINED` is final; any operation → `409 TICKET_ALREADY_CLOSED`.
 
-## BR-ENT-TKT-03 — Cấp phát cần mã (BR-ONB-05)
+## BR-ENT-TKT-03 — Issuing needs codes (BR-ONB-05)
 
-`PROVISION` thiếu mã → `422 ASSET_CODE_REQUIRED`.
+`PROVISION` is missing a code → `422 ASSET_CODE_REQUIRED`.
 
 ---
 
@@ -213,15 +213,15 @@ Tạo ticket mới khi chặng còn ticket mở → `409 BUSINESS_CONFLICT`.
 
 ## Required Relationships
 
-Mỗi ticket có `source_ref` hợp lệ tại thời điểm tạo (kiểm ở Application).
+Every ticket has a `source_ref` valid at creation time (checked in Application).
 
 ## Referential Integrity
 
-FK trong M3: `tkt_ticket_person`, `tkt_ticket_history` → `tkt_ticket` (`ON DELETE CASCADE` chỉ cho dữ liệu nháp; ticket đã gửi không xoá).
+FK trong M3: `tkt_ticket_person`, `tkt_ticket_history` → `tkt_ticket` (`ON DELETE CASCADE` only for draft data; sent tickets are not deleted).
 
 ## Uniqueness
 
-`code`; index partial một ticket mở mỗi chặng; `(ticket_id, person_ref)`.
+`code`; partial index: one open ticket per step; `(ticket_id, person_ref)`.
 
 ## Validation
 
@@ -233,14 +233,14 @@ FK trong M3: `tkt_ticket_person`, `tkt_ticket_history` → `tkt_ticket` (`ON DEL
 
 | Index | Purpose |
 |---|---|
-| `(assignee_id, status)` | Hộp "Của tôi" |
-| `(department_id, status)` | Hộp "Của phòng" |
-| `(accept_due_at) WHERE status='PENDING'` | Job nhắc quá hạn chấp nhận |
-| `(due_at) WHERE completed_at IS NULL` | Quá hạn hoàn thành |
+| `(assignee_id, status)` | Inbox "Mine" |
+| `(department_id, status)` | Inbox "Department" |
+| `(accept_due_at) WHERE status='PENDING'` | Reminder job for overdue acceptance |
+| `(due_at) WHERE completed_at IS NULL` | Overdue completion |
 
 ### Important Query Patterns
 
-`listMyTickets`: theo `assignee_id` hoặc phòng mà người gọi là trưởng, lọc trạng thái, sắp `due_at`.
+`listMyTickets`: theo `assignee_id` or the department the caller leads, filter by status, sort `due_at`.
 
 ---
 
@@ -248,17 +248,17 @@ FK trong M3: `tkt_ticket_person`, `tkt_ticket_history` → `tkt_ticket` (`ON DEL
 
 ## Ownership Rule
 
-M3 sở hữu bảng; module nguồn sở hữu ý nghĩa nghiệp vụ.
+M3 owns the tables; the source module owns the business meaning.
 
 ## Authorization Rules
 
-Người nhận, người được phân công, trưởng phòng nhận, HR của process nguồn. Khác → 404.
+Recipient, assigned person, lead of the receiving department, HR of the source process. Others → 404.
 
 ---
 
 # 13. Audit Fields
 
-Cột audit chung + `tkt_ticket_history` cho mọi chuyển trạng thái (NFR-AUD-01).
+Shared audit columns + `tkt_ticket_history` for every status transition (NFR-AUD-01).
 
 ---
 
@@ -266,17 +266,17 @@ Cột audit chung + `tkt_ticket_history` cho mọi chuyển trạng thái (NFR-A
 
 ## Source of Truth
 
-HRM; không đồng bộ với hệ thống ticket ngoài ở V1.
+HRM; no synchronization with external ticket systems in V1.
 
 ---
 
 # 15. Data Sensitivity & Security
 
-Bảng theo người chứa tên, chức danh, giá trị cấu hình — Internal. Không chứa CCCD, lương.
+The per-person table contains names, job titles, and configuration values — Internal. It contains no Citizen ID or salary.
 
 ## Security Rules
 
-Chỉ trả bảng theo người cho người có quyền trên ticket.
+The per-person table is returned only to people with access to the ticket.
 
 ---
 
@@ -284,15 +284,15 @@ Chỉ trả bảng theo người cho người có quyền trên ticket.
 
 ## Retention
 
-Theo process nguồn (Q-12).
+Follows the source process (Q-12).
 
 ## Deletion Strategy
 
-Không xoá; ticket thu hồi khi gỡ người mới chuyển `DECLINED` với lý do hệ thống (ngoài sprint).
+Never deleted; recovery tickets on removing a new hire move to `DECLINED` with a system reason (outside the sprint).
 
 ## Deletion Rules
 
-Chỉ ticket tạo trong process `DRAFT` chưa gửi mới được xoá cứng.
+Only tickets created in a process `DRAFT` and not yet sent can be hard-deleted.
 
 ---
 
@@ -321,7 +321,7 @@ Chỉ ticket tạo trong process `DRAFT` chưa gửi mới được xoá cứng.
 
 # 19. Related Entities
 
-`onb_step`, `onb_outcome`, `shared_asset_ledger`, `ofb_*` (offboarding dùng chung).
+`onb_step`, `onb_outcome`, `shared_asset_ledger`, `ofb_*` (shared with offboarding).
 
 ---
 
@@ -335,7 +335,7 @@ Chỉ ticket tạo trong process `DRAFT` chưa gửi mới được xoá cứng.
 
 | ID | Question |
 |---|---|
-| ENT-TKT-001-Q1 | Có cần trạng thái `CANCELLED` riêng cho ticket bị thu hồi khi gỡ người? Đề xuất thêm ở Sprint 7. |
+| ENT-TKT-001-Q1 | Is a separate status `CANCELLED` needed for tickets withdrawn when a person is removed? Proposal: add it in Sprint 7. |
 
 ---
 
@@ -343,7 +343,7 @@ Chỉ ticket tạo trong process `DRAFT` chưa gửi mới được xoá cứng.
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |
 
 ---
 

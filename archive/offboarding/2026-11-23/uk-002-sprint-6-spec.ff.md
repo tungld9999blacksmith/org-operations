@@ -1,4 +1,4 @@
-# Functional Specification — Bàn giao công việc
+# Functional Specification — Work handover
 
 > Feature **FEAT-OFB-002**, Sprint 6. API: [respondHandoverItem](uk-002-sprint-6-spec.api.md) · Entity: [ENT-OFB-002](uk-002-sprint-6-spec.entity.md) · FE: [P-OFB-07](uk-002-sprint-6-spec.fe.md).
 
@@ -9,12 +9,12 @@
 | Field | Value |
 | --- | --- |
 | Feature ID | `FEAT-OFB-002` (= F-OFB-03, 17) |
-| Feature Name | Danh mục bàn giao, người nhận xác nhận / hỏi lại / trả lại, buổi chuyển giao, quản lý xác nhận hoàn tất |
-| Version / Status | `v1.0` / `Draft` — nội dung hạng mục phụ thuộc **D-OFB-04** |
-| Business Owner | Phòng Nhân sự |
-| Reviewer | HR, quản lý các phòng, Bảo mật thông tin |
+| Feature Name | Handover list, recipient confirms / questions / returns, handover session, manager confirms completion |
+| Version / Status | `v1.0` / `Draft` — the item content depends on **D-OFB-04** |
+| Business Owner | Human Resources |
+| Reviewer | HR, department managers, Information Security |
 | Created / Updated | `2026-11-22` |
-| Related Design | React `leaver-portal-page.tsx` (lập), `handover-page.tsx` (nhận) |
+| Related Design | React `leaver-portal-page.tsx` (prepare), `handover-page.tsx` (accept) |
 
 ---
 
@@ -22,15 +22,15 @@
 
 ## 2.1 Description
 
-Người nghỉ (hoặc quản lý lập thay) lập danh mục hạng mục bàn giao, chọn người nhận từng hạng mục, gửi. Người nhận xác nhận, hỏi lại hoặc trả lại từng hạng mục; có thể đặt buổi chuyển giao. Khi mọi hạng mục "Đã nhận", quản lý xác nhận bàn giao hoàn tất — điều kiện đóng hồ sơ (BR-OFB-15).
+The leaver (or the manager on their behalf) prepares the list of handover items, selects a recipient for each item, and sends it. The recipient confirms, questions, or returns each item, and can book a handover session. When every item is "Accepted", the manager confirms that the handover is complete — a condition for closing the case (BR-OFB-15).
 
 ## 2.2 Business Objective
 
-Không mất việc khi người nghỉ đi (G4); có bằng chứng bàn giao.
+No work is lost when someone leaves (G4); there is evidence of the handover.
 
 ## 2.3 User Value
 
-Người nhận chỉ nhận khi đủ; quản lý biết chính xác phần nào còn thiếu.
+Recipients accept only when the handover is complete; the manager knows exactly what is missing.
 
 ---
 
@@ -38,12 +38,12 @@ Người nhận chỉ nhận khi đủ; quản lý biết chính xác phần nà
 
 ## 3.1 In Scope
 
-US-OFB-05, 18, 19, 20 (phần bàn giao), 04 (danh sách việc trên cổng), 08, 23, 24 theo sprint plan — spec này đi sâu phần bàn giao (US-OFB-05, 18, 19).
+US-OFB-05, 18, 19, 20 (handover part), 04 (task list on the portal), 08, 23, 24 per the sprint plan — this spec covers the handover part in depth (US-OFB-05, 18, 19).
 
 ## 3.2 Out of Scope
 
-- Gợi ý hạng mục từ Jira/Teams/Outlook (D-OFB-04 có thể bỏ).
-- Chuyển quyền hệ thống tự động.
+- Suggesting items from Jira/Teams/Outlook (D-OFB-04 may drop this).
+- Automatic transfer of system permissions.
 
 ---
 
@@ -51,12 +51,12 @@ US-OFB-05, 18, 19, 20 (phần bàn giao), 04 (danh sách việc trên cổng), 0
 
 | Actor | Responsibility |
 |---|---|
-| Người nghỉ (`LEAVER`) | Lập, sửa, gửi hạng mục; trả lời câu hỏi |
-| Quản lý (`LINE_MANAGER`) | Lập thay, xác nhận hoàn tất |
-| Người nhận (`HANDOVER_RECEIVER`) | Xác nhận / hỏi lại / trả lại; đặt buổi |
-| HR | Theo dõi |
+for the right number of people |`LEAVER`) | Prepare, edit, send items; answer questions |
+| Policies | each role in`LINE_MANAGER`) | Prepare on behalf, confirm completion |
+| Handlers (integration) | each P1 operation: success; 400; 401; 403; 404; 409; 422 if there is a BR; audit written |`HANDOVER_RECEIVER`) | Confirm / question / return; book a session |
+| HR | Track |
 
-`HANDOVER_RECEIVER` là vai trò phát sinh: người dùng có ít nhất một hạng mục được gửi tới.
+`HANDOVER_RECEIVER` is a derived role: a user with at least one item sent to them.
 
 ---
 
@@ -64,19 +64,19 @@ US-OFB-05, 18, 19, 20 (phần bàn giao), 04 (danh sách việc trên cổng), 0
 
 ## US-OFB-05
 
-**As a** người nhận bàn giao **I want to** xác nhận, hỏi lại hoặc trả lại từng hạng mục **So that** chỉ nhận khi đủ.
+**As a** handover recipient **I want to** confirm, question, or return each item **So that** I accept only what is complete.
 
-Additional: US-OFB-18 (lập, gửi), US-OFB-19 (buổi chuyển giao, báo nhận đủ).
+Additional: US-OFB-18 (prepare, send), US-OFB-19 (handover session, confirm full receipt).
 
 ---
 
-# 6. Use Case — UC-OFB-03 Bàn giao công việc
+# 6. Use Case — UC-OFB-03 Work handover
 
 | Item | Value |
 |---|---|
-| Trigger | Hồ sơ `RUNNING`; chặng bàn giao mở |
-| Preconditions | Người nhận có tài khoản HRM, đang làm việc |
-| Postconditions | Mọi hạng mục `ACCEPTED`; `ofb_handover_completion` có xác nhận của quản lý |
+| Trigger | Case `RUNNING`; the handover step is open |
+| Preconditions | The recipient has an HRM account and is employed |
+| Postconditions | Every item `ACCEPTED`; `ofb_handover_completion` is confirmed by the manager |
 
 ---
 
@@ -84,18 +84,18 @@ Additional: US-OFB-18 (lập, gửi), US-OFB-19 (buổi chuyển giao, báo nh�
 
 ```mermaid
 flowchart TD
-    A[Người nghỉ lập hạng mục] --> B[Chọn người nhận từng hạng mục]
-    B --> C[Gửi: DRAFT -> SENT]
-    C --> D{Người nhận}
-    D -->|Xác nhận| E[ACCEPTED]
-    D -->|Hỏi lại + câu hỏi| F[QUESTIONED]
-    D -->|Trả lại + lý do| G[RETURNED]
-    F --> H[Người nghỉ trả lời / sửa, gửi lại]
+    A[Leaver prepares items] --> B[Select a recipient for each item]
+    B --> C[Send: DRAFT -> SENT]
+    C --> D{Recipient}
+    D -->|Confirm| E[ACCEPTED]
+    D -->|Question + content| F[QUESTIONED]
+    D -->|Return + reason| G[RETURNED]
+    F --> H[Leaver answers / edits, sends again]
     G --> H
     H --> C
-    E --> I{Mọi hạng mục ACCEPTED?}
-    I -->|Có| J[Quản lý xác nhận hoàn tất]
-    I -->|Chưa| K[Chờ]
+    E --> I{Every item ACCEPTED?}
+    I -->|Yes| J[Manager confirms completion]
+    I -->|Not yet| K[Wait]
 ```
 
 ---
@@ -104,26 +104,26 @@ flowchart TD
 
 | Screen | Purpose |
 |---|---|
-| `P-OFB-06` Cổng nghỉ việc — tab Bàn giao | Lập, gửi, xem phản hồi |
-| `P-OFB-07` Nhận bàn giao | Danh sách hạng mục của tôi theo người nghỉ, phản hồi, đặt buổi |
-| `P-OFB-08` Tracker | Quản lý xem, xác nhận hoàn tất |
+| `P-OFB-06` Leaver portal — Handover tab | Prepare, send, view responses |
+| `P-OFB-07` Accept handover | My items grouped by leaver, respond, book a session |
+| `P-OFB-08` Tracker | The manager views and confirms completion |
 
 ---
 
 # 9. Main Flow
 
-1. A lập 4 hạng mục: dự án X (PROJECT) → B; tài liệu quy trình (DOCUMENT) → B; đầu mối khách hàng (CONTACT) → C; quyền admin Jira (ADMIN_RIGHT) → C. Gửi.
-2. B xác nhận 1 hạng mục, hỏi lại hạng mục tài liệu "Bản mới nhất ở đâu?".
-3. A trả lời, gửi lại; B xác nhận.
-4. C đặt buổi chuyển giao 15/12 14:00 (kiểm lịch), sau buổi xác nhận cả hai.
-5. Quản lý thấy 4/4 "Đã nhận", bấm Xác nhận hoàn tất.
+1. A prepares 4 items: project X (PROJECT) → B; procedure document (DOCUMENT) → B; customer contact (CONTACT) → C; Jira admin right (ADMIN_RIGHT) → C. Sends them.
+2. B confirms 1 item and questions the document item "Where is the latest version?".
+3. A answers and sends again; B confirms.
+4. C books a handover session on 15/12 14:00 (calendar check) and confirms both items after the session.
+5. The manager sees 4/4 "Accepted"and presses Confirm completion.
 
 ---
 
 # 10. Alternative Flow
 
-- **AF-001** Quản lý lập thay khi người nghỉ không thao tác (nghỉ ngay, ABANDONMENT).
-- **AF-002** Đổi người nhận: chỉ khi hạng mục `DRAFT`, `QUESTIONED`, `RETURNED`.
+- **AF-001** The manager prepares the list when the leaver does not act (immediate leaving, ABANDONMENT).
+- **AF-002** Change the recipient: only when the item is `DRAFT`, `QUESTIONED`, `RETURNED`.
 
 ---
 
@@ -131,21 +131,21 @@ flowchart TD
 
 | Condition | Behavior |
 |---|---|
-| Hỏi lại / trả lại không nội dung | `400 VALIDATION_FAILED` |
-| Người không phải người nhận phản hồi | `403 ACCESS_DENIED` |
-| Phản hồi hạng mục không ở `SENT` | `409 BUSINESS_CONFLICT` |
-| Xác nhận hoàn tất khi còn hạng mục chưa `ACCEPTED` | `422 HANDOVER_ITEMS_OPEN` |
-| Hồ sơ đã đóng | `409 BUSINESS_CONFLICT` |
+| Question / return without content | `400 VALIDATION_FAILED` |
+| Someone other than the recipient responds | `403 ACCESS_DENIED` |
+| Response to an item that is not in `SENT` | `409 BUSINESS_CONFLICT` |
+| Completion confirmed while an item is not yet `ACCEPTED` | `422 HANDOVER_ITEMS_OPEN` |
+| Case already closed | `409 BUSINESS_CONFLICT` |
 
 ---
 
 # 12. Business Rules
 
-- **BR-HO-01** Chỉ người nhận của hạng mục phản hồi (AC-UC-OFB-03).
-- **BR-HO-02** QUESTION, RETURN bắt buộc nội dung 1–1000 ký tự.
-- **BR-HO-03** Quản lý chỉ xác nhận hoàn tất khi mọi hạng mục `ACCEPTED`.
-- **BR-OFB-15** Bàn giao hoàn tất là một điều kiện đóng hồ sơ.
-- **D-OFB-04 (OPEN)** Nếu chốt bảo mật: API không nhận/không trả `details`, `link`; HRM chỉ ghi kết quả.
+- **BR-HO-01** Only the recipient of an item responds (AC-UC-OFB-03).
+- **BR-HO-02** QUESTION and RETURN require content of 1–1000 characters.
+- **BR-HO-03** The manager confirms completion only when every item is `ACCEPTED`.
+- **BR-OFB-15** A completed handover is a condition for closing the case.
+- **D-OFB-04 (OPEN)** If security confirms: the API does not accept/return `details`, `link`; HRM records only the result.
 
 ---
 
@@ -158,8 +158,8 @@ stateDiagram-v2
     SENT --> ACCEPTED: CONFIRM
     SENT --> QUESTIONED: QUESTION
     SENT --> RETURNED: RETURN
-    QUESTIONED --> SENT: gửi lại
-    RETURNED --> SENT: gửi lại
+    QUESTIONED --> SENT: send again
+    RETURNED --> SENT: send again
     ACCEPTED --> [*]
 ```
 
@@ -169,11 +169,11 @@ stateDiagram-v2
 
 | Data | Required | Note |
 |---|---|---|
-| Loại hạng mục `kind` | Yes | PROJECT, DOCUMENT, CONTACT, ADMIN_RIGHT, OTHER |
-| Tiêu đề | Yes | ≤ 200 |
-| Người nhận | Yes | Nhân viên đang làm, khác người nghỉ |
-| Chi tiết, link | No | Chờ D-OFB-04 |
-| Hạn | No | Mặc định LWD − 2 ngày làm việc |
+| Item type `kind` | Yes | PROJECT, DOCUMENT, CONTACT, ADMIN_RIGHT, OTHER |
+| Title | Yes | ≤ 200 |
+| Recipient | Yes | Current employee, not the leaver |
+| Details, link | No | Waiting for D-OFB-04 |
+| Due date | No | Default LWD − 2 working days |
 
 ---
 
@@ -181,9 +181,9 @@ stateDiagram-v2
 
 | Case | Behavior |
 |---|---|
-| Người nhận cũng đang có hồ sơ offboarding | Cảnh báo khi chọn; không chặn |
-| LWD đổi | Hạn hạng mục chưa `ACCEPTED` dời theo |
-| Người nhận nghỉ phép | Người nghỉ đổi người nhận sau khi người nhận trả lại |
+| The recipient also has an offboarding case | Warn on selection; does not block |
+| LWD changes | The due date of items not yet `ACCEPTED` move with it |
+| The recipient is on leave | The leaver changes the recipient after the recipient returns the item |
 
 ---
 
@@ -191,31 +191,31 @@ stateDiagram-v2
 
 | Role | View | Create/Update | Respond | Confirm complete |
 |---|---|---|---|---|
-| `LEAVER` | Của mình | ✅ | ❌ | ❌ |
-| `LINE_MANAGER` | Nhóm | ✅ lập thay | ❌ | ✅ |
-| `HANDOVER_RECEIVER` | Hạng mục gửi tới mình | ❌ | ✅ | ❌ |
-| `OFB_HR` | Tất cả | ❌ | ❌ | ❌ |
+| `LEAVER` | Own | ✅ | ❌ | ❌ |
+| `LINE_MANAGER` | Team | ✅ prepare on behalf | ❌ | ✅ |
+| `HANDOVER_RECEIVER` | Items sent to me | ❌ | ✅ | ❌ |
+| `OFB_HR` | All | ❌ | ❌ | ❌ |
 
 ---
 
 # 17. Acceptance Criteria
 
-- **AC-001** Người nhận CONFIRM hạng mục `SENT` → `ACCEPTED`, ghi người, thời điểm; người nghỉ, quản lý thấy.
-- **AC-002** QUESTION không có `text` → `400`.
-- **AC-003** Người khác gọi respond → `403`.
-- **AC-004** Quản lý xác nhận khi còn hạng mục `QUESTIONED` → `422 HANDOVER_ITEMS_OPEN`.
+- **AC-001** The recipient sends CONFIRM for an item `SENT` → `ACCEPTED`, recording the person and time; the leaver and the manager can see it.
+- **AC-002** QUESTION without `text` → `400`.
+- **AC-003** Someone else calls respond → `403`.
+- **AC-004** The manager confirms while an item is still `QUESTIONED` → `422 HANDOVER_ITEMS_OPEN`.
 
 ---
 
 # 18. Non-functional
 
-Audit mọi phản hồi; thông báo qua outbox ≤ 1 phút; P95 hộp nhận ≤ 2 s.
+Audit of every response; notifications through the outbox ≤ 1 minute; handover inbox P95 ≤ 2 s.
 
 ---
 
 # 19–21. Dependencies, Assumptions, Constraints
 
-FEAT-OFB-001; lịch bận (Q-28); D-OFB-04 có thể làm bỏ hai trường — thiết kế để bỏ được bằng cấu hình `Handover:AllowDetails`.
+FEAT-OFB-001; busy calendar (Q-28); D-OFB-04 may remove two fields — designed so that they can be removed by configuration `Handover:AllowDetails`.
 
 ---
 
@@ -223,8 +223,8 @@ FEAT-OFB-001; lịch bận (Q-28); D-OFB-04 có thể làm bỏ hai trường �
 
 | Term | Meaning |
 |---|---|
-| Hạng mục bàn giao | Một việc, tài liệu, đầu mối hoặc quyền chuyển cho người nhận |
-| Buổi chuyển giao | Cuộc gặp để chuyển giao, có giờ và địa điểm |
+| Handover item | A task, document, contact, or permission transferred to a recipient |
+| Handover session | A meeting for the transfer, with a time and location |
 
 ---
 
@@ -232,8 +232,8 @@ FEAT-OFB-001; lịch bận (Q-28); D-OFB-04 có thể làm bỏ hai trường �
 
 | ID | Question |
 |---|---|
-| D-OFB-04 | Giữ link hay chỉ mã; có hiện tên hạng mục; bỏ gợi ý Jira/Teams/Outlook? |
-| FF-OFB-002-Q1 | Hạng mục `ACCEPTED` có được mở lại? Spec: không ở V1. |
+| D-OFB-04 | Keep links or only codes; show item names; drop the Jira/Teams/Outlook suggestions? |
+| FF-OFB-002-Q1 | May an item that is `ACCEPTED` be reopened? Spec: not in V1. |
 
 ---
 
@@ -251,7 +251,7 @@ FEAT-OFB-001; lịch bận (Q-28); D-OFB-04 có thể làm bỏ hai trường �
 
 | Version | Date | Change |
 |---|---|---|
-| v1.0 | 2026-11-22 | Bản đầu |
+| v1.0 | 2026-11-22 | First version |
 
 ---
 
