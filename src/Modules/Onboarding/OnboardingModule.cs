@@ -42,6 +42,8 @@ public static class OnboardingModule
         services.AddScoped<ICaseRecordRepository, Infrastructure.Persistence.CaseRecordRepository>();
         services.AddScoped<IProcessRecordRepository, Infrastructure.Persistence.ProcessRecordRepository>();
 
+        services.AddScoped<IOnboardingPeople, OnboardingPeople>();
+
         // Shared by several slices.
         services.AddScoped<NameBookFactory>();
         services.AddScoped<ResponseBuilder>();
