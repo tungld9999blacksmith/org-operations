@@ -9,16 +9,20 @@ public interface IExecutionTickets
     /// <summary>Creates a ticket and notifies the recipient. <see cref="TicketRef.Id"/> is set after the caller saves.</summary>
     Task<TicketRef> CreateAsync(TicketRequest request, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<TicketSummary>> ListByProcessAsync(long processId, CancellationToken cancellationToken);
+    /// <param name="sourceModules">Process ids are only unique inside one module, so the caller names its own source modules.</param>
+    Task<IReadOnlyList<TicketSummary>> ListByProcessAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, CancellationToken cancellationToken);
 
     /// <summary>Open tickets of every process, for the overdue board and the reminder job.</summary>
-    Task<IReadOnlyList<TicketSummary>> ListOpenAsync(CancellationToken cancellationToken);
+    /// <param name="sourceModules">Null: the tickets of every module.</param>
+    Task<IReadOnlyList<TicketSummary>> ListOpenAsync(IReadOnlyCollection<string>? sourceModules, CancellationToken cancellationToken);
 
     /// <summary>Closes the open tickets of a source as DECLINED with a system reason (for example when the owner changes).</summary>
     Task CancelOpenAsync(string sourceModule, long sourceRef, string reason, CancellationToken cancellationToken);
 
     /// <summary>Takes a person off every open ticket of the process; a ticket with nobody left is closed.</summary>
-    Task RemovePersonAsync(long processId, long personId, string reason, CancellationToken cancellationToken);
+    Task RemovePersonAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, long personId, string reason, CancellationToken cancellationToken);
 
     /// <summary>Moves the deadline and schedule of the open tickets of a source, and tells the assignee.</summary>
     Task RescheduleAsync(string sourceModule, long sourceRef, DateTimeOffset dueAt, string? when, CancellationToken cancellationToken);

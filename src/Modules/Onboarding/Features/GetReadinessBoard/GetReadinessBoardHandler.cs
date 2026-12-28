@@ -25,7 +25,7 @@ internal sealed class GetReadinessBoardHandler(
         var teamIds = cases.Select(x => x.Person.Id).ToHashSet();
 
         var items = await caseItems.ForAsync(scope, cases.Select(x => x.Case).ToList(), cancellationToken);
-        var openTickets = (await tickets.ListOpenAsync(cancellationToken)).Where(t => seesAll || t.PersonIds.Any(teamIds.Contains)).ToList();
+        var openTickets = (await tickets.ListOpenAsync(StepTickets.Modules, cancellationToken)).Where(t => seesAll || t.PersonIds.Any(teamIds.Contains)).ToList();
 
         // Recovery tickets can belong to a process that has no active case left: HR still has to see them.
         var workScope = seesAll ? running : scope;

@@ -4,4 +4,6 @@ namespace HRM.TicketManagement.Interfaces;
 public static class AssetHolder
 {
     public static string OnboardingPerson(long personId) => $"ONB_PERSON:{personId}";
+
+    public static string Employee(long employeeId) => $"EMP:{employeeId}";
 }

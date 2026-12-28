@@ -6,9 +6,11 @@ internal interface IExecutionTicketRepository
 
     Task<IReadOnlyList<ExecutionTicket>> ListOpenBySourceAsync(string sourceModule, long sourceRef, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ExecutionTicket>> ListOpenByPersonAsync(long processId, long personId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ExecutionTicket>> ListOpenByPersonAsync(
+        IReadOnlyCollection<string> sourceModules, long processId, long personId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<TicketSummary>> ListSummariesAsync(long? processId, bool openOnly, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TicketSummary>> ListSummariesAsync(
+        IReadOnlyCollection<string>? sourceModules, long? processId, bool openOnly, CancellationToken cancellationToken);
 
     Task<(IReadOnlyList<ExecutionTicket> Items, int Total)> SearchAsync(TicketSearch search, CancellationToken cancellationToken);
 

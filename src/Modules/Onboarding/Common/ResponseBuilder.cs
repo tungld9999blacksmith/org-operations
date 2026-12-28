@@ -36,7 +36,7 @@ internal sealed class ResponseBuilder(NameBookFactory names, IExecutionTickets t
     private async Task<IReadOnlyDictionary<long, long>> TicketIdsAsync(OnboardingProcess process, CancellationToken cancellationToken) =>
         process.Steps.All(s => s.OwnerStatus == StepOwnerStatus.None)
             ? new Dictionary<long, long>()
-            : (await tickets.ListByProcessAsync(process.Id, cancellationToken))
+            : (await tickets.ListByProcessAsync(StepTickets.Modules, process.Id, cancellationToken))
                 .Where(t => t.SourceModule == StepTickets.StepModule)
                 .GroupBy(t => t.SourceRef)
                 .ToDictionary(g => g.Key, g => g.Max(t => t.Id));

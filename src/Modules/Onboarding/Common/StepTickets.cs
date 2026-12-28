@@ -11,6 +11,8 @@ internal sealed class StepTickets(IExecutionTickets tickets, ICurrentUser user, 
     /// <summary>Recovery tickets refer to the case, not to a step (BR-ONB-12).</summary>
     public const string RecoveryModule = "ONB_RECOVERY";
 
+    public static readonly string[] Modules = [StepModule, RecoveryModule];
+
     /// <summary>The ticket the system writes from the step when HR does not write one.</summary>
     public async Task SendDefaultAsync(OnboardingProcess process, ProcessStep step, CancellationToken cancellationToken)
     {
