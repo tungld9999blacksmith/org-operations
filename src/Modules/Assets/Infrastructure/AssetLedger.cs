@@ -20,10 +20,11 @@ internal sealed class AssetLedger(HrmDbContext db) : IAssetLedger
             .Select(a => new IssuedAsset(a.AssetKind, a.AssetCode, a.SourceTicketId))
             .ToListAsync(cancellationToken);
 
-    public async Task<bool> MarkReturnedAsync(string assetCode, long actorId, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task<bool> MarkReturnedAsync(
+        string assetCode, long actorId, DateTimeOffset now, CancellationToken cancellationToken, string? condition = null)
     {
         var entry = await Open.FirstOrDefaultAsync(a => a.AssetCode == assetCode, cancellationToken);
-        entry?.MarkReturned(actorId, now);
+        entry?.MarkReturned(actorId, now, condition);
         return entry is not null;
     }
 }

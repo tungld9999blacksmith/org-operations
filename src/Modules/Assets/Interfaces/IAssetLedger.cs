@@ -13,8 +13,19 @@ public interface IAssetLedger
 
     Task<IReadOnlyList<IssuedAsset>> GetOpenAsync(string holderRef, CancellationToken cancellationToken);
 
+    /// <param name="condition">Condition recorded on receipt, for example GOOD, DAMAGED or MISSING (offboarding).</param>
     /// <returns>False when the code is not currently issued.</returns>
-    Task<bool> MarkReturnedAsync(string assetCode, long actorId, DateTimeOffset now, CancellationToken cancellationToken);
+    Task<bool> MarkReturnedAsync(
+        string assetCode, long actorId, DateTimeOffset now, CancellationToken cancellationToken, string? condition = null);
+}
+
+/// <summary>Kinds stored in <c>shared_asset_ledger.asset_kind</c> that other modules rely on.</summary>
+public static class AssetKinds
+{
+    public const string Equipment = "EQUIPMENT";
+
+    /// <summary>A system account; the asset code is <c>SYSTEM:account</c>. Offboarding locks it instead of collecting it.</summary>
+    public const string Account = "ACCOUNT";
 }
 
 /// <param name="HolderRef">Who holds the asset, for example <c>ONB_PERSON:501</c> until the new hire has an employee id.</param>

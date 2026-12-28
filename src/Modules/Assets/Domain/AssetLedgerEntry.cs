@@ -27,8 +27,12 @@ internal sealed class AssetLedgerEntry : Entity
     public DateTimeOffset? ReturnedAt { get; private set; }
     public long? ReturnedBy { get; private set; }
 
-    internal void MarkReturned(long actorId, DateTimeOffset now)
+    /// <summary>Set by offboarding. Null: returned without an inspection (a cancelled onboarding).</summary>
+    public string? ReturnCondition { get; private set; }
+
+    internal void MarkReturned(long actorId, DateTimeOffset now, string? condition)
     {
+        ReturnCondition = condition;
         ReturnedAt = now;
         ReturnedBy = actorId;
     }

@@ -52,5 +52,6 @@ internal sealed class OrganizationDirectory(HrmDbContext db) : IOrganizationDire
         from e in source.AsNoTracking()
         join d in db.Set<Department>().AsNoTracking() on e.DepartmentId equals (long?)d.Id into departments
         from d in departments.DefaultIfEmpty()
-        select new EmployeeInfo(e.Id, e.FullName, e.Email, e.JobTitle, e.DepartmentId, d == null ? null : d.Name, d == null ? null : d.Code, e.IsLead);
+        select new EmployeeInfo(e.Id, e.FullName, e.Email, e.JobTitle, e.DepartmentId, d == null ? null : d.Name, d == null ? null : d.Code, e.IsLead,
+            e.IsActive);
 }

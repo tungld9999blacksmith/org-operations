@@ -19,6 +19,7 @@ internal sealed class AssetLedgerEntryConfiguration : IEntityTypeConfiguration<A
         builder.Property(a => a.IssuedBy).HasColumnName("issued_by").IsRequired();
         builder.Property(a => a.ReturnedAt).HasColumnName("returned_at");
         builder.Property(a => a.ReturnedBy).HasColumnName("returned_by");
+        builder.Property(a => a.ReturnCondition).HasColumnName("return_condition").HasMaxLength(20);
 
         // One holder per asset at a time (us-002.api section 6.4).
         builder.HasIndex(a => a.AssetCode).IsUnique().HasFilter("returned_at IS NULL").HasDatabaseName("ux_shared_asset_ledger_code_open");
